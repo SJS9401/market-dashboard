@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""마켓 타이밍 스터디(Market_timing.html) 데이터 갱신 — 2026-12-01 신설
+
+yfinance 로 ^IXIC / ^GSPC / ^KS11 일봉 OHLCV(1999-06-01~)를 받아 data/market_timing_ohlc.json 에 저장한다.
+형식: {"updated": "YYYY-MM-DD", "source": ..., "data": {"IXIC": [[date, o, h, l, c, vol], ...], ...}}
+
+회귀 방어: 새로 받은 지수의 마지막 날짜가 기존보다 이르거나, 행 수가 기존보다 1% 이상 줄면 그 지수는 기존 값을 유지한다.
+마지막 날 거래량이 0 이면(장중 미확정) 그 행은 버린다.
+"""
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "market_timing_ohlc.json")
+TICKERS = {"IXIC": "^IXIC", "GSPC": "^GSPC", "KS11": "^KS11"}
+START = "1999-06-01"
+
+
+def fetch(ticker):
+    import yfinance as yf
+    df = yf.download(ticker, start=START, progress=False, auto_adjust=False, threads=False)
+    if df is None or df.empty:
+        return []
+    if hasattr(df.columns, "levels"):  # multi-index (yfinance >= 0.2.40)
+        df.columns = [c[0] for c in df.columns]
+    rows = []
+    for idx, r in df.iterrows():
+        c = r.get("Close")
+        if c is None or c != c:
+            continue
+        o, h, l = (r.get(k) for k in ("Open", "High", "Low"))
+        v = r.get("Volume")
+        rows.append([
+            idx.strftime("%Y-%m-%d"),
+            round(float(o if o == o else c), 2), round(float(h if h == h else c), 2),
+            round(float(l if l == l else c), 2), round(float(c), 2),
+            int(v) if v == v and v is not None else 0,
+        ])
+    if rows and rows[-1][5] == 0:
+        rows = rows[:-1]
+    return rows
+
+
+def main():
+    old = {"data": {}}
+    if os.path.exists(OUT):
+        with open(OUT, encoding="utf-8") as f:
+            old = json.load(f)
+    data = dict(old.get("data", {}))
+    changed = False
+    for key, tk in TICKERS.items():
+        try:
+            rows = fetch(tk)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::{key} fetch 실패: {e}")
+            continue
+        prev = data.get(key, [])
+        if not rows:
+            print(f"::warning::{key} 빈 응답 — 기존 유지")
+            continue
+        if prev and (rows[-1][0] < prev[-1][0] or len(rows) < len(prev) * 0.99):
+            print(f"::warning::{key} 회귀 의심(last {rows[-1][0]} vs {prev[-1][0]}, rows {len(rows)} vs {len(prev)}) — 기존 유지")
+            continue
+        if rows != prev:
+            data[key] = rows
+            changed = True
+        print(f"{key}: {len(rows)} rows, last {rows[-1][0]}")
+    if not changed:
+        print("::notice::변경 없음")
+        sys.exit(1)
+    out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+           "source": "Yahoo Finance daily via yfinance (^IXIC, ^GSPC, ^KS11)", "data": data}
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print("::notice::market_timing_ohlc.json 갱신")
+
+
+if __name__ == "__main__":
+    main()
