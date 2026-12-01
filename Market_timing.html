@@ -43,12 +43,12 @@ input[type=number] { width: 58px; }
 .note { font-size: 11.5px; color: #8b949e; margin-top: 6px; line-height: 1.6; }
 .tw { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
 .tb { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; }
-.scroll { max-height: 440px; overflow: auto; }
+.scroll { max-height: 440px; overflow: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th { position: sticky; top: 0; background: #161b22; color: #e6edf3; border-bottom: 1.5px solid #484f58; padding: 5px 6px; text-align: right; white-space: nowrap; }
 td { padding: 4px 6px; border-bottom: 1px solid #21262d; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; } td.c, th.c { text-align: center; }
-tr.cur td { background: #1f6feb18; }
+tr.cur td { background: #1f6feb18; } #tf tr.sel td, #tp tr.sel td { background: #1f6feb22; }
 tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; }
 .hscroll { position: relative; height: 16px; margin: 6px 4px 2px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; cursor: pointer; touch-action: none; }
 .hscroll .th { position: absolute; top: 2px; bottom: 2px; left: 0; width: 40px; background: #484f58; border-radius: 6px; cursor: grab; }
@@ -220,7 +220,7 @@ function render(){
     return '<tr data-a="'+si+'" data-b="'+(ei??n-1)+'"><td>'+R[si][0]+'</td>'+(kind==='f'?'<td class="c">'+x.day+'일차 · '+pct(x.ch)+(x.half?' · 반일장':'')+'</td><td>'+nf(x.low,2)+'</td>':'')+'<td>'+nf(x.entry,2)+'</td><td>'+(ei!=null?R[ei][0]:'—')+'</td><td>'+nf(x.exit,2)+'</td><td class="'+(x.ret>0?'u':'d')+'">'+pct(x.ret)+'</td><td>'+((ei??n-1)-si)+'일</td><td class="c">'+res+'</td></tr>';};
   document.getElementById('tf').innerHTML='<tr><th>FTD일</th><th>랠리 일차 · 상승률</th><th>FTD 저가(손절선)</th><th>진입(종가)</th><th>청산일</th><th>청산가</th><th>수익률</th><th>보유</th><th>결과</th></tr>'+T.slice().reverse().map(x=>row(x,'f')).join('');
   document.getElementById('tp').innerHTML='<tr><th>PT 시작</th><th>진입(종가)</th><th>종료일</th><th>종료 종가</th><th>수익률</th><th>기간</th><th>결과</th></tr>'+P.slice().reverse().map(x=>row(x,'p')).join('');
-  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(30,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.6,to:b+w*0.6});window.scrollTo({top:0,behavior:'smooth'});});
+  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('#tf tr.sel,#tp tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(30,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.6,to:b+w*0.6});if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
   // mouse: wheel 1 candle, drag right zoom / left all, dblclick recent
   const ts=()=>chart.timeScale(),sb=document.getElementById('sb'),px=e=>e.clientX-box.getBoundingClientRect().left;
   if(!box._b){box._b=1;
@@ -294,7 +294,7 @@ function renderCycles(R,n,chart){
      '<td>'+(re?D(re.fi)+'<br><span class="mu">'+(re.fi-c.loi)+'일 · '+dd(re.entry,c.lo)+'</span>':(c.live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
      '<td>'+(c.ph?D(c.ph.si)+(re?'<br><span class="mu">'+(c.ph.si-re.fi)+'일 후</span>':''):'<span class="o">대기</span>')+'</td>'+
      '<td>'+phEnd+(c.ph?'<br><span class="'+(c.ph.exit>=c.ph.entry?'u':'d')+'">'+dd(c.ph.exit,c.ph.entry)+'</span>':'')+'</td></tr>';}).join('')+'</table>';
-  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(40,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.25,to:b+w*0.15});document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.scrollTo({top:0,behavior:'smooth'});});
+  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(40,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.25,to:b+w*0.15});document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
   const s=vis.filter(c=>!c.live);const avg=f=>s.length?s.reduce((x,c)=>x+f(c),0)/s.length:0;
   document.getElementById('cycsum').innerHTML='사이클 '+s.length+'개 (진행 중 제외) · 평균 가짜 FTD '+avg(c=>c.fakes.length).toFixed(1)+'회 · 평균 하락폭 '+pct(avg(c=>c.lo/c.pk-1))+' · 바닥 → 진짜 FTD 평균 '+avg(c=>c.real?c.real.fi-c.loi:0).toFixed(0)+'거래일 · 진짜 FTD → 파워트렌드 평균 '+avg(c=>c.real&&c.ph?c.ph.si-c.real.fi:0).toFixed(0)+'거래일';
 }
@@ -405,9 +405,21 @@ function renderStrat(R,n){
     if(x!==e||true)m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);
     CH.chart.timeScale().setVisibleLogicalRange({from:f-25,to:Math.max(x,f+20)+15});
-    box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');window.scrollTo({top:0,behavior:'smooth'});});
+    box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
 }
 
+// 표 행 클릭 후 ↑/↓ 로 이전·다음 행 이동 (페이지는 그대로, 표 안에서만 스크롤)
+window.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+  const cur=window.__selRow;if(!cur||!document.body.contains(cur))return;
+  let nx=cur;do{nx=e.key==='ArrowDown'?nx.nextElementSibling:nx.previousElementSibling;}while(nx&&!(nx.dataset.a||nx.dataset.f));
+  if(!nx)return;e.preventDefault();
+  const y=window.scrollY;window.__kbd=true;nx.click();window.__kbd=false;
+  const box=nx.closest('.scroll');if(box){const rt=nx.offsetTop,hh=(box.querySelector('th')||{}).offsetHeight||0;
+    if(rt-hh<box.scrollTop)box.scrollTop=rt-hh;else if(rt+nx.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=rt+nx.offsetHeight-box.clientHeight;}
+  window.scrollTo(0,y);
+});
 </script>
 </body>
 </html>
