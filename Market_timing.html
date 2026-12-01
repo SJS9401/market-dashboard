@@ -85,13 +85,13 @@ tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; }
  <span class="k">표시</span><select id="sFrom"><option value="2000-01-01">2000~</option><option value="2010-01-01">2010~</option><option value="2020-01-01">2020~</option><option value="2024-01-01">2024~</option></select>
 </div>
 <div class="chartbox"><div id="chart"></div>
-<div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(163,113,247,.4)"></i>파워트렌드</span><span style="color:#3fb950;font-weight:700">— 21EMA</span><span style="color:#f0883e;font-weight:700">— 50SMA</span></div>
+<div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(163,113,247,.4)"></i>파워트렌드</span><span style="color:#3fb950;font-weight:700">— 21EMA</span><span style="color:#f0883e;font-weight:700">— 50SMA</span><span style="color:#8b949e;font-weight:700">- - 200SMA</span></div>
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 1년 · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
 <div id="stats"></div>
 <div class="cmpbox"><h3>재추적 기준 비교 — FTD 시스템 성과 (현재 설정 기준)</h3><table id="cmp"></table>
 <div class="note">2000~2026 백테스트: 50일선 3일 이탈은 대부분(나스닥 80%, S&amp;P 91%, 코스피 79%) -8%보다 먼저 나오고 중앙값 기준 15~37거래일 빠르다. 다만 효율은 시장마다 달랐다 — S&amp;P500은 50일선 기준이, 변동성이 큰 나스닥·코스피는 -8% 기준이 더 나았다(50일선은 잦은 이탈로 휩쏘가 늘어남).</div></div>
-<div class="cmpbox"><h3>시장 사이클 분해 — 파워트렌드 종료 → 하락장(가짜 FTD) → 진짜 FTD → 파워트렌드 재진입 <span class="k" style="margin-left:8px">하락장으로 볼 최소 하락폭</span> <select id="sCyc"><option value="8">8%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note">파워트렌드 사이 조정이 최소 하락폭보다 얕으면 같은 상승 국면으로 묶는다. 진짜 FTD = 다음 파워트렌드 시작까지 손절되지 않고 이어진 FTD, 가짜 FTD = 그 전에 FTD 저가 이탈로 손절된 FTD. 행 클릭 = 차트에서 해당 사이클로 이동.</div></div>
+<div class="cmpbox"><h3>시장 사이클 분해 — 파워트렌드 종료 → 하락장(가짜 FTD) → 진짜 FTD → 파워트렌드 재진입 <span class="k" style="margin-left:8px">대세 하락장 판정</span> <select id="sCyc"><option value="200" selected>200일선 종가 이탈</option><option value="10">고점 대비 -10%</option><option value="15">고점 대비 -15%</option><option value="20">고점 대비 -20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note">파워트렌드가 끝난 뒤 200일선을 종가로 이탈해야 대세 하락장(새 사이클)으로 본다 — 이탈 없이 다시 파워트렌드로 가면 같은 상승 국면으로 묶는다(고점 대비 % 기준으로도 바꿀 수 있음). 진짜 FTD = 다음 파워트렌드 시작까지 손절되지 않고 이어진 FTD, 가짜 FTD = 그 전에 FTD 저가 이탈로 손절된 FTD. 행 클릭 = 차트에서 해당 사이클로 이동.</div></div>
 <div class="tw"><div class="tb"><h3>FTD 매매 내역 (최근 순)</h3><div class="scroll"><table id="tf"></table></div></div>
 <div class="tb"><h3>파워트렌드 구간 (최근 순)</h3><div class="scroll"><table id="tp"></table></div></div></div>
 </div>
@@ -107,7 +107,7 @@ function isHalf(ds,us){if(!us)return false;const [y,m,d]=ds.split('-').map(Numbe
 function ema(a,n){const k=2/(n+1),o=[];let e=null;a.forEach((v,i)=>{e=e==null?v:v*k+e*(1-k);o.push(i>=n-1?e:null);});return o;}
 function sma(a,n){const o=[];let s=0;a.forEach((v,i)=>{s+=v;if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null);});return o;}
 function calc(R,us,opt){
-  const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),n=R.length;
+  const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),S200=sma(C,200),n=R.length;
   // ---- FTD ----
   // corr: 무포지션·랠리 시도 추적 / long: 보유 / longw: 보유 중 조정 신호(고점 대비 -dd% 또는 50일선 종가 3일 이탈) → 새 랠리 시도 추적, 새 FTD에서 손절선 갱신
   const ftd=[],trades=[],pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,cur=null,peak=0,below=0;
@@ -142,11 +142,11 @@ function calc(R,us,opt){
     if(!on){const up=opt.web||S50[i]>S50[i-1];if(cl>=10&&cx>=5&&up&&R[i][4]>R[i-1][4]){on=true;p={si:i,entry:R[i][4]};}}
     else if(E21[i]<S50[i]){pts.push({...p,xi:i,exit:R[i][4],ret:R[i][4]/p.entry-1});on=false;p=null;}}
   if(p)pts.push({...p,xi:null,exit:C[n-1],ret:C[n-1]/p.entry-1,open:true});
-  return {E21,S50,ftd,trades,pts,perf};
+  return {E21,S50,S200,ftd,trades,pts,perf};
 }
 let KEY='IXIC',CH=null,RES=null;
 const REC={IXIC:'dd',GSPC:'ma',KS11:'dd'};
-const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,stop:'close',web:false,showF:true,showP:true,showM:true,from:'2000-01-01'};
+const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'200',stop:'close',web:false,showF:true,showP:true,showM:true,from:'2000-01-01'};
 const tD=s=>s;
 function stats(list){const done=list.filter(x=>!x.open);const w=done.filter(x=>x.ret>0);const cum=done.reduce((a,x)=>a*(1+x.ret),1)-1;
   const avg=a=>a.length?a.reduce((s,x)=>s+x.ret,0)/a.length:0;const days=done.length?done.reduce((s,x)=>s+(x.xi-(x.fi??x.si)),0)/done.length:0;
@@ -180,6 +180,8 @@ function render(){
   const e21=chart.addLineSeries({color:'#3fb950',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
   const s50=chart.addLineSeries({color:'#f0883e',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
   cs.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
+  const s200=chart.addLineSeries({color:'#8b949e',lineWidth:1.5,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+  s200.setData(R.map((r,i)=>RES.S200[i]==null?{time:r[0]}:{time:r[0],value:RES.S200[i]}));
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
   e21.setData(R.map((r,i)=>RES.E21[i]==null?{time:r[0]}:{time:r[0],value:RES.E21[i]}));
   s50.setData(R.map((r,i)=>RES.S50[i]==null?{time:r[0]}:{time:r[0],value:RES.S50[i]}));
@@ -196,7 +198,7 @@ function render(){
     const st=[];const tr=RES.trades.find(x=>i>=x.fi&&i<=(x.xi??n-1));const pt=RES.pts.find(x=>i>=x.si&&i<=(x.xi??n-1));
     if(tr)st.push('<span style="color:#3fb950">FTD 보유 중 (기준 저가 '+nf(tr.low,2)+')</span>');if(pt)st.push('<span style="color:#a371f7">파워트렌드</span>');
     lg.innerHTML='<b>'+IDX[KEY].nm+'</b> '+r[0]+'  시 '+nf(r[1],2)+'  고 '+nf(r[2],2)+'  저 '+nf(r[3],2)+'  종 <span style="color:'+(ch>=0?UP:DN)+'">'+nf(r[4],2)+' ('+pct(ch)+')</span>  거래량 '+nf(r[5])+
-      '<br><span style="color:#3fb950">21EMA '+nf(RES.E21[i],2)+'</span>  <span style="color:#f0883e">50SMA '+nf(RES.S50[i],2)+'</span>  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
+      '<br><span style="color:#3fb950">21EMA '+nf(RES.E21[i],2)+'</span>  <span style="color:#f0883e">50SMA '+nf(RES.S50[i],2)+'</span>  <span style="color:#8b949e">200SMA '+nf(RES.S200[i],2)+'</span>  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
   legend(null);chart.subscribeCrosshairMove(p=>legend(p&&p.time?p.time:null));
   CH={chart,R,idx};
   const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange({from:Math.max(fi,n-260),to:n+3});
@@ -245,17 +247,19 @@ function render(){
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));KEY=b.dataset.k;render();});
 const bind=(id,f)=>document.getElementById(id).addEventListener('change',e=>{f(e.target);render();});
 bind('cF',t=>OPT.showF=t.checked);bind('cP',t=>OPT.showP=t.checked);bind('cM',t=>OPT.showM=t.checked);
-bind('sStop',t=>OPT.stop=t.value);bind('sPT',t=>OPT.web=t.value==='web');bind('iThr',t=>OPT.thr=parseFloat(t.value)||1.25);bind('sFrom',t=>OPT.from=t.value);bind('iDD',t=>OPT.dd=parseFloat(t.value)||8);bind('sRe',t=>OPT.reSel=t.value);bind('sCyc',t=>OPT.cyc=parseFloat(t.value));
+bind('sStop',t=>OPT.stop=t.value);bind('sPT',t=>OPT.web=t.value==='web');bind('iThr',t=>OPT.thr=parseFloat(t.value)||1.25);bind('sFrom',t=>OPT.from=t.value);bind('iDD',t=>OPT.dd=parseFloat(t.value)||8);bind('sRe',t=>OPT.reSel=t.value);bind('sCyc',t=>{if(t.value==='200'){OPT.cycMode='200';}else{OPT.cycMode='dd';OPT.cyc=parseFloat(t.value);}});
 
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;document.getElementById('upd').textContent='갱신 '+d.updated;render();}).catch(e=>{document.getElementById('chart').innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
 
 function renderCycles(R,n,chart){
-  const thr=(OPT.cyc||10)/100,P=RES.pts.slice(),T=RES.trades;
+  const thr=(OPT.cyc||10)/100,P=RES.pts.slice(),T=RES.trades,S200=RES.S200;
+  const brk200=(a,b)=>{for(let i=a;i<=b;i++)if(S200[i]!=null&&R[i][4]<S200[i])return i;return null;};
   if(!P.length){document.getElementById('cyc').innerHTML='<div class="note">파워트렌드 구간이 없습니다.</div>';return;}
   // 파워트렌드 사이 조정이 thr 미만이면 하나의 상승 국면으로 합침
   const ph=[];P.forEach(p=>{const last=ph[ph.length-1];
-    if(last&&last.xi!=null){let pk=0;for(let i=last.si;i<=last.xi;i++)pk=Math.max(pk,R[i][2]);let lo=Infinity;for(let i=last.xi;i<=p.si;i++)lo=Math.min(lo,R[i][3]);
-      if(lo/pk-1>-thr){last.xi=p.xi;last.exit=p.exit;last.open=p.open;last.n++;return;}}
+    if(last&&last.xi!=null){let pk=0;for(let i=last.si;i<=last.xi;i++)pk=Math.max(pk,R[i][2]);let lo=Infinity,brk=false;for(let i=last.xi;i<=p.si;i++){lo=Math.min(lo,R[i][3]);if(S200[i]!=null&&R[i][4]<S200[i])brk=true;}
+      const bear=OPT.cycMode==='200'?brk:lo/pk-1<=-thr;
+      if(!bear){last.xi=p.xi;last.exit=p.exit;last.open=p.open;last.n++;return;}}
     ph.push({si:p.si,xi:p.xi,entry:p.entry,exit:p.exit,open:p.open,n:1});});
   const cyc=[];
   for(let j=0;j<ph.length;j++){const prev=ph[j-1],cur=ph[j];
@@ -265,18 +269,18 @@ function renderCycles(R,n,chart){
     const fs=T.filter(t=>t.fi>a&&t.fi<=b);
     const real=fs.filter(t=>(t.xi==null||t.xi>=b))[0]||fs.filter(t=>t.why!=='stop').slice(-1)[0]||null;
     const fakes=fs.filter(t=>t.why==='stop'&&t!==real);
-    cyc.push({a,b,pki,pk,loi,lo,fakes,real,ph:cur,live:false});
+    cyc.push({a,b,pki,pk,loi,lo,fakes,real,ph:cur,live:false,k2:brk200(a,b)});
   }
   // 진행 중 사이클: 마지막 상승 국면 종료 후
   const lp=ph[ph.length-1];
   if(lp.xi!=null){const a=lp.xi;let pk=0,pki=lp.si;for(let i=lp.si;i<=a;i++)if(R[i][2]>pk){pk=R[i][2];pki=i;}let lo=Infinity,loi=a;for(let i=a;i<n;i++)if(R[i][3]<lo){lo=R[i][3];loi=i;}
-    const fs=T.filter(t=>t.fi>a);cyc.push({a,b:null,pki,pk,loi,lo,fakes:fs.filter(t=>t.why==='stop'),real:null,pend:fs.filter(t=>t.open)[0]||null,ph:null,live:true});}
+    const fs=T.filter(t=>t.fi>a);const k2=brk200(a,n-1);if(OPT.cycMode!=='200'||k2!=null)cyc.push({a,b:null,pki,pk,loi,lo,fakes:fs.filter(t=>t.why==='stop'),real:null,pend:fs.filter(t=>t.open)[0]||null,ph:null,live:true,k2});}
   const vis=cyc.filter(c=>R[c.a][0]>=OPT.from).reverse();
   const D=i=>R[i][0],dd=(x,y)=>pct(x/y-1);
   const chip=(t,cls)=>'<span class="chip '+cls+'">'+D(t.fi).slice(2)+' <b>'+pct(t.ret)+'</b></span>';
-  document.getElementById('cyc').innerHTML='<table><tr><th>하락 시작<br><span>파워트렌드 종료</span></th><th>바닥<br><span>고점 대비</span></th><th class="l">가짜 FTD<br><span>FTD일 · 손절 수익률</span></th><th>진짜 FTD<br><span>바닥 후 · 바닥 대비</span></th><th>파워트렌드 재진입<br><span>진짜 FTD 후</span></th><th>상승 국면 종료<br><span>국면 수익률</span></th></tr>'+
+  document.getElementById('cyc').innerHTML='<table><tr><th>하락 시작<br><span>파워트렌드 종료</span></th><th>200일선 이탈<br><span>종가 기준</span></th><th>바닥<br><span>고점 대비</span></th><th class="l">가짜 FTD<br><span>FTD일 · 손절 수익률</span></th><th>진짜 FTD<br><span>바닥 후 · 바닥 대비</span></th><th>파워트렌드 재진입<br><span>진짜 FTD 후</span></th><th>상승 국면 종료<br><span>국면 수익률</span></th></tr>'+
    vis.map(c=>{const re=c.real;const phEnd=c.ph?(c.ph.xi!=null?D(c.ph.xi):'<span class="o">진행 중</span>'):'—';
-     return '<tr data-a="'+c.a+'" data-b="'+(c.ph&&c.ph.xi!=null?c.ph.xi:n-1)+'"><td>'+D(c.a)+'</td><td>'+D(c.loi)+'<br><span class="d">'+dd(c.lo,c.pk)+'</span></td>'+
+     return '<tr data-a="'+c.a+'" data-b="'+(c.ph&&c.ph.xi!=null?c.ph.xi:n-1)+'"><td>'+D(c.a)+'</td><td>'+(c.k2!=null?D(c.k2):'<span class="mu">이탈 없음</span>')+'</td><td>'+D(c.loi)+'<br><span class="d">'+dd(c.lo,c.pk)+'</span></td>'+
      '<td class="l">'+(c.fakes.length?c.fakes.map(t=>chip(t,'fk')).join(' '):'<span class="mu">없음</span>')+(c.live&&c.pend?' <span class="chip pd">'+D(c.pend.fi).slice(2)+' 보유 중 <b>'+pct(c.pend.ret)+'</b></span>':'')+'</td>'+
      '<td>'+(re?D(re.fi)+'<br><span class="mu">'+(re.fi-c.loi)+'일 · '+dd(re.entry,c.lo)+'</span>':(c.live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
      '<td>'+(c.ph?D(c.ph.si)+(re?'<br><span class="mu">'+(c.ph.si-re.fi)+'일 후</span>':''):'<span class="o">대기</span>')+'</td>'+
