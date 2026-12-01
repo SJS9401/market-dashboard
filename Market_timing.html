@@ -28,6 +28,9 @@ input[type=number] { width: 58px; }
 .chartbox { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 6px; }
 #chart { position: relative; height: 560px; }
 .lg { position: absolute; left: 8px; top: 6px; z-index: 5; font-size: 12px; line-height: 1.55; pointer-events: none; font-family: Consolas, "Malgun Gothic", monospace; color: #c9d1d9; text-shadow: 0 0 3px #0d1117; }
+.barcnt { position: absolute; right: 78px; top: 6px; z-index: 7; display:flex; gap:4px; align-items:center; font-size:11.5px; color:#8b949e; }
+.barcnt button { font: inherit; padding: 2px 8px; border: 1px solid #30363d; background: #0d1117cc; color: #8b949e; border-radius: 10px; cursor: pointer; }
+.barcnt button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
 .selbox { position: absolute; top: 0; bottom: 0; background: rgba(31,111,235,.18); border-left: 1px solid #1f6feb; border-right: 1px solid #1f6feb; z-index: 6; pointer-events: none; display: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #8b949e; margin: 8px 4px 2px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
@@ -95,7 +98,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="chartbox"><div id="chart"></div>
 <div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(163,113,247,.4)"></i>파워트렌드</span><span id="malg" style="display:contents"></span></div>
 <div class="hscroll" id="hs"><div class="th"></div></div>
-<div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 1년 · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
+<div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 (봉수 기준) · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
 <div id="stats"></div>
 <div class="cmpbox"><h3>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 (위 설정과 무관) · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
 <div class="cmpbox"><h3>재추적 기준 비교 — FTD 시스템 성과 (현재 설정 기준)</h3><table id="cmp"></table>
@@ -153,7 +156,10 @@ function calc(R,us,opt){
   if(p)pts.push({...p,xi:null,exit:C[n-1],ret:C[n-1]/p.entry-1,open:true});
   return {E21,S50,S200,ftd,trades,pts,perf};
 }
-let KEY='IXIC',CH=null,RES=null;
+let KEY='IXIC',CH=null,RES=null,BARS=250;
+// 봉수 기준으로 a~b 구간을 보여줌 (구간이 봉수보다 길면 구간 전체)
+function showRange(a,b){const t=CH.chart.timeScale(),N=CH.R.length;if(BARS===0){const f=CH.R.findIndex(r=>r[0]>=OPT.from);t.setVisibleLogicalRange({from:f-3,to:N+3});return;}
+  const w=Math.max(BARS,b-a+10),pad=(w-(b-a))/2;let from=a-pad,to=b+pad;if(to>N+3){from-=to-(N+3);to=N+3;}t.setVisibleLogicalRange({from,to});}
 const REC={IXIC:'dd',GSPC:'ma',KS11:'dd'};
 const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'200',stop:'close',web:false,showF:true,showP:true,showM:true,from:'2000-01-01'};
 const tD=s=>s;
@@ -167,7 +173,7 @@ function render(){
   const T=RES.trades.filter(vis),P=RES.pts.filter(vis);
   // chart
   const box=document.getElementById('chart');if(CH){CH.chart.remove();CH=null;}
-  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div>';
+  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#0d1117'},textColor:'#8b949e',fontSize:11},
     grid:{vertLines:{color:'#161b22'},horzLines:{color:'#161b22'}},rightPriceScale:{borderColor:'#30363d',scaleMargins:{top:0.08,bottom:0.22}},
     timeScale:{borderColor:'#30363d',rightOffset:4},crosshair:{mode:0},
@@ -209,7 +215,9 @@ function render(){
       '<br>'+MAL.map(([nm,arr,col])=>'<span style="color:'+col+'">'+nm+' '+nf(arr[i],2)+'</span>').join('  ')+'  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
   legend(null);chart.subscribeCrosshairMove(p=>legend(p&&p.time?p.time:null));
   CH={chart,R,idx,cs,mk};
-  const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange({from:Math.max(fi,n-260),to:n+3});
+  const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange(BARS===0?{from:fi-3,to:n+3}:{from:Math.max(fi,n-BARS),to:n+3});
+  document.querySelectorAll('#bc button').forEach(bt=>bt.onclick=e=>{e.stopPropagation();BARS=+bt.dataset.v;document.querySelectorAll('#bc button').forEach(x=>x.classList.toggle('on',x===bt));const r=chart.timeScale().getVisibleLogicalRange();const N=R.length;if(BARS===0){const f=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange({from:f-3,to:N+3});}else{const mid=r?Math.min((r.from+r.to)/2,N-BARS/2+3):N-BARS/2;chart.timeScale().setVisibleLogicalRange({from:mid-BARS/2,to:mid+BARS/2});}});
+  document.getElementById('bc').addEventListener('mousedown',e=>e.stopPropagation());document.getElementById('bc').addEventListener('dblclick',e=>e.stopPropagation());
   // stats + tables
   const sF=stats(T),sP=stats(P);
   const card=(t,s,c)=>'<div class="sc"><div class="sct" style="color:'+c+'">'+t+'</div><div class="scg"><div><span>신호</span><b>'+s.n+'회</b></div><div><span>승률</span><b>'+(s.win*100).toFixed(0)+'%</b></div><div><span>평균 이익</span><b class="u">'+pct(s.aw)+'</b></div><div><span>평균 손실</span><b class="d">'+pct(s.al)+'</b></div><div><span>누적(복리)</span><b>'+pct(s.cum)+'</b></div><div><span>평균 보유</span><b>'+s.days.toFixed(0)+'일</b></div></div></div>';
@@ -220,7 +228,7 @@ function render(){
     return '<tr data-a="'+si+'" data-b="'+(ei??n-1)+'"><td>'+R[si][0]+'</td>'+(kind==='f'?'<td class="c">'+x.day+'일차 · '+pct(x.ch)+(x.half?' · 반일장':'')+'</td><td>'+nf(x.low,2)+'</td>':'')+'<td>'+nf(x.entry,2)+'</td><td>'+(ei!=null?R[ei][0]:'—')+'</td><td>'+nf(x.exit,2)+'</td><td class="'+(x.ret>0?'u':'d')+'">'+pct(x.ret)+'</td><td>'+((ei??n-1)-si)+'일</td><td class="c">'+res+'</td></tr>';};
   document.getElementById('tf').innerHTML='<tr><th>FTD일</th><th>랠리 일차 · 상승률</th><th>FTD 저가(손절선)</th><th>진입(종가)</th><th>청산일</th><th>청산가</th><th>수익률</th><th>보유</th><th>결과</th></tr>'+T.slice().reverse().map(x=>row(x,'f')).join('');
   document.getElementById('tp').innerHTML='<tr><th>PT 시작</th><th>진입(종가)</th><th>종료일</th><th>종료 종가</th><th>수익률</th><th>기간</th><th>결과</th></tr>'+P.slice().reverse().map(x=>row(x,'p')).join('');
-  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('#tf tr.sel,#tp tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(30,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.6,to:b+w*0.6});if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
+  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('#tf tr.sel,#tp tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
   // mouse: wheel 1 candle, drag right zoom / left all, dblclick recent
   const ts=()=>chart.timeScale(),sb=document.getElementById('sb'),px=e=>e.clientX-box.getBoundingClientRect().left;
   if(!box._b){box._b=1;
@@ -230,7 +238,7 @@ function render(){
     window.addEventListener('mousemove',e=>{if(x0==null)return;const x=Math.max(0,Math.min(px(e),box.clientWidth-70)),s=document.getElementById('sb');s.style.left=Math.min(x0,x)+'px';s.style.width=Math.abs(x-x0)+'px';});
     window.addEventListener('mouseup',e=>{if(x0==null)return;const x1=Math.max(0,Math.min(px(e),box.clientWidth-70));document.getElementById('sb').style.display='none';const a=x0;x0=null;if(Math.abs(x1-a)<6)return;
       const t=CH.chart.timeScale();if(x1>a){const l1=t.coordinateToLogical(a),l2=t.coordinateToLogical(x1);if(l1!=null&&l2!=null&&l2-l1>=3)t.setVisibleLogicalRange({from:l1,to:l2});}else{const f=CH.R.findIndex(r=>r[0]>=OPT.from);t.setVisibleLogicalRange({from:f-3,to:CH.R.length+3});}});
-    box.addEventListener('dblclick',()=>{const N=CH.R.length;CH.chart.timeScale().setVisibleLogicalRange({from:N-260,to:N+3});});
+    box.addEventListener('dblclick',()=>{const N=CH.R.length,w=BARS||260;CH.chart.timeScale().setVisibleLogicalRange({from:N-w,to:N+3});});
   }
   // ---- 시장 사이클 분해: 파워트렌드 종료 → 하락(가짜 FTD들) → 진짜 FTD → 파워트렌드 → 종료 ----
   renderCycles(R,n,chart);
@@ -294,7 +302,7 @@ function renderCycles(R,n,chart){
      '<td>'+(re?D(re.fi)+'<br><span class="mu">'+(re.fi-c.loi)+'일 · '+dd(re.entry,c.lo)+'</span>':(c.live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
      '<td>'+(c.ph?D(c.ph.si)+(re?'<br><span class="mu">'+(c.ph.si-re.fi)+'일 후</span>':''):'<span class="o">대기</span>')+'</td>'+
      '<td>'+phEnd+(c.ph?'<br><span class="'+(c.ph.exit>=c.ph.entry?'u':'d')+'">'+dd(c.ph.exit,c.ph.entry)+'</span>':'')+'</td></tr>';}).join('')+'</table>';
-  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b,w=Math.max(40,b-a);chart.timeScale().setVisibleLogicalRange({from:a-w*0.25,to:b+w*0.15});document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
+  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
   const s=vis.filter(c=>!c.live);const avg=f=>s.length?s.reduce((x,c)=>x+f(c),0)/s.length:0;
   document.getElementById('cycsum').innerHTML='사이클 '+s.length+'개 (진행 중 제외) · 평균 가짜 FTD '+avg(c=>c.fakes.length).toFixed(1)+'회 · 평균 하락폭 '+pct(avg(c=>c.lo/c.pk-1))+' · 바닥 → 진짜 FTD 평균 '+avg(c=>c.real?c.real.fi-c.loi:0).toFixed(0)+'거래일 · 진짜 FTD → 파워트렌드 평균 '+avg(c=>c.real&&c.ph?c.ph.si-c.real.fi:0).toFixed(0)+'거래일';
 }
@@ -404,7 +412,7 @@ function renderStrat(R,n){
     const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
     if(x!==e||true)m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);
-    CH.chart.timeScale().setVisibleLogicalRange({from:f-25,to:Math.max(x,f+20)+15});
+    showRange(f-5,Math.max(x,f+10));
     box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
 }
 
