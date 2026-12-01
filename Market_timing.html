@@ -93,7 +93,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
  <span class="k">표시</span><select id="sFrom"><option value="2000-01-01">2000~</option><option value="2010-01-01">2010~</option><option value="2020-01-01">2020~</option><option value="2024-01-01">2024~</option></select>
 </div>
 <div class="chartbox"><div id="chart"></div>
-<div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(163,113,247,.4)"></i>파워트렌드</span><span style="color:#3fb950;font-weight:700">— 21EMA</span><span style="color:#f0883e;font-weight:700">— 50SMA</span><span style="color:#8b949e;font-weight:700">- - 200SMA</span></div>
+<div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(163,113,247,.4)"></i>파워트렌드</span><span id="malg" style="display:contents"></span></div>
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 1년 · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
 <div id="stats"></div>
@@ -186,14 +186,13 @@ function render(){
   const vs=chart.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false});
   chart.priceScale('v').applyOptions({scaleMargins:{top:0.82,bottom:0},visible:false});
   const cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false});
-  const e21=chart.addLineSeries({color:'#3fb950',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-  const s50=chart.addLineSeries({color:'#f0883e',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
   cs.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
-  const s200=chart.addLineSeries({color:'#8b949e',lineWidth:1.5,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-  s200.setData(R.map((r,i)=>RES.S200[i]==null?{time:r[0]}:{time:r[0],value:RES.S200[i]}));
+  const CLs=R.map(r=>r[4]);
+  const MAL=KEY==='KS11'?[['5SMA',sma(CLs,5),'#f0f6fc',1],['10SMA',sma(CLs,10),'#58a6ff',1],['20SMA',sma(CLs,20),'#e3b341',1.5],['60SMA',sma(CLs,60),'#d2a8ff',1.5],['120SMA',sma(CLs,120),'#3fb950',1.5],['200SMA',RES.S200,'#8b949e',1.5,2]]
+    :[['21EMA',RES.E21,'#3fb950',1.5],['50SMA',RES.S50,'#f0883e',1.5],['100SMA',sma(CLs,100),'#58a6ff',1.5],['200SMA',RES.S200,'#8b949e',1.5,2]];
+  document.getElementById('malg').innerHTML=MAL.map(([nm,,col,,ls])=>'<span style="color:'+col+';font-weight:700">'+(ls?'- - ':'— ')+nm+'</span>').join('');
+  MAL.forEach(([nm,arr,col,w,ls])=>{const ln=chart.addLineSeries({color:col,lineWidth:w,lineStyle:ls||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});ln.setData(R.map((r,i)=>arr[i]==null?{time:r[0]}:{time:r[0],value:arr[i]}));});
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
-  e21.setData(R.map((r,i)=>RES.E21[i]==null?{time:r[0]}:{time:r[0],value:RES.E21[i]}));
-  s50.setData(R.map((r,i)=>RES.S50[i]==null?{time:r[0]}:{time:r[0],value:RES.S50[i]}));
   const mk=[];
   if(OPT.showM){
     if(OPT.showF){RES.ftd.forEach(f=>mk.push({time:R[f.i][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'}));
@@ -207,7 +206,7 @@ function render(){
     const st=[];const tr=RES.trades.find(x=>i>=x.fi&&i<=(x.xi??n-1));const pt=RES.pts.find(x=>i>=x.si&&i<=(x.xi??n-1));
     if(tr)st.push('<span style="color:#3fb950">FTD 보유 중 (기준 저가 '+nf(tr.low,2)+')</span>');if(pt)st.push('<span style="color:#a371f7">파워트렌드</span>');
     lg.innerHTML='<b>'+IDX[KEY].nm+'</b> '+r[0]+'  시 '+nf(r[1],2)+'  고 '+nf(r[2],2)+'  저 '+nf(r[3],2)+'  종 <span style="color:'+(ch>=0?UP:DN)+'">'+nf(r[4],2)+' ('+pct(ch)+')</span>  거래량 '+nf(r[5])+
-      '<br><span style="color:#3fb950">21EMA '+nf(RES.E21[i],2)+'</span>  <span style="color:#f0883e">50SMA '+nf(RES.S50[i],2)+'</span>  <span style="color:#8b949e">200SMA '+nf(RES.S200[i],2)+'</span>  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
+      '<br>'+MAL.map(([nm,arr,col])=>'<span style="color:'+col+'">'+nm+' '+nf(arr[i],2)+'</span>').join('  ')+'  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
   legend(null);chart.subscribeCrosshairMove(p=>legend(p&&p.time?p.time:null));
   CH={chart,R,idx,cs,mk};
   const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange({from:Math.max(fi,n-260),to:n+3});
