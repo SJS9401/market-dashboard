@@ -28,6 +28,8 @@ input[type=number] { width: 58px; }
 .chartbox { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 6px; }
 #chart { position: relative; height: 560px; }
 .lg { position: absolute; left: 8px; top: 6px; z-index: 5; font-size: 12px; line-height: 1.55; pointer-events: none; font-family: Consolas, "Malgun Gothic", monospace; color: #c9d1d9; text-shadow: 0 0 3px #0d1117; }
+.selinfo { position: absolute; left: 8px; top: 46px; z-index: 6; display: none; font-size: 12.5px; line-height: 1.6; padding: 5px 10px; border: 1px solid #1f6feb; border-radius: 6px; background: #0d1117e6; color: #e6edf3; pointer-events: none; max-width: 70%; }
+.selinfo b { color: #fff; } .selinfo .mu { color: #8b949e; }
 .barcnt { position: absolute; right: 78px; top: 6px; z-index: 7; display:flex; gap:4px; align-items:center; font-size:11.5px; color:#8b949e; }
 .barcnt button { font: inherit; padding: 2px 8px; border: 1px solid #30363d; background: #0d1117cc; color: #8b949e; border-radius: 10px; cursor: pointer; }
 .barcnt button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
@@ -173,7 +175,7 @@ function render(){
   const T=RES.trades.filter(vis),P=RES.pts.filter(vis);
   // chart
   const box=document.getElementById('chart');if(CH){CH.chart.remove();CH=null;}
-  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
+  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="selinfo" id="si"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#0d1117'},textColor:'#8b949e',fontSize:11},
     grid:{vertLines:{color:'#161b22'},horzLines:{color:'#161b22'}},rightPriceScale:{borderColor:'#30363d',scaleMargins:{top:0.08,bottom:0.22}},
     timeScale:{borderColor:'#30363d',rightOffset:4},crosshair:{mode:0},
@@ -228,7 +230,7 @@ function render(){
     return '<tr data-a="'+si+'" data-b="'+(ei??n-1)+'"><td>'+R[si][0]+'</td>'+(kind==='f'?'<td class="c">'+x.day+'일차 · '+pct(x.ch)+(x.half?' · 반일장':'')+'</td><td>'+nf(x.low,2)+'</td>':'')+'<td>'+nf(x.entry,2)+'</td><td>'+(ei!=null?R[ei][0]:'—')+'</td><td>'+nf(x.exit,2)+'</td><td class="'+(x.ret>0?'u':'d')+'">'+pct(x.ret)+'</td><td>'+((ei??n-1)-si)+'일</td><td class="c">'+res+'</td></tr>';};
   document.getElementById('tf').innerHTML='<tr><th>FTD일</th><th>랠리 일차 · 상승률</th><th>FTD 저가(손절선)</th><th>진입(종가)</th><th>청산일</th><th>청산가</th><th>수익률</th><th>보유</th><th>결과</th></tr>'+T.slice().reverse().map(x=>row(x,'f')).join('');
   document.getElementById('tp').innerHTML='<tr><th>PT 시작</th><th>진입(종가)</th><th>종료일</th><th>종료 종가</th><th>수익률</th><th>기간</th><th>결과</th></tr>'+P.slice().reverse().map(x=>row(x,'p')).join('');
-  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('#tf tr.sel,#tp tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
+  document.querySelectorAll('#tf tr[data-a],#tp tr[data-a]').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('#tf tr.sel,#tp tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
   // mouse: wheel 1 candle, drag right zoom / left all, dblclick recent
   const ts=()=>chart.timeScale(),sb=document.getElementById('sb'),px=e=>e.clientX-box.getBoundingClientRect().left;
   if(!box._b){box._b=1;
@@ -302,7 +304,7 @@ function renderCycles(R,n,chart){
      '<td>'+(re?D(re.fi)+'<br><span class="mu">'+(re.fi-c.loi)+'일 · '+dd(re.entry,c.lo)+'</span>':(c.live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
      '<td>'+(c.ph?D(c.ph.si)+(re?'<br><span class="mu">'+(c.ph.si-re.fi)+'일 후</span>':''):'<span class="o">대기</span>')+'</td>'+
      '<td>'+phEnd+(c.ph?'<br><span class="'+(c.ph.exit>=c.ph.entry?'u':'d')+'">'+dd(c.ph.exit,c.ph.entry)+'</span>':'')+'</td></tr>';}).join('')+'</table>';
-  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
+  document.querySelectorAll('#cyc tr[data-a]').forEach(tr=>tr.onclick=()=>{const a=+tr.dataset.a,b=+tr.dataset.b;showRange(a,b);document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
   const s=vis.filter(c=>!c.live);const avg=f=>s.length?s.reduce((x,c)=>x+f(c),0)/s.length:0;
   document.getElementById('cycsum').innerHTML='사이클 '+s.length+'개 (진행 중 제외) · 평균 가짜 FTD '+avg(c=>c.fakes.length).toFixed(1)+'회 · 평균 하락폭 '+pct(avg(c=>c.lo/c.pk-1))+' · 바닥 → 진짜 FTD 평균 '+avg(c=>c.real?c.real.fi-c.loi:0).toFixed(0)+'거래일 · 진짜 FTD → 파워트렌드 평균 '+avg(c=>c.real&&c.ph?c.ph.si-c.real.fi:0).toFixed(0)+'거래일';
 }
@@ -374,6 +376,7 @@ function stratCases(R,key,f200){
   return {out,cur,M,S200,L,C,H,O,F,sig};
 }
 function renderStrat(R,n){
+  {const si=document.getElementById('si');if(si)si.style.display='none';}
   const key=KEY,box=document.getElementById('strat');
   if(key==='GSPC'){box.innerHTML='<div class="note">FTD 전략은 코스피·나스닥 기준으로 확정했습니다. S&amp;P500은 검증하지 않았습니다(2013년 이전 시가 데이터 문제).</div>';return;}
   const S=stratCases(R,key,S200F),kr=key==='KS11';
@@ -413,8 +416,15 @@ function renderStrat(R,n){
     if(x!==e||true)m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);
     showRange(f-5,Math.max(x,f+10));
-    box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;});
+    box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
 }
+
+// 선택한 행 정보를 차트 좌측 상단에 표시 (표가 화면 밖으로 내려가도 지금 보는 케이스를 알 수 있게)
+function showSel(tr){const si=document.getElementById('si');if(!si||!tr)return;const tb=tr.closest('table');const rows=[...tb.querySelectorAll('tr[data-a],tr[data-f]')];const k=rows.indexOf(tr)+1;
+  const hs=[...tb.querySelectorAll('th')].map(th=>th.childNodes[0]?th.childNodes[0].textContent.trim():th.innerText.trim());const td=[...tr.children];
+  const ttl=tb.closest('.tw2')?(tb.closest('.tw2>div').querySelector('h4')||{}).innerText||'':(tb.closest('.tb,.cmpbox')?.querySelector('h3')?.childNodes[0]?.textContent||'').trim();
+  const seg=document.querySelector('#strat .segs button.on');const head=(tb.classList.contains('stt')&&seg?seg.innerText+' · ':'')+ttl;
+  si.innerHTML='<span class="mu">'+head+' · '+k+' / '+rows.length+' (↑↓ 이동)</span><br>'+td.map((c,j)=>'<span class="mu">'+(hs[j]||'')+'</span> <b>'+c.innerText.replace(/\n/g,' ')+'</b>').join('  ');si.style.display='block';}
 
 // 표 행 클릭 후 ↑/↓ 로 이전·다음 행 이동 (페이지는 그대로, 표 안에서만 스크롤)
 window.addEventListener('keydown',e=>{
@@ -424,9 +434,10 @@ window.addEventListener('keydown',e=>{
   let nx=cur;do{nx=e.key==='ArrowDown'?nx.nextElementSibling:nx.previousElementSibling;}while(nx&&!(nx.dataset.a||nx.dataset.f));
   if(!nx)return;e.preventDefault();
   const y=window.scrollY;window.__kbd=true;nx.click();window.__kbd=false;
-  const box=nx.closest('.scroll');if(box){const rt=nx.offsetTop,hh=(box.querySelector('th')||{}).offsetHeight||0;
-    if(rt-hh<box.scrollTop)box.scrollTop=rt-hh;else if(rt+nx.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=rt+nx.offsetHeight-box.clientHeight;}
   window.scrollTo(0,y);
+  const box=nx.closest('.scroll');if(box){const br=box.getBoundingClientRect(),hh=(box.querySelector('th')||{}).offsetHeight||0;
+    const top=Math.max(br.top+hh,0),bot=Math.min(br.bottom,window.innerHeight);const rr=nx.getBoundingClientRect();
+    if(rr.bottom>bot-2)box.scrollTop+=rr.bottom-bot+4;else if(rr.top<top+2)box.scrollTop-=top-rr.top+4;}
 });
 </script>
 </body>
