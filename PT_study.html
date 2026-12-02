@@ -92,14 +92,14 @@ function render(){calc();const {rows,Z,D}=RES;
   T.map((r,j)=>'<tr class="r1" data-j="'+j+'"><td>'+F(D[r.s])+'</td><td>'+(r.open?'<span class="y">진행 중</span>':F(D[r.e]))+'</td><td>'+r.dur+'일</td><td>'+P(r.mx)+'</td><td class="'+(r.end>0?'g':'r')+'">'+P(r.end)+'</td><td>'+(r.good?'<span class="y">성공</span>':'<span class="k">실패</span>')+'</td><td>'+(r.x10?'<span class="r">이탈</span>':'—')+'</td><td>'+(r.o612?'○':'—')+'</td><td>'+P(r.dd)+'</td>'+
   (KR?'<td class="l">'+(r.tr.length?r.tr.map(z=>'<span class="skc" data-nm="'+z.nm+'">'+z.nm+'</span> <span class="chip">'+((z.a-r.s)>=0?'+':'')+(z.a-r.s)+'일</span>').join(' '):(r.carry?'<span class="k">이전 PT 매매가 이어짐</span>':'<span class="k">—</span>'))+'</td>':'')+'</tr>').join('');
  document.querySelectorAll('#tb .skc').forEach(c=>c.onclick=e=>{const tr=c.closest('tr');tr.__keep=true;tr.click();setStock(c.dataset.nm);document.querySelectorAll('#tb .skc.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');e.stopPropagation();});
- document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>{const r=T[+tr.dataset.j];document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;if(r.tr.length&&!tr.__keep)setStock(r.tr[0].nm);tr.__keep=false;goTo(r.s-60,r.e+40);});
+ document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>{const r=T[+tr.dataset.j];document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;if(r.tr.length&&!tr.__keep)setStock(r.tr[0].nm);tr.__keep=false;fit(Math.min(r.s,...r.tr.map(z=>z.a)),Math.max(r.e,...r.tr.map(z=>z.b)));});
  if(KR){const Zs=Z.slice().sort((a,b)=>b.a-a.a);const C=RES.C;
   
   document.getElementById('tz').innerHTML='<tr><th class="l">종목</th><th>매매 시작</th><th>매매 끝</th><th>기간</th><th>그동안 지수</th><th class="l">시작일의 지수 PT</th><th>PT 시작 대비</th></tr>'+Zs.map((z,j)=>{const r=rows.find(x=>z.a>=x.s&&z.a<=x.e);const nx=rows.find(x=>x.s>z.a&&x.s-z.a<=30);
    const st=r?('<span class="y">PT '+(z.a-r.s)+'일차</span>'+(r.good?'':' <span class="k">(실패 PT)</span>')):(nx?'<span class="g">PT '+(nx.s-z.a)+'일 전</span>':'<span class="k">PT 아님</span>');
    const lag=r?'+'+(z.a-r.s)+'일':(nx?'-'+(nx.s-z.a)+'일':'—');
    return '<tr class="r1" data-j="'+j+'"><td><b style="color:'+RES.PAL[RES.names.indexOf(z.nm)%RES.PAL.length]+'">'+z.nm+'</b></td><td>'+F(D[z.a])+'</td><td>'+F(D[z.b])+'</td><td>'+(z.b-z.a)+'일</td><td class="'+(C[z.b]>=C[z.a]?'g':'r')+'">'+P(C[z.b]/C[z.a]-1)+'</td><td class="l">'+st+'</td><td>'+lag+'</td></tr>';}).join('');
-  document.querySelectorAll('#tz tr.r1').forEach(tr=>tr.onclick=()=>{const z=Zs[+tr.dataset.j];document.querySelectorAll('#tz tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;setStock(z.nm);goTo(z.a-80,z.b+60);});
+  document.querySelectorAll('#tz tr.r1').forEach(tr=>tr.onclick=()=>{const z=Zs[+tr.dataset.j];document.querySelectorAll('#tz tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;setStock(z.nm);{const q=rows.find(x=>z.b>=x.s&&z.a<=x.e);fit(q?Math.min(z.a,q.s):z.a,q?Math.max(z.b,q.e):z.b);}});
  }else document.getElementById('tz').innerHTML='<tr><td class="k">주도주 매매 구간 없음 (한국 종목만)</td></tr>';
  draw();
  const sel=document.getElementById('sk');const nm=[...new Set(RES.Z.slice().sort((x,y)=>y.a-x.a).map(z=>z.nm))];sel.innerHTML=nm.length?nm.map(x=>'<option>'+x+'</option>').join(''):'<option value="">—</option>';sel.onchange=()=>setStock(sel.value);
@@ -123,6 +123,7 @@ function setStock(nm){const sel=document.getElementById('sk');if(sel.value!==nm)
  syncTo();}
 let LOCK=0,ACT='i',SCS=null,SMAP={},ICS=null,IMAP={};
 function syncTo(force){if(!SCH||!CH||(!force&&ACT==='s'))return;const r=CH.timeScale().getVisibleLogicalRange();if(!r)return;try{SCH.timeScale().setVisibleLogicalRange(r);}catch(e){}}
+function fit(a,b){const span=Math.max(10,b-a),pad=Math.max(15,Math.round(span*0.15));goTo(a-pad,b+pad);}
 function goTo(a,b){ACT='i';CH.timeScale().setVisibleLogicalRange({from:a,to:b});if(SCH)SCH.timeScale().setVisibleLogicalRange({from:a,to:b});}
 document.getElementById('schart').addEventListener('mouseenter',()=>ACT='s');document.getElementById('chart').addEventListener('mouseenter',()=>ACT='i');
 function draw(){const {R,C,E21,S50,S200,rows,Z}=RES;const n=R.length;if(CH){CH.remove();CH=null;}
@@ -147,6 +148,7 @@ function draw(){const {R,C,E21,S50,S200,rows,Z}=RES;const n=R.length;if(CH){CH.r
 document.getElementById('bc').innerHTML=[[250,'1년'],[750,'3년'],[1250,'5년'],[99999,'전체']].map(([b,t])=>'<button class="'+(b===BARS?'on':'')+'" data-b="'+b+'">'+t+'</button>').join('');
 document.querySelectorAll('#bc button').forEach(x=>x.onclick=()=>{BARS=+x.dataset.b;document.querySelectorAll('#bc button').forEach(y=>y.classList.toggle('on',y===x));const n=RES.R.length;CH.timeScale().setVisibleLogicalRange({from:Math.max(0,n-BARS),to:n+5});});
 document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lt button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('sPT').style.display=b.dataset.t==='pt'?'':'none';document.getElementById('sZN').style.display=b.dataset.t==='zn'?'':'none';});
+['sPT','sZN'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('wheel',e=>{e.preventDefault();const tr=el.querySelector('tr.r1');const rh=tr?tr.getBoundingClientRect().height:30;el.scrollTop+=(e.deltaY>0?1:-1)*rh;},{passive:false});});
 window.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;const c=window.__sel;if(!c||!document.body.contains(c))return;const nx=e.key==='ArrowDown'?c.nextElementSibling:c.previousElementSibling;if(!nx||!nx.classList.contains('r1'))return;e.preventDefault();nx.click();nx.scrollIntoView({block:'nearest'});});
 Promise.all([fetch('PT_stocks.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))]).then(([s])=>{window.STK=s;if(RES)setStock(SKN||document.getElementById('sk').value||'');});
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;render();}).catch(e=>{document.body.innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
