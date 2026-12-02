@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """마켓 타이밍 스터디(Market_timing.html) 데이터 갱신 — 2026-12-01 신설
 
-yfinance 로 ^IXIC / ^GSPC / ^KS11 일봉 OHLCV(1999-06-01~)를 받아 data/market_timing_ohlc.json 에 저장한다.
+yfinance 로 ^IXIC / ^GSPC / ^KS11 / ^KQ11 일봉 OHLCV(1999-06-01~)를 받아 data/market_timing_ohlc.json 에 저장한다.
 형식: {"updated": "YYYY-MM-DD", "source": ..., "data": {"IXIC": [[date, o, h, l, c, vol], ...], ...}}
 
 회귀 방어: 새로 받은 지수의 마지막 날짜가 기존보다 이르거나, 행 수가 기존보다 1% 이상 줄면 그 지수는 기존 값을 유지한다.
@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timezone
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "market_timing_ohlc.json")
-TICKERS = {"IXIC": "^IXIC", "GSPC": "^GSPC", "KS11": "^KS11"}
+TICKERS = {"IXIC": "^IXIC", "GSPC": "^GSPC", "KS11": "^KS11", "KQ11": "^KQ11"}
 START = "1999-06-01"
 
 
@@ -70,7 +70,7 @@ def main():
         print("::notice::변경 없음")
         sys.exit(1)
     out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-           "source": "Yahoo Finance daily via yfinance (^IXIC, ^GSPC, ^KS11)", "data": data}
+           "source": "Yahoo Finance daily via yfinance (^IXIC, ^GSPC, ^KS11, ^KQ11)", "data": data}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
     print("::notice::market_timing_ohlc.json 갱신")
