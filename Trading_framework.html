@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매매 프레임워크</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; font-size: 13px; }
+.tab-bar { display: flex; gap: 0; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; }
+.tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-bar a:hover { color: #f0f6fc; } .tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+.header { padding: 14px 28px; background: #161b22; border-bottom: 2px solid #f2cc60; }
+.header h1 { font-size: 20px; color: #fff; }
+.header p { font-size: 11.5px; color: #8b949e; margin-top: 4px; line-height: 1.7; }
+.wrap { padding: 12px 28px 40px; }
+.sub { display: flex; gap: 6px; margin-bottom: 12px; }
+.sub button { font: inherit; font-weight: 700; padding: 6px 18px; border: 1px solid #30363d; background: #161b22; border-radius: 16px; cursor: pointer; color: #8b949e; font-size: 13px; }
+.sub button.on { background: #f2cc60; color: #0d1117; border-color: #f2cc60; }
+.grid { display: grid; grid-template-columns: 300px 1fr; gap: 12px; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.doc { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.doc:hover { border-color: #8b949e; } .doc.on { border-color: #f2cc60; box-shadow: inset 3px 0 0 #f2cc60; }
+.doc .t { font-weight: 700; color: #f0f6fc; font-size: 13.5px; }
+.doc .d { color: #8b949e; font-size: 11.5px; margin-top: 4px; line-height: 1.55; }
+.doc .m { display: flex; gap: 6px; margin-top: 6px; font-size: 11px; color: #8b949e; align-items: center; }
+.tag { display: inline-block; padding: 0 7px; border-radius: 9px; border: 1px solid #30363d; font-size: 10.5px; }
+.tag.pdf { color: #ff7b72; border-color: #ff7b7255; } .tag.html { color: #58a6ff; border-color: #58a6ff55; }
+.view { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+.vbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #30363d; }
+.vbar .t { font-weight: 700; color: #f0f6fc; flex: 1; }
+.vbar a { color: #58a6ff; text-decoration: none; font-size: 12px; font-weight: 600; }
+iframe { width: 100%; height: calc(100vh - 210px); min-height: 760px; border: 0; background: #fff; display: block; }
+.flow { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; line-height: 1.8; }
+.flow b { color: #f0f6fc; } .flow .g { color: #3fb950; font-weight: 700; } .flow .r { color: #ff7b72; font-weight: 700; }
+.note { color: #6e7681; font-size: 11px; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="tab-bar" data-active="trading_framework"></div>
+<div class="header">
+  <h1>매매 프레임워크</h1>
+  <p>시장 사이클 · FTD-PT 지수 전략 · 주도주 숏 · 모멘텀 단타 실행 — 2026.12.02 확정본 · <b style="color:#f2cc60">트레이딩은 모멘텀(FTD 초입 · PT · 주도주)이 있을 때만</b></p>
+</div>
+<div class="wrap">
+  <div class="flow">
+    <b>① 하락장</b> → FTD 매매 ①~⑥ (실패 시 숏) → <b>② PT · 모멘텀 장세</b> → <span class="g">주도주 관성 매매 · 5일선 위에서만 · 100~200%</span>
+    → <b>③ 모멘텀 종료</b> → <span class="r">천정형 Big Base 숏 (최대 100%)</span> → <b>④ 박스 상승 구간</b> → <span class="r">쉰다</span> / 하락장이면 ①로
+    · 실행(언제 사고 언제 잘라먹을지)은 <b>모멘텀 단타 A-1~A-4</b>
+  </div>
+  <div class="sub" id="sub"></div>
+  <div class="grid">
+    <div class="list" id="list"></div>
+    <div class="view"><div class="vbar"><span class="t" id="vt"></span><a id="vo" target="_blank">새 창으로 열기 ↗</a><a id="vd" download>다운로드</a></div><iframe id="vf"></iframe></div>
+  </div>
+  <div class="note">업데이트 방법 — 아래 DOCS 목록만 고치면 됨: PDF는 framework/ 폴더의 같은 파일명으로 교체하고 updated 날짜 수정 · HTML 문서는 해당 페이지가 바뀌면 자동 반영 · PDF 빌드 스크립트: 「3 시장 사이클 전략/_build」</div>
+</div>
+<script>
+// ===== 문서 목록 (업데이트는 여기만) =====
+const DOCS = [
+  { v: '요약', t: '시장 사이클 전략 — 2장 요약', d: '사이클 지도 · FTD 적용 조건 · FTD 구간별 운용 ①~⑥ / PT 체크리스트 · 천정형 Big Base 숏 유형 · 박스 = 쉬는 구간 · 코스피 장기 차트(매매 · 쉬는 구간)', f: 'framework/summary_cycle.pdf', k: 'pdf', u: '2026-12-02' },
+  { v: '요약', t: '모멘텀 장세 단타 — A-1~A-4 1장 요약', d: '트리거 시간대별 베팅 · 청산 · 시가 갭 분기 · 국장 장중 실행 원칙', f: 'framework/summary_daytrade.pdf', k: 'pdf', u: '2026-12-02' },
+  { v: '풀버전', t: 'FTD-PT 지수 전략 룰셋', d: '시장 사이클 지도 · PT · 모멘텀 장세 주도주 체크리스트 · 박스 상승 구간 결론 · FTD 정의 · 구간별 운용 · 갭 · 손절 · 실패 숏 · 나스닥 · 검증', f: 'FTD_rules.html', k: 'html', u: '실시간' },
+  { v: '풀버전', t: '모멘텀 장세 단타 실행 프레임워크 v3', d: '대전제 · 상품과 신호 · 시간대 지도 · 장중 · 장외 · 주말 규칙 · A-1~A-4 상세 · 국장 장중 실행 원칙', f: 'framework/full_daytrade.pdf', k: 'pdf', u: '2026-12-02' },
+  { v: '풀버전', t: '천정형 Big Base 숏 스터디', d: '주도주 9개 사이클 H&S 스캐너 · 유형별(머리 구간 반등 · 초급등 · 이벤트 이탈 · 120일선 하단 수렴) 신호와 차트', f: 'Short_study.html', k: 'html', u: '실시간' },
+  { v: '풀버전', t: '박스 상승 구간 — 지수 매매 스터디', d: 'PT 아닌 상승 구간 판정 · 박스 하단 / 60일선 눌림 · 분할 운용 검증 → 결론: 쉰다', f: 'Box_study.html', k: 'html', u: '2026-12-02' },
+  { v: '풀버전', t: '마켓 타이밍 스터디 (FTD · PT 차트)', d: '코스피 · 코스닥 · 나스닥 · S&P500 FTD · PT 차트와 구간별 성공 / 실패 케이스', f: 'Market_timing.html', k: 'html', u: '실시간' },
+];
+let V = (location.hash.slice(1) === 'full') ? '풀버전' : '요약', CUR = null;
+function render() {
+  document.getElementById('sub').innerHTML = ['요약', '풀버전'].map(x => '<button class="' + (x === V ? 'on' : '') + '" data-v="' + x + '">' + x + '</button>').join('');
+  document.querySelectorAll('#sub button').forEach(b => b.onclick = () => { V = b.dataset.v; location.hash = V === '풀버전' ? 'full' : 'summary'; CUR = null; render(); });
+  const L = DOCS.filter(x => x.v === V);
+  if (!CUR || CUR.v !== V) CUR = L[0];
+  document.getElementById('list').innerHTML = L.map((x, i) => '<div class="doc' + (x === CUR ? ' on' : '') + '" data-i="' + i + '"><div class="t">' + x.t + '</div><div class="d">' + x.d + '</div><div class="m"><span class="tag ' + x.k + '">' + x.k.toUpperCase() + '</span>업데이트 ' + x.u + '</div></div>').join('');
+  document.querySelectorAll('.doc').forEach(el => el.onclick = () => { CUR = L[+el.dataset.i]; render(); });
+  document.getElementById('vt').textContent = CUR.t;
+  const src = CUR.f + (CUR.k === 'html' ? (CUR.f.includes('?') ? '&' : '?') + 'embed=1' : '');
+  const vf = document.getElementById('vf'); if (vf.getAttribute('src') !== src) vf.setAttribute('src', src);
+  document.getElementById('vo').href = CUR.f;
+  const vd = document.getElementById('vd'); vd.style.display = CUR.k === 'pdf' ? '' : 'none'; vd.href = CUR.f;
+}
+render();
+</script>
+</body>
+</html>
