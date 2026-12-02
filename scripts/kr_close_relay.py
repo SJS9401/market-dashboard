@@ -180,6 +180,18 @@ def main():
             out["notes"].append(f"지수 {name} 실패: {e}")
         time.sleep(0.4)
 
+    # ── 일자 전환 이후 실행 방지 (2026-12-03 BT 승인) ─────────────────────────────
+    # GitHub 예약 실행이 크게 밀려(11/30분이 12/1 06:20에 실행) KIS 일자가 이미 넘어간 뒤 깨면
+    # 지수 종가만 남고 등락률·거래량·거래대금·순위·수급이 전부 0으로 초기화된 값을 받는다.
+    # 그 값을 저장하면 다음 날 휴장 추정 검사까지 꼬인다(12/1·12/2분 미생성) → 저장하지 않고 종료.
+    # 정상 경로는 PC 작업 스케줄러가 16:15에 이 워크플로를 직접 실행시키는 것(kr_relay_dispatch.py).
+    _k = out["indices"].get("코스피") or {}
+    if os.environ.get("FORCE", "0") != "1" and str(_k.get("volume") or "0") in ("0", "") \
+            and str(_k.get("value_krw_mn") or "0") in ("0", ""):
+        print(f"[SKIP] {now:%Y-%m-%d %H:%M} KST — KIS 일자 전환 이후 실행(코스피 거래량·거래대금 0). "
+              f"{session_date} 세션 값을 받을 수 없어 파일을 건드리지 않고 종료.")
+        return
+
     try:
         d = kis_get(tk, "/uapi/domestic-stock/v1/quotations/volume-rank", TR_VOLRANK, {
             "FID_COND_MRKT_DIV_CODE": "J", "FID_COND_SCR_DIV_CODE": "20171",
