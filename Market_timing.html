@@ -77,14 +77,14 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <body>
 <div class="tab-bar" data-active="market_timing"></div>
 <div class="header">
-  <h1>마켓 타이밍 스터디 — IBD FTD · 파워트렌드</h1>
+  <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">마켓 타이밍 스터디 — IBD FTD · 파워트렌드 <a href="FTD_rules.html" style="font-size:13px;font-weight:700;padding:5px 14px;border-radius:16px;background:#238636;color:#fff;text-decoration:none">FTD 전략 룰셋 →</a></h1>
   <p>FTD = 랠리 시도 4일차 이후 지수 +1.25% 이상 &amp; 거래량 전일 대비 증가 (반일장은 거래량 조건 제외) · FTD 종가 진입, FTD 저가 종가 이탈 시 청산 → 다음 FTD에 재진입<br>
   보유 중 조정 신호(재추적 기준)가 나오면 새 랠리 시도를 추적하고 새 FTD에서 손절선을 갱신 · 파워트렌드 = 저가 &gt; 21EMA 10일 연속 &amp; 21EMA &gt; 50SMA 5일 연속 &amp; 50SMA 상승 &amp; 상승 마감일 시작, 21EMA &lt; 50SMA 이면 종료
   <span id="asof" style="color:#6e7681"></span> · <span id="upd" style="color:#6e7681"></span></p>
 </div>
 <div class="wrap">
 <div class="bar">
- <div id="tabs"><button class="on" data-k="IXIC">나스닥</button> <button data-k="GSPC">S&amp;P500</button> <button data-k="KS11">코스피</button></div>
+ <div id="tabs"><button class="on" data-k="KS11">코스피</button> <button data-k="IXIC">나스닥</button> <button data-k="GSPC">S&amp;P500</button></div>
  <div class="sep"></div>
  <label><input type="checkbox" id="cF" checked> FTD 박스</label>
  <label><input type="checkbox" id="cP" checked> 파워트렌드 박스</label>
@@ -102,7 +102,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 (봉수 기준) · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
 <div id="stats"></div>
-<div class="cmpbox"><h3>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 (위 설정과 무관) · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
+<div class="cmpbox"><h3><a href="FTD_rules.html" style="float:right;font-size:12px;color:#3fb950;text-decoration:none">룰셋 보기 →</a>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 (위 설정과 무관) · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
 <div class="cmpbox"><h3>재추적 기준 비교 — FTD 시스템 성과 (현재 설정 기준)</h3><table id="cmp"></table>
 <div class="note">2000~2026 백테스트: 50일선 3일 이탈은 대부분(나스닥 80%, S&amp;P 91%, 코스피 79%) -8%보다 먼저 나오고 중앙값 기준 15~37거래일 빠르다. 다만 효율은 시장마다 달랐다 — S&amp;P500은 50일선 기준이, 변동성이 큰 나스닥·코스피는 -8% 기준이 더 나았다(50일선은 잦은 이탈로 휩쏘가 늘어남).</div></div>
 <div class="cmpbox"><h3>시장 사이클 분해 — 파워트렌드 종료 → 하락장(가짜 FTD) → 진짜 FTD → 파워트렌드 재진입 <span class="k" style="margin-left:8px">대세 하락장 판정</span> <select id="sCyc"><option value="200" selected>200일선 종가 이탈</option><option value="10">고점 대비 -10%</option><option value="15">고점 대비 -15%</option><option value="20">고점 대비 -20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note">파워트렌드가 끝난 뒤 200일선을 종가로 이탈해야 대세 하락장(새 사이클)으로 본다 — 이탈 없이 다시 파워트렌드로 가면 같은 상승 국면으로 묶는다(고점 대비 % 기준으로도 바꿀 수 있음). 진짜 FTD = 다음 파워트렌드 시작까지 손절되지 않고 이어진 FTD, 가짜 FTD = 그 전에 FTD 저가 이탈로 손절된 FTD. 행 클릭 = 차트에서 해당 사이클로 이동.</div></div>
@@ -158,7 +158,7 @@ function calc(R,us,opt){
   if(p)pts.push({...p,xi:null,exit:C[n-1],ret:C[n-1]/p.entry-1,open:true});
   return {E21,S50,S200,ftd,trades,pts,perf};
 }
-let KEY='IXIC',CH=null,RES=null,BARS=250;
+let KEY='KS11',CH=null,RES=null,BARS=250;
 const fmtYMD=t=>{let y,m,d;if(typeof t==='string'){[y,m,d]=t.split('-');}else if(typeof t==='object'){y=t.year;m=t.month;d=t.day;}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;d=D.getUTCDate();}return y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0');};
 // 봉수 기준으로 a~b 구간을 보여줌 (구간이 봉수보다 길면 구간 전체)
 function showRange(a,b){const t=CH.chart.timeScale(),N=CH.R.length;if(BARS===0){const f=CH.R.findIndex(r=>r[0]>=OPT.from);t.setVisibleLogicalRange({from:f-3,to:N+3});return;}
