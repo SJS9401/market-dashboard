@@ -19,7 +19,10 @@ td{padding:4px 6px;border-bottom:1px solid #21262d;text-align:right;white-space:
 th:first-child,td:first-child,td.l,th.l{text-align:left}
 tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6feb33}
 .scroll{max-height:560px;overflow:auto}
-#chart{height:540px;position:relative}
+.g2{display:grid;grid-template-columns:minmax(560px,1.25fr) 1fr;gap:10px}@media(max-width:1200px){.g2{grid-template-columns:1fr}}
+#schart{height:250px;position:relative}
+#lt button,#sk{font:inherit;font-weight:700;padding:4px 12px;border:1px solid #30363d;background:#0d1117;border-radius:14px;cursor:pointer;color:#8b949e}#lt button.on{background:#f2cc60;color:#0d1117;border-color:#f2cc60}#sk{border-radius:6px;color:#c9d1d9}
+#chart{height:340px;position:relative}
 .lg{position:absolute;left:8px;top:6px;z-index:5;font-size:12px;color:#c9d1d9;pointer-events:none;background:#161b22cc;padding:2px 6px;border-radius:4px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#8b949e;margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
 .hist{display:flex;align-items:flex-end;gap:6px;height:120px;margin:6px 0 4px}.hist div{flex:1;background:#3fb950;border-radius:3px 3px 0 0;position:relative;min-height:2px}.hist div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:#f0f6fc}
@@ -32,10 +35,14 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 <div class="box" id="q1"></div>
 <div class="box" id="q2"></div>
 </div>
-<div class="box"><div class="bar" style="margin-bottom:6px"><b style="color:#f0f6fc">차트</b><div id="bc"></div></div><div id="chart"><div class="lg" id="lg"></div></div>
-<div class="legend"><span><i style="background:rgba(242,204,96,.35)"></i>PT 성공 (최대 +8%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · 종목별 색 · ▼ 시작 ■ 끝)</span><span>— 21EMA (파랑) · 50일선 (보라) · 200일선 (회색)</span></div></div>
-<div class="box" id="zbox"><h3>주도주 매매 구간 <span class="k">BT 정리 · 행 클릭 = 차트 이동 · 최근 순</span></h3><div class="scroll" style="max-height:420px"><table id="tz"></table></div></div>
-<div class="box"><h3>PT 구간별 <span class="k">행 클릭 = 차트 이동 · 최근 순</span></h3><div class="scroll"><table id="tb"></table></div></div>
+<div class="g2">
+<div class="box"><div class="bar" style="margin-bottom:6px"><b style="color:#f0f6fc">종목</b><select id="sk"></select><span class="k" id="skn"></span><span style="flex:1"></span><div id="bc"></div></div>
+<div id="schart"><div class="lg" id="slg"></div></div>
+<div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
+<div class="legend"><span><i style="background:rgba(242,204,96,.35)"></i>PT 성공 (최대 +8%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · ▼ 시작 ■ 끝)</span><span>— 21EMA · 50일선 · 200일선</span></div></div>
+<div class="box"><div class="bar" style="margin-bottom:6px"><div id="lt"><button class="on" data-t="pt">PT 구간별</button><button data-t="zn">주도주 매매 구간</button></div><span class="k">행 클릭 = 차트 이동 · ↑↓</span></div>
+<div class="scroll" id="sPT" style="max-height:640px"><table id="tb"></table></div><div class="scroll" id="sZN" style="max-height:640px;display:none"><table id="tz"></table></div></div>
+</div>
 </div>
 <script>
 const KQS=new Set(['알테오젠','에코프로','씨젠','셀트리온']);   // 매매 당시 코스닥 종목 (셀트리온은 2018/02 코스피 이전 전 매매)
@@ -84,16 +91,32 @@ function render(){calc();const {rows,Z,D}=RES;
  document.getElementById('tb').innerHTML='<tr><th class="l">PT 시작</th><th>종료</th><th>기간</th><th>최대 상승</th><th>종료 수익</th><th>판정</th><th>10일 안 10일선 이탈</th><th>60&gt;120</th><th>직전 낙폭</th>'+(KR?'<th class="l">주도주 매매 (PT 시작 대비)</th>':'')+'</tr>'+
   T.map((r,j)=>'<tr class="r1" data-j="'+j+'"><td>'+F(D[r.s])+'</td><td>'+(r.open?'<span class="y">진행 중</span>':F(D[r.e]))+'</td><td>'+r.dur+'일</td><td>'+P(r.mx)+'</td><td class="'+(r.end>0?'g':'r')+'">'+P(r.end)+'</td><td>'+(r.good?'<span class="y">성공</span>':'<span class="k">실패</span>')+'</td><td>'+(r.x10?'<span class="r">이탈</span>':'—')+'</td><td>'+(r.o612?'○':'—')+'</td><td>'+P(r.dd)+'</td>'+
   (KR?'<td class="l">'+(r.tr.length?r.tr.map(z=>z.nm+' <span class="chip">'+((z.a-r.s)>=0?'+':'')+(z.a-r.s)+'일</span>').join(' '):(r.carry?'<span class="k">이전 PT 매매가 이어짐</span>':'<span class="k">—</span>'))+'</td>':'')+'</tr>').join('');
- document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>{const r=T[+tr.dataset.j];document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');CH.timeScale().setVisibleLogicalRange({from:r.s-60,to:r.e+40});window.scrollTo({top:0,behavior:'smooth'});});
+ document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>{const r=T[+tr.dataset.j];document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;if(r.tr.length)setStock(r.tr[0].nm);CH.timeScale().setVisibleLogicalRange({from:r.s-60,to:r.e+40});});
  if(KR){const Zs=Z.slice().sort((a,b)=>b.a-a.a);const C=RES.C;
-  document.getElementById('zbox').style.display='';
+  
   document.getElementById('tz').innerHTML='<tr><th class="l">종목</th><th>매매 시작</th><th>매매 끝</th><th>기간</th><th>그동안 지수</th><th class="l">시작일의 지수 PT</th><th>PT 시작 대비</th></tr>'+Zs.map((z,j)=>{const r=rows.find(x=>z.a>=x.s&&z.a<=x.e);const nx=rows.find(x=>x.s>z.a&&x.s-z.a<=30);
    const st=r?('<span class="y">PT '+(z.a-r.s)+'일차</span>'+(r.good?'':' <span class="k">(실패 PT)</span>')):(nx?'<span class="g">PT '+(nx.s-z.a)+'일 전</span>':'<span class="k">PT 아님</span>');
    const lag=r?'+'+(z.a-r.s)+'일':(nx?'-'+(nx.s-z.a)+'일':'—');
    return '<tr class="r1" data-j="'+j+'"><td><b style="color:'+RES.PAL[RES.names.indexOf(z.nm)%RES.PAL.length]+'">'+z.nm+'</b></td><td>'+F(D[z.a])+'</td><td>'+F(D[z.b])+'</td><td>'+(z.b-z.a)+'일</td><td class="'+(C[z.b]>=C[z.a]?'g':'r')+'">'+P(C[z.b]/C[z.a]-1)+'</td><td class="l">'+st+'</td><td>'+lag+'</td></tr>';}).join('');
-  document.querySelectorAll('#tz tr.r1').forEach(tr=>tr.onclick=()=>{const z=Zs[+tr.dataset.j];document.querySelectorAll('#tz tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');CH.timeScale().setVisibleLogicalRange({from:z.a-80,to:z.b+60});window.scrollTo({top:0,behavior:'smooth'});});
- }else document.getElementById('zbox').style.display='none';
- draw();}
+  document.querySelectorAll('#tz tr.r1').forEach(tr=>tr.onclick=()=>{const z=Zs[+tr.dataset.j];document.querySelectorAll('#tz tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;setStock(z.nm);CH.timeScale().setVisibleLogicalRange({from:z.a-80,to:z.b+60});});
+ }else document.getElementById('tz').innerHTML='<tr><td class="k">주도주 매매 구간 없음 (한국 종목만)</td></tr>';
+ draw();
+ const sel=document.getElementById('sk');const nm=[...new Set(RES.Z.slice().sort((x,y)=>y.a-x.a).map(z=>z.nm))];sel.innerHTML=nm.length?nm.map(x=>'<option>'+x+'</option>').join(''):'<option value="">—</option>';sel.onchange=()=>setStock(sel.value);
+ setStock(nm[0]||'');}
+let SCH=null,SKN='';
+function setStock(nm){const sel=document.getElementById('sk');if(sel.value!==nm)sel.value=nm;SKN=nm;if(SCH){SCH.remove();SCH=null;}const box=document.getElementById('schart');
+ const SR=(window.STK||{})[nm];if(!nm||!SR||!SR.length){document.getElementById('skn').textContent=nm?'종목 데이터 없음':'이 시장은 종목 매매 구간 없음';return;}
+ const Zs=RES.Z.filter(z=>z.nm===nm);document.getElementById('skn').textContent='매매 구간 '+Zs.length+'회 · '+Zs.map(z=>F(RES.D[z.a]).slice(2)+'~'+F(RES.D[z.b]).slice(2)).join(' · ');
+ SCH=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#161b22'},textColor:'#8b949e',fontSize:11},grid:{vertLines:{color:'#21262d'},horzLines:{color:'#21262d'}},rightPriceScale:{scaleMargins:{top:0.08,bottom:0.05},minimumWidth:70},timeScale:{visible:false,rightOffset:5},crosshair:{mode:0},localization:{locale:'ko-KR',priceFormatter:p=>Math.round(p).toLocaleString(),timeFormatter:FT}});
+ const n=SR.length,SC=SR.map(r=>r[4]);const inZ=SR.map(r=>Zs.some(z=>r[0]>=RES.D[z.a]&&r[0]<=RES.D[z.b]));
+ const bg=SCH.addHistogramSeries({priceScaleId:'bg',priceLineVisible:false,lastValueVisible:false});SCH.priceScale('bg').applyOptions({visible:false,scaleMargins:{top:0,bottom:0}});bg.setData(SR.map((r,i)=>({time:r[0],value:1,color:inZ[i]?'rgba(63,185,80,0.18)':'rgba(0,0,0,0)'})));
+ const cs=SCH.addCandlestickSeries({upColor:'#DC0000',downColor:'#3b82f6',borderUpColor:'#DC0000',borderDownColor:'#3b82f6',wickUpColor:'#DC0000',wickDownColor:'#3b82f6',priceLineVisible:false});cs.setData(SR.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
+ [[sma(SC,20),'#e3b341'],[sma(SC,60),'#bc8cff'],[sma(SC,120),'#3fb950']].forEach(([a,c])=>SCH.addLineSeries({color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(SR.map((r,i)=>a[i]==null?{time:r[0]}:{time:r[0],value:a[i]})));
+ const mk=[];Zs.forEach(z=>{mk.push({time:RES.D[z.a],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'매매 시작'});mk.push({time:RES.D[z.b],position:'aboveBar',color:'#f0883e',shape:'arrowDown',text:'매매 끝'});});
+ const ds=new Set(SR.map(r=>r[0]));cs.setMarkers(mk.filter(m=>ds.has(m.time)).sort((a,b)=>a.time<b.time?-1:1));
+ const slg=document.getElementById('slg');SCH.subscribeCrosshairMove(p=>{const t=p&&p.time;const i=t?SR.findIndex(r=>r[0]===t):-1;slg.innerHTML=i<0?'<b>'+nm+'</b>':'<b>'+nm+'</b> '+FT(t)+' 종가 '+SC[i].toLocaleString();});slg.innerHTML='<b>'+nm+'</b>';
+ syncTo();}
+function syncTo(){if(!SCH||!CH)return;const r=CH.timeScale().getVisibleRange();if(r)try{SCH.timeScale().setVisibleRange(r);}catch(e){}}
 function draw(){const {R,C,E21,S50,S200,rows,Z}=RES;const n=R.length;if(CH){CH.remove();CH=null;}
  CH=LightweightCharts.createChart(document.getElementById('chart'),{autoSize:true,layout:{background:{color:'#161b22'},textColor:'#8b949e',fontSize:11},grid:{vertLines:{color:'#21262d'},horzLines:{color:'#21262d'}},rightPriceScale:{scaleMargins:{top:0.13,bottom:0.05}},timeScale:{rightOffset:5},crosshair:{mode:0},localization:{locale:'ko-KR',priceFormatter:p=>Math.round(p).toLocaleString(),timeFormatter:FT}});CH.applyOptions({timeScale:{tickMarkFormatter:FT}});
  const col=new Array(n).fill(null);rows.forEach(r=>{for(let i=r.s;i<=r.e;i++)col[i]=r.good?'rgba(242,204,96,0.30)':'rgba(139,148,158,0.22)';});
@@ -110,8 +133,12 @@ function draw(){const {R,C,E21,S50,S200,rows,Z}=RES;const n=R.length;if(CH){CH.r
  const mk=[];rows.forEach(r=>{mk.push({time:R[r.s][0],position:'belowBar',color:r.good?'#f2cc60':'#8b949e',shape:'arrowUp',text:'PT'});});Z.forEach(z=>{const c=RES.PAL[RES.names.indexOf(z.nm)%RES.PAL.length];mk.push({time:R[z.a][0],position:'aboveBar',color:c,shape:'arrowDown',text:z.nm+' 시작'});mk.push({time:R[z.b][0],position:'aboveBar',color:c,shape:'square',text:z.nm+' 끝'});});
  mk.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);cs.setMarkers(mk);
  CH.timeScale().setVisibleLogicalRange({from:Math.max(0,n-BARS),to:n+5});
+ CH.timeScale().subscribeVisibleTimeRangeChange(()=>syncTo());
  const lg=document.getElementById('lg');CH.subscribeCrosshairMove(p=>{const t=p&&p.time;const i=t?RES.D.indexOf(t):-1;if(i<0){lg.innerHTML='';return;}const r=rows.find(x=>i>=x.s&&i<=x.e);const z=Z.filter(x=>i>=x.a&&i<=x.b).map(x=>x.nm);lg.innerHTML=F(R[i][0])+' 종가 '+Math.round(C[i]).toLocaleString()+(r?' · <span style="color:#f2cc60">PT '+(i-r.s)+'일차</span>':'')+(z.length?' · <span style="color:#3fb950">'+z.join(', ')+'</span>':'');});}
 document.getElementById('bc').innerHTML=[[250,'1년'],[750,'3년'],[1250,'5년'],[99999,'전체']].map(([b,t])=>'<button class="'+(b===BARS?'on':'')+'" data-b="'+b+'">'+t+'</button>').join('');
 document.querySelectorAll('#bc button').forEach(x=>x.onclick=()=>{BARS=+x.dataset.b;document.querySelectorAll('#bc button').forEach(y=>y.classList.toggle('on',y===x));const n=RES.R.length;CH.timeScale().setVisibleLogicalRange({from:Math.max(0,n-BARS),to:n+5});});
+document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lt button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('sPT').style.display=b.dataset.t==='pt'?'':'none';document.getElementById('sZN').style.display=b.dataset.t==='zn'?'':'none';});
+window.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;const c=window.__sel;if(!c||!document.body.contains(c))return;const nx=e.key==='ArrowDown'?c.nextElementSibling:c.previousElementSibling;if(!nx||!nx.classList.contains('r1'))return;e.preventDefault();nx.click();nx.scrollIntoView({block:'nearest'});});
+Promise.all([fetch('PT_stocks.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))]).then(([s])=>{window.STK=s;if(RES)setStock(SKN||document.getElementById('sk').value||'');});
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;render();}).catch(e=>{document.body.innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
 </script></body></html>
