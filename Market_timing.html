@@ -312,7 +312,7 @@ function renderCycles(R,n,chart){
 }
 
 // ---- FTD 전략 케이스 (2026-12-02 확정 규칙) ----
-const SEG=[['d1','① FTD 당일 200%'],['d23','② 2~3일차 단타'],['st','③ 강세 진입'],['wk','③ 약세 진입'],['sh','⑤ 실패 숏 단타']];   // ④ 10일차~PT 스윙은 2026-12-02 제외 (청산 후 PT까지 대기)
+const SEG=[['d1','① FTD 당일 200%'],['d23','② 2~3일차 단타'],['st','③ 강세 진입'],['wk','③ 약세 진입'],['sh','⑤-1 실패 숏'],['sh2','⑤-2 후행 실패 숏']];   // ④ 10일차~PT 스윙은 2026-12-02 제외 (청산 후 PT까지 대기)
 let SSEG='st',S200F=true,BODYSEL=-1;
 function stratCases(R,key,f200){
   const n=R.length,O=R.map(r=>r[1]),H=R.map(r=>r[2]),L=R.map(r=>r[3]),C=R.map(r=>r[4]),kr=key==='KS11';
@@ -324,7 +324,7 @@ function stratCases(R,key,f200){
   let F=base.ftd.map(f=>f.i).filter(i=>R[i][0]>='2000-01-01');
   const below=i=>S200[i]!=null&&C[i]<S200[i];
   const sig=i=>{let c=0;for(let x=i;x<Math.min(n,i+10);x++){if(C[x]<L[i])return null;c=L[x]>M[x]?c+1:0;if(c>=3)return x;}return (i+9>=n)?-1:null;}; // -1 = 판정 전
-  const out={d1:[],d23:[],st:[],wk:[],sw:[],sh:[]},cur=[];
+  const out={d1:[],d23:[],st:[],wk:[],sw:[],sh:[],sh2:[]},cur=[];
   const T=(seg,o)=>out[seg].push(o);
   const mk=(i,ei,ep,xi,xp,ret,why,extra)=>({fi:i,ei,ep,xi,xp,ret,why,...(extra||{})});
   F.forEach(i=>{
@@ -365,6 +365,13 @@ function stratCases(R,key,f200){
           if(xi==null){if(x+10<n){xi=x+10;xp=C[xi];why='10일 보유';}else{xi=n-1;xp=C[n-1];why='보유 중';}}
           T('sw',mk(i,x,px,xi,xp,xp/px-1,why,{open:why==='보유 중',br:isWk?'약세':'강세'}));x=xi+1;}else x++;}}
   });
+  // ⑤-2 후행 실패 숏: 3일 상회 신호가 나왔던 FTD가 PT 전에 FTD 저가 종가 이탈 → 이탈일 종가 숏 → 다음 날 종가 (+2% 손절)
+  F.forEach(i=>{if(f200&&!below(i))return;const fl=L[i],e=sig(i);if(e==null||e<0)return;
+    let b=null;for(let x=e+1;x<=Math.min(i+60,n-1);x++)if(C[x]<fl){b=x;break;}if(b==null)return;
+    if(PT.some(p=>p>i&&p<b))return;const px=C[b],s=px*1.02;let xi=null,xp=null,why='';
+    if(b+1>=n){T('sh2',mk(i,b,px,n-1,C[n-1],0,'보유 중',{open:true}));return;}
+    if(O[b+1]>=s){xi=b+1;xp=O[b+1];why='+2% 손절(갭)';}else if(H[b+1]>=s){xi=b+1;xp=s;why='+2% 손절';}else{xi=b+1;xp=C[b+1];why='다음 날 종가 청산';}
+    T('sh2',mk(i,b,px,xi,xp,1-xp/px,why+' · 이탈 '+(b-i+1)+'일차'+(O[b]<fl?' 갭':'')));});
   // ① FTD 당일: 시가 대비 +1.25% FTD만 · 거래범위 0.6 → 2일차 시가
   FD1.forEach(i=>{if(f200&&!below(i))return;if(i+1<n){const px=L[i]+0.6*(H[i]-L[i]);T('d1',mk(i,i,px,i+1,O[i+1],O[i+1]/px-1,'2일차 시가'));}});
   // ⑤ 숏: 200일선 필터 무관(전체 FTD) — 신호 없는 상태에서 첫 장중 이탈
@@ -384,7 +391,7 @@ function renderStrat(R,n){
   const key=KEY,box=document.getElementById('strat');
   if(key==='GSPC'){box.innerHTML='<div class="note">FTD 전략은 코스피·나스닥 기준으로 확정했습니다. S&amp;P500은 검증하지 않았습니다(2013년 이전 시가 데이터 문제).</div>';return;}
   const S=stratCases(R,key,S200F),kr=key==='KS11';
-  if(SSEG==='sw')SSEG='st';const REF=!kr&&(SSEG==='wk'||SSEG==='sh');
+  if(SSEG==='sw')SSEG='st';const REF=!kr&&(SSEG==='wk'||SSEG==='sh'||SSEG==='sh2');
   const list=S.out[SSEG].filter(x=>!x.skip),done=list.filter(x=>!x.open);
   const win=done.filter(x=>x.ret>0),loss=done.filter(x=>x.ret<=0),avg=a=>a.length?a.reduce((s,x)=>s+x.ret,0)/a.length:0;
   const D=i=>i==null?'—':R[i][0],P2=v=>v==null?'—':nf(v,2);
@@ -396,6 +403,7 @@ function renderStrat(R,n){
     st:kr?'3일 상회 신호(저가 20일선 3일 연속) + 재시험 없음 → 7일차 종가 매수 · FTD 저가 종가 이탈 손절 · 10일 보유 · 100%':'3일 상회 신호(저가 21EMA 3일 연속) + 재시험 없음 → 7일차 종가 매수 · 21EMA 종가 손절 · 10일 보유 · 100%',
     wk:'3일 상회 신호 후 4~7일차 재시험 → FTD 저가 +1% 지정가 (시가가 FTD 저가 아래면 취소) · FTD 저가 장중 이탈 손절(갭은 종가) · FTD 10일차 종가 청산 · 100%'+(kr?'':' · 나스닥은 200일선 아래 FTD만'),
     sw:'신호 FTD 중 10일차까지 생존 → 약세 갈래는 11일차부터, 강세 갈래는 강세 진입 청산 다음 날부터(그 전에 PT가 나오면 제외) PT 시작(없으면 40일차)까지 10일선 터치 매수 · '+(kr?'20일선':'21EMA')+' 종가 손절 · 10일 보유 · 100%'+(kr?' · 강세·약세 모두':' · 나스닥은 강세 갈래만'),
+    sh2:'3일 상회 신호가 나왔던 FTD가 PT 전에 FTD 저가를 종가로 이탈 → 이탈일 종가 숏 (갭 하락 이탈 포함) · 진입가 +2% 손절 · 다음 날 종가 청산 · 200일선 아래 FTD 기준 (체크박스 적용)',
     sh:'3일 상회 신호 없는 FTD · 4일차 이후 장중 FTD 저가 -0.3% 첫 이탈에 숏 (갭 하락 이탈일 제외) · 진입가 +2% 손절 · '+(kr?'3일차 시가':'2일차 시가')+' 청산 · 200일선 필터 무관(전체 FTD)'};
   // 현재 FTD 진행 상황
   let curHtml='';const lastF=S.F[S.F.length-1];
@@ -405,7 +413,7 @@ function renderStrat(R,n){
     const bd=S.C[i]/S.O[i]-1;curHtml='<div class="cur-ftd"><b>현재 FTD</b> '+R[i][0]+' · <b>'+day+'일차</b> · 시가 대비 '+pct(bd)+(bd>=0.0125?' (①조건 충족)':bd>0?' (양봉)':' <span class="d">(음봉)</span>')+' · FTD 저가 '+nf(fl,2)+' (재시험선 +1% '+nf(fl*1.01,2)+' · 숏 진입선 -0.3% '+nf(fl*0.997,2)+') · 200일선 대비 '+(b2==null?'—':pct(b2))+
       ' · 3일 상회 '+(cnt>=3?'<span class="u">충족</span>':'<span class="o">'+cnt+'/3일</span>')+' · 재시험 '+(rt?'<span class="d">발생</span>':'없음')+(broke?' · <span class="d">FTD 저가 종가 이탈 (실패)</span>':'')+
       ' · 7일차 '+(R[i+6]?R[i+6][0]:'예정')+' · 10일차 '+(R[i+9]?R[i+9][0]:'예정')+'</div>';}
-  box.innerHTML='<div class="segs">'+SEG.map(([k,t])=>'<button data-s="'+k+'" class="'+(k===SSEG?'on':'')+'">'+t+(!kr&&(k==='wk'||k==='sh')?' <span style="font-weight:400;font-size:10.5px">(참고)</span>':'')+'</button>').join('')+
+  box.innerHTML='<div class="segs">'+SEG.map(([k,t])=>'<button data-s="'+k+'" class="'+(k===SSEG?'on':'')+'">'+t+(!kr&&(k==='wk'||k==='sh'||k==='sh2')?' <span style="font-weight:400;font-size:10.5px">(참고)</span>':'')+'</button>').join('')+
     '<label style="margin-left:10px"><input type="checkbox" id="c200" '+(S200F?'checked':'')+'> 200일선 아래 FTD만 (롱 구간)</label><span class="k" style="margin-left:10px">FTD 캔들 기준 (②~⑤)</span><select id="sBody"><option value="-1"'+(BODYSEL===-1?' selected':'')+'>조건 없음 (확정 규칙)</option><option value="0"'+(BODYSEL===0?' selected':'')+'>양봉 (종가 &gt; 시가)</option><option value="1.25"'+(BODYSEL===1.25?' selected':'')+'>시가 대비 +1.25%</option></select></div>'+curHtml+
     '<div class="note" style="margin:6px 0">'+desc[SSEG]+(REF?' · <span class="d">나스닥은 참고용 — 중앙값이 0에 가깝고 한 건이 수익의 절반 이상 (추세 시장이라 눌림·실패 매매가 잘 통하지 않음)</span>':'')+'<br><span class="mu">③ 청산 후에는 PT 시작까지 대기 → PT 시작 시 주도주 관성 트레이딩 200% (10일선 스윙은 승률 25~35%로 제외)</span></div>'+
     '<div class="ssum">'+list.length+'회 (완료 '+done.length+') · <span class="u">성공 '+win.length+'</span> · <span class="d">실패 '+loss.length+'</span> · 승률 '+(done.length?(win.length/done.length*100).toFixed(0):0)+'% · 평균 '+pct(avg(done))+' · 중앙 '+(done.length?pct((a=>{a=a.map(x=>x.ret).sort((x,y)=>x-y);const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2;})(done)):'—')+' · 평균 이익 <span class="u">'+pct(avg(win))+'</span> · 평균 손실 <span class="d">'+pct(avg(loss))+'</span> · 최악 '+(done.length?pct(Math.min(...done.map(x=>x.ret))):'—')+
@@ -416,7 +424,7 @@ function renderStrat(R,n){
   box.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{SSEG=b.dataset.s;renderStrat(R,n);});
   document.getElementById('c200').onchange=e=>{S200F=e.target.checked;renderStrat(R,n);};
   document.getElementById('sBody').onchange=e=>{BODYSEL=parseFloat(e.target.value);renderStrat(R,n);};
-  box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,e=+tr.dataset.e,x=+tr.dataset.x,sh=SSEG==='sh';
+  box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,e=+tr.dataset.e,x=+tr.dataset.x,sh=SSEG==='sh'||SSEG==='sh2';
     const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
     if(x!==e||true)m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);
