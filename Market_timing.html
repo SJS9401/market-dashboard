@@ -338,6 +338,7 @@ function stratCases(R,key,f200){
     if(e===null)return;            // 신호 없음 → 롱 패스
     if(e===-1){cur.push(i);return;}
     // 갈래
+    let sx=null;
     let rj=null;for(let j=Math.max(i+3,e+1);j<=Math.min(i+6,n-1);j++)if(L[j]<=fl*1.01){rj=j;break;}
     const noret=N=>{for(let j=i+3;j<i+N&&j<n;j++)if(L[j]<=fl*1.01)return false;return true;};
     if(rj!=null){ // ③ 약세
@@ -351,12 +352,13 @@ function stratCases(R,key,f200){
       if(e<=ent&&ent<n&&noret(N+1)){let xi=null,xp=null,why='';
         for(let x=ent+1;x<=Math.min(ent+10,n-1);x++){if(C[x]<fl){xi=x;xp=C[x];why='FTD 저가 종가 이탈';break;}if(!kr&&C[x]<M[x]){xi=x;xp=C[x];why='21EMA 종가 이탈';break;}}
         if(xi==null){if(ent+10<n){xi=ent+10;xp=C[xi];why='10일 보유';}else{xi=n-1;xp=C[n-1];why='보유 중';}}
-        T('st',mk(i,ent,C[ent],xi,xp,xp/C[ent]-1,why,{open:why==='보유 중',N}));}
+        sx=xi;T('st',mk(i,ent,C[ent],xi,xp,xp/C[ent]-1,why,{open:why==='보유 중',N}));}
     }
     // ④ 10일차~PT 스윙
     let dead=false;for(let x=i+1;x<i+10&&x<n;x++)if(C[x]<fl)dead=true;
     const isWk=rj!=null;
-    if(!dead&&i+10<n&&(kr||!isWk)){const pt=PT.find(p=>p>i+9&&p<=i+60);const end=Math.min(pt!=null?pt:i+40,n-1);let x=i+10;
+    const s0=sx!=null?sx+1:i+10;   // 강세 진입 보유 중에는 겹치지 않음 → 강세 청산 다음 날부터
+    if(!dead&&s0<n&&(kr||!isWk)){const pt=PT.find(p=>p>=s0&&p<=i+60);const ptBefore=PT.some(p=>p>i&&p<s0);const end=Math.min(pt!=null?pt:i+40,n-1);let x=ptBefore?end+1:s0;
       while(x<=end){if(C[x-1]<fl)break;const lv=M10[x-1];
         if(C[x-1]>lv&&L[x]<=lv&&O[x]>=lv*0.99){const px=Math.min(O[x],lv);let xi=null,xp=null,why='';
           for(let y=x;y<=Math.min(x+10,n-1);y++){if(C[y]<fl){xi=y;xp=C[y];why='FTD 저가 종가 이탈';break;}if(C[y]<M[y]){xi=y;xp=C[y];why=(kr?'20일선':'21EMA')+' 종가 손절';break;}}
@@ -392,7 +394,7 @@ function renderStrat(R,n){
     d23:'2일차 거래범위 하위 30% 매수 → 2일차 종가가 범위 하단 40%면 당일 정리, 아니면 3일차 시가~고가 중간 매도 · 100% (미국장 야간 필터는 미반영)',
     st:kr?'3일 상회 신호(저가 20일선 3일 연속) + 재시험 없음 → 7일차 종가 매수 · FTD 저가 종가 이탈 손절 · 10일 보유 · 100%':'3일 상회 신호(저가 21EMA 3일 연속) + 재시험 없음 → 7일차 종가 매수 · 21EMA 종가 손절 · 10일 보유 · 100%',
     wk:'3일 상회 신호 후 4~7일차 재시험 → FTD 저가 +1% 지정가 (시가가 FTD 저가 아래면 취소) · FTD 저가 장중 이탈 손절(갭은 종가) · FTD 10일차 종가 청산 · 100%'+(kr?'':' · 나스닥은 200일선 아래 FTD만'),
-    sw:'신호 FTD 중 10일차까지 생존 → 11일차~PT 시작(없으면 40일차) 10일선 터치 매수 · '+(kr?'20일선':'21EMA')+' 종가 손절 · 10일 보유 · 100%'+(kr?' · 강세·약세 모두':' · 나스닥은 강세 갈래만'),
+    sw:'신호 FTD 중 10일차까지 생존 → 약세 갈래는 11일차부터, 강세 갈래는 강세 진입 청산 다음 날부터(그 전에 PT가 나오면 제외) PT 시작(없으면 40일차)까지 10일선 터치 매수 · '+(kr?'20일선':'21EMA')+' 종가 손절 · 10일 보유 · 100%'+(kr?' · 강세·약세 모두':' · 나스닥은 강세 갈래만'),
     sh:'3일 상회 신호 없는 FTD · 4일차 이후 장중 FTD 저가 -0.3% 첫 이탈에 숏 (갭 하락 이탈일 제외) · 진입가 +2% 손절 · '+(kr?'3일차 시가':'2일차 시가')+' 청산 · 200일선 필터 무관(전체 FTD)'};
   // 현재 FTD 진행 상황
   let curHtml='';const lastF=S.F[S.F.length-1];
