@@ -159,6 +159,7 @@ function calc(R,us,opt){
   return {E21,S50,S200,ftd,trades,pts,perf};
 }
 let KEY='IXIC',CH=null,RES=null,BARS=250;
+const fmtYMD=t=>{let y,m,d;if(typeof t==='string'){[y,m,d]=t.split('-');}else if(typeof t==='object'){y=t.year;m=t.month;d=t.day;}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;d=D.getUTCDate();}return y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0');};
 // 봉수 기준으로 a~b 구간을 보여줌 (구간이 봉수보다 길면 구간 전체)
 function showRange(a,b){const t=CH.chart.timeScale(),N=CH.R.length;if(BARS===0){const f=CH.R.findIndex(r=>r[0]>=OPT.from);t.setVisibleLogicalRange({from:f-3,to:N+3});return;}
   const w=Math.max(BARS,b-a+10),pad=(w-(b-a))/2;let from=a-pad,to=b+pad;if(to>N+3){from-=to-(N+3);to=N+3;}t.setVisibleLogicalRange({from,to});}
@@ -181,7 +182,8 @@ function render(){
     timeScale:{borderColor:'#30363d',rightOffset:4},crosshair:{mode:0},
     handleScroll:{mouseWheel:false,pressedMouseMove:false,horzTouchDrag:true,vertTouchDrag:false},
     handleScale:{mouseWheel:false,pinch:true,axisPressedMouseMove:{time:false,price:true},axisDoubleClickReset:true},
-    localization:{locale:'ko-KR',priceFormatter:p=>p<0?'':nf(p,KEY==='KS11'?0:0)}});
+    localization:{locale:'ko-KR',priceFormatter:p=>p<0?'':nf(p,KEY==='KS11'?0:0),timeFormatter:fmtYMD}});
+  chart.applyOptions({timeScale:{tickMarkFormatter:t=>fmtYMD(t)}});
   const bandF=chart.addHistogramSeries({priceScaleId:'bf',priceLineVisible:false,lastValueVisible:false});
   const bandP=chart.addHistogramSeries({priceScaleId:'bp',priceLineVisible:false,lastValueVisible:false});
   chart.priceScale('bf').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
