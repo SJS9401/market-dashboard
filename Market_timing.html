@@ -118,7 +118,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 // FTD / PT 세부 탭 (2026-12-02)
 document.querySelectorAll('#vtab button').forEach(btn=>btn.onclick=()=>{const v=btn.dataset.v;document.querySelectorAll('#vtab button').forEach(x=>x.classList.toggle('on',x===btn));
  document.getElementById('vFTD').style.display=v==='FTD'?'':'none';document.getElementById('vPT').style.display=v==='PT'?'':'none';
- if(v==='PT'){const f=document.getElementById('ptf');if(!f.src){f.src='PT_study.html';const fit=()=>{try{f.style.height=Math.max(1600,f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}};f.onload=()=>{fit();setTimeout(fit,1500);};}}
+ if(v==='PT'){const f=document.getElementById('ptf');if(!f.src){f.src='PT_study.html?v='+Date.now();const fit=()=>{try{f.style.height=Math.max(1600,f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}};f.onload=()=>{fit();setTimeout(fit,1500);};}}
  else if(window.CH&&window.CH.chart){}
  history.replaceState(null,'',v==='PT'?'#pt':'#ftd');});
 if(location.hash==='#pt')setTimeout(()=>document.querySelector('#vtab button[data-v="PT"]').click(),0);
