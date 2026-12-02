@@ -63,7 +63,7 @@ function calc(){const R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01'),n=R.lengt
   let x10=false;for(let i=s+1;i<=Math.min(e,s+10);i++)if(C[i]<S10[i]){x10=true;break;}
   const tr=Z.filter(z=>z.b>=s&&z.a<=e&&z.a>=s-30);const lag=tr.length?Math.min(...tr.map(z=>z.a))-s:null;const carry=Z.some(z=>z.a<s-30&&z.b>=s);
   return {s,e,open,dur:e-s,mx,end:C[e]/C[s]-1,good:mx>=0.08,x10,o612:S60[s]!=null&&S120[s]!=null&&S60[s]>S120[s],dd,a200:S200[s]?C[s]/S200[s]-1:null,tr,lag,carry};});
- const PAL=['#3fb950','#ff7b72','#58a6ff','#d2a8ff','#ffa657','#56d4dd','#e3b341','#f778ba'];const names=[...new Set(Z.map(z=>z.nm))];
+ const PAL=['#006b2e','#b3002d','#0047b3','#7a1fa2','#a34700','#00727a','#7a5c00','#a3005c'];   // 회색(HTS) 배경에서 읽히는 진한 색const names=[...new Set(Z.map(z=>z.nm))];
  RES={R,D,C,E21,S50,S200,PT,Z,rows,PAL,names};}
 function render(){calc();const {rows,Z,D}=RES;
  document.getElementById('mk').innerHTML=MK.map(([k,t])=>'<button class="'+(k===KEY?'on':'')+'" data-k="'+k+'">'+t+'</button>').join('');document.querySelectorAll('#mk button').forEach(b=>b.onclick=()=>{KEY=b.dataset.k;render();});
@@ -98,7 +98,7 @@ function render(){calc();const {rows,Z,D}=RES;
   document.getElementById('tz').innerHTML='<tr><th class="l">종목</th><th>매매 시작</th><th>매매 끝</th><th>기간</th><th>그동안 지수</th><th class="l">시작일의 지수 PT</th><th>PT 시작 대비</th></tr>'+Zs.map((z,j)=>{const r=rows.find(x=>z.a>=x.s&&z.a<=x.e);const nx=rows.find(x=>x.s>z.a&&x.s-z.a<=30);
    const st=r?('<span class="y">PT '+(z.a-r.s)+'일차</span>'+(r.good?'':' <span class="k">(실패 PT)</span>')):(nx?'<span class="g">PT '+(nx.s-z.a)+'일 전</span>':'<span class="k">PT 아님</span>');
    const lag=r?'+'+(z.a-r.s)+'일':(nx?'-'+(nx.s-z.a)+'일':'—');
-   return '<tr class="r1" data-j="'+j+'"><td><b style="color:'+RES.PAL[RES.names.indexOf(z.nm)%RES.PAL.length]+'">'+z.nm+'</b></td><td>'+F(D[z.a])+'</td><td>'+F(D[z.b])+'</td><td>'+(z.b-z.a)+'일</td><td class="'+(C[z.b]>=C[z.a]?'g':'r')+'">'+P(C[z.b]/C[z.a]-1)+'</td><td class="l">'+st+'</td><td>'+lag+'</td></tr>';}).join('');
+   return '<tr class="r1" data-j="'+j+'"><td><b style="color:'+['#3fb950','#ff7b72','#58a6ff','#d2a8ff','#ffa657','#56d4dd','#e3b341','#f778ba'][RES.names.indexOf(z.nm)%8]+'">'+z.nm+'</b></td><td>'+F(D[z.a])+'</td><td>'+F(D[z.b])+'</td><td>'+(z.b-z.a)+'일</td><td class="'+(C[z.b]>=C[z.a]?'g':'r')+'">'+P(C[z.b]/C[z.a]-1)+'</td><td class="l">'+st+'</td><td>'+lag+'</td></tr>';}).join('');
   document.querySelectorAll('#tz tr.r1').forEach(tr=>tr.onclick=()=>{const z=Zs[+tr.dataset.j];document.querySelectorAll('#tz tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');window.__sel=tr;setStock(z.nm);{const q=rows.find(x=>z.b>=x.s&&z.a<=x.e);fit(q?Math.min(z.a,q.s):z.a,q?Math.max(z.b,q.e):z.b);}});
  }else document.getElementById('tz').innerHTML='<tr><td class="k">주도주 매매 구간 없음 (한국 종목만)</td></tr>';
  draw();
@@ -113,7 +113,7 @@ function setStock(nm){const sel=document.getElementById('sk');if(sel.value!==nm)
  const bg=SCH.addHistogramSeries({priceScaleId:'bg',priceLineVisible:false,lastValueVisible:false});SCH.priceScale('bg').applyOptions({visible:false,scaleMargins:{top:0,bottom:0}});bg.setData(IR.map((r,i)=>({time:r[0],value:1,color:inZ[i]?'rgba(0,150,60,0.18)':'rgba(0,0,0,0)'})));
  const cs=SCH.addCandlestickSeries({upColor:'#DC0000',downColor:'#003CC8',borderUpColor:'#DC0000',borderDownColor:'#003CC8',wickUpColor:'#DC0000',wickDownColor:'#003CC8',priceLineVisible:false});SCS=cs;SMAP={};SR.forEach(r=>SMAP[r[0]]=r[4]);cs.setData(IR.map((r,i)=>AR[i]?{time:r[0],open:AR[i][1],high:AR[i][2],low:AR[i][3],close:AR[i][4]}:{time:r[0]}));
  const RC=SR.map(r=>r[4]);MAS.map(([k,c,w])=>[sma(RC,k),c,w]).forEach(([a,c,w])=>{const M={};SR.forEach((r,i)=>{if(a[i]!=null)M[r[0]]=a[i];});SCH.addLineSeries({color:c,lineWidth:w,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(IR.map(r=>M[r[0]]==null?{time:r[0]}:{time:r[0],value:M[r[0]]}));});
- const mk=[];Zs.forEach(z=>{mk.push({time:RES.D[z.a],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'매매 시작'});mk.push({time:RES.D[z.b],position:'aboveBar',color:'#f0883e',shape:'arrowDown',text:'매매 끝'});});
+ const mk=[];Zs.forEach(z=>{mk.push({time:RES.D[z.a],position:'belowBar',color:'#006b2e',shape:'arrowUp',text:'매매 시작'});mk.push({time:RES.D[z.b],position:'aboveBar',color:'#a34700',shape:'arrowDown',text:'매매 끝'});});
  const ds=new Set(SR.map(r=>r[0]));cs.setMarkers(mk.filter(m=>ds.has(m.time)).sort((a,b)=>a.time<b.time?-1:1));
  const slg=document.getElementById('slg');SCH.subscribeCrosshairMove(p=>{const t=p&&p.time;slg.innerHTML=(t&&SMAP[t]!=null)?'<b>'+nm+'</b> '+FT(t)+' 종가 '+SMAP[t].toLocaleString():'<b>'+nm+'</b>';});slg.innerHTML='<b>'+nm+'</b>';
  syncTo(true);
@@ -150,6 +150,6 @@ document.querySelectorAll('#bc button').forEach(x=>x.onclick=()=>{BARS=+x.datase
 document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lt button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('sPT').style.display=b.dataset.t==='pt'?'':'none';document.getElementById('sZN').style.display=b.dataset.t==='zn'?'':'none';});
 ['sPT','sZN'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('wheel',e=>{e.preventDefault();const tr=el.querySelector('tr.r1');const rh=tr?tr.getBoundingClientRect().height:30;el.scrollTop+=(e.deltaY>0?1:-1)*rh;},{passive:false});});
 window.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;const c=window.__sel;if(!c||!document.body.contains(c))return;const nx=e.key==='ArrowDown'?c.nextElementSibling:c.previousElementSibling;if(!nx||!nx.classList.contains('r1'))return;e.preventDefault();nx.click();nx.scrollIntoView({block:'nearest'});});
-Promise.all([fetch('PT_stocks.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))]).then(([s])=>{window.STK=s;if(RES)setStock(SKN||document.getElementById('sk').value||'');});
+Promise.all([fetch('PT_stocks.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))]).then(([s])=>{Object.values(s).forEach(a=>a.forEach(r=>{if(!(r[3]>0)||!(r[2]>0)||!(r[1]>0)){r[1]=r[2]=r[3]=r[4];}}));window.STK=s;if(RES)setStock(SKN||document.getElementById('sk').value||'');});
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;render();}).catch(e=>{document.body.innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
 </script></body></html>
