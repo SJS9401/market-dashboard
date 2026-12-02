@@ -63,7 +63,7 @@ function calc(){const R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01'),n=R.lengt
   let x10=false;for(let i=s+1;i<=Math.min(e,s+10);i++)if(C[i]<S10[i]){x10=true;break;}
   const tr=Z.filter(z=>z.b>=s&&z.a<=e&&z.a>=s-30);const lag=tr.length?Math.min(...tr.map(z=>z.a))-s:null;const carry=Z.some(z=>z.a<s-30&&z.b>=s);
   return {s,e,open,dur:e-s,mx,end:C[e]/C[s]-1,good:mx>=0.08,x10,o612:S60[s]!=null&&S120[s]!=null&&S60[s]>S120[s],dd,a200:S200[s]?C[s]/S200[s]-1:null,tr,lag,carry};});
- const PAL=['#006b2e','#b3002d','#0047b3','#7a1fa2','#a34700','#00727a','#7a5c00','#a3005c'];   // 회색(HTS) 배경에서 읽히는 진한 색const names=[...new Set(Z.map(z=>z.nm))];
+ const PAL=['#006b2e','#b3002d','#0047b3','#7a1fa2','#a34700','#00727a','#7a5c00','#a3005c'];   /* 회색(HTS) 배경에서 읽히는 진한 색 */ const names=[...new Set(Z.map(z=>z.nm))];
  RES={R,D,C,E21,S50,S200,PT,Z,rows,PAL,names};}
 function render(){calc();const {rows,Z,D}=RES;
  document.getElementById('mk').innerHTML=MK.map(([k,t])=>'<button class="'+(k===KEY?'on':'')+'" data-k="'+k+'">'+t+'</button>').join('');document.querySelectorAll('#mk button').forEach(b=>b.onclick=()=>{KEY=b.dataset.k;render();});
