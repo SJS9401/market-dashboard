@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FTD 지수 전략 룰셋</title>
+<title>FTD-PT 지수 전략 룰셋</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script src="nav-loader.js" defer></script>
 <style>
@@ -36,11 +36,28 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <body>
 <div class="tab-bar" data-active="market_timing"></div>
 <div class="header">
-  <div><h1>FTD 지수 전략 룰셋</h1>
-  <p>IBD FTD · 파워트렌드 기반 지수 진입 규칙 · 2000년~ 일봉 백테스트 · 2026.12.02 확정 · 상세 근거는 「매매전략_비모멘텀단타_롱시나리오_v2」 PDF 8~10장 · 1장 요약은 「매매전략_FTD지수전략_요약1장_v1」</p></div>
+  <div><h1>FTD-PT 지수 전략 룰셋</h1>
+  <p>IBD FTD · 파워트렌드 기반 지수 진입 규칙 · 2000년~ 일봉 백테스트 · 2026.12.02 확정 · 상세 근거는 「매매전략_비모멘텀단타_롱시나리오_v2」 PDF 8~10장 · 1장 요약은 「매매전략_FTD-PT지수전략_요약1장_v2」</p></div>
   <a class="back" href="Market_timing.html">← 마켓 타이밍 스터디</a>
 </div>
 <div class="wrap">
+
+<div class="box" style="border-color:#1f6feb">
+<h2>0. 언제 쓰나 — FTD-PT 프레임워크 적용 조건 <span class="k">FTD는 하락장용 프레임워크 · 얕은 조정은 풀백 매수</span></h2>
+<table>
+<tr><th>시장</th><th class="c">FTD 프레임워크 기준<br><span class="mu" style="font-weight:400">1년 고점 대비 바닥 깊이</span></th><th class="c">기준 이상 PT 확률</th><th class="c">기준 미만 PT 확률</th><th>깊을수록 PT의 속도 · 각도</th></tr>
+<tr><td class="b">코스피</td><td class="c b">-20% 이상</td><td class="c g">약 90% <span class="mu">(FTD 나온 조정 18/18)</span></td><td class="c">50~64%</td><td>30% 이상 조정: 21EMA 기울기 0.36%/일 (얕은 조정 0.09~0.14) · 바닥 대비 +41%</td></tr>
+<tr><td class="b">나스닥</td><td class="c b">-12% 이상</td><td class="c g">83% <span class="mu">(23/26)</span></td><td class="c">37%</td><td>계단이 아니라 경사 (8~10% 44% → 15% 이상 85~90%) · 25% 이상 조정: 기울기 0.33 · 바닥 대비 +51%</td></tr>
+<tr><td class="b">S&amp;P500</td><td class="c b">-10% 이상</td><td class="c g">86% <span class="mu">(21/22)</span></td><td class="c">32%</td><td>-10%에서 계단식으로 뜀 — -10% 이상 조정 자체가 드문 강한 신호 · 각도 차이는 작음 (0.10~0.18)</td></tr>
+</table>
+<table style="margin-top:8px">
+<tr><th style="width:240px">시장 상태</th><th>도구</th></tr>
+<tr><td class="b">50일선 우상향 + 기준 미만의 얕은 조정</td><td><span class="b">풀백 매수</span> — FTD 불필요 (코스피 12% 이내 조정의 절반 이상은 FTD 없이 신고가 회복)</td></tr>
+<tr><td class="b">기준 이상의 깊은 조정 · 하락장</td><td><span class="b">FTD 프레임워크</span> (아래 ①~⑥) — 깊을수록 가짜 FTD도 많음 (30% 이상 조정은 FTD 중앙 4회) → 3일 상회 필터와 손절 규칙이 핵심</td></tr>
+<tr><td class="b">PT 구간</td><td>주도주 관성 트레이딩 200%</td></tr>
+</table>
+<p class="mu" style="margin-top:6px">조정 한 번 = 종가가 1년 고점보다 일정 폭(코스피 -8%, 나스닥 -6%, S&amp;P -5%) 내려간 뒤 PT 시작 또는 신고가 회복까지 · 2000년~ · 코스피 53개, 나스닥 57개, S&amp;P 57개 · 구간별 표본 3~18개라 기준선 이상/미만 차이를 중심으로 볼 것</p>
+</div>
 
 <div class="box">
 <h2>한눈에 보기 <span class="k">코스피는 200일선 아래에서 나온 FTD 기준</span></h2>
