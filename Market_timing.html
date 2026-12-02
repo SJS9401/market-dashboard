@@ -312,7 +312,7 @@ function renderCycles(R,n,chart){
 }
 
 // ---- FTD 전략 케이스 (2026-12-02 확정 규칙) ----
-const SEG=[['d1','① FTD 당일 200%'],['d23','② 2~3일차 단타'],['st','③ 강세 진입'],['wk','③ 약세 진입'],['sh','⑤-1 실패 숏'],['sh2','⑤-2 후행 실패 숏']];   // ④ 10일차~PT 스윙은 2026-12-02 제외 (청산 후 PT까지 대기)
+const SEG=[['d1','① FTD 당일'],['d23','② FTD 2~3일차'],['st','③ FTD 4~7일차 강세'],['wk','④ FTD 4~7일차 약세'],['sh','⑤ FTD 실패 숏'],['sh2','⑥ FTD 후행 실패 숏']];   // ④ 10일차~PT 스윙은 2026-12-02 제외 (청산 후 PT까지 대기)
 let SSEG='st',S200F=true,BODYSEL=-1;
 function stratCases(R,key,f200){
   const n=R.length,O=R.map(r=>r[1]),H=R.map(r=>r[2]),L=R.map(r=>r[3]),C=R.map(r=>r[4]),kr=key==='KS11';
@@ -414,8 +414,8 @@ function renderStrat(R,n){
       ' · 3일 상회 '+(cnt>=3?'<span class="u">충족</span>':'<span class="o">'+cnt+'/3일</span>')+' · 재시험 '+(rt?'<span class="d">발생</span>':'없음')+(broke?' · <span class="d">FTD 저가 종가 이탈 (실패)</span>':'')+
       ' · 7일차 '+(R[i+6]?R[i+6][0]:'예정')+' · 10일차 '+(R[i+9]?R[i+9][0]:'예정')+'</div>';}
   box.innerHTML='<div class="segs">'+SEG.map(([k,t])=>'<button data-s="'+k+'" class="'+(k===SSEG?'on':'')+'">'+t+(!kr&&(k==='wk'||k==='sh'||k==='sh2')?' <span style="font-weight:400;font-size:10.5px">(참고)</span>':'')+'</button>').join('')+
-    '<label style="margin-left:10px"><input type="checkbox" id="c200" '+(S200F?'checked':'')+'> 200일선 아래 FTD만 (롱 구간)</label><span class="k" style="margin-left:10px">FTD 캔들 기준 (②~⑤)</span><select id="sBody"><option value="-1"'+(BODYSEL===-1?' selected':'')+'>조건 없음 (확정 규칙)</option><option value="0"'+(BODYSEL===0?' selected':'')+'>양봉 (종가 &gt; 시가)</option><option value="1.25"'+(BODYSEL===1.25?' selected':'')+'>시가 대비 +1.25%</option></select></div>'+curHtml+
-    '<div class="note" style="margin:6px 0">'+desc[SSEG]+(REF?' · <span class="d">나스닥은 참고용 — 중앙값이 0에 가깝고 한 건이 수익의 절반 이상 (추세 시장이라 눌림·실패 매매가 잘 통하지 않음)</span>':'')+'<br><span class="mu">③ 청산 후에는 PT 시작까지 대기 → PT 시작 시 주도주 관성 트레이딩 200% (10일선 스윙은 승률 25~35%로 제외)</span></div>'+
+    '<label style="margin-left:10px"><input type="checkbox" id="c200" '+(S200F?'checked':'')+'> 200일선 아래 FTD만 (롱 구간)</label><span class="k" style="margin-left:10px">FTD 캔들 기준 (②~⑥)</span><select id="sBody"><option value="-1"'+(BODYSEL===-1?' selected':'')+'>조건 없음 (확정 규칙)</option><option value="0"'+(BODYSEL===0?' selected':'')+'>양봉 (종가 &gt; 시가)</option><option value="1.25"'+(BODYSEL===1.25?' selected':'')+'>시가 대비 +1.25%</option></select></div>'+curHtml+
+    '<div class="note" style="margin:6px 0">'+desc[SSEG]+(REF?' · <span class="d">나스닥은 참고용 — 중앙값이 0에 가깝고 한 건이 수익의 절반 이상 (추세 시장이라 눌림·실패 매매가 잘 통하지 않음)</span>':'')+'<br><span class="mu">③ · ④ 청산 후에는 PT 시작까지 대기 → PT 시작 시 주도주 관성 트레이딩 200% (10일선 스윙은 승률 25~35%로 제외)</span></div>'+
     '<div class="ssum">'+list.length+'회 (완료 '+done.length+') · <span class="u">성공 '+win.length+'</span> · <span class="d">실패 '+loss.length+'</span> · 승률 '+(done.length?(win.length/done.length*100).toFixed(0):0)+'% · 평균 '+pct(avg(done))+' · 중앙 '+(done.length?pct((a=>{a=a.map(x=>x.ret).sort((x,y)=>x-y);const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2;})(done)):'—')+' · 평균 이익 <span class="u">'+pct(avg(win))+'</span> · 평균 손실 <span class="d">'+pct(avg(loss))+'</span> · 최악 '+(done.length?pct(Math.min(...done.map(x=>x.ret))):'—')+
     (S.out[SSEG].some(x=>x.skip)?' · 주문 취소 '+S.out[SSEG].filter(x=>x.skip).length+'회':'')+'</div>'+
     '<div class="tw2"><div><h4 class="u">성공 '+win.length+'</h4><div class="scroll"><table class="stt">'+hdr+rows(win.concat(list.filter(x=>x.open&&x.ret>0)))+'</table></div></div>'+
