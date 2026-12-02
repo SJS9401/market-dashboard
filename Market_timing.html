@@ -182,6 +182,7 @@ function stats(list){const done=list.filter(x=>!x.open);const w=done.filter(x=>x
   const avg=a=>a.length?a.reduce((s,x)=>s+x.ret,0)/a.length:0;const days=done.length?done.reduce((s,x)=>s+(x.xi-(x.fi??x.si)),0)/done.length:0;
   return {n:list.length,done:done.length,win:done.length?w.length/done.length:0,aw:avg(w),al:avg(done.filter(x=>x.ret<=0)),cum,days};}
 function render(){
+  if(!window.DATA[KEY]){document.getElementById('chart').innerHTML='<div style="padding:20px;color:#d29922">'+IDX[KEY].nm+' 데이터가 아직 없습니다 (다음 자동 갱신 때 추가됩니다).</div>';return;}
   const R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01');OPT.re=OPT.reSel==='auto'?REC[KEY]:OPT.reSel;RES=calc(R,IDX[KEY].us,OPT);const n=R.length;
   if(KEY==='KQ11'&&KQMODE==='mix'){const o=simFTD(R,kqFTD(R));RES.ftd=o.ftd;RES.trades=o.trades;}
   document.getElementById('kqbox').style.display=KEY==='KQ11'?'':'none';
