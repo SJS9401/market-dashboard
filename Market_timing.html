@@ -88,7 +88,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
  <div class="sep"></div>
  <label><input type="checkbox" id="cF" checked> FTD 박스</label>
  <label><input type="checkbox" id="cP" checked> 파워트렌드 박스</label>
- <label><input type="checkbox" id="cM" checked> 마커</label>
+ <label><input type="checkbox" id="cM" checked> 마커</label> <label title="롱 전략(①~④)은 200일선 아래 FTD 기준 · ⑤ 실패 숏은 전체 FTD 기준이라 숨기지 않고 흐리게만 표시"><input type="checkbox" id="cD" checked> 코스피 200일선 위 FTD 흐리게</label>
  <div class="sep"></div>
  <span class="k">재추적 기준</span><select id="sRe"><option value="auto">시장별 추천 (나스닥·코스피 -8% / S&amp;P 50일선)</option><option value="dd">고점 대비 조정폭</option><option value="ma">50일선 종가 3일 이탈</option></select>
  <span class="k">조정폭</span><input type="number" id="iDD" value="8" step="1" min="3"><span class="k">%</span>
@@ -164,7 +164,7 @@ const fmtYMD=t=>{let y,m,d;if(typeof t==='string'){[y,m,d]=t.split('-');}else if
 function showRange(a,b){const t=CH.chart.timeScale(),N=CH.R.length;if(BARS===0){const f=CH.R.findIndex(r=>r[0]>=OPT.from);t.setVisibleLogicalRange({from:f-3,to:N+3});return;}
   const w=Math.max(BARS,b-a+10),pad=(w-(b-a))/2;let from=a-pad,to=b+pad;if(to>N+3){from-=to-(N+3);to=N+3;}t.setVisibleLogicalRange({from,to});}
 const REC={IXIC:'dd',GSPC:'ma',KS11:'dd'};
-const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'200',stop:'close',web:false,showF:true,showP:true,showM:true,from:'2000-01-01'};
+const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'200',stop:'close',web:false,showF:true,showP:true,showM:true,dim200:true,from:'2000-01-01'};
 const tD=s=>s;
 function stats(list){const done=list.filter(x=>!x.open);const w=done.filter(x=>x.ret>0);const cum=done.reduce((a,x)=>a*(1+x.ret),1)-1;
   const avg=a=>a.length?a.reduce((s,x)=>s+x.ret,0)/a.length:0;const days=done.length?done.reduce((s,x)=>s+(x.xi-(x.fi??x.si)),0)/done.length:0;
@@ -189,7 +189,8 @@ function render(){
   chart.priceScale('bf').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
   chart.priceScale('bp').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
   const fcol=new Array(n).fill(null),pcol=new Array(n).fill(null);
-  if(OPT.showF)RES.trades.forEach(t=>{const e=t.xi??n-1;const c=t.open?'rgba(56,139,253,0.16)':t.why==='roll'?'rgba(46,160,67,0.16)':t.ret>0?'rgba(46,160,67,0.16)':'rgba(248,81,73,0.16)';for(let i=t.fi;i<=e;i++)fcol[i]=c;});
+  const DIM=i=>OPT.dim200&&KEY==='KS11'&&RES.S200[i]!=null&&R[i][4]>=RES.S200[i];
+  if(OPT.showF)RES.trades.forEach(t=>{const e=t.xi??n-1;const c=DIM(t.fi)?'rgba(139,148,158,0.05)':t.open?'rgba(56,139,253,0.16)':t.why==='roll'?'rgba(46,160,67,0.16)':t.ret>0?'rgba(46,160,67,0.16)':'rgba(248,81,73,0.16)';for(let i=t.fi;i<=e;i++)fcol[i]=c;});
   if(OPT.showP)RES.pts.forEach(t=>{const e=t.xi??n-1;for(let i=t.si;i<=e;i++)pcol[i]='rgba(163,113,247,0.18)';});
   bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:fcol[i]||'rgba(0,0,0,0)'})));
   bandP.setData(R.map((r,i)=>({time:r[0],value:1,color:pcol[i]||'rgba(0,0,0,0)'})));
@@ -205,8 +206,8 @@ function render(){
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
   const mk=[];
   if(OPT.showM){
-    if(OPT.showF){RES.ftd.forEach(f=>mk.push({time:R[f.i][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'}));
-      RES.trades.forEach(t=>{if(t.xi!=null&&t.why==='stop')mk.push({time:R[t.xi][0],position:'aboveBar',color:'#f85149',shape:'arrowDown',text:t.ret>0?'청산':'손절'});});}
+    if(OPT.showF){RES.ftd.forEach(f=>mk.push({time:R[f.i][0],position:'belowBar',color:DIM(f.i)?'#484f58':'#3fb950',shape:'arrowUp',text:DIM(f.i)?'FTD(200↑)':'FTD'}));
+      RES.trades.forEach(t=>{if(t.xi!=null&&t.why==='stop')mk.push({time:R[t.xi][0],position:'aboveBar',color:DIM(t.fi)?'#484f58':'#f85149',shape:'arrowDown',text:t.ret>0?'청산':'손절'});});}
     if(OPT.showP){RES.pts.forEach(t=>{mk.push({time:R[t.si][0],position:'belowBar',color:'#a371f7',shape:'circle',text:'PT'});if(t.xi!=null)mk.push({time:R[t.xi][0],position:'aboveBar',color:'#a371f7',shape:'square',text:'PT off'});});}
   }
   mk.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);cs.setMarkers(mk);
@@ -267,7 +268,7 @@ function render(){
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));KEY=b.dataset.k;render();});
 const bind=(id,f)=>document.getElementById(id).addEventListener('change',e=>{f(e.target);render();});
-bind('cF',t=>OPT.showF=t.checked);bind('cP',t=>OPT.showP=t.checked);bind('cM',t=>OPT.showM=t.checked);
+bind('cF',t=>OPT.showF=t.checked);bind('cD',t=>OPT.dim200=t.checked);bind('cP',t=>OPT.showP=t.checked);bind('cM',t=>OPT.showM=t.checked);
 bind('sStop',t=>OPT.stop=t.value);bind('sPT',t=>OPT.web=t.value==='web');bind('iThr',t=>OPT.thr=parseFloat(t.value)||1.25);bind('sFrom',t=>OPT.from=t.value);bind('iDD',t=>OPT.dd=parseFloat(t.value)||8);bind('sRe',t=>OPT.reSel=t.value);bind('sCyc',t=>{if(t.value==='200'){OPT.cycMode='200';}else{OPT.cycMode='dd';OPT.cyc=parseFloat(t.value);}});
 
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;document.getElementById('upd').textContent='갱신 '+d.updated;render();}).catch(e=>{document.getElementById('chart').innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
