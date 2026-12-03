@@ -369,7 +369,7 @@
     const gF=C[lf]/S200[lf]-1,dur=loI-pkI,rt=(C[last]-L[loI])/(C[pkI]-L[loI]),lv=f=>Math.round(L[loI]+(C[pkI]-L[loI])*f).toLocaleString();
     const aOK=gF>-0.20&&dur>=200;
     mtx+='<br>'+B('A / B 판정')+' — FTD 날 200선 괴리 '+(gF>-0.20?G(P(gF)):Rr(P(gF)+' (-20% 이하)'))+' · 하락 기간 '+(dur>=200?G(dur+'일'):Rr(dur+'일 (200일 미만)'))+' → '+(aOK?G('A형 가능 (진짜 PT 후보)'):Y('B형 — 베어마켓 랠리 가능성 · 200일선 수렴 대기'))+
-     (aOK?'':'<br>'+B('B형 반등 종료 참고')+' — 과거 강한 B형 반등 9회: 고점까지 FTD 후 '+B('11~36일')+'(중앙 20일) · 고점 위치 200선 '+B('-8~+9%')+' ('+Math.round(S200[last]*0.92).toLocaleString()+' ~ '+Math.round(S200[last]).toLocaleString()+'+) · 하락폭 되돌림 '+B('25~45%')+' ('+lv(0.25)+' ~ '+lv(0.45)+') · 현재 되돌림 '+Math.round(rt*100)+'% · FTD 후 '+kk+'일');}}
+     (aOK?'':'<br>'+B('B형 반등 종료 참고')+' — 과거 강한 B형 반등 9회: 고점까지 FTD 후 '+B('11~36일')+'(중앙 20일) · 고점 위치 200선 '+B('-8~+9%')+' ('+Math.round(S200[last]*0.92).toLocaleString()+' ~ '+Math.round(S200[last]*1.09).toLocaleString()+') · 하락폭 되돌림 '+B('25~45%')+' ('+lv(0.25)+' ~ '+lv(0.45)+') · 현재 되돌림 '+Math.round(rt*100)+'% · 현재 FTD '+(kk+1)+'일차');}}
   document.getElementById('mcy-t-'+k).innerHTML=ftx+'<br>'+ptx+'<br>'+mtx;
   // 차트 (캔들 + 이평 + PT 배경 + FTD 보유 박스 + FTD 마커)
   const pt=new Array(n).fill(0);PT.forEach(([a,e])=>{const mx=Math.max(...C.slice(a,e+1))/C[a]-1;for(let i=a;i<=e;i++)pt[i]=mx>=0.15?1:2;});const hd=new Array(n).fill(false);HOLD.forEach(([a,e])=>{for(let i=a;i<=e;i++)hd[i]=true;});
