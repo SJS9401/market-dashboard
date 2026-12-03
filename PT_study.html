@@ -31,7 +31,8 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 .skc{cursor:pointer;color:#f0f6fc;border-bottom:1px dashed #8b949e}.skc:hover{color:#f2cc60}.skc.on{color:#f2cc60;font-weight:700}
 .chip{display:inline-block;padding:0 6px;border-radius:9px;border:1px solid #3fb95066;color:#3fb950;font-size:11px;margin-left:3px}
 </style></head><body><div class="wrap">
-<div class="box bar"><div id="mk"></div><span class="k">PT = IBD 표준 (저가 &gt; 21EMA 10일 · 21EMA &gt; 50일선 5일 · 50일선 상승 · 상승 마감 → 21EMA &lt; 50일선 종료) · 성공 = PT 중 최대 +8% 이상 · 주도주 매매 구간 = 주도주 사이클 탭의 BT 정리 (코스피 종목은 코스피, 알테오젠 · 에코프로 · 씨젠 · 셀트리온은 코스닥)</span></div>
+<div class="box bar"><div id="mk"></div><span class="k">PT = IBD 표준 (저가 &gt; 21EMA 10일 · 21EMA &gt; 50일선 5일 · 50일선 상승 · 상승 마감 → 21EMA &lt; 50일선 종료) · 성공 = PT 중 최대 +15% 이상 (코스피는 +9%와 +18% 사이가 비어 있음) · 주도주 매매 구간 = 주도주 사이클 탭의 BT 정리 (코스피 종목은 코스피, 알테오젠 · 에코프로 · 씨젠 · 셀트리온은 코스닥)</span></div>
+<div class="box" id="q0"></div>
 <div class="cards">
 <div class="box" id="q1"></div>
 <div class="box" id="q2"></div>
@@ -41,7 +42,7 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 <div class="box"><div class="bar" style="margin-bottom:6px"><b style="color:#f0f6fc">종목</b><select id="sk"></select><span class="k" id="skn"></span><span style="flex:1"></span><div id="bc"></div></div>
 <div id="schart"><div class="lg" id="slg"></div></div>
 <div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
-<div class="legend"><span><i style="background:rgba(255,214,0,.45)"></i>PT 성공 (최대 +8%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · ▼ 시작 ■ 끝)</span><span>이평 <b style="color:#fff;background:#000;padding:0 3px">5</b> <b style="color:#4aa3ff">10</b> <b style="color:#FFFF00">20</b> <b style="color:#c56cf0">60</b> <b style="color:#3fb950">120</b> <b style="color:#ff4d4d">200</b> (주도주 사이클 탭과 동일)</span></div></div>
+<div class="legend"><span><i style="background:rgba(255,214,0,.45)"></i>PT 성공 (최대 +15%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · ▼ 시작 ■ 끝)</span><span>이평 <b style="color:#fff;background:#000;padding:0 3px">5</b> <b style="color:#4aa3ff">10</b> <b style="color:#FFFF00">20</b> <b style="color:#c56cf0">60</b> <b style="color:#3fb950">120</b> <b style="color:#ff4d4d">200</b> (주도주 사이클 탭과 동일)</span></div></div>
 </div>
 <script>
 const KQS=new Set(['알테오젠','에코프로','씨젠','셀트리온']);   // 매매 당시 코스닥 종목 (셀트리온은 2018/02 코스피 이전 전 매매)
@@ -54,20 +55,30 @@ const sma=(a,n)=>{const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n
 const ema=(a,n)=>{const k=2/(n+1);const o=[];let e=null;for(let i=0;i<a.length;i++){e=e==null?a[i]:a[i]*k+e*(1-k);o.push(i>=n-1?e:null);}return o;};
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2;};
 function calc(){const R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01'),n=R.length,D=R.map(r=>r[0]),L=R.map(r=>r[3]),C=R.map(r=>r[4]);
- const E21=ema(C,21),S50=sma(C,50),S10=sma(C,10),S60=sma(C,60),S120=sma(C,120),S200=sma(C,200);
+ const RES0={S20:sma(C,20)};const E21=ema(C,21),S50=sma(C,50),S10=sma(C,10),S60=sma(C,60),S120=sma(C,120),S200=sma(C,200);
  const PT=[];let on=false,cl=0,cx=0,s=0;for(let i=1;i<n;i++){if(E21[i]==null||S50[i]==null||S50[i-1]==null)continue;cl=L[i]>E21[i]?cl+1:0;cx=E21[i]>S50[i]?cx+1:0;
   if(!on&&cl>=10&&cx>=5&&S50[i]>S50[i-1]&&C[i]>C[i-1]){on=true;s=i;}else if(on&&E21[i]<S50[i]){on=false;PT.push([s,i,false]);}}if(on)PT.push([s,n-1,true]);
  const ix=d=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(D[m]<d)lo=m+1;else hi=m;}return lo;};
  const Z=(KEY==='KS11'||KEY==='KQ11')?TZ.filter(z=>z[2]>=D[0]&&(KEY==='KQ11')===KQS.has(z[0])).map(([nm,a,b])=>({nm,a:ix(a),b:Math.min(n-1,ix(b)+(D[ix(b)]>b?-1:0))})):[];
  const rows=PT.map(([s,e,open])=>{const mx=Math.max(...C.slice(s,e+1))/C[s]-1;let pk=0,dd=0;for(let i=Math.max(0,s-250);i<=s;i++){pk=Math.max(pk,C[i]);dd=Math.min(dd,C[i]/pk-1);}
-  let x10=false;for(let i=s+1;i<=Math.min(e,s+10);i++)if(C[i]<S10[i]){x10=true;break;}
+  let x10=false;for(let i=s+1;i<=Math.min(e,s+10);i++)if(C[i]<S10[i]){x10=true;break;}const S20=RES0.S20;let x20=false;for(let i=s+1;i<=Math.min(e,s+20);i++)if(C[i]<S20[i]){x20=true;break;}const r20=C[Math.min(n-1,s+20)]/C[s]-1;
   const tr=Z.filter(z=>z.b>=s&&z.a<=e&&z.a>=s-30);const lag=tr.length?Math.min(...tr.map(z=>z.a))-s:null;const carry=Z.some(z=>z.a<s-30&&z.b>=s);
-  return {s,e,open,dur:e-s,mx,end:C[e]/C[s]-1,good:mx>=0.08,x10,o612:S60[s]!=null&&S120[s]!=null&&S60[s]>S120[s],dd,a200:S200[s]?C[s]/S200[s]-1:null,tr,lag,carry};});
+  return {s,e,open,dur:e-s,mx,end:C[e]/C[s]-1,good:mx>=0.15,x20,r20,x10,o612:S60[s]!=null&&S120[s]!=null&&S60[s]>S120[s],dd,a200:S200[s]?C[s]/S200[s]-1:null,tr,lag,carry};});
  const PAL=['#006b2e','#b3002d','#0047b3','#7a1fa2','#a34700','#00727a','#7a5c00','#a3005c'];   /* 회색(HTS) 배경에서 읽히는 진한 색 */ const names=[...new Set(Z.map(z=>z.nm))];
  RES={R,D,C,E21,S50,S200,PT,Z,rows,PAL,names};}
 function render(){calc();const {rows,Z,D}=RES;
  document.getElementById('mk').innerHTML=MK.map(([k,t])=>'<button class="'+(k===KEY?'on':'')+'" data-k="'+k+'">'+t+'</button>').join('');document.querySelectorAll('#mk button').forEach(b=>b.onclick=()=>{KEY=b.dataset.k;render();});
  const KR=KEY==='KS11'||KEY==='KQ11';
+ // Q0: 성공 / 실패 판정 (PT 당일 → 주도주 유무 → 20일 +4% → 10·20선)
+ {const cell=(f)=>{const A=rows.filter(r=>!r.open&&f(r));const t=A.filter(r=>r.good).length;return [t,A.length];};const LD=r=>r.tr.length>0||r.carry;const U=r=>r.r20>=0.04;
+  const L=[['<span class="g">성공 확정</span>','주도주 있음 + 20거래일 안 지수 <b>+4% 이상</b>',r=>LD(r)&&U(r),'비중 200% 방향 · 지수가 쉬는 날 싣기'],
+   ['<span class="g">성공 유력</span>','주도주 없음 + 20일 +4% 이상 + 10일 안 10일선 유지',r=>!LD(r)&&U(r)&&!r.x10,'지수 PT 매매 가능'],
+   ['<span class="b">보류 · 느린 출발</span>','주도주 있음 + 20일 +4% 미만',r=>LD(r)&&!U(r),'비중 100% 근처 · 5일선 이탈 전 빠른 매도 · 실적 델타 · 거래대금 최상위권으로 판단'],
+   ['<span class="r">실패 확정</span>','주도주 없음 + 20일 +4% 미만',r=>!LD(r)&&!U(r),'쉼 (박스 상승 구간 규칙)'],
+   ['<span class="k">기타</span>','주도주 없음 + 20일 +4% 이상 + 10선 이탈',r=>!LD(r)&&U(r)&&r.x10,'—']];
+  const cur=rows.find(r=>r.open);const curTxt=cur?('<span class="y">진행 중 PT '+F(D[cur.s])+'</span> · '+(D.length-1-cur.s)+'일차 · 20일 수익 '+P(cur.r20)+(cur.x10?' · 10선 이탈':' · 10선 유지')+(cur.x20?' · 20선 이탈':'')):'진행 중 PT 없음';
+  document.getElementById('q0').innerHTML='<h3>PT 성공 / 실패 판정 <span class="k">확인 순서: PT 당일 → 주도주 유무 → 20거래일 내 지수 +4% → 10 · 20선 · 성공 = PT 중 최대 +15%↑ · '+curTxt+'</span></h3>'+
+   (KR?'<table><tr><th class="l">판정</th><th class="l">조건</th><th>성공 / 해당</th><th class="l">대응</th></tr>'+L.map(([a,b,f,c])=>{const [t,nn]=cell(f);return nn?'<tr><td class="l"><b>'+a+'</b></td><td class="l">'+b+'</td><td>'+t+' / '+nn+'</td><td class="l">'+c+'</td></tr>':'';}).join('')+'</table><div class="note">주도주 유무 = 주도주 사이클 탭의 매매 구간 (사후 정리) — 실전에서는 PT 초반에 체크리스트 B(실적 델타 · 거래대금 최상위권)로 판단 · 표본이 작아 방향 참고용</div>':'<div class="note">주도주 매매 구간이 없는 시장 — 지수 신호만: 20일 +4% 이상 '+cell(r=>U(r)).join(' / ')+' · 10일 안 10선 유지 '+cell(r=>!r.x10).join(' / ')+'</div>');}
  // Q1: 타이밍
  if(KR){const W=rows.filter(r=>r.lag!=null),lags=W.map(r=>r.lag);const bins=[['~-15',x=>x<=-15],['-14~-1',x=>x>-15&&x<0],['0~+14',x=>x>=0&&x<15],['+15~+44',x=>x>=15&&x<45],['+45~',x=>x>=45]];const cnt=bins.map(([,f])=>lags.filter(f).length),mx=Math.max(...cnt,1);
   const early=lags.filter(x=>x>-15&&x<15).length,late=lags.filter(x=>x>=15).length;
@@ -80,7 +91,7 @@ function render(){calc();const {rows,Z,D}=RES;
  if(KR){const A=rows.filter(r=>r.tr.length),B=rows.filter(r=>!r.tr.length);
   const line=(lb,fa,fb)=>'<tr><td class="l">'+lb+'</td><td>'+fa+'</td><td>'+fb+'</td></tr>';
   document.getElementById('q2').innerHTML='<h3>② 주도주 매매가 붙은 PT vs 안 붙은 PT <span class="k">'+(KEY==='KS11'?'코스피':'코스닥')+' PT '+rows.length+'회 · 중앙값</span></h3><table><tr><th class="l">항목</th><th>붙음 ('+A.length+')</th><th>안 붙음 ('+B.length+')</th></tr>'+
-   line('<b>성공 PT (최대 +8%↑)</b>','<span class="g">'+cntf(A,'good')+' / '+A.length+'</span>','<span class="r">'+cntf(B,'good')+' / '+B.length+'</span>')+
+   line('<b>성공 PT (최대 +15%↑)</b>','<span class="g">'+cntf(A,'good')+' / '+A.length+'</span>','<span class="r">'+cntf(B,'good')+' / '+B.length+'</span>')+
    line('PT 기간',g(A,'dur')+'일',g(B,'dur')+'일')+line('PT 중 최대 상승',P(g(A,'mx')),P(g(B,'mx')))+line('PT 종료 시 수익',P(g(A,'end')),P(g(B,'end')))+
    line('PT 10일 안 10일선 종가 이탈',cntf(A,'x10')+' / '+A.length,cntf(B,'x10')+' / '+B.length)+line('시작 시 60일선 &gt; 120일선',cntf(A,'o612')+' / '+A.length,cntf(B,'o612')+' / '+B.length)+
    line('직전 1년 최대 낙폭',P(g(A,'dd')),P(g(B,'dd')))+line('시작 시 200일선 이격',P(g(A,'a200')),P(g(B,'a200')))+'</table>'+
