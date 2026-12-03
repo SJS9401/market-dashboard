@@ -314,7 +314,7 @@
 <div class="header"><h1>마켓 대시보드</h1><div style="display:flex;align-items:center;gap:12px"><span class="refresh-timer" id="refresh-timer" title="다음 차트 데이터 갱신까지 남은 시간 (Yahoo Finance 야후 데이터, 15분 단위)">차트 --:--:--</span><span class="refresh-timer" id="refresh-timer-data" title="다음 지표 데이터 갱신까지 남은 시간 (GitHub Actions cron). 색상 점: 24h 이내 녹색 / 24-48h 노란색 / 48h+ 빨간색 — 빨간색이면 cron 실패 의심">지표 --:--:-- <span class="dot ok"></span></span><div class="time" id="clock"></div></div></div>
 <!-- 시장 사이클 (2026-12-03) — 코스피 · 나스닥 현재 국면 (FTD · PT) · 확률을 높이는 조건 현황 · data/market_timing_ohlc.json 매일 자동 갱신 -->
 <div class="events" style="margin-top:10px;"><div class="events-card" style="flex:1;">
- <h2 style="display:flex;align-items:baseline;gap:10px;">시장 사이클 <span style="color:#8b949e;font-weight:400;font-size:11px;">FTD · PT 현황 · 최근 1년 · 배경 노랑 = PT(진짜) · 진노랑 = PT(미확인 · 실패) · 초록 박스 = FTD 보유 구간 · ▲ FTD</span>
+ <h2 style="display:flex;align-items:baseline;gap:10px;">시장 사이클 <span style="color:#8b949e;font-weight:400;font-size:11px;">FTD · PT 현황 · 최근 60거래일 · 배경 노랑 = PT(진짜) · 진노랑 = PT(미확인 · 실패) · 초록 박스 = FTD 보유 구간 · ▲ FTD</span>
   <span style="margin-left:auto;font-size:11px;font-weight:400"><a href="Market_timing.html" style="color:#58a6ff;text-decoration:none">마켓 타이밍 스터디 →</a> · <a href="Trading_framework.html" style="color:#58a6ff;text-decoration:none">매매 프레임워크 →</a></span></h2>
  <div id="mcy" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"></div>
 </div></div>
@@ -392,7 +392,7 @@
   mk.sort((x,y)=>x.time<y.time?-1:1);cs.setMarkers(mk);
   if(lf!=null&&kk<=25&&!fBrk)cs.createPriceLine({price:L[lf],color:'#3fb950',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'FTD 저가'});
   document.getElementById('mcy-m-'+k).innerHTML=(o.us?[['21EMA','#3fb950'],['50','#f0883e'],['100','#58a6ff'],['200','#8b949e']]:[['5','#f0f6fc'],['10','#58a6ff'],['20','#e3b341'],['60','#d2a8ff'],['120','#3fb950'],['200','#8b949e']]).map(([t,c])=>'<span style="color:'+c+';font-weight:700;margin-right:5px">'+t+'</span>').join('');
-  ch.timeScale().setVisibleLogicalRange({from:n-250,to:n+3});
+  ch.timeScale().setVisibleLogicalRange({from:n-60,to:n+2});
  }catch(e){console.error('mcy',k,e);}});}).catch(e=>console.error('mcy',e));
 })();
 </script>
