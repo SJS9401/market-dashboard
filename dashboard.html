@@ -353,12 +353,14 @@
   const up200=S200[last]&&S200[last-20]&&S200[last]>S200[last-20]&&C[last]>S200[last];
   // 국면 · 코멘트 (심플: 현재 숫자 + 다음 확인 기준만)
   const fOn=lf!=null&&kk<=25&&!fBrk&&!cur,nf=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(0);
-  let ph,l1='',l2='',l3='';
+  let ph,l1='',l2='',l3='',td=[];const H=R.map(x=>x[2]),O=R.map(x=>x[1]);
+  const ntd=(ds,k)=>{let t=new Date(ds+'T00:00:00Z');let c=0;while(c<k){t=new Date(t.getTime()+86400000);const w=t.getUTCDay();if(w!==0&&w!==6)c++;}return (t.getUTCMonth()+1)+'/'+t.getUTCDate();};   // 주말만 건너뜀 (휴장일 미반영)
   if(cur){const s0=cur[0],k2=last-s0,rr=C[last]/C[s0]-1;let x10=false,x20=false;for(let i=s0+1;i<=Math.min(last,s0+10);i++)if(C[i]<S10[i])x10=true;for(let i=s0+1;i<=Math.min(last,s0+20);i++)if(C[i]<S20[i])x20=true;
    ph=Y('② PT '+(k2+1)+'일차');
    const r20=k2>=20?C[s0+20]/C[s0]-1:null;
    l1='PT 시작 대비 '+UD(rr)+' · 20일 기준 '+B('+'+(o.r20*100).toFixed(0)+'%')+' '+(r20==null?M('('+(20-k2)+'일 남음)'):(r20>=o.r20?G('기준 통과'):Rr('미달')));
-   l2='10선 '+(x10?Rr('이탈'):(k2>=10?G('유지'):M('확인 중')))+' · 20선 '+(x20?Rr('이탈'):(k2>=20?G('유지'):M('확인 중')));}
+   l2='10선 '+(x10?Rr('이탈'):(k2>=10?G('유지'):M('확인 중')))+' · 20선 '+(x20?Rr('이탈'):(k2>=20?G('유지'):M('확인 중')));
+   td.push('주도주 관성 매매 · 5일선 위에서만 · 5일선 이탈 관망 · 10일선 이탈 실패 가능성'+(o.us?'':' · 지수 수렴일 싣기'));}
   else if(fOn){ph=Rr('① 하락장')+' · '+G('FTD '+(kk+1)+'일차');const rr=C[last]/C[lf]-1;const ab=t=>SIG[t]!=null&&L[t]>SIG[t];let strong=false,hold=false,cc=0;for(let t=lf+1;t<=Math.min(last,lf+15);t++){cc=ab(t)&&C[t]>C[t-1]?cc+1:0;if(cc>=3){strong=true;break;}}
    if(!strong)for(let t=lf+1;t<=Math.min(last,lf+15);t++){if(ab(t)&&(t===lf+1||!ab(t-1))&&t+4<=last){let ok=true,u=0;for(let x=t;x<t+5;x++){if(!ab(x))ok=false;if(C[x]>C[x-1])u++;}if(ok&&u>=3){hold=true;break;}}}
    const grade=strong?G('강세형'):(hold?Y('유지형'):(kk<15?M('확인 중'):Rr('약세형 → 롱 패스')));
@@ -367,9 +369,27 @@
    l2='등급 '+grade+' ('+(o.us?'21EMA':'20일선')+') · PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';
    if(!o.us){const dK=R[lf][0];const k0=UDT.filter(x=>x<dK).length-1;const near=UFT.filter(x=>{const j=UDT.indexOf(x);return j>=k0-5&&j<=k0+5;});
     let rel;if(!near.length)rel=M('±5일 안 없음 (PT 41%)');else{const b=near.filter(x=>x<dK);if(b.length)rel=G('나스닥 먼저 '+F(b[b.length-1])+' (PT 73%)');else if(near[0]===dK)rel=Y('같은 날 밤 '+F(near[0])+' (표본 3회 · PT 1)');else rel=Rr('나스닥 뒤따름 '+F(near[0])+' (PT 6%)');}
-    l2+='<br>나스닥 FTD '+rel;}}
-  else if(up200){ph=M('④ 박스 상승')+' → '+Rr('쉼');l1='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
-  else{ph=Rr('① 하락장')+' · '+M('FTD 대기');l1=(lf!=null&&fBrk?'최근 FTD '+F(R[lf][0])+' '+Rr('저가 이탈')+' · ':'')+'고점 대비 '+P(dd);l2='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
+    l2+='<br>나스닥 FTD '+rel;}
+   // ---- 다음 거래일 할 일 (규칙 자동 적용 · 2026-12-05) ----
+   {const fl=L[lf],fh=H[lf],D=kk+1,ND=D+1,dK=R[lf][0],dl=R[last][0];
+    let A=false,ca=0;for(let t=lf+1;t<=Math.min(last,lf+9);t++){if(C[t]<fl)break;ca=SIG[t]!=null&&L[t]>SIG[t]?ca+1:0;if(ca>=3){A=true;break;}}
+    let sDay=null,cc2=0;for(let t=lf+1;t<=Math.min(last,lf+6);t++){cc2=ab(t)&&C[t]>C[t-1]?cc2+1:0;if(cc2>=3){sDay=t;break;}}
+    let ib=false;for(let t=lf+1;t<=Math.min(last,lf+6);t++)if(L[t]<fl)ib=true;
+    let rj=null;for(let t=lf+3;t<=Math.min(last,lf+6);t++)if(L[t]<=fl*1.01){rj=t;break;}
+    const maOk=o.us?(S200[lf]&&C[lf]<S200[lf]):(SIG[lf]!=null&&C[lf]>SIG[lf]);
+    if(ND===2){const big=C[lf]*1.01,top=fh-0.15*(fh-fl);td.push('<b>② 2~3일차</b> · 2일차 시가로 분류: '+B(nf(big))+' 이상 큰 갭 → 스윙 되돌림 0.3 지정가 · 당일 종가 청산 / FTD 고가 '+B(nf(fh))+' 위 작은 갭 → 스윙 0.5~0.6 지정가 · 3일차 오전 / '+B(nf(top))+'~'+nf(fh)+' 최상단 → 시가 진입 · 3일차 오전 / 그 아래 '+Rr('패스'));}
+    if(ND===3)td.push('<b>②</b> 2일차 진입분은 '+B('3일차 오전 시가~고가')+' 매도 · 갭 하락이어도 시가에 던지지 않음');
+    if(ND>=4&&ND<=7&&rj==null&&maOk)td.push('<b>④ 재시험</b> 장중 '+B(nf(fl*1.01))+' 이하 오면 지정가 매수 · 손절 '+nf(fl)+' 이탈 · 청산 10일차('+ntd(dl,10-D)+') 종가');
+    if(ND>=4&&ND<=7&&!o.us&&!maOk&&rj==null)td.push(M('④ 재시험 매수 대상 아님 (FTD 종가 20일선 아래)'));
+    if(ND>=4&&ND<=19&&!A)td.push('<b>⑤ 실패 숏</b> 장중 '+B(nf(fl*0.997))+' 첫 이탈 시 숏 (갭 하락 시작일 제외) · '+(o.us?'손절 스윙 되돌림 0.3 · 2일차 시가':'+2% 손절 · 3일차 시가')+' 청산');
+    if(A)td.push('<b>⑥ 후행 실패 숏</b> 종가가 FTD 저가 '+nf(fl)+' 아래'+(o.us?'':' (단 '+nf(fl*0.99)+' 위에서 마감)')+'면 종가 숏 · +2% 손절 · 다음 날 종가');
+    if(ND===7){const g7=C[last]/C[lf]-1;if(sDay!=null&&!ib&&rj==null){if(o.us&&g7>=0.03)td.push('<b>③ 강세</b> '+Rr('패스')+' (나스닥 7일차 FTD 대비 +3% 이상)');else td.push('<b>③ 강세 7일차</b> · 장중 저가 '+nf(fl*1.01)+' 위 유지(재시험 없음) 확인 후 '+B('종가 매수')+' · 비중 '+(o.us?'100%':'종가 '+B(nf(C[lf]*1.03))+' 이상이면 '+Y('50%')+' / 미만 100%')+' · 손절 '+(o.us?'21EMA 종가 이탈':'FTD 고가 '+B(nf(fh))+' 이탈 (진입가 대비 '+P(fh/C[last]-1)+')')+' · 청산 12일차('+ntd(dl,6)+') 종가');}
+      else td.push('<b>③ 강세</b> '+M('대상 아님')+(sDay==null?' (7일 안 강세형 없음)':ib?' (장중 이탈 있었음)':' (재시험 있었음 → ④)'));}
+    if(ND>=8&&ND<=12&&sDay!=null&&!ib&&rj==null){td.push('<b>③ 보유</b> · 12일차('+ntd(dl,12-D)+') 종가 청산 · 손절 '+(o.us?'21EMA 종가':'FTD 고가 '+nf(fh))+' 이탈');}
+    if(rj!=null&&ND<=10&&maOk)td.push('<b>④ 보유</b> (재시험 '+(rj-lf+1)+'일차 매수) · 10일차('+ntd(dl,10-D)+') 종가 청산 · 손절 '+nf(fl)+' 이탈');
+    if(ND>=13&&ND<=15)td.push('8~15일 강세형 여부 확인 · 신규 단타 없음 · PT 가능성 판단');}}
+  else if(up200){ph=M('④ 박스 상승')+' → '+Rr('쉼');td.push(Rr('쉼')+' · 주도주 · PT 없으면 매매 안 함');l1='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
+  else{ph=Rr('① 하락장')+' · '+M('FTD 대기');td.push('<b>FTD 대기</b> · 반등 시도 4일차 이후 전일 대비 +1.25% · 거래량 증가 = FTD → '+(o.us?'':'시가 대비 +1.25% 이상이면 ')+'① 당일 거래범위 0.5~0.7 지점 200% · 2일차 시가 매도');l1=(lf!=null&&fBrk?'최근 FTD '+F(R[lf][0])+' '+Rr('저가 이탈')+' · ':'')+'고점 대비 '+P(dd);l2='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   // 200일선 줄
   {const g200=C[last]/S200[last]-1;l3='200일선 '+nf(S200[last])+' ('+(g200<0?Rr(P(g200)):G(P(g200)))+')';
    if(fOn&&S200[lf]){const pkI=(()=>{let b2=Math.max(0,lf-300);for(let t=b2;t<=lf;t++)if(C[t]>C[b2])b2=t;return b2;})();let loI=pkI;for(let t=pkI;t<=last;t++)if(L[t]<L[loI])loI=t;
@@ -377,7 +397,7 @@
     if(!o.us&&gF<=-0.10){if(gF>-0.20&&dur>=200)l3+=' · '+G('A형 후보');else{const lo2=Math.max(S200[last]*0.92,L[loI]+(C[pkI]-L[loI])*0.25),hi2=Math.min(S200[last],L[loI]+(C[pkI]-L[loI])*0.45);l3+=' · '+Y('B형')+' · 반등 종료 구간 '+B(nf(lo2)+'~'+nf(hi2))+' · FTD 후 11~36일';}}
     else if(o.us&&gF>=-0.10&&gF<=0.05&&ddF<=-0.12&&dur<100)l3+=' · '+Y('짧은 조정형')+' · 확인: 20일 후 50선 위 + FTD '+B('+5%');}}
   document.getElementById('mcy-p-'+k).innerHTML=ph;document.getElementById('mcy-d-'+k).textContent=R[last][0].replace(/-/g,'/')+' 종가 '+(C[last]>=1000?Math.round(C[last]).toLocaleString():C[last].toFixed(2));
-  document.getElementById('mcy-t-'+k).innerHTML=[l1,l2,l3].filter(Boolean).join('<br>');
+  document.getElementById('mcy-t-'+k).innerHTML=[l1,l2,l3].filter(Boolean).join('<br>')+(td.length?'<div style="margin-top:5px;padding:5px 7px;border:1px solid #e3b34155;border-radius:5px;background:#e3b3410d"><b style="color:#e3b341">다음 거래일 할 일</b> <span style="color:#8b949e">('+(()=>{const t=ntd(R[last][0],1);return t;})()+' · 규칙 자동 적용 · 휴장일 미반영)</span><br>'+td.map(x=>'• '+x).join('<br>')+'</div>':'');
   // 차트 (캔들 + 이평 + PT 배경 + FTD 보유 박스 + FTD 마커)
   const pt=new Array(n).fill(0);PT.forEach(([a,e])=>{const mx=Math.max(...C.slice(a,e+1))/C[a]-1;for(let i=a;i<=e;i++)pt[i]=mx>=0.15?1:2;});const hd=new Array(n).fill(false);HOLD.forEach(([a,e])=>{for(let i=a;i<=e;i++)hd[i]=true;});
   const ch=LightweightCharts.createChart(document.getElementById('mcy-c-'+k),{autoSize:true,layout:{background:{color:'#181818'},textColor:'#8b949e',fontSize:10},grid:{vertLines:{color:'#222'},horzLines:{color:'#262626'}},rightPriceScale:{scaleMargins:{top:0.06,bottom:0.04}},timeScale:{borderVisible:false,rightOffset:3},crosshair:{mode:0}});
