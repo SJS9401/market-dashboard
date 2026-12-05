@@ -94,7 +94,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
   <span id="asof" style="color:#6e7681"></span> · <span id="upd" style="color:#6e7681"></span></p>
 </div>
 <div class="wrap">
-<div id="vtab" style="display:flex;gap:6px;margin-bottom:10px"><button class="on" data-v="FTD" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">FTD 스터디</button><button data-v="PT" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">PT 스터디</button></div>
+<div id="vtab" style="display:flex;gap:6px;margin-bottom:10px"><button class="on" data-v="FTD" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">FTD 스터디</button><button data-v="PT" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">PT 스터디</button><button data-v="SYS" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer" title="IBD 원형 FTD · 파워트렌드 시스템 성과, 재추적 기준 비교, 시장 사이클 분해, 매매 내역">시스템 · 사이클</button></div>
 <style>#vtab button{border:1px solid #30363d;background:#161b22;color:#8b949e}#vtab button.on{background:#f2cc60;color:#0d1117;border-color:#f2cc60}</style>
 <div id="vPT" style="display:none"><iframe id="ptf" style="width:100%;border:0;min-height:1600px;display:block;background:#0d1117"></iframe></div>
 <div id="vFTD">
@@ -116,8 +116,10 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(242,204,96,.45)"></i>파워트렌드</span><span id="malg" style="display:contents"></span></div>
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 (봉수 기준) · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
-<div id="stats"></div>
-<div class="cmpbox"><h3><a href="FTD_rules.html" style="float:right;font-size:12px;color:#3fb950;text-decoration:none">룰셋 보기 →</a>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 (위 설정과 무관) · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
+<div id="sysTop"><div id="stats"></div></div>
+<div id="stratBox"><div class="cmpbox"><h3><a href="FTD_rules.html" style="float:right;font-size:12px;color:#3fb950;text-decoration:none">룰셋 보기 →</a>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 (위 설정과 무관) · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
+</div>
+<div id="sysBox" style="display:none">
 <div class="cmpbox"><h3>재추적 기준 비교 — FTD 시스템 성과 (현재 설정 기준)</h3><table id="cmp"></table>
 <div class="note">2000~2026 백테스트: 50일선 3일 이탈은 대부분(나스닥 80%, S&amp;P 91%, 코스피 79%) -8%보다 먼저 나오고 중앙값 기준 15~37거래일 빠르다. 다만 효율은 시장마다 달랐다 — S&amp;P500은 50일선 기준이, 변동성이 큰 나스닥·코스피는 -8% 기준이 더 나았다(50일선은 잦은 이탈로 휩쏘가 늘어남).</div></div>
 <div class="cmpbox"><h3>시장 사이클 분해 — 파워트렌드 종료 → 하락장(가짜 FTD) → 진짜 FTD → 파워트렌드 재진입 <span class="k" style="margin-left:8px">대세 하락장 판정</span> <select id="sCyc"><option value="200" selected>200일선 종가 이탈</option><option value="10">고점 대비 -10%</option><option value="15">고점 대비 -15%</option><option value="20">고점 대비 -20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note">파워트렌드가 끝난 뒤 200일선을 종가로 이탈해야 대세 하락장(새 사이클)으로 본다 — 이탈 없이 다시 파워트렌드로 가면 같은 상승 국면으로 묶는다(고점 대비 % 기준으로도 바꿀 수 있음). 진짜 FTD = 다음 파워트렌드 시작까지 손절되지 않고 이어진 FTD, 가짜 FTD = 그 전에 FTD 저가 이탈로 손절된 FTD. 행 클릭 = 차트에서 해당 사이클로 이동.</div></div>
@@ -125,14 +127,19 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="tb"><h3>파워트렌드 구간 (최근 순)</h3><div class="scroll"><table id="tp"></table></div></div></div>
 </div>
 </div>
+</div>
 <script>
 // FTD / PT 세부 탭 (2026-12-02)
 document.querySelectorAll('#vtab button').forEach(btn=>btn.onclick=()=>{const v=btn.dataset.v;document.querySelectorAll('#vtab button').forEach(x=>x.classList.toggle('on',x===btn));
- document.getElementById('vFTD').style.display=v==='FTD'?'':'none';document.getElementById('vPT').style.display=v==='PT'?'':'none';
+ window.VMODE=v;document.getElementById('vFTD').style.display=(v==='FTD'||v==='SYS')?'':'none';document.getElementById('vPT').style.display=v==='PT'?'':'none';
+ document.getElementById('stratBox').style.display=v==='FTD'?'':'none';document.getElementById('sysBox').style.display=v==='SYS'?'':'none';document.getElementById('sysTop').style.display=v==='SYS'?'':'none';
+ if((v==='FTD'||v==='SYS')&&window.CH&&window.CH.R&&typeof renderStrat==='function')renderStrat(CH.R,CH.R.length);
  if(v==='PT'){const f=document.getElementById('ptf');if(!f.src){f.src='PT_study.html?v='+Date.now();const fit=()=>{try{f.style.height=Math.max(1600,f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}};f.onload=()=>{fit();setTimeout(fit,1500);};}}
  else if(window.CH&&window.CH.chart){}
- history.replaceState(null,'',v==='PT'?'#pt':'#ftd');});
+ history.replaceState(null,'',v==='PT'?'#pt':v==='SYS'?'#sys':'#ftd');});
+window.VMODE='FTD';document.getElementById('sysTop').style.display='none';
 if(location.hash==='#pt')setTimeout(()=>document.querySelector('#vtab button[data-v="PT"]').click(),0);
+if(location.hash==='#sys')setTimeout(()=>document.querySelector('#vtab button[data-v="SYS"]').click(),300);
 </script>
 <script>
 const IDX={IXIC:{nm:'나스닥',us:true},GSPC:{nm:'S&P500',us:true},KS11:{nm:'코스피',us:false},KQ11:{nm:'코스닥',us:false}};
@@ -635,7 +642,7 @@ function gradeView(R,n,S,kr){
 }
 
 // 전략 구간 음영 · 매매 마커 (2026-12-05): FTD 스터디 표를 볼 때 차트는 선택한 전략의 진입~청산 구간만 칠함
-function stratShade(R,n,list,sel){if(!CH)return;CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];
+function stratShade(R,n,list,sel){if(!CH)return;if(window.VMODE==='SYS'){list=null;sel=null;}CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];
   if(!SSHADE||!list){CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.fcol[i]||'rgba(0,0,0,0)'})));CH.bandP.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.pcol[i]||'rgba(0,0,0,0)'})));CH.cs.setMarkers(CH.mk);return null;}
   const col=new Array(n).fill(null),sh=SSEG==='sh'||SSEG==='sh2';
   list.filter(x=>!x.skip&&x.ei!=null).forEach(x=>{const e=x.xi??n-1,a=x===sel?'0.42':'0.20',c=x.open?'rgba(56,139,253,'+a+')':x.ret>0?'rgba(46,160,67,'+a+')':'rgba(248,81,73,'+a+')';for(let i=x.ei;i<=e;i++)col[i]=c;});
