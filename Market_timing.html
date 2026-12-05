@@ -94,8 +94,9 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
   <span id="asof" style="color:#6e7681"></span> · <span id="upd" style="color:#6e7681"></span></p>
 </div>
 <div class="wrap">
-<div id="vtab" style="display:flex;gap:6px;margin-bottom:10px"><button class="on" data-v="FTD" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">FTD 스터디</button><button data-v="PT" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">PT 스터디</button><button data-v="SYS" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer" title="IBD 원형 FTD · 파워트렌드 시스템 성과, 재추적 기준 비교, 시장 사이클 분해, 매매 내역">시스템 · 사이클</button></div>
+<div id="vtab" style="display:flex;gap:6px;margin-bottom:10px"><button class="on" data-v="FTD" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">FTD 스터디</button><button data-v="PT" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer">PT 스터디</button><button data-v="SYS" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer" title="IBD 원형 FTD · 파워트렌드 시스템 성과, 재추적 기준 비교, 시장 사이클 분해, 매매 내역">시스템 · 사이클</button><button data-v="TEST" style="font:inherit;font-weight:700;padding:6px 18px;border-radius:16px;cursor:pointer" title="FTD 등급별로 그 구간의 주도주 흐름 확인">테스트</button></div>
 <style>#vtab button{border:1px solid #30363d;background:#161b22;color:#8b949e}#vtab button.on{background:#f2cc60;color:#0d1117;border-color:#f2cc60}</style>
+<div id="vTEST" style="display:none"><iframe id="tsf" style="width:100%;border:0;min-height:1300px;display:block;background:#0d1117"></iframe></div>
 <div id="vPT" style="display:none"><iframe id="ptf" style="width:100%;border:0;min-height:1600px;display:block;background:#0d1117"></iframe></div>
 <div id="vFTD">
 <div class="bar">
@@ -131,14 +132,16 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <script>
 // FTD / PT 세부 탭 (2026-12-02)
 document.querySelectorAll('#vtab button').forEach(btn=>btn.onclick=()=>{const v=btn.dataset.v;document.querySelectorAll('#vtab button').forEach(x=>x.classList.toggle('on',x===btn));
- window.VMODE=v;document.getElementById('vFTD').style.display=(v==='FTD'||v==='SYS')?'':'none';document.getElementById('vPT').style.display=v==='PT'?'':'none';
+ window.VMODE=v;document.getElementById('vFTD').style.display=(v==='FTD'||v==='SYS')?'':'none';document.getElementById('vPT').style.display=v==='PT'?'':'none';document.getElementById('vTEST').style.display=v==='TEST'?'':'none';
+ if(v==='TEST'){const f=document.getElementById('tsf');if(!f.src){f.src='Test_study.html?v='+Date.now();const fit=()=>{try{f.style.height=Math.max(1300,f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}};f.onload=()=>{fit();setTimeout(fit,2500);};}}
  document.getElementById('stratBox').style.display=v==='FTD'?'':'none';document.getElementById('sysBox').style.display=v==='SYS'?'':'none';document.getElementById('sysTop').style.display=v==='SYS'?'':'none';
  if((v==='FTD'||v==='SYS')&&window.CH&&window.CH.R&&typeof renderStrat==='function')renderStrat(CH.R,CH.R.length);
  if(v==='PT'){const f=document.getElementById('ptf');if(!f.src){f.src='PT_study.html?v='+Date.now();const fit=()=>{try{f.style.height=Math.max(1600,f.contentDocument.documentElement.scrollHeight+20)+'px';}catch(e){}};f.onload=()=>{fit();setTimeout(fit,1500);};}}
  else if(window.CH&&window.CH.chart){}
- history.replaceState(null,'',v==='PT'?'#pt':v==='SYS'?'#sys':'#ftd');});
+ history.replaceState(null,'',v==='PT'?'#pt':v==='SYS'?'#sys':v==='TEST'?'#test':'#ftd');});
 window.VMODE='FTD';document.getElementById('sysTop').style.display='none';
 if(location.hash==='#pt')setTimeout(()=>document.querySelector('#vtab button[data-v="PT"]').click(),0);
+if(location.hash==='#test')setTimeout(()=>document.querySelector('#vtab button[data-v="TEST"]').click(),0);
 if(location.hash==='#sys')setTimeout(()=>document.querySelector('#vtab button[data-v="SYS"]').click(),300);
 </script>
 <script>
