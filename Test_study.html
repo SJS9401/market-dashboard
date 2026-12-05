@@ -31,14 +31,14 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 </style></head><body><div class="wrap">
 <div class="box bar"><div id="mk"><button class="on" data-k="KS11">코스피</button> <button data-k="KQ11">코스닥</button></div>
 <label><input type="checkbox" id="c200" checked> 200일선 아래 FTD만</label>
-<span class="k">등급</span><select id="sg"><option value="all">전체</option><option>강세형</option><option>유지형</option><option>약세형</option></select>
-<span class="k" style="flex:1;text-align:right">테스트 — FTD 등급별로 그 구간의 주도주 흐름을 눈으로 확인 · 행 클릭 = 차트 이동 · ↑↓</span></div>
-<div class="box"><div class="chips" id="chips"><span class="k">FTD를 고르면 직전 · 진행 중 · 다음 주도주가 여기에 나옵니다</span></div>
+<span class="k">등급</span><select id="sg"><option value="all">전체</option><option>강세형</option><option>유지형</option><option>약세형</option><option>FTD 없음</option></select>
+<span class="k" style="flex:1;text-align:right">테스트 — PT마다 바로 앞 FTD의 등급과, 그 PT에 겹친 주도주 매매 구간을 눈으로 확인 · 행 클릭 = 차트 이동 · ↑↓</span></div>
+<div class="box"><div class="chips" id="chips"><span class="k">PT를 고르면 그 PT에 겹친 주도주가 여기에 나옵니다</span></div>
 <div id="schart"><div class="lg" id="slg"></div></div><div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
-<div class="legend"><span><i style="background:rgba(46,160,67,.45)"></i>강세형 (FTD → PT 시작 / 확정 후 15일)</span><span><i style="background:rgba(210,153,34,.45)"></i>유지형</span><span><i style="background:rgba(248,81,73,.35)"></i>약세형</span><span><i style="background:rgba(0,100,0,.25)"></i>종목 차트: 주도주 매매 구간 (주도주 사이클)</span></div></div>
+<div class="legend"><span><i style="background:rgba(242,204,96,.6)"></i>PT 구간</span><span><i style="background:rgba(46,160,67,.45)"></i>강세형 FTD → PT 시작</span><span><i style="background:rgba(210,153,34,.45)"></i>유지형</span><span><i style="background:rgba(248,81,73,.35)"></i>약세형</span><span><i style="background:rgba(0,100,0,.25)"></i>종목 차트: 주도주 매매 구간 (주도주 사이클)</span></div></div>
 <div class="box"><div class="sum" id="sum"></div>
 <div class="scroll"><table id="tb"></table></div>
-<div class="note">직전 주도주 = FTD 전에 끝난 가장 최근 매매 구간 · 진행 중 = FTD 날 매매 구간 안 · 다음 주도주 = FTD 뒤 처음 시작한 매매 구간 (주도주 사이클 탭 TRADE_ZONES 기준) · 15일 수익 = FTD 종가 → FTD 후 15거래일 종가 · 지수 대비 = 종목 − 지수 · 종목 데이터가 없는 구간(2003년 이전 일부)은 —</div></div>
+<div class="note">행 = PT 하나 · 앞 FTD = PT 시작 전 120거래일 안의 가장 최근 FTD (그 등급으로 분류, 없으면 FTD 없음) · 최대 상승 = PT 시작 종가 대비 PT 중 최고가 (+15% 이상 = 진짜 PT) · 겹치는 주도주 = PT 시작~종료와 하루라도 겹친 주도주 매매 구간 (주도주 사이클 탭 TRADE_ZONES) · +n일 = PT 시작 대비 매매 시작 · 주도주 구간 수익 = 매매 시작 종가 → 매매 종료 종가</div></div>
 </div>
 <script>
 const TZ=[["현대건설", "1987-07-06", "1987-08-24"], ["현대건설", "1988-07-21", "1988-08-29"], ["현대건설", "1988-12-01", "1989-01-16"], ["한국전력", "1992-10-21", "1992-12-01"], ["POSCO홀딩스", "1993-11-03", "1993-11-20"], ["POSCO홀딩스", "1993-11-30", "1994-02-05"], ["삼성전자", "1994-04-28", "1994-05-31"], ["삼성전자", "1994-08-11", "1994-09-28"], ["대신증권", "1998-10-29", "1998-12-22"], ["현대증권", "1999-03-25", "1999-05-12"], ["삼성전자", "1999-06-10", "1999-09-27"], ["SK텔레콤", "1999-11-09", "2000-01-11"], ["코웨이", "2002-01-25", "2002-04-15"], ["현대엘리베이터", "2003-10-22", "2003-11-14"], ["미래에셋증권", "2005-06-23", "2005-07-29"], ["미래에셋증권", "2005-11-10", "2006-01-19"], ["POSCO홀딩스", "2006-11-21", "2007-07-26"], ["현대미포조선", "2007-02-02", "2007-08-01"], ["현대미포조선", "2007-09-21", "2007-11-12"], ["POSCO홀딩스", "2007-09-14", "2007-10-12"], ["LG화학", "2009-07-30", "2009-10-12"], ["기아", "2010-03-17", "2010-05-24"], ["기아", "2010-09-06", "2010-11-25"], ["기아", "2011-03-29", "2011-05-02"], ["삼성전자", "2012-01-19", "2012-04-12"], ["아모레퍼시픽", "2015-03-11", "2015-06-01"], ["한미약품", "2015-11-03", "2015-11-27"], ["SK하이닉스", "2017-04-20", "2017-07-27"], ["SK하이닉스", "2017-09-06", "2017-10-17"], ["셀트리온", "2017-12-27", "2018-02-01"], ["씨젠", "2020-07-03", "2020-08-19"], ["LG화학", "2020-11-18", "2021-01-21"], ["SK하이닉스", "2020-12-01", "2021-01-14"], ["카카오", "2021-04-06", "2021-07-04"], ["HMM", "2021-04-26", "2021-06-02"], ["에코프로", "2023-02-03", "2023-05-03"], ["에코프로", "2023-06-30", "2023-08-04"], ["알테오젠", "2024-02-22", "2024-03-29"], ["한미반도체", "2024-02-22", "2024-04-16"], ["알테오젠", "2024-06-03", "2024-06-17"], ["한화오션", "2025-01-07", "2025-03-10"], ["두산에너빌리티", "2025-05-14", "2025-07-01"], ["SK하이닉스", "2025-09-09", "2025-11-18"], ["삼성전자", "2025-12-17", "2026-03-20"], ["SK하이닉스", "2026-04-10", "2026-07-01"]];
@@ -56,11 +56,11 @@ function calc(R){const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),n=R.length;c
     if(l<R[bot][3]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
     const day=i-d1+1,ch=c/pc-1,volOk=v>0&&pv>0&&v>pv;if(day>=4&&ch>=0.0125&&volOk){ftd.push(i);cur=l;st='long';peak=c;}}
   const pts=[];let on=false,cl=0,cx=0;for(let i=1;i<n;i++){if(E21[i]==null||S50[i]==null||S50[i-1]==null)continue;cl=R[i][3]>E21[i]?cl+1:0;cx=E21[i]>S50[i]?cx+1:0;
-    if(!on){if(cl>=10&&cx>=5&&S50[i]>S50[i-1]&&R[i][4]>R[i-1][4]){on=true;pts.push(i);}}else if(E21[i]<S50[i])on=false;}
+    if(!on){if(cl>=10&&cx>=5&&S50[i]>S50[i-1]&&R[i][4]>R[i-1][4]){on=true;pts.push(i);}}else if(E21[i]<S50[i]){on=false;PEND[pts[pts.length-1]]=i;}}
   return {ftd,pts};}
 function load(code){if(STK[code])return Promise.resolve(STK[code]);return fetch('data/leaders/'+code+'.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{const m={};a.forEach(r=>m[r[0]]=r);STK[code]={a,m};return STK[code];}).catch(()=>null);}
-let R=[],ROWS=[],C=[],L=[],H=[],O=[],M20=[],S200=[];
-function build(){R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01');const n=R.length;O=R.map(r=>r[1]);H=R.map(r=>r[2]);L=R.map(r=>r[3]);C=R.map(r=>r[4]);M20=sma(C,20);S200=sma(C,200);
+let PEND={},PROWS=[],R=[],ROWS=[],C=[],L=[],H=[],O=[],M20=[],S200=[];
+function build(){PEND={};R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01');const n=R.length;O=R.map(r=>r[1]);H=R.map(r=>r[2]);L=R.map(r=>r[3]);C=R.map(r=>r[4]);M20=sma(C,20);S200=sma(C,200);
   const {ftd,pts}=calc(R);ROWS=[];
   ftd.filter(i=>R[i][0]>='2000-01-01').forEach(i=>{const fl=L[i];let end=Math.min(n-1,i+15);for(let t=i+1;t<=Math.min(n-1,i+15);t++)if(C[t]<fl){end=t-1;break;}const bk=end<Math.min(n-1,i+15);
     let g=null,gt=null,cc=0;for(let t=i+1;t<=end;t++){cc=(M20[t]!=null&&L[t]>M20[t]&&C[t]>C[t-1])?cc+1:0;if(cc>=3){g='강세형';gt=t;break;}}
@@ -70,28 +70,33 @@ function build(){R=window.DATA[KEY].filter(r=>r[0]>='1999-06-01');const n=R.leng
     const pt=pts.find(p=>p>i&&p<=i+60&&(brk==null||brk>p));
     const D=R[i][0];const prev=TZ.filter(z=>z[2]<D).sort((a,b)=>a[2]<b[2]?1:-1)[0],live=TZ.filter(z=>z[1]<=D&&z[2]>=D),next=TZ.filter(z=>z[1]>D).sort((a,b)=>a[1]<b[1]?-1:1)[0];
     ROWS.push({i,g,gt,pt,brk,b200:S200[i]!=null&&C[i]<S200[i],prev,live,next,early:gt!=null&&gt<=i+6});});
+  // PT 중심 행: PT마다 바로 앞 FTD(PT 시작 전 120일 안)와 그 등급 · PT와 겹치는 주도주 매매 구간 (2026-12-05)
+  PROWS=pts.filter(p=>R[p][0]>='2000-01-01').map(p=>{const e=PEND[p]!=null?PEND[p]:n-1;const fr=ROWS.filter(r=>r.i<p&&r.i>=p-120).slice(-1)[0]||null;
+    let mx=0;for(let x=p;x<=e;x++)mx=Math.max(mx,H[x]/C[p]-1);
+    const ds=R[p][0],de=R[e][0];const zs=TZ.filter(z=>z[1]<=de&&z[2]>=ds).map(z=>({z,off:zoneIdx(z[1])-p}));
+    return {p,e,fr,g:fr?fr.g:'FTD 없음',mx,open:PEND[p]==null,zs};});
   render();}
 function zoneIdx(d){let k=R.findIndex(r=>r[0]>=d);return k<0?R.length-1:k;}
 function stockRet(nm,d0,d1){const e=LIDX[nm];if(!e||!STK[e.code])return null;const m=STK[e.code].m;const a=m[d0],b=m[d1];return a&&b?b[4]/a[4]-1:null;}
 function render(){const gf=document.getElementById('sg').value,f200=document.getElementById('c200').checked;
-  const list=ROWS.filter(r=>(!f200||r.b200)&&(gf==='all'||r.g===gf)).slice().reverse();
-  const done=ROWS.filter(r=>(!f200||r.b200)&&r.g!=='확인 중'&&r.i+60<R.length);
-  const G=['강세형','유지형','약세형'];
-  document.getElementById('sum').innerHTML=G.map(g=>{const a=done.filter(r=>r.g===g);const p=a.filter(r=>r.pt!=null).length;
-    const nx=a.filter(r=>r.next).map(r=>zoneIdx(r.next[1])-r.i).sort((x,y)=>x-y);const md=nx.length?nx[Math.floor(nx.length/2)]:null;
-    const w60=a.filter(r=>r.next&&zoneIdx(r.next[1])-r.i<=60).length;
-    return '<b class="'+(g==='강세형'?'u':g==='유지형'?'o':'d')+'">'+g+'</b> '+a.length+'회 · PT '+p+' ('+(a.length?Math.round(p/a.length*100):0)+'%) · 다음 주도주 매매 시작이 FTD 후 60일 안 <b>'+w60+'</b>회 · 시작까지 중앙 '+(md==null?'—':md+'일');}).join('<br>')+'<br><span class="mu">기준: '+(f200?'200일선 아래 FTD':'전체 FTD')+' · 결과 확정분</span>';
-  const td=(r,z,kind)=>{if(!z)return '<td class="l mu">—</td><td>—</td>';const e=LIDX[z[0]];const d0=R[r.i][0],i15=Math.min(R.length-1,r.i+15);const sr=stockRet(z[0],d0,R[i15][0]),ir=C[i15]/C[r.i]-1;
-    const tag=(KQS.has(z[0])?'<span class="mu">(코스닥)</span>':'')+(e?'':'<span class="mu"> 데이터 없음</span>');
-    const ex=kind==='next'?' <span class="mu">'+(zoneIdx(z[1])-r.i)+'일 뒤 시작</span>':kind==='prev'?' <span class="mu">'+z[2].slice(2)+' 종료</span>':'';
-    return '<td class="l">'+z[0]+tag+ex+'</td><td class="'+(sr==null?'':sr-ir>0?'u':'d')+'">'+(sr==null?'—':pct(sr)+' <span class="mu">('+pct(sr-ir)+')</span>')+'</td>';};
-  document.getElementById('tb').innerHTML='<tr><th class="l">FTD일</th><th>200선 대비</th><th class="l">등급</th><th class="l">결과</th><th>지수 15일</th><th class="l">직전 주도주</th><th>15일 (지수 대비)</th><th class="l">진행 중</th><th>15일 (지수 대비)</th><th class="l">다음 주도주</th><th>15일 (지수 대비)</th></tr>'+
-    list.map(r=>{const i15=Math.min(R.length-1,r.i+15);const gc=r.g==='강세형'?'u':r.g==='유지형'?'o':r.g==='약세형'?'d':'mu';
-      const res=r.pt!=null?'<span class="u">PT '+R[r.pt][0].slice(2)+'</span>':r.brk!=null?'<span class="d">저가 이탈 '+R[r.brk][0].slice(2)+'</span>':'<span class="mu">'+(r.i+60<R.length?'PT 없음':'진행 중')+'</span>';
-      return '<tr class="r1" data-i="'+r.i+'"><td class="l">'+R[r.i][0]+'</td><td>'+(S200[r.i]?pct(C[r.i]/S200[r.i]-1):'—')+'</td><td class="l '+gc+'">'+r.g+(r.gt?' <span class="mu">'+(r.gt-r.i+1)+'일차</span>':'')+'</td><td class="l">'+res+'</td><td>'+pct(C[i15]/C[r.i]-1)+'</td>'+td(r,r.prev,'prev')+td(r,r.live[0],'live')+td(r,r.next,'next')+'</tr>';}).join('');
-  document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>pick(+tr.dataset.i,tr));
+  const ok=r=>(!f200||(r.fr&&r.fr.b200))&&(gf==='all'||r.g===gf);
+  const list=PROWS.filter(ok).slice().reverse();
+  const G=['강세형','유지형','약세형','FTD 없음'];
+  document.getElementById('sum').innerHTML=G.map(g=>{const a=PROWS.filter(r=>(!f200||(r.fr&&r.fr.b200)||g==='FTD 없음')&&r.g===g&&!r.open);if(!a.length)return '';
+    const sc=a.filter(r=>r.mx>=0.15).length,wz=a.filter(r=>r.zs.length).length,both=a.filter(r=>r.zs.length&&r.mx>=0.15).length;
+    const offs=a.flatMap(r=>r.zs.map(x=>x.off)).sort((x,y)=>x-y),md=offs.length?offs[Math.floor(offs.length/2)]:null;
+    return '<b class="'+(g==='강세형'?'u':g==='유지형'?'o':'d')+'">'+g+' 뒤 PT</b> '+a.length+'회 · 진짜 PT(+15%↑) '+sc+' · <b>주도주 매매 구간 겹침 '+wz+'</b> ('+Math.round(wz/a.length*100)+'%) · 둘 다 '+both+' · 주도주 매매 시작 = PT 시작 대비 중앙 '+(md==null?'—':(md>=0?'+':'')+md+'일');}).filter(x=>x).join('<br>')+'<br><span class="mu">PT 기준 · 각 PT 바로 앞(120일 안) FTD의 등급으로 분류 · '+(f200?'그 FTD가 200일선 아래인 것만':'전체')+' · 진행 중 PT 제외</span>';
+  document.getElementById('tb').innerHTML='<tr><th class="l">PT 시작</th><th class="l">PT 종료</th><th>최대 상승</th><th class="l">앞 FTD</th><th class="l">등급</th><th>FTD→PT</th><th class="l">겹치는 주도주 매매 구간 (PT 시작 대비)</th><th>주도주 구간 수익</th></tr>'+
+    list.map(r=>{const gc=r.g==='강세형'?'u':r.g==='유지형'?'o':'d';const zz=r.zs.map(x=>{const e=LIDX[x.z[0]];const sr=stockRet(x.z[0],x.z[1],x.z[2]);return {t:x.z[0]+(KQS.has(x.z[0])?'<span class="mu">(코스닥)</span>':'')+' <span class="mu">'+(x.off>=0?'+':'')+x.off+'일 · '+x.z[1].slice(2)+'~'+x.z[2].slice(2)+'</span>',sr};});
+      return '<tr class="r1" data-p="'+r.p+'"><td class="l">'+R[r.p][0]+'</td><td class="l">'+(r.open?'<span class="mu">진행 중</span>':R[r.e][0])+'</td><td class="'+(r.mx>=0.15?'u':'')+'">'+pct(r.mx)+'</td><td class="l">'+(r.fr?R[r.fr.i][0]:'—')+'</td><td class="l '+gc+'">'+r.g+(r.fr&&r.fr.gt?' <span class="mu">'+(r.fr.gt-r.fr.i+1)+'일차</span>':'')+'</td><td>'+(r.fr?(r.p-r.fr.i+1)+'일':'—')+'</td><td class="l">'+(zz.length?zz.map(x=>x.t).join('<br>'):'<span class="mu">없음</span>')+'</td><td>'+(zz.length?zz.map(x=>x.sr==null?'—':pct(x.sr)).join('<br>'):'—')+'</td></tr>';}).join('');
+  document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>pickPT(+tr.dataset.p,tr));
   drawIndex(CUR);}
-const ymd=t=>{let y,m,d;if(typeof t==='string'){[y,m,d]=t.split('-');}else if(typeof t==='object'){y=t.year;m=t.month;d=t.day;}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;d=D.getUTCDate();}return y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0');};
+function pickPT(p,tr){document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));if(tr)tr.classList.add('sel');const r=PROWS.find(x=>x.p===p);
+  CUR=r.fr?Object.assign({},r.fr,{ptr:r}):{i:p,g:'FTD 없음',gt:null,pt:p,brk:null,ptr:r};
+  const ch=r.zs.map(x=>['PT 중',x.z]);if(r.fr){if(r.fr.prev&&!r.zs.some(x=>x.z[0]===r.fr.prev[0]))ch.unshift(['직전',r.fr.prev]);}
+  document.getElementById('chips').innerHTML='<span class="k">PT '+R[p][0]+' ·</span>'+ch.map(([k,z])=>'<button data-n="'+z[0]+'">'+k+' · '+z[0]+'<span class="t">'+z[1].slice(2)+'~'+z[2].slice(2)+'</span></button>').join('')+'<span class="k" style="margin-left:8px">지수 관련주:</span><button data-n="SK하이닉스">SK하이닉스</button><button data-n="삼성전자">삼성전자</button>';
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>drawStock(b.dataset.n));
+  drawIndex(CUR);drawStock(r.zs.length?r.zs[0].z[0]:(r.fr&&r.fr.prev?r.fr.prev[0]:'SK하이닉스'));}
 function mkChart(el,h){const c=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#111111',fontSize:13},grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},
   rightPriceScale:{scaleMargins:{top:0.08,bottom:0.05},minimumWidth:80,borderColor:'#808080'},timeScale:{rightOffset:5,borderColor:'#808080'},crosshair:{mode:0,vertLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'},horzLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'}},
   handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true},localization:{locale:'ko-KR',priceFormatter:p=>nf(p),timeFormatter:ymd}});c.applyOptions({timeScale:{tickMarkFormatter:t=>ymd(t)}});return c;}
@@ -102,16 +107,18 @@ function drawIndex(sel){const el=document.getElementById('chart');if(ICH){ICH.re
   ICS=ICH.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false});
   ICS.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
   const col=new Array(R.length).fill(null),mk=[];
-  if(sel){const r=sel,end=r.pt!=null?r.pt:(r.brk!=null?r.brk:Math.min(R.length-1,(r.gt||r.i)+15));const c=r.g==='강세형'?'rgba(46,160,67,.35)':r.g==='유지형'?'rgba(210,153,34,.35)':'rgba(248,81,73,.28)';for(let i=r.i;i<=end;i++)col[i]=c;
-    mk.push({time:R[r.i][0],position:'belowBar',color:'#006400',shape:'arrowUp',text:'FTD'});if(r.gt)mk.push({time:R[r.gt][0],position:'belowBar',color:r.g==='강세형'?'#006400':'#A05A00',shape:'circle',text:r.g+' 확정'});
-    if(r.pt!=null)mk.push({time:R[r.pt][0],position:'belowBar',color:'#0040C0',shape:'arrowUp',text:'PT 시작'});else if(r.brk!=null)mk.push({time:R[r.brk][0],position:'aboveBar',color:'#C00000',shape:'arrowDown',text:'저가 이탈'});
-    ICS.createPriceLine({price:L[r.i],color:'#C00000',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'FTD 저가'});}
+  if(sel&&sel.ptr){const q=sel.ptr;for(let i=q.p;i<=q.e;i++)col[i]='rgba(242,204,96,.40)';}
+  if(sel){const r=sel,end=sel.ptr?sel.ptr.p-1:(r.pt!=null?r.pt:(r.brk!=null?r.brk:Math.min(R.length-1,(r.gt||r.i)+15)));const c=r.g==='강세형'?'rgba(46,160,67,.35)':r.g==='유지형'?'rgba(210,153,34,.35)':'rgba(248,81,73,.28)';for(let i=r.i;i<=end;i++)if(!col[i])col[i]=c;
+    if(r.g!=='FTD 없음')mk.push({time:R[r.i][0],position:'belowBar',color:'#006400',shape:'arrowUp',text:'FTD'});if(r.gt)mk.push({time:R[r.gt][0],position:'belowBar',color:r.g==='강세형'?'#006400':'#A05A00',shape:'circle',text:r.g+' 확정'});
+    if(sel.ptr){mk.push({time:R[sel.ptr.p][0],position:'belowBar',color:'#0040C0',shape:'arrowUp',text:'PT 시작'});if(!sel.ptr.open)mk.push({time:R[sel.ptr.e][0],position:'aboveBar',color:'#7A5C00',shape:'arrowDown',text:'PT 종료'});}
+    else if(r.pt!=null)mk.push({time:R[r.pt][0],position:'belowBar',color:'#0040C0',shape:'arrowUp',text:'PT 시작'});else if(r.brk!=null)mk.push({time:R[r.brk][0],position:'aboveBar',color:'#C00000',shape:'arrowDown',text:'저가 이탈'});
+    if(r.g!=='FTD 없음')ICS.createPriceLine({price:L[r.i],color:'#C00000',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'FTD 저가'});}
   IB.setData(R.map((r,i)=>({time:r[0],value:1,color:col[i]||'rgba(0,0,0,0)'})));mk.sort((a,b)=>a.time<b.time?-1:1);ICS.setMarkers(mk);
   const lg=document.getElementById('lg');const leg=t=>{const k=t?R.findIndex(r=>r[0]===t):R.length-1;if(k<0)return;const r=R[k];lg.innerHTML='<b>'+(KEY==='KS11'?'코스피':'코스닥')+'</b> '+r[0]+' 종 '+nf(r[4],2);};leg(null);
   ICH.subscribeCrosshairMove(p=>{leg(p&&p.time);if(ACT==='i'&&SCH&&p&&p.time&&SCS){try{const sv=SCUR&&SCUR.m[p.time];if(sv)SCH.setCrosshairPosition(sv[4],p.time,SCS);else SCH.clearCrosshairPosition();}catch(e){}}});
   ICH.timeScale().subscribeVisibleLogicalRangeChange(rg=>{if(ACT==='i'&&SCH&&rg)SCH.timeScale().setVisibleLogicalRange(rg);});
   el.onmouseenter=()=>ACT='i';
-  if(sel)zoom(sel.i);else ICH.timeScale().setVisibleLogicalRange({from:R.length-120,to:R.length+3});}
+  if(sel)zoom(sel.i,sel.ptr?sel.ptr.e:null);else ICH.timeScale().setVisibleLogicalRange({from:R.length-120,to:R.length+3});}
 let SCUR=null;
 function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.remove();SCH=null;}const e=LIDX[nm];const lg=document.getElementById('slg');
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));
@@ -132,8 +139,8 @@ function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.re
     SCH.subscribeCrosshairMove(p=>{leg(p&&p.time);if(ACT==='s'&&ICH&&p&&p.time){const k=R.findIndex(r=>r[0]===p.time);if(k>=0)try{ICH.setCrosshairPosition(C[k],p.time,ICS);}catch(e){}}});
     SCH.timeScale().subscribeVisibleLogicalRangeChange(rg=>{if(ACT==='s'&&ICH&&rg)ICH.timeScale().setVisibleLogicalRange(rg);});
     el.onmouseenter=()=>ACT='s';
-    const sync=()=>{const rg=ICH.timeScale().getVisibleLogicalRange();if(rg)SCH.timeScale().setVisibleLogicalRange(rg);};sync();setTimeout(sync,60);setTimeout(()=>{if(CUR)zoom(CUR.i);else sync();},200);});}
-function zoom(i){const N=R.length;let from=i-35,to=from+120;if(to>N+3){to=N+3;from=to-120;}ICH.timeScale().setVisibleLogicalRange({from,to});if(SCH)SCH.timeScale().setVisibleLogicalRange({from,to});}
+    const sync=()=>{const rg=ICH.timeScale().getVisibleLogicalRange();if(rg)SCH.timeScale().setVisibleLogicalRange(rg);};sync();setTimeout(sync,60);setTimeout(()=>{if(CUR)zoom(CUR.i,CUR.ptr?CUR.ptr.e:null);else sync();},200);});}
+function zoom(i,e){const N=R.length;let from=i-25,to=from+120;if(e!=null&&e+10>to){to=e+10;from=Math.min(from,to-120);}if(to>N+3){to=N+3;from=to-Math.max(120,to-from);}ICH.timeScale().setVisibleLogicalRange({from,to});if(SCH)SCH.timeScale().setVisibleLogicalRange({from,to});}
 function pick(i,tr){document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));if(tr)tr.classList.add('sel');CUR=ROWS.find(r=>r.i===i);
   const r=CUR,ch=[];if(r.prev)ch.push(['직전',r.prev]);r.live.forEach(z=>ch.push(['진행 중',z]));if(r.next)ch.push(['다음',r.next]);
   document.getElementById('chips').innerHTML='<span class="k">'+R[i][0]+' FTD ·</span>'+ch.map(([k,z])=>'<button data-n="'+z[0]+'">'+k+' · '+z[0]+'<span class="t">'+z[1].slice(2)+'~'+z[2].slice(2)+'</span></button>').join('')+'<span class="k" style="margin-left:8px">SK하이닉스 · 삼성전자:</span><button data-n="SK하이닉스">SK하이닉스</button><button data-n="삼성전자">삼성전자</button>';
