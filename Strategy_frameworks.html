@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구간별 전략 프레임워크</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; font-size: 13px; }
+.tab-bar { display: flex; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; }
+.tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+.wrap { padding: 14px 20px 40px; max-width: 1280px; }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.top h1 { font-size: 18px; color: #fff; }
+.top .k { color: #8b949e; font-size: 11.5px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.toc a { font-size: 12px; font-weight: 700; padding: 3px 11px; border: 1px solid #30363d; border-radius: 12px; color: #c9d1d9; text-decoration: none; background: #161b22; }
+.toc a:hover { border-color: #f2cc60; color: #f2cc60; }
+button.cp { font: inherit; font-size: 11.5px; font-weight: 700; padding: 3px 11px; border: 1px solid #30363d; border-radius: 12px; background: #161b22; color: #8b949e; cursor: pointer; }
+button.cp:hover { color: #f0f6fc; border-color: #8b949e; } button.cp.ok { color: #3fb950; border-color: #3fb950; }
+button.cp.all { background: #238636; color: #fff; border-color: #238636; }
+.sec { margin-top: 18px; scroll-margin-top: 10px; }
+.sh { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #30363d; padding-bottom: 5px; }
+.sh .no { font-size: 11px; font-weight: 700; color: #0d1117; background: #f2cc60; border-radius: 9px; padding: 1px 8px; }
+.sh .no.pt { background: #58a6ff; }
+.sh h2 { font-size: 15px; color: #f0f6fc; flex: 1; }
+.body { margin-top: 2px; }
+#st { color: #8b949e; font-size: 12px; margin-top: 10px; }
+#ld { position: absolute; left: -12000px; top: 0; width: 1280px; height: 900px; visibility: hidden; border: 0; }
+.note { color: #6e7681; font-size: 11px; margin-top: 18px; line-height: 1.6; }
+</style>
+<style id="xcss"></style>
+</head>
+<body>
+<div class="tab-bar" data-active="market_timing"></div>
+<div class="wrap">
+  <div class="top"><h1>구간별 전략 프레임워크 — FTD · PT 스터디</h1><button class="cp all" id="cpAll">전체 복사</button><span class="k">마켓 타이밍 스터디의 프레임워크 박스를 그대로 모은 요약 · 원본이 바뀌면 자동 반영 · 섹션별 '복사' = 표는 탭 구분(엑셀 · 노션에 붙여넣기 가능)</span></div>
+  <div class="toc" id="toc"></div>
+  <div id="st">불러오는 중… (FTD 스터디 → PT 스터디 순서 · 10초 안팎)</div>
+  <div id="out"></div>
+  <div class="note">원본: 마켓 타이밍 스터디 › FTD 스터디 (전략 표 아래 프레임워크 · 코스피 기본 설정) / PT 스터디 (PT 성공 · 실패 판정 · 주도주 출현 조건). 수치 · 문구는 원본 페이지에서만 고친다.</div>
+</div>
+<iframe id="ld"></iframe>
+<script>
+const SEGS=[['gr','FTD 등급'],['d1','① FTD 당일'],['d23','② FTD 2~3일차'],['st','③ FTD 4~7일차 강세'],['wk','④ FTD 4~7일차 약세'],['sh','⑤ FTD 실패 숏'],['sh2','⑥ FTD 후행 실패 숏']];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ld=document.getElementById('ld'),out=document.getElementById('out'),st=document.getElementById('st'),toc=document.getElementById('toc');
+const CSS=[];
+function grabCss(doc,scope,filter){
+  for(const sh of doc.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
+    for(const r of rules){
+      if(r.type===1){const sel=r.selectorText;if(!sel||(filter&&!filter(sel)))continue;
+        const ns=sel.split(',').map(x=>x.trim()).filter(x=>!/^(html|body|\*|:root)\b/.test(x)&&!/tab-bar|#vtab|\.header/.test(x)).map(x=>scope+' '+x).join(', ');
+        if(ns)CSS.push(ns+'{'+r.style.cssText+'}');}
+      else if(r.type===4){const inner=[];for(const q of r.cssRules){if(q.type!==1)continue;const sel=q.selectorText;if(filter&&!filter(sel))continue;inner.push(sel.split(',').map(x=>scope+' '+x.trim()).join(', ')+'{'+q.style.cssText+'}');}
+        if(inner.length)CSS.push('@media '+r.conditionText+'{'+inner.join('')+'}');}
+    }}
+  document.getElementById('xcss').textContent=CSS.join('\n');
+}
+function load(src){return new Promise(res=>{ld.onload=()=>res(ld.contentDocument);ld.src=src;});}
+async function waitFor(fn,ms=20000){const t0=Date.now();while(Date.now()-t0<ms){try{const v=fn();if(v)return v;}catch(e){}await sleep(250);}return null;}
+let N=0;
+function addSec(title,html,cls,scope){
+  N++;const id='s'+N;const d=document.createElement('div');d.className='sec';d.id=id;
+  d.innerHTML='<div class="sh"><span class="no '+(cls||'')+'">'+(cls==='pt'?'PT':'FTD')+'</span><h2>'+title+'</h2><button class="cp" data-t="'+id+'">복사</button></div><div class="body '+scope+'">'+html+'</div>';
+  out.appendChild(d);
+  const a=document.createElement('a');a.href='#'+id;a.textContent=title;toc.appendChild(a);
+}
+async function copyEl(el,btn){
+  const html=el.innerHTML,text=el.innerText;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);}
+  catch(e){try{await navigator.clipboard.writeText(text);}catch(e2){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();}}
+  if(btn){const t=btn.textContent;btn.textContent='복사됨';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok');},1400);}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.cp');if(!b)return;
+  if(b.id==='cpAll')copyEl(out,b);else{const s=document.getElementById(b.dataset.t);copyEl(s,b);}});
+(async()=>{
+  // 1) FTD 스터디
+  let d=await load('Market_timing.html?embed=1&v='+Date.now()+'#ftd');
+  const ok=await waitFor(()=>ld.contentDocument.querySelector('#strat .segs button[data-s="gr"]'));
+  if(!ok){st.textContent='FTD 스터디를 불러오지 못했어요 — 새로고침해 주세요';return;}
+  d=ld.contentDocument;out.insertAdjacentHTML('beforeend','<div id="mtw"></div>');
+  grabCss(d,'.mtw',sel=>/\.fw/.test(sel));
+  for(const [s,t] of SEGS){
+    const b=d.querySelector('#strat .segs button[data-s="'+s+'"]');if(!b)continue;b.click();
+    const fw=await waitFor(()=>{const f=d.querySelector('#strat .fw');return f&&f.innerText.length>50?f:null;},6000);
+    await sleep(300);
+    if(fw){const c=fw.cloneNode(true);c.querySelectorAll('[onclick],button,input,select').forEach(x=>{if(/BUTTON|INPUT|SELECT/.test(x.tagName))x.remove();else x.removeAttribute('onclick');});
+      addSec(t,c.outerHTML,'','mtw');}
+    st.textContent='불러오는 중… FTD '+t;
+  }
+  // 2) PT 스터디
+  d=await load('PT_study.html?embed=1&v='+Date.now());
+  await waitFor(()=>{const q=ld.contentDocument.getElementById('q0');return q&&q.querySelector('table');});
+  await sleep(500);d=ld.contentDocument;
+  grabCss(d,'.ptw',null);
+  const q0=d.getElementById('q0');
+  if(q0)addSec('PT 성공 / 실패 판정','<div class="box">'+q0.innerHTML+'</div>','pt','ptw');
+  const fwb=[...d.querySelectorAll('.box')].find(x=>/주도주 출현 조건/.test(x.querySelector('h3')?.innerText||''));
+  if(fwb)addSec('주도주 출현 조건',fwb.outerHTML,'pt','ptw');
+  st.textContent='';ld.remove();
+  if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView();}
+})();
+</script>
+</body>
+</html>
