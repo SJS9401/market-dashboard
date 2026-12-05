@@ -107,8 +107,8 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
  <label><input type="checkbox" id="cP" checked> 파워트렌드 박스</label>
  <label><input type="checkbox" id="cM" checked> 마커</label> <label title="롱 전략(①~④)은 200일선 아래 FTD 기준 · ⑤ 실패 숏은 전체 FTD 기준이라 숨기지 않고 흐리게만 표시"><input type="checkbox" id="cD" checked> 한국 지수 200일선 위 FTD 흐리게</label> <span id="kqbox" style="display:none"><span class="k">코스닥 FTD</span> <select id="sKQ"><option value="mix">코스피 기준 (±3일 넘게 어긋나면 코스피 날짜로 덮어쓰기)</option><option value="own">코스닥 자체</option></select></span>
  <div class="sep"></div>
- <span class="k">재추적 기준</span><select id="sRe"><option value="auto">시장별 추천 (나스닥·코스피 -8% / S&amp;P 50일선)</option><option value="dd">고점 대비 조정폭</option><option value="ma">50일선 종가 3일 이탈</option></select>
- <span class="k">조정폭</span><input type="number" id="iDD" value="8" step="1" min="3"><span class="k">%</span>
+ <span class="k" title="확정 규칙 고정 — FTD 등급·①~⑥ 통계가 모두 이 기준으로 계산됨">재추적 고정: 나스닥·코스피 -8% / S&amp;P 50일선</span><span style="display:none"><select id="sRe"><option value="auto">시장별 추천 (나스닥·코스피 -8% / S&amp;P 50일선)</option><option value="dd">고점 대비 조정폭</option><option value="ma">50일선 종가 3일 이탈</option></select>
+ <span class="k">조정폭</span><input type="number" id="iDD" value="8" step="1" min="3"><span class="k">%</span></span>
  <span class="k">FTD 상승률</span><input type="number" id="iThr" value="1.25" step="0.05" min="0.5"><span class="k">%</span>
  <span class="k">손절</span><select id="sStop"><option value="close">FTD 저가 종가 이탈</option><option value="low">FTD 저가 장중 이탈</option></select>
  <span class="k">파워트렌드</span><select id="sPT"><option value="ibd">IBD 표준</option><option value="web">Webster 간소화</option></select>
