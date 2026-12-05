@@ -419,10 +419,10 @@ function stratCases(R,key,f200){
 }
 
 // FTD 등급 (2026-12-05): 강세형 = FTD 후 15일 안 저가가 기준선 위 + 상승 마감 3일 연속 · 유지형 = 강세형 아님 + 기준선 위 5일 유지 · 5일 중 3일 상승 · 기준선 코스피 20SMA / 나스닥 21EMA
-function ftdGrade(S,i,n){const L=S.L,C=S.C,M=S.M,last=n-1,ab=t=>M[t]!=null&&L[t]>M[t];let cc=0;
-  for(let t=i+1;t<=Math.min(last,i+15);t++){cc=ab(t)&&C[t]>C[t-1]?cc+1:0;if(cc>=3)return {g:'강세형',t};}
-  for(let t=i+1;t<=Math.min(last,i+15);t++){if(ab(t)&&(t===i+1||!ab(t-1))&&t+4<=last){let ok=true,u=0;for(let x=t;x<t+5;x++){if(!ab(x))ok=false;if(C[x]>C[x-1])u++;}if(ok&&u>=3)return {g:'유지형',t:t+4};}}
-  return {g:i+15<=last?'없음':'확인 중',t:null};}
+function ftdGrade(S,i,n){const L=S.L,C=S.C,M=S.M,last=n-1,ab=t=>M[t]!=null&&L[t]>M[t];let cc=0,end=Math.min(last,i+15);for(let t=i+1;t<=end;t++)if(C[t]<L[i]){end=t-1;break;}const bk=end<Math.min(last,i+15);
+  for(let t=i+1;t<=end;t++){cc=ab(t)&&C[t]>C[t-1]?cc+1:0;if(cc>=3)return {g:'강세형',t};}
+  for(let t=i+1;t<=end;t++){if(ab(t)&&(t===i+1||!ab(t-1))&&t+4<=end){let ok=true,u=0;for(let x=t;x<t+5;x++){if(!ab(x))ok=false;if(C[x]>C[x-1])u++;}if(ok&&u>=3)return {g:'유지형',t:t+4};}}
+  return {g:bk||i+15<=last?'없음':'확인 중',t:null};}
 function gradeView(R,n,S,kr){
   const D=i=>i==null?'—':R[i][0],below=i=>S.S200[i]!=null&&S.C[i]<S.S200[i];
   const rows=S.F.filter(i=>!S200F||below(i)).map(i=>{const g=ftdGrade(S,i,n),fl=S.L[i];
