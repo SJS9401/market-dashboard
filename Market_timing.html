@@ -219,7 +219,7 @@ function render(){
   box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="selinfo" id="si"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#222222',fontSize:11},
     grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},rightPriceScale:{borderColor:'#808080',scaleMargins:{top:0.08,bottom:0.22}},
-    timeScale:{borderColor:'#808080',rightOffset:4},crosshair:{mode:0},
+    timeScale:{borderColor:'#808080',rightOffset:4},crosshair:{mode:0,vertLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'},horzLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'}},
     handleScroll:{mouseWheel:false,pressedMouseMove:false,horzTouchDrag:true,vertTouchDrag:false},
     handleScale:{mouseWheel:false,pinch:true,axisPressedMouseMove:{time:false,price:true},axisDoubleClickReset:true},
     localization:{locale:'ko-KR',priceFormatter:p=>p<0?'':nf(p,KEY==='KS11'?0:0),timeFormatter:fmtYMD}});
