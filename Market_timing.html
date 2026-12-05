@@ -124,7 +124,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="note" style="margin:8px 2px 10px;color:#9198a1">로우 데이터 — FTD · PT 매매 전략을 만들 때 쓴 원자료입니다. 위 지수 차트는 FTD 보유(초록 · 빨강 · 파랑) · 파워트렌드(노랑) 박스와 마커가 모두 표시된 원본 상태이고, 아래 표의 행을 누르면 해당 구간으로 이동합니다. 전략 업데이트 · 리마인드용.</div>
 <div class="cmpbox" style="display:none"><h3>재추적 기준 비교 — FTD 시스템 성과 (현재 설정 기준)</h3><table id="cmp"></table>
 <div class="note">2000~2026 백테스트: 50일선 3일 이탈은 대부분(나스닥 80%, S&amp;P 91%, 코스피 79%) -8%보다 먼저 나오고 중앙값 기준 15~37거래일 빠르다. 다만 효율은 시장마다 달랐다 — S&amp;P500은 50일선 기준이, 변동성이 큰 나스닥·코스피는 -8% 기준이 더 나았다(50일선은 잦은 이탈로 휩쏘가 늘어남).</div></div>
-<div class="cmpbox"><h3>시장 사이클 분해 <span id="cycttl" class="k" style="font-weight:400">— 200일선 이탈 → 하락장(가짜 FTD) → 진짜 FTD → PT → 하락장 종료</span> <span class="k" style="margin-left:8px">구간 기준</span> <select id="sCyc"><option value="b200" selected>200일선 하락장 (이탈 → 3일 상회 + 60/120 정배열)</option><option value="200">파워트렌드 기준 · 200일선 종가 이탈</option></select> <span class="k" id="bkl">이탈 확인</span> <select id="sBK"><option value="5" selected>5거래일 연속 하회</option><option value="3">3거래일 연속 하회</option><option value="1">1일 (종가 이탈)</option><option value="10">고점 대비 -10%</option><option value="15">고점 대비 -15%</option><option value="20">고점 대비 -20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note"><b>200일선 하락장 기준(기본)</b> — 종가 200일선 이탈일에 시작(5거래일 연속 하회로 확인 · 선택으로 3일 / 1일), 200일선 위 3일 연속 마감 + 지수 60일선 &gt; 120일선 정배열이 된 날 종료 · 20거래일 미만은 짧은 이탈(흐리게) · 가짜 FTD = 하락장 종료 전에 FTD 저가 이탈로 손절된 FTD · 진짜 FTD = 하락장 종료까지 손절 없이 이어진 FTD · PT 시작은 보통 하락장 종료보다 먼저 옴 · 종료 시점 ≈ 주도주가 시작되는 무렵(PT 스터디 「주도주 출현 조건」) / <b>파워트렌드 기준</b> — 파워트렌드 종료 후 200일선 종가 이탈이면 새 사이클, 다음 파워트렌드 시작까지 · 행 클릭 = 차트에서 해당 구간으로 이동</div></div>
+<div class="cmpbox"><h3>시장 사이클 분해 <span id="cycttl" class="k" style="font-weight:400">— 200일선 이탈 → 하락장(가짜 FTD) → 진짜 FTD → PT → 하락장 종료</span> <span class="k" style="margin-left:8px">구간 기준</span> <select id="sCyc"><option value="b200" selected>200일선 하락장 (이탈 → 3일 상회 + 60/120 정배열)</option><option value="200">파워트렌드 기준 · 200일선 종가 이탈</option></select> <span class="k" id="bkl">이탈 확인</span> <select id="sBK"><option value="inv3" selected>60/120 역배열 + 200일선 3일 하회</option><option value="5">200일선 5거래일 연속 하회</option><option value="3">200일선 3거래일 연속 하회</option><option value="1">200일선 1일 (종가 이탈)</option></select> <label style="display:inline-flex"><input type="checkbox" id="cBig"> 대세 하락장만</label><select style="display:none"><option value="10">고점 대비 -10%</option><option value="15">고점 대비 -15%</option><option value="20">고점 대비 -20%</option></select></h3><div class="note" id="cycsum"></div><div class="scroll" style="max-height:520px;margin-top:6px" id="cyc"></div><div class="note"><b>200일선 하락장 기준(기본)</b> — 지수 60/120 역배열 + 200일선 3거래일 연속 하회인 날 시작(선택으로 200일선 5일 · 3일 · 1일 하회), 앞선 상승장(직전 2년 +40% 이상 또는 직전 250일 진짜 PT) 뒤면 <b>대세 하락장</b> · 아니면 <b>조정형</b>(횡보 · 중후기 조정 — 짧고 얕으며 FTD → PT 비율 높음 → 롱 뷰 우선), 200일선 위 3일 연속 마감 + 지수 60일선 &gt; 120일선 정배열이 된 날 종료 · 20거래일 미만은 짧은 이탈(흐리게) · 가짜 FTD = 하락장 종료 전에 FTD 저가 이탈로 손절된 FTD · 진짜 FTD = 하락장 종료까지 손절 없이 이어진 FTD · PT 시작은 보통 하락장 종료보다 먼저 옴 · 종료 시점 ≈ 주도주가 시작되는 무렵(PT 스터디 「주도주 출현 조건」) / <b>파워트렌드 기준</b> — 파워트렌드 종료 후 200일선 종가 이탈이면 새 사이클, 다음 파워트렌드 시작까지 · 행 클릭 = 차트에서 해당 구간으로 이동</div></div>
 <div class="tw"><div class="tb"><h3>FTD 매매 내역 (최근 순)</h3><div class="scroll"><table id="tf"></table></div></div>
 <div class="tb"><h3>파워트렌드 구간 (최근 순)</h3><div class="scroll"><table id="tp"></table></div></div></div>
 </div>
@@ -213,7 +213,7 @@ function simFTD(R,list){const C=R.map(r=>r[4]),L=R.map(r=>r[3]),n=R.length,set=n
   for(let i=1;i<n;i++){if(set.has(i)){if(cur)trades.push({...cur,xi:i,exit:C[i],ret:C[i]/cur.entry-1,why:'roll'});cur={fi:i,entry:C[i],low:L[i],day:null,ch:C[i]/C[i-1]-1,half:false,src:set.get(i)};ftd.push({i,day:null,ch:cur.ch,half:false,src:set.get(i)});continue;}
     if(cur&&C[i]<cur.low){trades.push({...cur,xi:i,exit:C[i],ret:C[i]/cur.entry-1,why:'stop'});cur=null;}}
   if(cur)trades.push({...cur,xi:null,exit:C[n-1],ret:C[n-1]/cur.entry-1,open:true});return {ftd,trades};}
-const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'b200',bearK:5,stop:'close',web:false,showF:true,showP:true,showM:true,dim200:true,from:'2000-01-01'};
+const OPT={thr:1.25,dd:8,reSel:'auto',cyc:10,cycMode:'b200',bearK:'inv3',bigOnly:false,stop:'close',web:false,showF:true,showP:true,showM:true,dim200:true,from:'2000-01-01'};
 const tD=s=>s;
 function stats(list){const done=list.filter(x=>!x.open);const w=done.filter(x=>x.ret>0);const cum=done.reduce((a,x)=>a*(1+x.ret),1)-1;
   const avg=a=>a.length?a.reduce((s,x)=>s+x.ret,0)/a.length:0;const days=done.length?done.reduce((s,x)=>s+(x.xi-(x.fi??x.si)),0)/done.length:0;
@@ -322,7 +322,7 @@ function render(){
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));KEY=b.dataset.k;render();});
 const bind=(id,f)=>document.getElementById(id).addEventListener('change',e=>{f(e.target);render();});
 bind('cF',t=>OPT.showF=t.checked);bind('cD',t=>OPT.dim200=t.checked);bind('sKQ',t=>KQMODE=t.value);bind('cP',t=>OPT.showP=t.checked);bind('cM',t=>OPT.showM=t.checked);
-bind('sStop',t=>OPT.stop=t.value);bind('sPT',t=>OPT.web=t.value==='web');bind('iThr',t=>OPT.thr=parseFloat(t.value)||1.25);bind('sFrom',t=>OPT.from=t.value);bind('iDD',t=>OPT.dd=parseFloat(t.value)||8);bind('sRe',t=>OPT.reSel=t.value);bind('sBK',t=>{OPT.bearK=parseInt(t.value)||5;});bind('sCyc',t=>{if(t.value==='b200'){OPT.cycMode='b200';}else if(t.value==='200'){OPT.cycMode='200';}else{OPT.cycMode='dd';OPT.cyc=parseFloat(t.value);}});
+bind('sStop',t=>OPT.stop=t.value);bind('sPT',t=>OPT.web=t.value==='web');bind('iThr',t=>OPT.thr=parseFloat(t.value)||1.25);bind('sFrom',t=>OPT.from=t.value);bind('iDD',t=>OPT.dd=parseFloat(t.value)||8);bind('sRe',t=>OPT.reSel=t.value);bind('sBK',t=>{OPT.bearK=t.value;});bind('cBig',t=>{OPT.bigOnly=t.checked;});bind('sCyc',t=>{if(t.value==='b200'){OPT.cycMode='b200';}else if(t.value==='200'){OPT.cycMode='200';}else{OPT.cycMode='dd';OPT.cyc=parseFloat(t.value);}});
 
 fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.DATA=d.data;document.getElementById('upd').textContent='갱신 '+d.updated;render();}).catch(e=>{document.getElementById('chart').innerHTML='<div style="padding:20px;color:#f85149">데이터를 불러오지 못했습니다: '+e+'</div>';});
 
@@ -332,18 +332,24 @@ function renderBear(R,n){
   {const el=document.getElementById('cycttl');if(el)el.textContent='— 200일선 이탈 → 하락장(가짜 FTD) → 진짜 FTD → PT → 하락장 종료 (200일선 3일 상회 + 60/120 정배열)';}
   const C=R.map(r=>r[4]),S200=RES.S200,S60=sma(C,60),S120=sma(C,120),T=RES.trades,PS=RES.pts.map(p=>p.si);
   const rec=j=>j>=2&&[j,j-1,j-2].every(x=>S200[x]!=null&&C[x]>S200[x])&&S60[j]!=null&&S120[j]!=null&&S60[j]>S120[j];
-  const K=OPT.bearK||5,below=x=>S200[x]!=null&&C[x]<S200[x];
-  const B=[];let i=200;while(i<n){let ok=below(i);for(let x=i;x<Math.min(n,i+K)&&ok;x++)if(!below(x))ok=false;if(ok&&i+K-1<n){const a=i;let j=a+1;while(j<n&&!rec(j))j++;B.push({a,e:j<n?j:null});i=j+1;continue;}i++;}
+  const INV=OPT.bearK==='inv3'||OPT.bearK==null,K=INV?3:(parseInt(OPT.bearK)||5),below=x=>S200[x]!=null&&C[x]<S200[x];
+  const startOK=i=>INV?(i>=2&&below(i)&&below(i-1)&&below(i-2)&&S60[i]!=null&&S120[i]!=null&&S60[i]<S120[i]):(()=>{for(let x=i;x<i+K;x++)if(x>=n||!below(x))return false;return true;})();
+  const B=[];let i=210;while(i<n){if(startOK(i)){const a=i;let j=a+1;while(j<n&&!rec(j))j++;B.push({a,e:j<n?j:null});i=j+1;continue;}i++;}
   const D=x=>R[x][0];
   const rows=B.filter(b=>D(b.a)>=OPT.from).map(b=>{const end=b.e==null?n-1:b.e,len=end-b.a;let pk=0,pki=Math.max(0,b.a-120);for(let x=Math.max(0,b.a-120);x<=b.a;x++)if(R[x][2]>pk){pk=R[x][2];pki=x;}
     let lo=Infinity,loi=b.a;for(let x=b.a;x<=end;x++)if(R[x][3]<lo){lo=R[x][3];loi=x;}let mg=0;for(let x=b.a;x<=end;x++)if(S200[x])mg=Math.min(mg,C[x]/S200[x]-1);
     const fs=T.filter(t=>t.fi>=b.a&&t.fi<=end);const real=fs.filter(t=>t.xi==null||t.xi>=end)[0]||null;const fakes=fs.filter(t=>t.why==='stop'&&t!==real&&t.xi!=null&&t.xi<end);
-    const pt=PS.find(p=>p>=b.a&&p<=end+60);return {...b,end,len,pk,lo,loi,mg,fs,real,fakes,pt,short:len<20};});
+    const pt=PS.find(p=>p>=b.a&&p<=end+60);
+    // 앞선 상승장: 직전 2년 저점→고점 +40% 이상 또는 직전 250거래일 안에 진짜 PT(최대 +15%↑) → 대세 하락장
+    const w0=Math.max(0,b.a-500);let l2=Infinity,l2i=w0;for(let x=w0;x<b.a;x++)if(R[x][3]<l2){l2=R[x][3];l2i=x;}let h2=0;for(let x=l2i;x<b.a;x++)h2=Math.max(h2,R[x][2]);
+    let ptg=0;RES.pts.forEach(q=>{if(q.xi!=null&&q.xi<=b.a&&q.xi>=b.a-250){let m=0;for(let x=q.si;x<=q.xi;x++)m=Math.max(m,R[x][2]);ptg=Math.max(ptg,m/R[q.si][4]-1);}});
+    const run=h2/l2-1,big=run>=0.4||ptg>=0.15;
+    return {...b,end,len,pk,lo,loi,mg,fs,real,fakes,pt,short:len<20,big,run,ptg};});
   window.__BEAR=rows;
-  const vis=rows.slice().reverse();const chip=(t,cls)=>'<span class="chip '+cls+'">'+D(t.fi).slice(2)+' <b>'+pct(t.ret)+'</b></span>';
-  document.getElementById('cyc').innerHTML='<table><tr><th>200일선 이탈<br><span>하락장 시작</span></th><th>바닥<br><span>직전 고점 대비 · 200일선 최저 괴리</span></th><th class="l">가짜 FTD<br><span>FTD일 · 손절 수익률</span></th><th>진짜 FTD<br><span>바닥 후 · 바닥 대비</span></th><th>PT 시작<br><span>하락장 종료 대비</span></th><th>하락장 종료<br><span>200일선 3일 상회 + 60/120 정배열</span></th><th>FTD 실패<br><span>실패 / 전체</span></th></tr>'+
+  const vis=rows.filter(c=>!OPT.bigOnly||c.big).reverse();const chip=(t,cls)=>'<span class="chip '+cls+'">'+D(t.fi).slice(2)+' <b>'+pct(t.ret)+'</b></span>';
+  document.getElementById('cyc').innerHTML='<table><tr><th>하락장 시작 · 유형<br><span>직전 2년 상승 · 직전 PT 최대</span></th><th>바닥<br><span>직전 고점 대비 · 200일선 최저 괴리</span></th><th class="l">가짜 FTD<br><span>FTD일 · 손절 수익률</span></th><th>진짜 FTD<br><span>바닥 후 · 바닥 대비</span></th><th>PT 시작<br><span>하락장 종료 대비</span></th><th>하락장 종료<br><span>200일선 3일 상회 + 60/120 정배열</span></th><th>FTD 실패<br><span>실패 / 전체</span></th></tr>'+
     vis.map(c=>{const re=c.real,live=c.e==null;const pend=live?c.fs.filter(t=>t.open)[0]:null;
-      return '<tr data-a="'+Math.max(0,c.a-10)+'" data-b="'+Math.min(n-1,c.end+(c.pt!=null&&c.pt>c.end?c.pt-c.end:0)+10)+'"'+(c.short?' style="opacity:.45"':'')+'><td>'+D(c.a)+(c.short?'<br><span class="mu">짧은 이탈</span>':'')+'</td><td>'+D(c.loi)+'<br><span class="d">'+pct(c.lo/c.pk-1)+'</span> <span class="mu">· '+pct(c.mg)+'</span></td>'+
+      return '<tr data-a="'+Math.max(0,c.a-10)+'" data-b="'+Math.min(n-1,c.end+(c.pt!=null&&c.pt>c.end?c.pt-c.end:0)+10)+'"'+(c.short?' style="opacity:.45"':'')+'><td>'+D(c.a)+'<br>'+(c.big?'<span class="d">대세 하락장</span>':'<span class="mu">조정형</span>')+' <span class="mu">· 직전 '+pct(c.run)+(c.ptg>0?' · PT '+pct(c.ptg):'')+'</span>'+(c.short?'<br><span class="mu">짧은 이탈</span>':'')+'</td><td>'+D(c.loi)+'<br><span class="d">'+pct(c.lo/c.pk-1)+'</span> <span class="mu">· '+pct(c.mg)+'</span></td>'+
       '<td class="l">'+(c.fakes.length?c.fakes.map(t=>chip(t,'fk')).join(' '):'<span class="mu">없음</span>')+(pend?' <span class="chip pd">'+D(pend.fi).slice(2)+' 보유 중 <b>'+pct(pend.ret)+'</b></span>':'')+'</td>'+
       '<td>'+(re&&!live?D(re.fi)+'<br><span class="mu">'+(re.fi-c.loi)+'일 · '+pct(re.entry/c.lo-1)+'</span>':(live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
       '<td>'+(c.pt!=null?D(c.pt)+(live?'':'<br><span class="mu">'+(c.pt-c.end>=0?'+':'')+(c.pt-c.end)+'일</span>'):(live?'<span class="o">대기</span>':'<span class="mu">—</span>'))+'</td>'+
@@ -363,8 +369,9 @@ function renderBear(R,n){
       m.push({time:R[c.loi][0],position:'belowBar',color:'#000000',shape:'circle',text:'바닥'});
       m.sort((x,y)=>x.time<y.time?-1:x.time>y.time?1:0);CH.cs.setMarkers(m);}
     showRange(a,b);document.querySelectorAll('#cyc tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
-  const s=rows.filter(c=>!c.short&&c.e!=null);const av=f=>s.length?s.reduce((x,c)=>x+f(c),0)/s.length:0;const ptb=s.filter(c=>c.pt!=null&&c.pt<c.end).length;
-  document.getElementById('cycsum').innerHTML='하락장 '+s.length+'개 (20거래일 이상 · 진행 중 제외) · 평균 기간 '+av(c=>c.len).toFixed(0)+'거래일 · 평균 하락폭 '+pct(av(c=>c.lo/c.pk-1))+' · 평균 FTD '+av(c=>c.fs.length).toFixed(1)+'회 중 실패 '+av(c=>c.fakes.length).toFixed(1)+'회 · PT가 하락장 종료보다 먼저 시작 '+ptb+'/'+s.length+' · 흐린 행 = 20거래일 미만 짧은 이탈 · 이탈 확인 '+K+'거래일 연속 하회 · 행 클릭 = 하락장(빨강) · 종료 후 PT까지(노랑) 음영';
+  const s=rows.filter(c=>!c.short&&c.e!=null);
+  const ty=g=>{const a=rows.filter(c=>!c.short&&c.e!=null&&c.big===g);if(!a.length)return '';const md=f=>{const v=a.map(f).sort((x,y)=>x-y);return v[Math.floor(v.length/2)];};const fsn=a.reduce((x,c)=>x+c.fs.length,0);return (g?'<b class="d">대세 하락장</b> ':'<b class="mu">조정형</b> ')+a.length+'개 · 기간 중앙 '+md(c=>c.len)+'일 · 바닥 중앙 '+pct(md(c=>c.lo/c.pk-1))+' · 하락장당 FTD '+(fsn/a.length).toFixed(1)+'회';};const av=f=>s.length?s.reduce((x,c)=>x+f(c),0)/s.length:0;const ptb=s.filter(c=>c.pt!=null&&c.pt<c.end).length;
+  document.getElementById('cycsum').innerHTML=ty(true)+' &nbsp;|&nbsp; '+ty(false)+'<br>하락장 '+s.length+'개 (20거래일 이상 · 진행 중 제외) · 평균 기간 '+av(c=>c.len).toFixed(0)+'거래일 · 평균 하락폭 '+pct(av(c=>c.lo/c.pk-1))+' · 평균 FTD '+av(c=>c.fs.length).toFixed(1)+'회 중 실패 '+av(c=>c.fakes.length).toFixed(1)+'회 · PT가 하락장 종료보다 먼저 시작 '+ptb+'/'+s.length+' · 흐린 행 = 20거래일 미만 짧은 이탈 · 시작 기준 '+(INV?'60/120 역배열 + 200일선 3일 하회':'200일선 '+K+'거래일 연속 하회')+' · 대세 하락장 = 직전 2년 +40% 이상 상승 또는 직전 250일 진짜 PT(+15%↑) 뒤 · 행 클릭 = 하락장(빨강) · 종료 후 PT까지(노랑) 음영';
 }
 function renderCycles(R,n,chart){
   if(OPT.cycMode==='b200'){renderBear(R,n);return;}
