@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구간별 전략 프레임워크 요약</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; font-size: 13.5px; line-height: 1.55; }
+.tab-bar { display: flex; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; }
+.tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+.wrap { padding: 16px 20px 36px; max-width: 1180px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.top h1 { font-size: 18px; color: #fff; flex: 1; }
+.top .k { color: #8b949e; font-size: 11.5px; }
+button.cp { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border: 1px solid #238636; border-radius: 12px; background: #238636; color: #fff; cursor: pointer; }
+button.cp.ok { background: #0d1117; color: #3fb950; }
+.root { display: flex; justify-content: center; margin-bottom: 12px; }
+.root div { padding: 8px 20px; border-radius: 20px; background: #161b22; border: 1px solid #484f58; font-weight: 700; font-size: 15px; color: #f0f6fc; }
+.pre { border: 1px solid #30363d; border-radius: 12px; padding: 9px 13px; margin-bottom: 12px; color: #8b949e; }
+.pre b { color: #f0f6fc; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.br { border-radius: 12px; padding: 11px 13px; border: 1px solid; }
+.br h3 { font-size: 14.5px; margin-bottom: 4px; }
+.lf { border-left: 2px solid; padding: 2px 0 2px 10px; margin-top: 8px; }
+.lf .t { font-weight: 700; }
+.lf .d { color: #b1bac4; font-size: 12.8px; }
+.L { background: #0f2e22; border-color: #1f6f4a; } .L h3, .L .t { color: #56d394; } .L .lf { border-color: #2ea06b; }
+.S { background: #33180f; border-color: #8a3a1d; } .S h3, .S .t { color: #ff9b72; } .S .lf { border-color: #d85a30; }
+.W { background: #1c1d1f; border-color: #484f58; } .W h3, .W .t { color: #d0d7de; } .W .lf { border-color: #6e7681; }
+.P { background: #1d1a3a; border-color: #534ab7; } .P h3, .P .t { color: #b7b1f5; } .P .lf { border-color: #7f77dd; }
+.full { grid-column: 1 / -1; }
+.lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #8b949e; margin-top: 12px; }
+.lg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.note { color: #6e7681; font-size: 11.5px; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="tab-bar" data-active="market_timing"></div>
+<div class="wrap">
+<div class="top"><h1>구간별 전략 프레임워크 요약 — 실무 매매 시나리오</h1><button class="cp" id="cp">전체 복사</button></div>
+<div id="mm">
+<div class="root"><div>코스피 하락장 FTD → PT</div></div>
+<div class="pre"><b>먼저 확인</b> · 1년 고점 대비 -20% 이상 조정 · 대세 하락장 초입이면 단타 위주 / 조정형이면 롱 뷰 · 나스닥 FTD가 먼저(전날 밤~5일 전)면 유효, 뒤따르면 단타만</div>
+<div class="grid">
+<div class="br L"><h3>FTD 롱 — 초입 (①②)</h3>
+<div class="lf"><div class="t">① FTD 당일 · 200%</div><div class="d">시가 대비 +1.25%↑ FTD · 오후 거래범위 0.5~0.7 매수 → 2일차 시가 매도 · 윗꼬리로 종가 0.7 아래면 당일 정리 · 종목: 직전 주도주(과대 낙폭)</div></div>
+<div class="lf"><div class="t">② 2~3일차 · 100%</div><div class="d">2일차 시가가 FTD 범위 되돌림 0.15 위일 때만<br>최상단(0.15 이내): 시가 진입 · 약세면 재베팅 → 3일차 오전 · 손절 FTD 범위 0.5<br>큰 갭(+1%↑): 스윙 0.3 지정가 → 2일차 종가 · 손절 0.5<br>작은 갭: 스윙 0.55 지정가 → 3일차 오전 · 손절 0.7</div></div>
+</div>
+<div class="br L"><h3>FTD 롱 — 4~7일차 (③④)</h3>
+<div class="lf"><div class="t">③ 강세 · 100% (+3%↑면 50%)</div><div class="d">7일 안 강세형 + 재시험 · 장중 이탈 없음 → 7일차 종가 → 5일 보유(12일차 종가) · 손절 FTD 고가 · 확정일 추격 X</div></div>
+<div class="lf"><div class="t">④ 약세(재시험) · 100%</div><div class="d">FTD 종가 20일선 위만 · FTD 저가 +1% 지정가 (시가가 저가 아래면 취소) → 10일차 종가 · 손절 FTD 저가 장중(갭은 종가)</div></div>
+<div class="lf"><div class="t">종목</div><div class="d">SK하이닉스 또는 지수 선물 · ETF 레버리지</div></div>
+</div>
+<div class="br S"><h3>FTD 숏 (⑤⑥) · 100%</h3>
+<div class="lf"><div class="t">⑤ 실패 숏</div><div class="d">3일 상회 없는 FTD · 4일차 이후 첫 장중 이탈 → FTD 저가 -0.3% 숏 · +2% 손절 · 3일차 시가 청산 · 갭 하락 이탈일 X</div></div>
+<div class="lf"><div class="t">⑥ 후행 실패 숏</div><div class="d">3일 상회 있던 FTD가 PT 전 종가 이탈 · 종가가 FTD 저가 -1% 이내일 때만 종가 숏 · +2% 손절 · 다음 날 종가</div></div>
+</div>
+<div class="br W"><h3>패스 · 대기</h3>
+<div class="lf"><div class="t">롱 패스</div><div class="d">약세형(FTD 후 15일 동안 강세형 · 유지형 신호 없음) · 20일선 아래 FTD의 재시험 · 2일차 깊은 시작</div></div>
+<div class="lf"><div class="t">PT 대기</div><div class="d">③④ 청산 후 PT 시작까지 매매 안 함</div></div>
+<div class="lf"><div class="t">FTD 실패 후</div><div class="d">원래 저가 -5% 안 새 FTD 주시 → 7일 안 강세형이면 다시 ③</div></div>
+</div>
+<div class="br P full"><h3>PT 구간 — 주도주 관성 매매 (5일선 위에서만)</h3>
+<div class="grid" style="gap:2px 16px">
+<div class="lf"><div class="t">성공 확정 → 200% 방향</div><div class="d">주도주 있음 + 20일 안 지수 +4%↑ · 지수 쉬는 날 싣기</div></div>
+<div class="lf"><div class="t">느린 출발 → 100% 근처</div><div class="d">주도주 있음 + +4% 미만 · 5일선 이탈 전 빠른 매도</div></div>
+<div class="lf"><div class="t">주도주 진입 조건</div><div class="d">지수 200일선 -5% 안 회복 · 60/120 정배열 무렵 · 종목 200일선 위 · 거래대금 최상위</div></div>
+<div class="lf"><div class="t">실패 확정 → 쉼</div><div class="d">주도주 없음 + +4% 미만 · 5일선 이탈 관망 · 10일선 이탈 실패 경계</div></div>
+</div></div>
+</div>
+</div>
+<div class="lg"><span style="--c:#2ea06b">롱</span><span style="--c:#d85a30">숏</span><span style="--c:#6e7681">패스 · 대기</span><span style="--c:#7f77dd">PT 구간</span></div>
+<div class="note">3일 상회 = 저가가 20일선 위에서 3일 연속 (⑤ · ⑥ 숏 구분용) · 강세형 = 20일선 위 상승 마감 3일 연속 · 유지형 = 20일선 위 5일 유지 + 5일 중 3일 상승 · 근거 수치와 표는 풀버전 「구간별 전략 프레임워크」</div>
+</div>
+<script>
+document.getElementById('cp').onclick=async function(){const el=document.getElementById('mm'),b=this;
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);}
+ catch(e){try{await navigator.clipboard.writeText(el.innerText);}catch(e2){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();}}
+ b.textContent='복사됨';b.classList.add('ok');setTimeout(()=>{b.textContent='전체 복사';b.classList.remove('ok');},1400);};
+</script>
+</body>
+</html>
