@@ -76,7 +76,7 @@ tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; }
 .fw ul { margin:4px 0 0 18px; font-size:12px; line-height:1.7; }
 .fw table.ev { margin:0; font-size:11.5px; } .fw table.ev th { background:transparent; font-size:10.5px; padding:2px 6px; border-bottom:1px solid #30363d; text-align:right; } .fw table.ev th:first-child { text-align:left; }
 .fw table.ev td { padding:3px 6px; border-bottom:1px dashed #21262d; text-align:right; font-variant-numeric:tabular-nums; } .fw table.ev td:first-child { text-align:left; } .fw table.ev tr:last-child td { border-bottom:0; }
-.fw table.ev tr.pick td { color:#3fb950; font-weight:700; } .fw table.ev tr.no td { color:#6e7681; } .fw table.ev th.kr, .fw table.ev td.kr { border-left:1px solid #30363d; }
+.fw table.ev tr.pick td { color:#3fb950; font-weight:700; } .fw table.ev tr.no td { color:#9198a1; } .fw .mu { color:#9198a1; } .fw table.ev th.kr, .fw table.ev td.kr { border-left:1px solid #30363d; }
 .fw .lg { font-size:11.5px; color:#8b949e; margin:4px 0 2px; } .fw .lg b { color:#c9d1d9; }
 .cur-ftd { margin-top:8px; padding:7px 10px; border:1px solid #1f6feb66; border-radius:6px; background:#1f6feb12; font-size:12px; line-height:1.7; }
 .ssum { font-size:12.5px; margin:4px 0 8px; color:#c9d1d9; }
@@ -435,6 +435,24 @@ function stratCases(R,key,f200){
 // 근거 표: [구분, 코스피 승률, 평균, 횟수, 나스닥 승률, 평균, 횟수, 'pick'|'no'|'']
 function EV(rows){const c=v=>v==null?'—':v;return '<table class="ev"><tr><th style="width:34%">구분</th><th class="kr">코스피<br>승률</th><th>평균</th><th>횟수</th><th class="kr">나스닥<br>승률</th><th>평균</th><th>횟수</th></tr>'+rows.map(r=>'<tr class="'+(r[7]||'')+'"><td>'+(r[7]==='pick'?'✓ ':'')+r[0]+'</td><td class="kr">'+c(r[1])+'</td><td>'+c(r[2])+'</td><td>'+c(r[3])+'</td><td class="kr">'+c(r[4])+'</td><td>'+c(r[5])+'</td><td>'+c(r[6])+'</td></tr>').join('')+'</table>';}
 const FW={
+d23:`<div class="fw"><h4>② FTD 2~3일차 — 의사결정 프레임워크</h4>
+<div class="cc"><b>결론</b> — 2일차 장중 저가권(거래범위 하위 30%)에서 <b>100%</b> 매수 → <b>2일차 종가 위치</b>로 갈린다. 범위 0.4 이상에서 마감하면 3일차 시가~고가 사이에서 매도, 0.4 아래로 약하게 마감하면 <span class="d">당일 종가에 정리</span>. FTD 당일(①)보다 엣지가 작아 비중은 100%까지.<br><span class="mu">기준: 200일선 아래 FTD (캔들 조건 없음) · 진입 2일차 범위 0.3 지점 · 코스피 67회 / 나스닥 62회</span></div>
+<h5>판단 순서</h5>
+<div class="lg"><b>표 읽는 법</b> — 승률 = 수익으로 끝난 비율 · 평균 = 1회 평균 수익률 · 횟수 = 표본 수 · <span style="color:#3fb950;font-weight:700">✓ 초록 = 채택한 기준</span> · 회색 = 버린 기준 · 공통: 200일선 아래 FTD · 2일차 범위 0.3 지점 매수 → 종가 위치 분기 청산 (다른 조건이 따로 적힌 줄 제외)</div>
+<table><tr><th style="width:105px">단계</th><th style="width:34%">판단</th><th>근거</th></tr>
+<tr><td><b>0. 전제</b></td><td>① FTD 당일 포지션은 2일차 시가에 정리한 상태 · 2일차부터 PT 전까지 지수 롱은 <b>최대 100%</b></td><td class="mu">FTD 당일 이후 첫 이틀의 되돌림을 노리는 단타 — 3일차를 넘기면 추가 수익이 없음</td></tr>
+<tr class="hl"><td><b>1. 진입</b></td><td>2일차 장중 <b>저가권(거래범위 하위 30%)</b> 매수<br><span class="mu">범위 기준은 그날 저가 · 고가를 안 뒤에 계산한 값이라 실제 체결은 이보다 불리함 — 현실 기준인 시가 · 지정가 매수도 같이 표시. 2일차에 1% 넘게 밀리는 날은 오히려 나쁨(밀리는 것 자체가 FTD가 약하다는 신호)</span></td><td>${EV([['범위 0.1 지점','82%','+1.0%',67,'84%','+1.2%',62,''],['범위 0.3 지점 (하위 30%)','69%','+0.7%',67,'66%','+0.7%',62,'pick'],['범위 0.5 지점 (중간)','57%','+0.3%',67,'52%','+0.2%',62,'no'],['2일차 시가에 매수 (현실 기준)','60%','+0.4%',67,'60%','+0.3%',62,''],['2일차 시가 -0.5% 지정가','48%','+0.1%',33,'48%','+0.3%',42,'no'],['2일차 시가 -1.0% 지정가','44%','-0.3%',18,'48%','+0.1%',27,'no']])}</td></tr>
+<tr class="hl"><td><b>2. 2일차 종가 분기</b></td><td>종가가 2일차 범위 <b>0.4 이상</b> → 들고 가서 3일차 매도<br>종가가 <b>0.4 미만</b>(약한 마감) → <span class="d">당일 종가 정리</span></td><td>${EV([['0.4 이상 → 3일차 시가~고가 중간 매도','91%','+1.1%',46,'97%','+1.3%',39,'pick'],['0.4 이상 → 3일차 시가 매도','83%','+0.8%',46,'87%','+0.8%',39,''],['0.4 미만 → 당일 종가 정리','19%','-0.3%',21,'13%','-0.4%',23,'pick'],['0.4 미만 → 3일차 시가까지 보유','48%','-0.1%',21,'39%','-0.2%',23,'no']])}<div class="lg">약하게 마감한 날 들고 가면 결과가 <b>간밤 미국에 달림</b> — 나스닥 하락 시 3일차 시가 승률 9% · -1.1% (11회) / 상승 시 90% · +1.0% (10회, 코스피). 2일차 종가 시점엔 미국을 알 수 없으니 정리해서 꼬리 위험을 끊는다</div></td></tr>
+<tr><td><b>3. 3일차 아침</b><br><span class="mu">(코스피 · 강하게 마감한 경우)</span></td><td>시가에 던지지 않고 <b>시가~고가 사이</b>에서 매도 · 간밤 나스닥이 크게(-1.5% 이상) 빠졌으면 반등 시 바로 정리</td><td>${EV([['간밤 나스닥 상승 → 3일차 시가~고가','100%','+1.4%',29,null,null,null,'pick'],['간밤 나스닥 -1.5~0% → 3일차 시가~고가','91%','+0.6%',11,null,null,null,'pick'],['간밤 나스닥 -1.5%↓ → 3일차 시가~고가','25%','0.0%',4,null,null,null,''],['간밤 나스닥 -1.5%↓ → 3일차 시가 매도','25%','-0.6%',4,null,null,null,'no']])}<div class="lg">미국이 크게 빠진 날도 시가에 던지는 것보다 장중 반등을 기다리는 쪽이 나음 (표본 4회 · 방향 참고)</div></td></tr>
+<tr><td><b>4. 비중</b></td><td><b>100%</b> — 엣지가 ①의 절반 수준</td><td><div class="lg">가장 크게 잃은 경우 — 코스피 <b>-2.2%</b> (2026-10-28) · -1.4% (2000-10-24) · -1.3% (2026-11-18) / 나스닥 <b>-1.4%</b> (2008-11-04)</div></td></tr>
+<tr><td><b>5. 거르지 않는 것</b></td><td>2일차 갭 방향 · FTD 캔들 몸통 크기로는 거르지 않음</td><td>${EV([['2일차 갭 상승','63%','+0.7%',35,'69%','+0.8%',32,''],['2일차 갭 하락 · 보합','75%','+0.6%',32,'63%','+0.6%',30,''],['FTD 몸통 +1.25% 이상','70%','+0.7%',30,'65%','+0.7%',48,''],['FTD 작은 양봉 · 음봉','68%','+0.6%',37,'71%','+0.7%',14,'']])}<div class="lg">평균 수익이 거의 같음 → 조건으로 쓰지 않음</div></td></tr>
+<tr><td><b>6. 종목</b></td><td>①과 같음 — <b>직전 상승장 주도주</b> 중 과대 낙폭 종목</td><td><div class="lg">과대 낙폭 주도주는 FTD → 3일차 지수보다 평균 <b>+1.6%</b> 더 오름 · 지수를 이긴 비율 <b>69%</b> (코스피 · 2004년~)</div></td></tr>
+</table>
+<h5>위험 · 주의</h5><ul>
+<li>진입 기준(범위 하위 30%)은 사후 계산이라 실제 성과는 표보다 낮음 — 2일차 시가에 그냥 샀다면 코스피 60% · +0.4%</li>
+<li>2026년 FTD 두 번(10/28 · 11/18)이 역대 최악 1 · 3위 — 최근 변동성이 커서 손실 폭도 커짐</li>
+<li>3일차 "시가~고가 중간"은 고가를 미리 알 수 없으므로 목표 구간 개념 · 일봉 기준 · 계좌 기준 손절(-3.3% / -5%) 우선</li></ul>
+</div>`,
 d1:`<div class="fw"><h4>① FTD 당일 — 의사결정 프레임워크</h4>
 <div class="cc"><b>결론</b> — 시가 대비 +1.25% 이상 오르는 FTD가 확인되면 <b>오후에 당일 거래범위 0.5~0.7 지점에서 200%</b> 매수 → <b>2일차 시가 매도</b>. 엣지는 FTD 당일 오후의 상승분에 있고, 오버나잇 갭은 거의 0(동전 던지기)이다. 종가나 고가 근처에서 사면 엣지가 사라진다.<br><span class="mu">기준: 200일선 아래 FTD · 진입 0.6 지점 → 2일차 시가 · 코스피 44회 / 나스닥 52회 · 칸 = 승률 · 평균</span></div>
 <h5>판단 순서</h5>
