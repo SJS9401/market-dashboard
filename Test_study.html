@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>테스트 — FTD 등급별 주도주 흐름</title>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PT별 주도주 흐름</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script src="lightweight-charts.js"></script>
 <style>
@@ -32,7 +32,7 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 <div class="box bar"><div id="mk"><button class="on" data-k="KS11">코스피</button> <button data-k="KQ11">코스닥</button></div>
 <label><input type="checkbox" id="c200" checked> 200일선 아래 FTD만</label>
 <span class="k">등급</span><select id="sg"><option value="all">전체</option><option>강세형</option><option>유지형</option><option>약세형</option><option>FTD 없음</option></select>
-<span class="k" style="flex:1;text-align:right">테스트 — PT마다 바로 앞 FTD의 등급과, 그 PT에 겹친 주도주 매매 구간을 눈으로 확인 · 행 클릭 = 차트 이동 · ↑↓</span></div>
+<span class="k" style="flex:1;text-align:right">PT마다 바로 앞 FTD의 등급과, 그 PT에 겹친 주도주 매매 구간을 눈으로 확인 · 행 클릭 = 차트 이동 · ↑↓</span></div>
 <div class="box"><div class="chips" id="chips"><span class="k">PT를 고르면 그 PT에 겹친 주도주가 여기에 나옵니다</span></div>
 <div id="schart"><div class="lg" id="slg"></div></div><div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
 <div class="legend"><span><i style="background:rgba(242,204,96,.6)"></i>PT 구간</span><span><i style="background:rgba(46,160,67,.45)"></i>강세형 FTD → PT 시작</span><span><i style="background:rgba(210,153,34,.45)"></i>유지형</span><span><i style="background:rgba(248,81,73,.35)"></i>약세형</span><span><i style="background:rgba(0,100,0,.25)"></i>종목 차트: 주도주 매매 구간 (주도주 사이클)</span><span><i style="background:#6A0DAD"></i>지수 60일선 &gt; 120일선 골든크로스 (60/120 정배열)</span></div></div>
