@@ -37,7 +37,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <div class="tab-bar" data-active="market_timing"></div>
 <div class="header">
   <div><h1>FTD-PT 지수 전략 룰셋</h1>
-  <p>IBD FTD · 파워트렌드 기반 지수 진입 규칙 · 2000년~ 일봉 백테스트 · 2026.12.02 확정 · 상세 근거는 「매매전략_비모멘텀단타_롱시나리오_v2」 PDF 8~10장 · 1장 요약은 「매매전략_FTD-PT지수전략_요약1장_v2」</p></div>
+  <p>IBD FTD · 파워트렌드 기반 지수 진입 규칙 · 2000년~ 일봉 백테스트 · 2026.12.06 최종 정리 · 근거 차트와 케이스는 마켓 타이밍 스터디 FTD · PT 스터디 탭 · 2장 요약은 매매 프레임워크 › 모멘텀 트레이딩 전략(요약)</p></div>
   <a class="back" href="Market_timing.html" target="_top" id="bk">← 마켓 타이밍 스터디</a>
 </div>
 <div class="wrap">
@@ -48,9 +48,16 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <tr><th style="width:150px">국면</th><th style="width:190px">시장 성격</th><th>매매</th><th>근거 · 비고</th></tr>
 <tr><td class="b">① 하락장 → FTD</td><td>바닥 탐색 · 가짜 FTD 반복</td><td>FTD 매매 ①~④ (당일 · 2~3일차 · 4~7일차 강세/약세) · 실패 FTD는 ⑤ · ⑥ 숏</td><td>깊은 조정은 FTD 중앙 4회 · 진짜 FTD → PT 평균 코스피 14일 · 나스닥 17일 · S&amp;P 21일</td></tr>
 <tr><td class="b">② PT = 모멘텀 장세</td><td>관성 상승 · 연중 수익 대부분</td><td><span class="g">주도주 관성 매매 200%</span></td><td>조정 깊이 기준 이상이면 PT 확률 83~90% · 깊을수록 PT 각도 가파름 · PT 성공률 40~57%지만 성공 +10~17% vs 실패 -3~-6%</td></tr>
-<tr><td class="b">③ 모멘텀 종료</td><td>주도주 매수 CMX → 반등 CXM</td><td>저가 2번 정도 갱신을 목표로 숏 베팅 → 모멘텀 장세 종료 → 곧 PT 종료</td><td class="mu">주도주 단의 신호 — 지수 PT 종료(21EMA &lt; 50일선) 숏은 우위 없음 · 주도주 기반 검증 예정</td></tr>
+<tr><td class="b">③ 모멘텀 종료</td><td>주도주 매수 CMX → 반등 CMX</td><td>저가 2번 정도 갱신을 목표로 숏 베팅 → 모멘텀 장세 종료 → 곧 PT 종료</td><td class="mu">주도주 단의 신호 — 지수 PT 종료(21EMA &lt; 50일선) 숏은 우위 없음 · 주도주 숏 자리 · 손절은 아래 E. 천정형 Big Base 숏</td></tr>
 <tr><td class="b">④-a 조정장</td><td>추세를 이어받을 주도 섹터 후보군이 남아 있음</td><td>다음 주도주 후보 종목을 <span class="g">풀백 매수</span></td><td>50일선 우상향 얕은 조정은 FTD 없이 신고가 회복이 절반 이상 · FTD 프레임워크 불필요</td></tr>
 <tr><td class="b">④-b 하락장</td><td>이어받을 주도 섹터가 없음</td><td>①로 돌아감</td><td class="mu">주도 섹터 후보군 판단은 섹터 리뷰 · 테마 데이터 필요</td></tr>
+</table>
+<h3>하락장 유형 — 대세 하락장 / 조정형 <span class="k" style="font-weight:400">코스피 2000년~ · 로우 데이터 › 시장 사이클 분해</span></h3>
+<table>
+<tr><th style="width:150px">유형</th><th style="width:330px">판정</th><th style="width:250px">특징 (완료된 하락장 · 중앙값)</th><th>관점</th></tr>
+<tr><td class="b">하락장 시작 · 종료</td><td colspan="3">시작 = 지수 <span class="b">60/120 역배열 + 200일선 3일 연속 하회</span> · 종료 = <span class="b">60/120 정배열 + 200일선 3일 연속 상회</span> (대칭) · 20거래일 미만은 짧은 이탈</td></tr>
+<tr><td class="r">대세 하락장</td><td>앞선 상승장 뒤 — 직전 2년 저점→고점 <span class="b">+40% 이상</span> 또는 직전 250일 안 <span class="b">진짜 PT</span>(최대 +15%↑)</td><td>8회 · 기간 243일 · 바닥 -26% · 하락장당 FTD 5.4회 (가짜 FTD 다수)</td><td><span class="r">초입은 방어</span> · FTD는 단타 위주 · 중후기로 갈수록 롱 뷰 검토</td></tr>
+<tr><td class="g">조정형</td><td>앞선 상승장 없이 나온 하락 (횡보장 · 상승장 중후기 조정)</td><td>11회 · 기간 79일 · 바닥 -15% · 하락장당 FTD 1.5회</td><td><span class="g">롱 뷰 우선</span> · FTD → PT로 이어지기 쉬움 · 예: 2025-04 관세 급락은 23~24년 횡보 뒤라 대세 하락장 아님</td></tr>
 </table>
 <h3>하락장에서의 숏</h3>
 <table>
@@ -58,7 +65,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <tr><td>매크로 근거가 계속 뒷받침 (예: 2022 전쟁 · 금리)</td><td><span class="r">적극적 숏 가능</span></td><td>⑥ 후행 실패 숏이 잡은 구간이 2022년 6월 · 9월</td></tr>
 <tr><td>매크로 문제 없이 펀더멘털만 둔화</td><td>반등 CMX 이후 2번 정도까지</td><td>Book Value가 바닥을 받쳐 추가 숏은 부담 → <span class="b">장기적으로는 롱 온리가 살아남는 방법</span></td></tr>
 </table>
-<p class="mu" style="margin-top:6px">요약: PT 구간을 롱으로 크게 먹고, 하락장은 FTD로 짧게 확인하며 손실을 작게 묶는다. 숏은 견고했던 코스피 ⑤ · ⑥ 단타와 매크로가 뒷받침하는 구간으로 한정. 다음 과제: 모멘텀 장세 / PT 구간 정리 → 2페이지 요약</p>
+<p class="mu" style="margin-top:6px">요약: PT 구간을 롱으로 크게 먹고, 하락장은 FTD로 짧게 확인하며 손실을 작게 묶는다. 숏은 견고했던 코스피 ⑤ · ⑥ 단타와 매크로가 뒷받침하는 구간으로 한정.</p>
 </div>
 
 <div class="box" style="border-color:#f2cc60">
@@ -199,7 +206,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 </div>
 
 <div class="box" style="border-color:#3fb950">
-<h2>FTD 성공 / 실패 판정 <span class="k">성공 1단계 = FTD 후 60거래일 안 PT 진입 (FTD 저가 이탈 전) · 2단계 = 진짜 PT (최대 +15%↑) · 코스피 FTD 103회 (2000년~ · 결과 확정분)</span></h2>
+<h2>FTD 성공 / 실패 판정 <span class="k">성공 1단계 = FTD 후 60거래일 안 PT 진입 (FTD 저가 이탈 전) · 2단계 = 진짜 PT (최대 +15%↑) · 코스피 FTD 106회 (2000년~ · 결과 확정분)</span></h2>
 <div class="grid2" style="gap:14px">
 <div>
 <h3 style="margin-top:2px">A. PT 진입 판정 — FTD 후 7일 안에 결정</h3>
@@ -207,14 +214,13 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <tr><th style="width:96px">판정</th><th>조건</th><th style="width:70px">PT 진입</th><th>대응</th></tr>
 <tr><td class="g">강세형</td><td>기준선 위에서 <span class="b">상승 마감 3일 연속</span> (저가 &gt; 20일선 · 나스닥 21EMA · FTD 후 15일 안 · FTD 저가 이탈 전)</td><td>65% (28/43) · 200일선 아래 <b>76%</b> · 나스닥 55%</td><td>③ 진입 · <span class="r">확정일 추격 매수 X</span> → 7일차 종가 · 보통 FTD 후 7거래일 안에 확인</td></tr>
 <tr><td class="b">유지형</td><td>강세형은 아니지만 기준선 위를 <span class="b">5일 연속 유지</span>하며 그중 <span class="b">3일 상승</span> (5거래일 중 3일)</td><td>50% (2/4) · 나스닥 50% (3/6)</td><td>표본이 작아 참고만 · 비중 축소</td></tr>
-<tr><td class="r">약세형 (실패 확정)</td><td>15일 안에 강세형 · 유지형 <span class="b">모두 없음</span></td><td>4% (2/56) · 200일선 아래 3% · 나스닥 5%</td><td>롱 패스 · FTD 저가 이탈 시 ⑤ 실패 숏</td></tr>
-<tr><td class="r">실패 확정</td><td>7일차 종가가 FTD 종가 대비 <span class="b">마이너스</span></td><td>3% (1/39) · 나스닥 6%</td><td>③ · ④ 진입 X</td></tr>
+<tr><td class="r">약세형</td><td>15일 안에 강세형 · 유지형 <span class="b">모두 없음</span></td><td>3% (2/59) · 200일선 아래 3% · 나스닥 5%</td><td>롱 패스 · FTD 저가 이탈 시 ⑤ 실패 숏</td></tr>
 <tr><td class="g">PT 유력</td><td>7일차 FTD 종가 대비 <span class="b">+3% 이상</span></td><td>61% (14/23) · 나스닥 59%</td><td>③ 강세 진입 → PT 대기</td></tr>
 <tr><td class="g">PT 유력</td><td>강세형 + 7일차 +3% 이상</td><td><b>86%</b> (12/14) · 나스닥 63%</td><td>〃</td></tr>
-<tr><td class="mu">기준</td><td>전체 FTD</td><td>31% (32/103) · 나스닥 27%</td><td></td></tr>
+<tr><td class="mu">기준</td><td>전체 FTD</td><td>30% (32/106) · 나스닥 27%</td><td></td></tr>
 </table>
 <ul style="list-style:none;padding-left:4px;margin-top:4px">
-<li>▸ 2026-12-05 재계산: 2000년~ 결과 확정 FTD 103회 · 등급은 FTD 저가 이탈 전에 확정된 것만 인정 (저가가 깨진 뒤 나온 3일 연속 상승은 무효)</li>
+<li>▸ 2026-12-06 재확인: 2000년~ 결과 확정 FTD 106회 (+3% 행은 12-05 계산 103회 기준) · 등급은 FTD 저가 이탈 전에 확정된 것만 인정 (저가가 깨진 뒤 나온 3일 연속 상승은 무효)</li>
 <li>▸ <span class="b">7일차 진입 근거</span>: 강세형 확정일 종가 매수는 엣지 없음 (다음 날 승률 53% · -0.4%, 200일선 아래) → 7일차 종가는 1일 81% · 3일 88% · 5일 81% (+1.9%) · 확정 후 2~3일은 <span class="b">±1% 횡보</span>(14회 중 12회) = 늦게 들어온 물량을 소화하는 시간 조정 · "2일 지지 · 거래량 감소" 확인을 더해도 진입만 늦어지고 개선 없음 → 7일차라는 날짜가 시간 조정 종료를 대신 잡음</li>
 <li>▸ 나스닥: 7일차 +2%↑ 56% · +5%↑ 75% · S&amp;P: +2%↑ 83% · 코스닥은 7일차 기준 무의미</li>
 </ul>
@@ -235,18 +241,49 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 </ul>
 </div>
 </div>
+<div class="grid2" style="gap:14px;margin-top:6px">
+<div>
+<h3>C. 시장 간 확인 — 나스닥 FTD가 먼저인가 <span class="k" style="font-weight:400">코스피 200일선 아래 FTD 64회</span></h3>
+<table>
+<tr><th>나스닥 FTD 시점</th><th style="width:80px">PT 진입</th><th style="width:110px">7일 안 강세형</th><th>대응</th></tr>
+<tr><td class="g">먼저 (전날 밤 ~ 5거래일 전)</td><td><b>73%</b> (15)</td><td>40% · 15일 안 67%</td><td>유효한 FTD로 봄 · 강세형이면 ③ 적극</td></tr>
+<tr><td>같은 날 밤 (미국이 그날 FTD)</td><td>33% (3)</td><td>—</td><td>표본 작음 · 기본값</td></tr>
+<tr><td>±5일 안 없음</td><td>41% (29)</td><td>28% · 15일 안 45%</td><td>기본값</td></tr>
+<tr><td class="r">뒤따름 (1~5일 뒤)</td><td><b>6%</b> (17)</td><td>6%</td><td><span class="r">베어마켓 랠리 가능성</span> · 단타만</td></tr>
+</table>
+<ul style="list-style:none;padding-left:4px;margin-top:4px">
+<li>▸ 미국이 먼저 바닥 신호를 내고 한국이 따라오는 FTD가 강함 · 한국이 먼저 뛰고 미국이 뒤따르면 대개 베어마켓 랠리</li>
+<li>▸ 나스닥 먼저인 FTD는 약세형이어도 5회 중 2회 PT · 뒤따름은 8~15일 강세형 4회 모두 PT 실패 · 대시보드 시장 사이클 카드에 자동 표시</li>
+</ul>
+</div>
+<div>
+<h3>D. FTD 실패 후 다음 FTD — 원래 저가 -5% 안인가 <span class="k" style="font-weight:400">200일선 아래 실패 FTD 코스피 37 · 나스닥 42회</span></h3>
+<table>
+<tr><th>새 FTD 위치 · 등급</th><th style="width:80px">코스피 PT</th><th style="width:80px">나스닥 PT</th></tr>
+<tr><td>새 FTD 저가가 원래 저가 위 (저점 높임)</td><td>70% (10)</td><td>50% (12)</td></tr>
+<tr><td>원래 저가 0 ~ -5% (이중 바닥)</td><td>58% (12)</td><td>39% (18)</td></tr>
+<tr><td class="r">원래 저가 -5% 넘게 아래</td><td>27% (15)</td><td>8% (12)</td></tr>
+<tr><td class="g">-5% 안 + 새 FTD가 7일 안 강세형</td><td><b>100%</b> (10)</td><td>86% (7)</td></tr>
+<tr><td>-5% 안 + 새 FTD가 8~15일 강세형</td><td>60% (5)</td><td>71% (7)</td></tr>
+<tr><td>-5% 안 + 새 FTD가 약세형</td><td>14% (7)</td><td>12% (16)</td></tr>
+</table>
+<ul style="list-style:none;padding-left:4px;margin-top:4px">
+<li>▸ FTD가 실패하면 ⑤ · ⑥ 숏 후 원래 저가 -5% 안 새 FTD를 주시 — 최종 판정은 새 FTD의 등급(A · B · C 다시 적용)</li>
+<li>▸ 새 FTD 종가가 20일선 위면 80% (15회) vs 아래 29% (7회) · 이탈 후 새 FTD까지 중앙 8~13일 · 사례 2012-07 · 2018-11→2019-01 · 2022-10 · 2024-11→2025-01</li>
+</ul>
+</div>
+</div>
 </div>
 
 <div class="box">
 <h2>한눈에 보기 <span class="k">코스피는 200일선 아래에서 나온 FTD 기준</span></h2>
 <div class="flow">
 <span class="step b">FTD</span> → <span class="step">① FTD 당일 200%</span> → <span class="step">② FTD 2~3일차 100%</span> →
-<span class="step b">3일 상회 신호?</span><br>
-&nbsp;&nbsp;├ 없음 → <span class="r">롱 패스</span> · 4일차 이후 깨지면 <span class="step">⑤ FTD 실패 숏</span><br>
-&nbsp;&nbsp;└ 있음 → 4~7일차에 갈래 판정<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="b">③ FTD 4~7일차 강세</span> (재시험 없음) → <span class="g">7일차 종가 100%</span> → 5일 보유 (FTD 고가 이탈 손절)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ <span class="b">④ FTD 4~7일차 약세</span> (재시험 · FTD 종가 20일선 위만) → <span class="g">FTD 저가 +1% 지정가 100%</span> → FTD 10일차 청산<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ 청산 후 <span class="r">PT까지 대기</span> · PT 전에 FTD 저가 종가 이탈하면 <span class="step">⑥ FTD 후행 실패 숏</span><br>
+<span class="step b">4~7일차 갈래</span><br>
+&nbsp;&nbsp;├ <span class="b">③ FTD 4~7일차 강세</span> (7일 안 강세형 · 재시험 · 장중 이탈 없음) → <span class="g">7일차 종가 100%</span> (7일차 +3%↑면 50%) → 5일 보유 (FTD 고가 이탈 손절)<br>
+&nbsp;&nbsp;├ <span class="b">④ FTD 4~7일차 약세</span> (재시험 · 신호 조건 없음 · FTD 종가 20일선 위만) → <span class="g">FTD 저가 +1% 지정가 100%</span> → FTD 10일차 청산<br>
+&nbsp;&nbsp;└ 구 3일 상회 없음 · 강세형 없음 → <span class="r">롱 패스</span> · 4일차 이후 깨지면 <span class="step">⑤ FTD 실패 숏</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;→ ③ · ④ 청산 후 <span class="r">PT까지 대기</span> · PT 전에 FTD 저가 종가 이탈하면 <span class="step">⑥ FTD 후행 실패 숏</span><br>
 <span class="step b">PT 시작</span> → 주도주 관성 트레이딩 <span class="b">200%</span>
 </div>
 </div>
@@ -256,7 +293,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <table>
 <tr><th style="width:150px">용어</th><th>정의</th></tr>
 <tr><td class="b">FTD</td><td>반등 시도 4일차 이후, 전일 대비 +1.25% 이상 상승 + 거래량 전일 대비 증가 (반일장만 거래량 조건 면제) · <span class="b">① FTD 당일 매매는 시가 대비 +1.25% 이상 오른 FTD만</span></td></tr>
-<tr><td class="b">3일 상회 신호</td><td>저가가 <span class="b">20일선</span>(나스닥은 21EMA) 위에서 3거래일 연속 유지 (FTD 이후 10일 안, FTD 저가 이탈 전) · 매매할 가치가 있는 FTD인지 가르는 <span class="b">필수 관문</span> <span class="mu">· 2026-12-05 판정 강화(웹스터): <b>강세형</b> = 기준선 위 상승 마감 3일 연속 · <b>유지형</b> = 기준선 위 5일 유지 + 5일 중 3일 상승 — ③④ 백테스트 수치는 기존 3일 상회 기준 · 등급별 PT 진입률은 위 판정표</span></td></tr>
+<tr><td class="b">3일 상회 신호</td><td>저가가 <span class="b">20일선</span>(나스닥은 21EMA) 위에서 3거래일 연속 유지 (FTD 이후 10일 안, FTD 저가 이탈 전) · 현재는 <span class="b">⑤ · ⑥ 숏 구분용</span>(구 기준) · 롱 진입은 강세형(③) · FTD 20일선 위(④) 조건으로 판단 <span class="mu">· 2026-12-05 판정 강화(웹스터): <b>강세형</b> = 기준선 위 상승 마감 3일 연속 · <b>유지형</b> = 기준선 위 5일 유지 + 5일 중 3일 상승 — ③④ 백테스트 수치는 기존 3일 상회 기준 · 등급별 PT 진입률은 위 판정표</span></td></tr>
 <tr><td class="b">재시험</td><td>4~7일차 저가가 FTD 저가 +1% 이내까지 내려옴</td></tr>
 <tr><td class="b">파워트렌드(PT)</td><td>저가 &gt; 21EMA 10일 연속 + 21EMA &gt; 50일선 5일 이상 + 50일선 상승 + 상승 마감 · 종료는 21EMA &lt; 50일선</td></tr>
 <tr><td class="b">공통 청산</td><td><span class="r">FTD 저가 종가 이탈 시 롱 전부 청산</span> → 다음 FTD를 기다림</td></tr>
@@ -271,7 +308,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <tr><td class="b">② FTD 2~3일차</td><td>2일차 시가가 FTD 범위 되돌림 0.15 위에서 시작할 때만 (그 외 <span class="r">패스</span>) · <span class="b">A 큰 갭</span>(+1%↑): 스윙 되돌림 0.3 지정가 · <span class="b">B 작은 갭</span>: 스윙 0.5~0.6 지정가 (시가 추격 금지) · <span class="b">C 최상단</span>(되돌림 0.15 이내): 시가 진입 → 약세면 스윙 0.5~0.65 재베팅 <span class="mu">· 스윙 = FTD 저가~2일차 고가</span></td><td>A 스윙 0.5 · B 스윙 0.7 · C FTD 범위 0.5 이탈</td><td>A <span class="b">2일차 종가</span> · B · C <span class="b">3일차 오전</span> 시가~고가 (갭 하락이어도 반등에서 정리)</td><td class="c">100%</td><td class="c">+1.59% · +1.77% · 86% <span class="mu">(22)</span></td></tr>
 <tr><td class="b">③ FTD 4~7일차 강세</td><td><span class="b">7일 안 강세형</span>(기준선 위 상승 마감 3일 연속) + 1~6일차 FTD 저가 장중 이탈 없음 + 4~7일차 재시험 없음 → <span class="g">7일차 종가</span> (확정일 추격 X)</td><td><span class="b">FTD 고가 이탈</span> (진입가 약 -2.5%)</td><td><span class="b">5거래일 보유 → 12일차 종가</span> · 보유 중 PT 시작 시 주도주 매매로 전환 · 7일차 FTD 대비 +3%↑면 <span class="b">비중 50%</span></td><td class="c">100%</td><td class="c">+2.65% · +2.24% · 89% <span class="mu">(9)</span></td></tr>
 <tr><td class="b">④ FTD 4~7일차 약세</td><td><span class="b">FTD 종가가 20일선 위</span>인 FTD만 · 4~7일차 재시험 → <span class="g">FTD 저가 +1% 지정가</span> · 시가가 FTD 저가 아래면 <span class="r">취소</span> <span class="mu">(신호 조건 없음 — 재시험이 강세형보다 먼저 옴)</span></td><td>FTD 저가 장중 이탈 (갭 하락은 종가 판단 · 악재성 갭은 시가 손절)</td><td>FTD 10일차 종가 · 강세형이 안 나와도 일찍 정리하지 않음</td><td class="c">100%</td><td class="c">+1.62% · +0.82% · 61% <span class="mu">(18)</span></td></tr>
-<tr><td class="b">신호 없는 재시험</td><td colspan="4"><span class="r">롱 매매하지 않음 (패스)</span> — 신호 없이 재시험이 오면 20일 안에 FTD 저가 이탈 86%</td><td class="c mu">—</td></tr>
+<tr><td class="b">20일선 아래 FTD의 재시험</td><td colspan="4"><span class="r">롱 매매하지 않음 (패스)</span> — FTD 종가가 20일선 아래면 재시험 매수 제외 (④ 조건) · 이후 7일 안 강세형이 나오면 ③으로 진입</td><td class="c mu">—</td></tr>
 <tr><td class="b">PT 대기</td><td colspan="3">강세 · 약세 청산 후 <span class="r">PT 시작까지 매매하지 않음</span> · 강세 갈래는 61%가 10일 보유 중 PT 시작 · 10일선 스윙은 승률 25~35%로 제외</td><td class="c">0%</td><td class="c mu">—</td></tr>
 <tr><td class="b">PT 이후</td><td colspan="3">주도주 관성 구간 트레이딩 (별도 전략)</td><td class="c b">200%</td><td class="c mu">—</td></tr>
 </table>
@@ -337,7 +374,7 @@ ul { padding-left: 18px; } li { margin: 3px 0; }
 <tr><td class="b">3일 상회 기준선</td><td>20일선</td><td>21EMA</td></tr>
 <tr><td class="b">③ FTD 4~7일차 강세</td><td><span class="g">7일차 종가</span> · 5일 보유 · FTD 고가 이탈 손절</td><td><span class="g">7일차 종가</span> · 5일 보유 · <span class="b">21EMA 종가 손절</span> · <span class="r">7일차 FTD 대비 +3% 이상이면 패스</span> (+3% 미만 3회 100% · +3.0%)</td></tr>
 <tr><td class="b">④ FTD 4~7일차 약세</td><td>FTD 저가 +1% (견고)</td><td><span class="o">참고용</span> (중앙 +0.15% · 한 건이 수익 46%)</td></tr>
-<tr><td class="b">⑤ 실패 숏 · ⑥ 후행 실패 숏</td><td>⑤ +2% 손절 · 3일차 시가 / ⑥ 이탈 깊이 -1% 이내만 · 다음 날 종가</td><td><span class="o">참고용</span> · ⑤ 손절 <span class="b">스윙 되돌림 0.3</span> (FTD 이후 고가 → 저가, 71% · +1.2%) · ⑥ FTD 후 +5% 이상 올랐다 이탈하면 숏 안 맞음</td></tr>
+<tr><td class="b">⑤ 실패 숏 · ⑥ 후행 실패 숏</td><td>⑤ +2% 손절 · 3일차 시가 / ⑥ 이탈 깊이 -1% 이내만 · 다음 날 종가</td><td><span class="o">참고용</span> · ⑤ 손절 <span class="b">스윙 되돌림 0.3</span> (FTD 이후 고가 → 저가, 67% · +1.3%) · ⑥ FTD 후 +5% 이상 올랐다 이탈하면 숏 안 맞음</td></tr>
 <tr><td class="b">청산 후 ~ PT</td><td>PT 대기</td><td>PT 대기</td></tr>
 <tr><td class="b">갈래 미리 가늠</td><td>200일선과의 거리</td><td>구분 안 됨</td></tr>
 </table>
