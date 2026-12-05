@@ -330,7 +330,12 @@
  const G=s=>'<span style="color:#3fb950;font-weight:700">'+s+'</span>',Rr=s=>'<span style="color:#f85149;font-weight:700">'+s+'</span>',Y=s=>'<span style="color:#e3b341;font-weight:700">'+s+'</span>',M=s=>'<span style="color:#8b949e">'+s+'</span>',B=s=>'<b style="color:#f0f6fc">'+s+'</b>';
  const isHalf=ds=>{const [yy,mm,dd]=ds.split('-').map(Number);const t=new Date(Date.UTC(yy,mm-1,dd)),wd=t.getUTCDay();const n1=new Date(Date.UTC(yy,10,1)).getUTCDay();const tg=1+((4-n1+7)%7)+21;if(mm===11&&dd===tg+1)return true;if(mm===12&&dd===24&&wd>=1&&wd<=5)return true;if(mm===7&&dd===3&&wd>=1&&wd<=5)return true;return false;};
  const UD=v=>v>=0?'<span style="color:#f85149;font-weight:700">'+P(v)+' 상승 중</span>':'<span style="color:#58a6ff;font-weight:700">'+P(v)+' 하락 중</span>';
- fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{MK.forEach(([k,nm,o])=>{try{
+ // 나스닥 FTD 목록 (코스피 FTD의 시장 간 확인용 · 2026-12-05)
+ const ftdOf=(Rx,us)=>{const n=Rx.length,L=Rx.map(x=>x[3]),C=Rx.map(x=>x[4]),V=Rx.map(x=>x[5]);const FT=[];let st='corr',bot=0,d1=-1,low=null,pk=0;for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
+   if(st!=='corr'){if(c<low){st='corr';bot=i;d1=-1;continue;}pk=Math.max(pk,c);if(st==='long'){if(c/pk-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
+   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
+   if(i-d1+1>=4&&c/pc-1>=0.0125&&(V[i]>V[i-1]||V[i]===0||(us&&isHalf(Rx[i][0])))){FT.push(i);low=L[i];st='long';pk=c;}}return FT;};
+ fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{const UR=(d.data.IXIC||[]).filter(x=>x[0]>='1999-06-01'),UFT=ftdOf(UR,1).map(i=>UR[i][0]),UDT=UR.map(x=>x[0]);MK.forEach(([k,nm,o])=>{try{
   const R=(d.data[k]||[]).filter(x=>x[0]>='1999-06-01');if(!R.length)return;const n=R.length,L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);
   const E21=ema(C,21),S10=sma(C,10),S20=sma(C,20),S50=sma(C,50),S200=sma(C,200),SIG=o.us?E21:S20;
   // PT (IBD 표준) + 진행 카운터
@@ -359,7 +364,10 @@
    const grade=strong?G('강세형'):(hold?Y('유지형'):(kk<15?M('확인 중'):Rr('약세형 → 롱 패스')));
    const r7=kk>=7?C[lf+7]/C[lf]-1:null;
    l1='FTD 대비 '+UD(rr)+' · 저가 '+nf(L[lf])+' '+G('유지')+' · 7일차 기준 '+B('+'+(o.f7*100).toFixed(0)+'%')+(r7==null?'':' '+(r7>=o.f7?G('통과'):Rr('미달')));
-   l2='등급 '+grade+' ('+(o.us?'21EMA':'20일선')+') · PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
+   l2='등급 '+grade+' ('+(o.us?'21EMA':'20일선')+') · PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';
+   if(!o.us){const dK=R[lf][0];const k0=UDT.filter(x=>x<dK).length-1;const near=UFT.filter(x=>{const j=UDT.indexOf(x);return j>=k0-5&&j<=k0+5;});
+    let rel;if(!near.length)rel=M('±5일 안 없음 (PT 41%)');else{const b=near.filter(x=>x<dK);if(b.length)rel=G('나스닥 먼저 '+F(b[b.length-1])+' (PT 73%)');else if(near[0]===dK)rel=Y('같은 날 밤 '+F(near[0])+' (표본 3회 · PT 1)');else rel=Rr('나스닥 뒤따름 '+F(near[0])+' (PT 6%)');}
+    l2+='<br>나스닥 FTD '+rel;}}
   else if(up200){ph=M('④ 박스 상승')+' → '+Rr('쉼');l1='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   else{ph=Rr('① 하락장')+' · '+M('FTD 대기');l1=(lf!=null&&fBrk?'최근 FTD '+F(R[lf][0])+' '+Rr('저가 이탈')+' · ':'')+'고점 대비 '+P(dd);l2='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   // 200일선 줄
