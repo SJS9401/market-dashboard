@@ -67,6 +67,13 @@ tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; }
 #strat .segs { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 #strat .segs button { font: inherit; font-weight: 700; padding: 4px 12px; border: 1px solid #30363d; background: #0d1117; border-radius: 14px; cursor: pointer; color: #8b949e; }
 #strat .segs button.on { background: #238636; color: #fff; border-color: #238636; }
+.fw { margin-top:14px; border:1px solid #f2cc6066; border-radius:8px; background:#f2cc600a; padding:12px 14px; }
+.fw h4 { font-size:14px; color:#f2cc60; margin-bottom:6px; } .fw h5 { font-size:12.5px; color:#f0f6fc; margin:12px 0 4px; }
+.fw .cc { font-size:13px; line-height:1.75; padding:8px 10px; background:#0d1117; border-left:3px solid #f2cc60; border-radius:4px; }
+.fw table { width:100%; border-collapse:collapse; font-size:12px; } .fw th, .fw td { padding:5px 7px; border-bottom:1px solid #21262d; text-align:left; vertical-align:top; line-height:1.55; }
+.fw th { color:#8b949e; font-weight:600; background:#161b22; } .fw td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .fw tr.hl td { background:#23863622; }
+.fw .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:900px){ .fw .g2 { grid-template-columns:1fr; } }
+.fw ul { margin:4px 0 0 18px; font-size:12px; line-height:1.7; }
 .cur-ftd { margin-top:8px; padding:7px 10px; border:1px solid #1f6feb66; border-radius:6px; background:#1f6feb12; font-size:12px; line-height:1.7; }
 .ssum { font-size:12.5px; margin:4px 0 8px; color:#c9d1d9; }
 .tw2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .tw2 h4 { font-size:12.5px; margin-bottom:4px; }
@@ -419,6 +426,36 @@ function stratCases(R,key,f200){
 }
 
 // FTD 등급 (2026-12-05): 강세형 = FTD 후 15일 안 저가가 기준선 위 + 상승 마감 3일 연속 · 유지형 = 강세형 아님 + 기준선 위 5일 유지 · 5일 중 3일 상승 · 기준선 코스피 20SMA / 나스닥 21EMA
+
+// ===== 구간별 의사결정 프레임워크 (통계로 확인한 결론) — 2026-12-05 =====
+const FW={
+d1:`<div class="fw"><h4>① FTD 당일 — 의사결정 프레임워크</h4>
+<div class="cc"><b>결론</b> — 시가 대비 +1.25% 이상 오르는 FTD가 확인되면 <b>오후에 당일 거래범위 0.5~0.7 지점에서 200%</b> 매수 → <b>2일차 시가 매도</b>. 엣지는 FTD 당일 오후의 상승분에 있고, 오버나잇 갭은 거의 0(동전 던지기)이다. 종가나 고가 근처에서 사면 엣지가 사라진다.<br><span class="mu">기준: 200일선 아래 FTD · 진입 0.6 지점 → 2일차 시가 · 코스피 44회 / 나스닥 52회 · 칸 = 승률 · 평균</span></div>
+<h5>판단 순서</h5>
+<table><tr><th style="width:120px">단계</th><th>판단</th><th style="width:210px">근거 — 코스피</th><th style="width:170px">나스닥</th></tr>
+<tr><td><b>0. 적용 조건</b></td><td>1년 고점 대비 코스피 -20% · 나스닥 -12% 이상 조정 · 200일선 아래 · 반등 시도 4일차 이후</td><td class="mu">얕은 조정·50일선 우상향은 풀백 매수 영역</td><td class="mu">〃</td></tr>
+<tr class="hl"><td><b>1. FTD 확인 (오후)</b></td><td>전일 대비 +1.25% + 거래량 전일 대비 증가 페이스 + <b>시가 대비 +1.25% 이상</b> (작은 양봉 · 음봉 FTD는 ① 매매 안 함)</td><td class="n">+1.25% 몸통 77% · +1.38%<br>작은 양봉 56% · +0.22%<br>음봉 60% · +0.50% <span class="mu">(5회)</span></td><td class="n">83% · +0.90%<br>64% · +0.38%<br>—</td></tr>
+<tr class="hl"><td><b>2. 진입 가격</b></td><td>당일 거래범위 <b>0.5~0.7 지점</b> — 확정을 기다릴수록 진입가가 올라가 엣지가 줄어드는 구조 → 오후에 FTD가 거의 확실해진 시점의 눌림</td><td class="n">0.5 지점 91% · +1.47%<br>0.7 지점 77% · +0.88%<br>종가 55% · +0.30%</td><td class="n">88% · +1.24%<br>79% · +0.61%<br>48% · -0.10%</td></tr>
+<tr><td><b>3. 장 막판 확인</b></td><td>고가권 마감이 정상 — 막판에 윗꼬리가 길게 밀리면(종가가 범위 0.7 아래) 2일차 시가를 기다리지 않고 정리 고려</td><td class="n">종가 위치 0.9↑ 88% · +1.28%<br>0.7 미만 0% <span class="mu">(2회)</span></td><td class="n">89% · +0.86%<br>0% <span class="mu">(1회)</span></td></tr>
+<tr><td><b>4. 비중</b></td><td><b>200%</b> — 프레임워크에서 유일하게 200%를 싣는 구간 (시세 초입에 강하게)</td><td class="n">최악 -0.89% (2002-09)</td><td class="n">최악 -2.67% (2002-10)</td></tr>
+<tr class="hl"><td><b>5. 청산</b></td><td><b>2일차 시가</b> 매도 → 이후는 ② 규칙(2일차 저가권 재매수 · 100%)으로 넘어감</td><td class="n">2일차 시가 82% · +1.17%<br>2일차 종가 84% · +1.50%<br>3일차 시가 77% · +1.51%</td><td class="n">83% · +0.92%<br>79% · +1.16%<br>77% · +1.23%</td></tr>
+<tr><td><b>6. 종목</b></td><td>지수 대신 종목이면 <b>직전 상승장 주도주</b>, 특히 지수보다 15%p 이상 더 빠진 과대 낙폭 종목</td><td class="n">지수 대비 +0.8% · 63%</td><td class="mu">—</td></tr>
+</table>
+<div class="g2">
+<div><h5>왜 2일차 시가인가</h5><ul>
+<li>더 들고 가면 평균은 오르지만 중앙값은 그대로 (2일차 시가 +0.86% · 2일차 종가 +0.88%) — 늘어나는 수익은 몇 번의 큰 상승에서 나옴</li>
+<li>200%를 오버나잇 이후까지 끌면 비중 원칙(2일차부터 최대 100%)과 충돌 → 2일차는 ② 구간에서 다시 판단</li>
+<li>나스닥은 오버나잇 갭이 평균 -0.10%라 <b>당일 종가 정리</b>도 같은 선택지</li></ul></div>
+<div><h5>강도로는 거르지 않는다</h5><ul>
+<li>FTD 당일 전일 대비 상승률별: 1.25~2% 93% · 2~3% 58% · 3%↑ 89% (코스피) — 일정한 방향이 없음</li>
+<li>나스닥은 2~3% 89% · 3%↑ 77%로 역시 비례하지 않음</li>
+<li>거르는 기준은 강도가 아니라 <b>몸통(시가 대비 +1.25%)</b>과 <b>고가권 마감</b></li></ul></div>
+</div>
+<h5>위험 — 장중 확정 판단</h5><ul>
+<li>위 통계는 FTD로 확정된 날만 모은 사후 기준. 실제로는 오후에 FTD인지 판단하고 들어가야 함</li>
+<li>오판 비용 추정: 장중엔 FTD처럼 보였지만(전일 대비 +2% · 시가 대비 +1.25% 터치) 확정되지 않은 날에 같은 방식으로 샀다면 → 코스피 26회 <b>65% · +0.67%</b>, 나스닥 31회 61% · +0.44% — 엣지가 절반으로 줄 뿐 손실 구간은 아님. 미확정의 대부분(코스피 21/26)은 <b>거래량 미달</b> → 오후 거래량 페이스 확인이 핵심</li>
+<li>일봉 기준 · 거래범위 0.5~0.7 체결은 실제로 더 불리할 수 있음 · 계좌 기준 손절(-3.3% / -5%) 우선</li></ul>
+</div>`};
 function ftdGrade(S,i,n){const L=S.L,C=S.C,M=S.M,last=n-1,ab=t=>M[t]!=null&&L[t]>M[t];let cc=0,end=Math.min(last,i+15);for(let t=i+1;t<=end;t++)if(C[t]<L[i]){end=t-1;break;}const bk=end<Math.min(last,i+15);
   for(let t=i+1;t<=end;t++){cc=ab(t)&&C[t]>C[t-1]?cc+1:0;if(cc>=3)return {g:'강세형',t};}
   for(let t=i+1;t<=end;t++){if(ab(t)&&(t===i+1||!ab(t-1))&&t+4<=end){let ok=true,u=0;for(let x=t;x<t+5;x++){if(!ab(x))ok=false;if(C[x]>C[x-1])u++;}if(ok&&u>=3)return {g:'유지형',t:t+4};}}
@@ -473,7 +510,7 @@ function renderStrat(R,n){
     (S.out[SSEG].some(x=>x.skip)?' · 주문 취소 '+S.out[SSEG].filter(x=>x.skip).length+'회':'')+'</div>'+
     '<div class="tw2"><div><h4 class="u">성공 '+win.length+'</h4><div class="scroll"><table class="stt">'+hdr+rows(win.concat(list.filter(x=>x.open&&x.ret>0)))+'</table></div></div>'+
     '<div><h4 class="d">실패 '+loss.length+'</h4><div class="scroll"><table class="stt">'+hdr+rows(loss.concat(list.filter(x=>x.open&&x.ret<=0)))+'</table></div></div></div>'+
-    '<div class="note">행 클릭 = 차트에서 해당 케이스로 이동 (진입 ▲ · 청산 ▼ 마커). 지수 일봉 기준 백테스트 · 표본이 작아 방향 참고용 · 성공 = 수익률 &gt; 0.</div>');
+    '<div class="note">행 클릭 = 차트에서 해당 케이스로 이동 (진입 ▲ · 청산 ▼ 마커). 지수 일봉 기준 백테스트 · 표본이 작아 방향 참고용 · 성공 = 수익률 &gt; 0.</div>'+(FW[SSEG]||''));
   box.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{SSEG=b.dataset.s;renderStrat(R,n);});
   document.getElementById('c200').onchange=e=>{S200F=e.target.checked;renderStrat(R,n);};
   document.getElementById('sBody').onchange=e=>{BODYSEL=parseFloat(e.target.value);renderStrat(R,n);};
