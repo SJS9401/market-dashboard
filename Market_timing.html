@@ -600,7 +600,7 @@ function renderStrat(R,n){
     if(SSHADE&&sel)stratShade(R,n,S.out[SSEG],sel);else{const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
     m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);}
-    showRange(f-5,Math.max(x,f+10));
+    {const t=CH.chart.timeScale(),N=CH.R.length,a=f-25,b=Math.max(x,f+10)+20;t.setVisibleLogicalRange({from:a,to:Math.min(b,N+3)});}
     box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
 }
 
