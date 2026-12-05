@@ -356,7 +356,7 @@
    l2='10선 '+(x10?Rr('이탈'):(k2>=10?G('유지'):M('확인 중')))+' · 20선 '+(x20?Rr('이탈'):(k2>=20?G('유지'):M('확인 중')));}
   else if(fOn){ph=Rr('① 하락장')+' · '+G('FTD '+(kk+1)+'일차');const rr=C[last]/C[lf]-1;const ab=t=>SIG[t]!=null&&L[t]>SIG[t];let strong=false,hold=false,cc=0;for(let t=lf+1;t<=Math.min(last,lf+15);t++){cc=ab(t)&&C[t]>C[t-1]?cc+1:0;if(cc>=3){strong=true;break;}}
    if(!strong)for(let t=lf+1;t<=Math.min(last,lf+15);t++){if(ab(t)&&(t===lf+1||!ab(t-1))&&t+4<=last){let ok=true,u=0;for(let x=t;x<t+5;x++){if(!ab(x))ok=false;if(C[x]>C[x-1])u++;}if(ok&&u>=3){hold=true;break;}}}
-   const grade=strong?G('강세형'):(hold?Y('유지형'):(kk<15?M('확인 중'):Rr('없음 → 롱 패스')));
+   const grade=strong?G('강세형'):(hold?Y('유지형'):(kk<15?M('확인 중'):Rr('약세형 → 롱 패스')));
    const r7=kk>=7?C[lf+7]/C[lf]-1:null;
    l1='FTD 대비 '+UD(rr)+' · 저가 '+nf(L[lf])+' '+G('유지')+' · 7일차 기준 '+B('+'+(o.f7*100).toFixed(0)+'%')+(r7==null?'':' '+(r7>=o.f7?G('통과'):Rr('미달')));
    l2='등급 '+grade+' ('+(o.us?'21EMA':'20일선')+') · PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
