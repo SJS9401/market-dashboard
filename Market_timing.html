@@ -224,7 +224,7 @@ function render(){
   // chart
   const box=document.getElementById('chart');if(CH){CH.chart.remove();CH=null;}
   box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="selinfo" id="si"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
-  const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#222222',fontSize:11},
+  const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#111111',fontSize:13},
     grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},rightPriceScale:{borderColor:'#808080',scaleMargins:{top:0.08,bottom:0.22}},
     timeScale:{borderColor:'#808080',rightOffset:4},crosshair:{mode:0,vertLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'},horzLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'}},
     handleScroll:{mouseWheel:false,pressedMouseMove:false,horzTouchDrag:true,vertTouchDrag:false},
@@ -253,9 +253,9 @@ function render(){
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
   const mk=[];
   if(OPT.showM){
-    if(OPT.showF){RES.ftd.forEach(f=>mk.push({time:R[f.i][0],position:'belowBar',color:DIM(f.i)?'#484f58':'#3fb950',shape:'arrowUp',text:(DIM(f.i)?'FTD(200↑)':'FTD')+(f.src==='ks'?'·코스피':'')}));
-      RES.trades.forEach(t=>{if(t.xi!=null&&t.why==='stop')mk.push({time:R[t.xi][0],position:'aboveBar',color:DIM(t.fi)?'#484f58':'#f85149',shape:'arrowDown',text:t.ret>0?'청산':'손절'});});}
-    if(OPT.showP){RES.pts.forEach(t=>{mk.push({time:R[t.si][0],position:'belowBar',color:'#f2cc60',shape:'circle',text:'PT'});if(t.xi!=null)mk.push({time:R[t.xi][0],position:'aboveBar',color:'#f2cc60',shape:'square',text:'PT off'});});}
+    if(OPT.showF){RES.ftd.forEach(f=>mk.push({time:R[f.i][0],position:'belowBar',color:DIM(f.i)?'#6a6a6a':'#006400',shape:'arrowUp',text:(DIM(f.i)?'FTD(200↑)':'FTD')+(f.src==='ks'?'·코스피':'')}));
+      RES.trades.forEach(t=>{if(t.xi!=null&&t.why==='stop')mk.push({time:R[t.xi][0],position:'aboveBar',color:DIM(t.fi)?'#6a6a6a':'#C00000',shape:'arrowDown',text:t.ret>0?'청산':'손절'});});}
+    if(OPT.showP){RES.pts.forEach(t=>{mk.push({time:R[t.si][0],position:'belowBar',color:'#7A5C00',shape:'circle',text:'PT'});if(t.xi!=null)mk.push({time:R[t.xi][0],position:'aboveBar',color:'#7A5C00',shape:'square',text:'PT off'});});}
   }
   mk.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);cs.setMarkers(mk);
   const idx={};R.forEach((r,i)=>idx[r[0]]=i);
@@ -648,11 +648,11 @@ function stratShade(R,n,list,sel){if(!CH)return;if(window.VMODE==='SYS'){list=nu
   const col=new Array(n).fill(null),sh=SSEG==='sh'||SSEG==='sh2';
   list.filter(x=>!x.skip&&x.ei!=null).forEach(x=>{const e=x.xi??n-1,a=x===sel?'0.42':'0.20',c=x.open?'rgba(56,139,253,'+a+')':x.ret>0?'rgba(46,160,67,'+a+')':'rgba(248,81,73,'+a+')';for(let i=x.ei;i<=e;i++)col[i]=c;});
   CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:col[i]||'rgba(0,0,0,0)'})));CH.bandP.setData(R.map(r=>({time:r[0],value:1,color:'rgba(0,0,0,0)'})));
-  const seen=new Set(),m=[];list.filter(x=>!x.skip).forEach(x=>{if(!seen.has(x.fi)){seen.add(x.fi);m.push({time:R[x.fi][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'});}});
-  if(sel){const e=sel.ei,xi=sel.xi??n-1;m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(sel.ep,0)});
-    m.push({time:R[xi][0],position:sh?'belowBar':'aboveBar',color:sel.ret>0?'#3fb950':'#f85149',shape:sh?'arrowUp':'arrowDown',text:(sel.open?'보유 ':sel.ret>0?'익절 ':'손실 ')+pct(sel.ret)});
+  const seen=new Set(),m=[];list.filter(x=>!x.skip).forEach(x=>{if(!seen.has(x.fi)){seen.add(x.fi);m.push({time:R[x.fi][0],position:'belowBar',color:'#006400',shape:'arrowUp',text:'FTD'});}});
+  if(sel){const e=sel.ei,xi=sel.xi??n-1;m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#000000',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(sel.ep,0)});
+    m.push({time:R[xi][0],position:sh?'belowBar':'aboveBar',color:sel.ret>0?'#006400':'#C00000',shape:sh?'arrowUp':'arrowDown',text:(sel.open?'보유 ':sel.ret>0?'익절 ':'손실 ')+pct(sel.ret)});
     const add=(p,c,t,ls)=>{if(p==null||!isFinite(p))return;CH.pl.push(CH.cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:ls,axisLabelVisible:true,title:t}));};
-    add(sel.ep,'#f0f6fc',sh?'숏 진입':'진입',2);add(sel.xp,sel.ret>0?'#3fb950':'#f85149',sel.open?'현재':'청산',2);if(sel.stop!=null)add(sel.stop,'#f85149','손절선',1);}
+    add(sel.ep,'#000000',sh?'숏 진입':'진입',2);add(sel.xp,sel.ret>0?'#006400':'#C00000',sel.open?'현재':'청산',2);if(sel.stop!=null)add(sel.stop,'#C00000','손절선',1);}
   m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);return m;}
 function renderStrat(R,n){
   {const si=document.getElementById('si');if(si)si.style.display='none';}
@@ -696,21 +696,21 @@ function renderStrat(R,n){
   document.getElementById('sBody').onchange=e=>{BODYSEL=parseFloat(e.target.value);renderStrat(R,n);};
   {const gs=document.getElementById('sGrf');if(gs)gs.onchange=e=>{GRF=e.target.value;renderStrat(R,n);};}
   if(GRV){box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,t=tr.dataset.t,pt=tr.dataset.pt,b=tr.dataset.b;const m=SSHADE?[]:CH.mk.slice();
-      if(t!=='')m.push({time:R[+t][0],position:'belowBar',color:tr.dataset.g==='강세형'?'#3fb950':'#d29922',shape:'circle',text:tr.dataset.g+' 확정'});
-      if(pt!=='')m.push({time:R[+pt][0],position:'belowBar',color:'#58a6ff',shape:'arrowUp',text:'PT 시작'});
-      else if(b!=='')m.push({time:R[+b][0],position:'aboveBar',color:'#f85149',shape:'arrowDown',text:'저가 이탈'});
-      m.push({time:R[f][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'});
+      if(t!=='')m.push({time:R[+t][0],position:'belowBar',color:tr.dataset.g==='강세형'?'#006400':'#A05A00',shape:'circle',text:tr.dataset.g+' 확정'});
+      if(pt!=='')m.push({time:R[+pt][0],position:'belowBar',color:'#0040C0',shape:'arrowUp',text:'PT 시작'});
+      else if(b!=='')m.push({time:R[+b][0],position:'aboveBar',color:'#C00000',shape:'arrowDown',text:'저가 이탈'});
+      m.push({time:R[f][0],position:'belowBar',color:'#006400',shape:'arrowUp',text:'FTD'});
       m.sort((a,c)=>a.time<c.time?-1:a.time>c.time?1:0);
       if(SSHADE){CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];const end=pt!==''?+pt:(b!==''?+b:Math.min(n-1,f+15)),cl=pt!==''?'rgba(46,160,67,0.30)':(b!==''?'rgba(248,81,73,0.28)':'rgba(56,139,253,0.25)');
         CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:(i>=f&&i<=end)?cl:'rgba(0,0,0,0)'})));CH.bandP.setData(R.map(r=>({time:r[0],value:1,color:'rgba(0,0,0,0)'})));
-        CH.pl.push(CH.cs.createPriceLine({price:S.L[f],color:'#f85149',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'FTD 저가'}));CH.cs.setMarkers(m);}
+        CH.pl.push(CH.cs.createPriceLine({price:S.L[f],color:'#C00000',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'FTD 저가'}));CH.cs.setMarkers(m);}
       else CH.cs.setMarkers(m);
       zoom120(f,Math.min(n-1,Math.max(pt!==''?+pt:0,b!==''?+b:0,f+15)));
       box.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});return;}
   box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,e=+tr.dataset.e,x=+tr.dataset.x,sh=SSEG==='sh'||SSEG==='sh2';
     const L0=S.out[SSEG].filter(z=>!z.skip),sel=L0.find(z=>z.fi===f&&z.ei===e);
-    if(SSHADE&&sel)stratShade(R,n,S.out[SSEG],sel);else{const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
-    m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
+    if(SSHADE&&sel)stratShade(R,n,S.out[SSEG],sel);else{const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#000000',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
+    m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#A05A00',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);}
     zoom120(f,Math.max(x,f+1));
     box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
