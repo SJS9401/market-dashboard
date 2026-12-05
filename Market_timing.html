@@ -28,7 +28,7 @@ input[type=number] { width: 58px; }
 .chartbox { background: #C0C0C0; border: 1px solid #30363d; border-radius: 8px; padding: 6px; }
 #chart { position: relative; height: 560px; }
 .lg { position: absolute; left: 8px; top: 6px; z-index: 5; font-size: 12px; line-height: 1.55; pointer-events: none; font-family: Consolas, "Malgun Gothic", monospace; color: #111; background: #ffffffcc; padding: 2px 6px; border-radius: 4px; }
-.selinfo { position: absolute; left: 8px; top: 46px; z-index: 6; display: none; font-size: 12.5px; line-height: 1.6; padding: 5px 10px; border: 1px solid #1f6feb; border-radius: 6px; background: #161b22e6; color: #e6edf3; pointer-events: none; max-width: 70%; }
+.selinfo { position: static; margin: 0 0 6px; z-index: 6; display: none; font-size: 12.5px; line-height: 1.6; padding: 5px 10px; border: 1px solid #1f6feb; border-radius: 6px; background: #161b22e6; color: #e6edf3; pointer-events: none; max-width: 70%; }
 .selinfo b { color: #fff; } .selinfo .mu { color: #8b949e; }
 .barcnt { position: absolute; right: 78px; top: 6px; z-index: 7; display:flex; gap:4px; align-items:center; font-size:11.5px; color:#8b949e; }
 .barcnt button { font: inherit; padding: 2px 8px; border: 1px solid #30363d; background: #0d1117cc; color: #8b949e; border-radius: 10px; cursor: pointer; }
@@ -113,7 +113,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
  <span class="k">파워트렌드</span><select id="sPT"><option value="ibd">IBD 표준</option><option value="web">Webster 간소화</option></select>
  <span class="k">표시</span><select id="sFrom"><option value="2000-01-01">2000~</option><option value="2010-01-01">2010~</option><option value="2020-01-01">2020~</option><option value="2024-01-01">2024~</option></select>
 </div>
-<div class="chartbox"><div id="chart"></div>
+<div class="chartbox"><div class="selinfo" id="si"></div><div id="chart"></div>
 <div class="legend"><span><i style="background:rgba(46,160,67,.35)"></i>FTD 보유 (이익·갱신)</span><span><i style="background:rgba(248,81,73,.35)"></i>FTD 보유 (손절로 끝남)</span><span><i style="background:rgba(56,139,253,.35)"></i>FTD 보유 중</span><span><i style="background:rgba(242,204,96,.45)"></i>파워트렌드</span><span id="malg" style="display:contents"></span></div>
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 (봉수 기준) · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
@@ -228,7 +228,7 @@ function render(){
   const T=RES.trades.filter(vis),P=RES.pts.filter(vis);
   // chart
   const box=document.getElementById('chart');if(CH){CH.chart.remove();CH=null;}
-  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="selinfo" id="si"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
+  box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#111111',fontSize:13},
     grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},rightPriceScale:{borderColor:'#808080',scaleMargins:{top:0.08,bottom:0.22}},
     timeScale:{borderColor:'#808080',rightOffset:4},crosshair:{mode:0,vertLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'},horzLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'}},
