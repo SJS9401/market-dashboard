@@ -642,6 +642,7 @@ function gradeView(R,n,S,kr){
 }
 
 // 전략 구간 음영 · 매매 마커 (2026-12-05): FTD 스터디 표를 볼 때 차트는 선택한 전략의 진입~청산 구간만 칠함
+function zoom120(a,b){const t=CH.chart.timeScale(),N=CH.R.length,W=120;let from=a-35,to=from+W;if(b+15>to){to=b+15;from=to-W;}if(to>N+3){to=N+3;from=to-W;}t.setVisibleLogicalRange({from,to});}   // 전략 표 클릭 = 120봉 (2026-12-05)
 function stratShade(R,n,list,sel){if(!CH)return;if(window.VMODE==='SYS'){list=null;sel=null;}CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];
   if(!SSHADE||!list){CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.fcol[i]||'rgba(0,0,0,0)'})));CH.bandP.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.pcol[i]||'rgba(0,0,0,0)'})));CH.cs.setMarkers(CH.mk);return null;}
   const col=new Array(n).fill(null),sh=SSEG==='sh'||SSEG==='sh2';
@@ -691,22 +692,27 @@ function renderStrat(R,n){
   box.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{SSEG=b.dataset.s;renderStrat(R,n);});
   document.getElementById('c200').onchange=e=>{S200F=e.target.checked;renderStrat(R,n);};
   document.getElementById('cSh').onchange=e=>{SSHADE=e.target.checked;renderStrat(R,n);};
-  stratShade(R,n,GRV?null:S.out[SSEG]);
+  stratShade(R,n,GRV?(SSHADE?[]:null):S.out[SSEG]);   // 등급 탭: 평소 음영 없음 → 행 클릭 시 그 FTD 구간만
   document.getElementById('sBody').onchange=e=>{BODYSEL=parseFloat(e.target.value);renderStrat(R,n);};
   {const gs=document.getElementById('sGrf');if(gs)gs.onchange=e=>{GRF=e.target.value;renderStrat(R,n);};}
-  if(GRV){box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,t=tr.dataset.t,pt=tr.dataset.pt,b=tr.dataset.b;const m=CH.mk.slice();
+  if(GRV){box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,t=tr.dataset.t,pt=tr.dataset.pt,b=tr.dataset.b;const m=SSHADE?[]:CH.mk.slice();
       if(t!=='')m.push({time:R[+t][0],position:'belowBar',color:tr.dataset.g==='강세형'?'#3fb950':'#d29922',shape:'circle',text:tr.dataset.g+' 확정'});
       if(pt!=='')m.push({time:R[+pt][0],position:'belowBar',color:'#58a6ff',shape:'arrowUp',text:'PT 시작'});
       else if(b!=='')m.push({time:R[+b][0],position:'aboveBar',color:'#f85149',shape:'arrowDown',text:'저가 이탈'});
-      m.sort((a,c)=>a.time<c.time?-1:a.time>c.time?1:0);CH.cs.setMarkers(m);
-      showRange(f-10,Math.min(n-1,Math.max(pt!==''?+pt+5:0,b!==''?+b+5:0,f+25)));
+      m.push({time:R[f][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'});
+      m.sort((a,c)=>a.time<c.time?-1:a.time>c.time?1:0);
+      if(SSHADE){CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];const end=pt!==''?+pt:(b!==''?+b:Math.min(n-1,f+15)),cl=pt!==''?'rgba(46,160,67,0.30)':(b!==''?'rgba(248,81,73,0.28)':'rgba(56,139,253,0.25)');
+        CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:(i>=f&&i<=end)?cl:'rgba(0,0,0,0)'})));CH.bandP.setData(R.map(r=>({time:r[0],value:1,color:'rgba(0,0,0,0)'})));
+        CH.pl.push(CH.cs.createPriceLine({price:S.L[f],color:'#f85149',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'FTD 저가'}));CH.cs.setMarkers(m);}
+      else CH.cs.setMarkers(m);
+      zoom120(f,Math.min(n-1,Math.max(pt!==''?+pt:0,b!==''?+b:0,f+15)));
       box.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});return;}
   box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,e=+tr.dataset.e,x=+tr.dataset.x,sh=SSEG==='sh'||SSEG==='sh2';
     const L0=S.out[SSEG].filter(z=>!z.skip),sel=L0.find(z=>z.fi===f&&z.ei===e);
     if(SSHADE&&sel)stratShade(R,n,S.out[SSEG],sel);else{const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
     m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
     m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);}
-    {const t=CH.chart.timeScale(),N=CH.R.length,a=f-25,b=Math.max(x,f+10)+20;t.setVisibleLogicalRange({from:a,to:Math.min(b,N+3)});}
+    zoom120(f,Math.max(x,f+1));
     box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
 }
 
