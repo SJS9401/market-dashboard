@@ -134,7 +134,8 @@ function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.re
     SCS=SCH.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false});
     SCS.setData(R.map(r=>{const v=S.m[r[0]];return v?{time:r[0],open:v[1],high:v[2],low:v[3],close:v[4]}:{time:r[0]};}));
     const mk=[];zs.forEach(z=>{const a=R.find(r=>r[0]>=z[1]),b=[...R].reverse().find(r=>r[0]<=z[2]);if(a)mk.push({time:a[0],position:'belowBar',color:'#005A00',shape:'arrowUp',text:'매매 시작'});if(b)mk.push({time:b[0],position:'aboveBar',color:'#a34700',shape:'arrowDown',text:'매매 종료'});});
-    if(CUR)mk.push({time:R[CUR.i][0],position:'aboveBar',color:'#000000',shape:'circle',text:'지수 FTD'});
+    if(CUR&&CUR.g!=='FTD 없음')mk.push({time:R[CUR.i][0],position:'aboveBar',color:'#000000',shape:'circle',text:'지수 FTD'});
+    if(CUR&&CUR.ptr)mk.push({time:R[CUR.ptr.p][0],position:'aboveBar',color:'#0040C0',shape:'circle',text:'지수 PT 시작'});
     mk.sort((a,b)=>a.time<b.time?-1:1);SCS.setMarkers(mk);
     const leg=t=>{const v=t&&S.m[t];lg.innerHTML='<b>'+nm+'</b>'+(KQS.has(nm)?' (코스닥)':'')+(v?' '+t+' 종 '+nf(v[4]):'');};leg(null);
     SCH.subscribeCrosshairMove(p=>{leg(p&&p.time);if(ACT==='s'&&ICH&&p&&p.time){const k=R.findIndex(r=>r[0]===p.time);if(k>=0)try{ICH.setCrosshairPosition(C[k],p.time,ICS);}catch(e){}}});
