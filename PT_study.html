@@ -32,17 +32,17 @@ tr.r1{cursor:pointer}tr.r1:hover td{background:#1c2330}tr.sel td{background:#1f6
 .chip{display:inline-block;padding:0 6px;border-radius:9px;border:1px solid #3fb95066;color:#3fb950;font-size:11px;margin-left:3px}
 </style></head><body><div class="wrap">
 <div class="box bar"><div id="mk"></div><span class="k">PT = IBD 표준 (저가 &gt; 21EMA 10일 · 21EMA &gt; 50일선 5일 · 50일선 상승 · 상승 마감 → 21EMA &lt; 50일선 종료) · 성공 = PT 중 최대 +15% 이상 (코스피는 +9%와 +18% 사이가 비어 있음) · 주도주 매매 구간 = 주도주 사이클 탭의 BT 정리 (코스피 종목은 코스피, 알테오젠 · 에코프로 · 씨젠 · 셀트리온은 코스닥)</span></div>
+<div class="box"><div class="bar" style="margin-bottom:6px"><b style="color:#f0f6fc">종목</b><select id="sk"></select><span class="k" id="skn"></span><span style="flex:1"></span><div id="bc"></div></div>
+<div id="schart"><div class="lg" id="slg"></div></div>
+<div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
+<div class="legend"><span><i style="background:rgba(255,214,0,.45)"></i>PT 성공 (최대 +15%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · ▼ 시작 ■ 끝)</span><span>이평 <b style="color:#fff;background:#000;padding:0 3px">5</b> <b style="color:#4aa3ff">10</b> <b style="color:#FFFF00">20</b> <b style="color:#c56cf0">60</b> <b style="color:#3fb950">120</b> <b style="color:#ff4d4d">200</b> (주도주 사이클 탭과 동일)</span></div></div>
+<div class="box"><div class="bar" style="margin-bottom:6px"><div id="lt"><button class="on" data-t="pt">PT 구간별</button><button data-t="zn">주도주 매매 구간</button></div><span class="k">행 클릭 = 차트 이동 · ↑↓</span></div>
+<div class="scroll" id="sPT" style="max-height:178px"><table id="tb"></table></div><div class="scroll" id="sZN" style="max-height:178px;display:none"><table id="tz"></table></div></div>
 <div class="box" id="q0"></div>
 <div class="cards">
 <div class="box" id="q1"></div>
 <div class="box" id="q2"></div>
 </div>
-<div class="box"><div class="bar" style="margin-bottom:6px"><div id="lt"><button class="on" data-t="pt">PT 구간별</button><button data-t="zn">주도주 매매 구간</button></div><span class="k">행 클릭 = 차트 이동 · ↑↓</span></div>
-<div class="scroll" id="sPT" style="max-height:178px"><table id="tb"></table></div><div class="scroll" id="sZN" style="max-height:178px;display:none"><table id="tz"></table></div></div>
-<div class="box"><div class="bar" style="margin-bottom:6px"><b style="color:#f0f6fc">종목</b><select id="sk"></select><span class="k" id="skn"></span><span style="flex:1"></span><div id="bc"></div></div>
-<div id="schart"><div class="lg" id="slg"></div></div>
-<div style="height:6px"></div><div id="chart"><div class="lg" id="lg"></div></div>
-<div class="legend"><span><i style="background:rgba(255,214,0,.45)"></i>PT 성공 (최대 +15%↑)</span><span><i style="background:rgba(139,148,158,.28)"></i>PT 실패</span><span><i style="background:linear-gradient(90deg,#3fb950,#ff7b72,#58a6ff)"></i>주도주 매매 구간 (상단 띠 · ▼ 시작 ■ 끝)</span><span>이평 <b style="color:#fff;background:#000;padding:0 3px">5</b> <b style="color:#4aa3ff">10</b> <b style="color:#FFFF00">20</b> <b style="color:#c56cf0">60</b> <b style="color:#3fb950">120</b> <b style="color:#ff4d4d">200</b> (주도주 사이클 탭과 동일)</span></div></div>
 </div>
 <script>
 const KQS=new Set(['알테오젠','에코프로','씨젠','셀트리온']);   // 매매 당시 코스닥 종목 (셀트리온은 2018/02 코스피 이전 전 매매)
