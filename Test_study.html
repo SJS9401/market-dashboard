@@ -131,7 +131,7 @@ function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.re
     SCH.subscribeCrosshairMove(p=>{leg(p&&p.time);if(ACT==='s'&&ICH&&p&&p.time){const k=R.findIndex(r=>r[0]===p.time);if(k>=0)try{ICH.setCrosshairPosition(C[k],p.time,ICS);}catch(e){}}});
     SCH.timeScale().subscribeVisibleLogicalRangeChange(rg=>{if(ACT==='s'&&ICH&&rg)ICH.timeScale().setVisibleLogicalRange(rg);});
     el.onmouseenter=()=>ACT='s';
-    const rg=ICH.timeScale().getVisibleLogicalRange();if(rg)SCH.timeScale().setVisibleLogicalRange(rg);});}
+    const sync=()=>{const rg=ICH.timeScale().getVisibleLogicalRange();if(rg)SCH.timeScale().setVisibleLogicalRange(rg);};sync();setTimeout(sync,60);setTimeout(()=>{if(CUR)zoom(CUR.i);else sync();},200);});}
 function zoom(i){const N=R.length;let from=i-35,to=from+120;if(to>N+3){to=N+3;from=to-120;}ICH.timeScale().setVisibleLogicalRange({from,to});if(SCH)SCH.timeScale().setVisibleLogicalRange({from,to});}
 function pick(i,tr){document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));if(tr)tr.classList.add('sel');CUR=ROWS.find(r=>r.i===i);
   const r=CUR,ch=[];if(r.prev)ch.push(['직전',r.prev]);r.live.forEach(z=>ch.push(['진행 중',z]));if(r.next)ch.push(['다음',r.next]);
