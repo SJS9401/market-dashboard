@@ -240,7 +240,7 @@ function render(){
   cs.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
   const CLs=R.map(r=>r[4]);
   const MAL=isKR(KEY)?[['5SMA',sma(CLs,5),'#000000',1],['10SMA',sma(CLs,10),'#0000FF',1],['20SMA',sma(CLs,20),'#FFFF00',1.2],['60SMA',sma(CLs,60),'#9900CC',1.4],['120SMA',sma(CLs,120),'#008000',1.4],['200SMA',RES.S200,'#FF0000',2.5]]
-    :[['21EMA',RES.E21,'#008000',1.5],['50SMA',RES.S50,'#E06000',1.5],['100SMA',sma(CLs,100),'#0000FF',1.4],['200SMA',RES.S200,'#FF0000',2.5]];   // 주도주 사이클 탭과 같은 HTS 회색 테마 · 200일선 빨간 실선
+    :[['21EMA',RES.E21,'#FFFF00',1.5],['50SMA',RES.S50,'#9900CC',1.4],['100SMA',sma(CLs,100),'#008000',1.4],['200SMA',RES.S200,'#FF0000',2.5]];   // 주도주 사이클 탭과 같은 HTS 회색 테마 · 200일선 빨간 실선
   document.getElementById('malg').innerHTML=MAL.map(([nm,,col,,ls])=>'<span style="color:'+(col==='#FFFF00'?'#8A7800':col)+';font-weight:700">'+(ls?'- - ':'— ')+nm+'</span>').join('');
   MAL.forEach(([nm,arr,col,w,ls])=>{const ln=chart.addLineSeries({color:col,lineWidth:w,lineStyle:ls||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});ln.setData(R.map((r,i)=>arr[i]==null?{time:r[0]}:{time:r[0],value:arr[i]}));});
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
