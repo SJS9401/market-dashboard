@@ -259,7 +259,7 @@ function render(){
     lg.innerHTML='<b>'+IDX[KEY].nm+'</b> '+r[0]+'  시 '+nf(r[1],2)+'  고 '+nf(r[2],2)+'  저 '+nf(r[3],2)+'  종 <span style="color:'+(ch>=0?UP:DN)+'">'+nf(r[4],2)+' ('+pct(ch)+')</span>  거래량 '+nf(r[5])+
       '<br>'+MAL.map(([nm,arr,col])=>'<span style="color:'+col+'">'+nm+' '+nf(arr[i],2)+'</span>').join('  ')+'  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
   legend(null);chart.subscribeCrosshairMove(p=>legend(p&&p.time?p.time:null));
-  CH={chart,R,idx,cs,mk};
+  CH={chart,R,idx,cs,mk,bandF,bandP,fcol,pcol,pl:[]};
   const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange(BARS===0?{from:fi-3,to:n+3}:{from:Math.max(fi,n-BARS),to:n+3});
   document.querySelectorAll('#bc button').forEach(bt=>bt.onclick=e=>{e.stopPropagation();BARS=+bt.dataset.v;document.querySelectorAll('#bc button').forEach(x=>x.classList.toggle('on',x===bt));const r=chart.timeScale().getVisibleLogicalRange();const N=R.length;if(BARS===0){const f=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange({from:f-3,to:N+3});}else{const mid=r?Math.min((r.from+r.to)/2,N-BARS/2+3):N-BARS/2;chart.timeScale().setVisibleLogicalRange({from:mid-BARS/2,to:mid+BARS/2});}});
   document.getElementById('bc').addEventListener('mousedown',e=>e.stopPropagation());document.getElementById('bc').addEventListener('dblclick',e=>e.stopPropagation());
@@ -354,7 +354,7 @@ function renderCycles(R,n,chart){
 
 // ---- FTD 전략 케이스 (2026-12-02 확정 규칙) ----
 const SEG=[['gr','FTD 등급 (강세형 · 유지형)'],['d1','① FTD 당일'],['d23','② FTD 2~3일차'],['st','③ FTD 4~7일차 강세'],['wk','④ FTD 4~7일차 약세'],['sh','⑤ FTD 실패 숏'],['sh2','⑥ FTD 후행 실패 숏']];   // ④ 10일차~PT 스윙은 2026-12-02 제외 (청산 후 PT까지 대기)
-let SSEG='gr',S200F=true,BODYSEL=-1,GRF='all';
+let SSEG='gr',S200F=true,BODYSEL=-1,GRF='all',SSHADE=true;
 function stratCases(R,key,f200){
   const n=R.length,O=R.map(r=>r[1]),H=R.map(r=>r[2]),L=R.map(r=>r[3]),C=R.map(r=>r[4]),kr=isKR(key);
   const S200=sma(C,200),M=kr?sma(C,20):ema(C,21),M10=sma(C,10);
@@ -385,13 +385,13 @@ function stratCases(R,key,f200){
       else{const px=Math.min(O[rj],fl*1.01);let r=null,xi=null,xp=null,why='';
         for(let x=rj;x<=Math.min(i+9,n-1);x++){if(x>rj&&O[x]<fl){if(C[x]<fl){xi=x;xp=C[x];why='갭 하락 → 종가 손절';break;}}else if(L[x]<fl){xi=x;xp=fl;why='FTD 저가 장중 이탈 손절';break;}}
         if(xi==null){if(i+9<n){xi=i+9;xp=C[xi];why='FTD 10일차 종가';}else{xi=n-1;xp=C[n-1];why='보유 중';}}
-        T('wk',mk(i,rj,px,xi,xp,xp/px-1,why,{open:why==='보유 중'}));}
+        T('wk',mk(i,rj,px,xi,xp,xp/px-1,why,{open:why==='보유 중',stop:fl}));}
     }else{ // ③ 강세
       const N=7,ent=i+N-1;
       if(e<=ent&&ent<n&&noret(N+1)){let xi=null,xp=null,why='';
         for(let x=ent+1;x<=Math.min(ent+10,n-1);x++){if(C[x]<fl){xi=x;xp=C[x];why='FTD 저가 종가 이탈';break;}if(!kr&&C[x]<M[x]){xi=x;xp=C[x];why='21EMA 종가 이탈';break;}}
         if(xi==null){if(ent+10<n){xi=ent+10;xp=C[xi];why='10일 보유';}else{xi=n-1;xp=C[n-1];why='보유 중';}}
-        sx=xi;T('st',mk(i,ent,C[ent],xi,xp,xp/C[ent]-1,why,{open:why==='보유 중',N}));}
+        sx=xi;T('st',mk(i,ent,C[ent],xi,xp,xp/C[ent]-1,why,{open:why==='보유 중',N,stop:fl}));}
     }
     // ④ 10일차~PT 스윙
     let dead=false;for(let x=i+1;x<i+10&&x<n;x++)if(C[x]<fl)dead=true;
@@ -410,17 +410,27 @@ function stratCases(R,key,f200){
     if(PT.some(p=>p>i&&p<b))return;const px=C[b],s=px*1.02;let xi=null,xp=null,why='';
     if(b+1>=n){T('sh2',mk(i,b,px,n-1,C[n-1],0,'보유 중',{open:true}));return;}
     if(O[b+1]>=s){xi=b+1;xp=O[b+1];why='+2% 손절(갭)';}else if(H[b+1]>=s){xi=b+1;xp=s;why='+2% 손절';}else{xi=b+1;xp=C[b+1];why='다음 날 종가 청산';}
-    T('sh2',mk(i,b,px,xi,xp,1-xp/px,why+' · 이탈 '+(b-i+1)+'일차'+(O[b]<fl?' 갭':'')));});
+    T('sh2',mk(i,b,px,xi,xp,1-xp/px,why+' · 이탈 '+(b-i+1)+'일차'+(O[b]<fl?' 갭':''),{stop:s}));});
   // ① FTD 당일: 시가 대비 +1.25% FTD만 · 거래범위 0.6 → 2일차 시가
   // ② FTD 2~3일차 — ①과 같은 시가 대비 +1.25% FTD 집합 기준
   FD1.forEach(i=>{if(f200&&!below(i))return;
-    // ② (2026-12-05 개정): 시가 대비 +1.25% FTD + 2일차 시가가 FTD 범위 안 · 고가 대비 되돌림 0.15 미만(C그룹)만 → 2일차 시가 진입
-    //    2일차 종가가 스윙(FTD 저가~2일차 고가) 되돌림 0.25 미만 = 강세 → 그대로 3일차 시가~고가 매도
-    //    0.25 이상 = 약세 → (저가+종가)/2 재베팅으로 평단 = 시가 50% + 재베팅 50% · FTD 저가 아래 마감이면 2일차 종가 정리
-    if(i+2<n&&O[i+1]>=L[i]&&O[i+1]<=H[i]&&(H[i]-O[i+1])/(H[i]-L[i])<0.15){const d=i+1,m3=(O[d+1]+H[d+1])/2,sr=(H[d]-C[d])/Math.max(1e-9,H[d]-L[i]);
-      if(sr<0.25)T('d23',mk(i,d,O[d],d+1,m3,m3/O[d]-1,'강세 (종가 되돌림 '+nf(sr,2)+') · 시가 진입 → 3일차 시가~고가'));
-      else{const px=(O[d]+(L[d]+C[d])/2)/2;if(C[d]<L[i])T('d23',mk(i,d,px,d,C[d],C[d]/px-1,'약세 · FTD 저가 아래 마감 → 2일차 종가 정리'));
-        else T('d23',mk(i,d,px,d+1,m3,m3/px-1,'약세 (종가 되돌림 '+nf(sr,2)+') · 시가 50% + 저가~종가 중간 재베팅 50% → 3일차 시가~고가'));}}
+    // ② 최종 (2026-12-05): 2일차 시가가 FTD 범위 되돌림 0.15 위에서 시작하는 3개 시나리오만 매매
+    //  A 큰 갭(FTD 고가 위 · FTD 종가 +1%↑): 스윙 되돌림 0.3 지정가 → 2일차 종가 · 손절 스윙 0.5 이탈
+    //  B 작은 갭(FTD 고가 위 · +1% 미만): 스윙 되돌림 0.55 지정가 → 3일차 시가~고가 · 손절 스윙 0.7 이탈
+    //  C 최상단(FTD 범위 안 · 되돌림 0.15 이내): 시가 진입 → 강세면 그대로 / 약세면 저가~종가 중간 재베팅 → 3일차 시가~고가 · 손절 FTD 범위 되돌림 0.5 이탈
+    //  스윙 되돌림 = FTD 1일차 저가 ~ 2일차 고가 구간 · 2일차 고가 대비
+    if(i+2<n){const d=i+1,m3=(O[d+1]+H[d+1])/2,sw=r=>H[d]-r*(H[d]-L[i]),fr=r=>H[i]-r*(H[i]-L[i]);
+      if(O[d]>H[i]&&O[d]/C[i]-1>=0.01){const e=sw(0.3),st=sw(0.5);if(L[d]<=e){const px=Math.min(O[d],e);
+        if(L[d]<st)T('d23',mk(i,d,px,d,st,st/px-1,'A 큰 갭 · 스윙 0.3 진입 → 스윙 0.5 이탈 손절',{stop:st}));
+        else T('d23',mk(i,d,px,d,C[d],C[d]/px-1,'A 큰 갭 · 스윙 0.3 진입 → 2일차 종가',{stop:st}));}}
+      else if(O[d]>H[i]){const e=sw(0.55),st=sw(0.7);if(L[d]<=e){const px=Math.min(O[d],e);
+        if(L[d]<st)T('d23',mk(i,d,px,d,st,st/px-1,'B 작은 갭 · 스윙 0.55 진입 → 스윙 0.7 이탈 손절',{stop:st}));
+        else T('d23',mk(i,d,px,d+1,m3,m3/px-1,'B 작은 갭 · 스윙 0.55 진입 → 3일차 시가~고가',{stop:st}));}}
+      else if(O[d]>=L[i]&&(H[i]-O[d])/(H[i]-L[i])<0.15){const st=fr(0.5);
+        if(L[d]<st){const xp=Math.min(O[d],st);T('d23',mk(i,d,O[d],d,xp,xp/O[d]-1,'C 최상단 · 시가 진입 → FTD 범위 0.5 이탈 손절',{stop:st}));}
+        else{const sr=(H[d]-C[d])/Math.max(1e-9,H[d]-L[i]);
+          if(sr<0.25)T('d23',mk(i,d,O[d],d+1,m3,m3/O[d]-1,'C 최상단 · 강세 (종가 되돌림 '+nf(sr,2)+') → 3일차 시가~고가',{stop:st}));
+          else{const px=(O[d]+(L[d]+C[d])/2)/2;T('d23',mk(i,d,px,d+1,m3,m3/px-1,'C 최상단 · 약세 (종가 되돌림 '+nf(sr,2)+') · 시가 50% + 재베팅 50% → 3일차 시가~고가',{stop:st}));}}}}
   });
   FD1.forEach(i=>{if(f200&&!below(i))return;if(i+1<n){const px=L[i]+0.6*(H[i]-L[i]);T('d1',mk(i,i,px,i+1,O[i+1],O[i+1]/px-1,'2일차 시가'));}});
   // ⑤ 숏: 200일선 필터 무관(전체 FTD) — 신호 없는 상태에서 첫 장중 이탈
@@ -431,7 +441,7 @@ function stratCases(R,key,f200){
         if(C[x]>=s){xi=x;xp=s;why='+2% 손절';}
         else for(let y=x+1;y<=Math.min(ex,n-1);y++){if(O[y]>=s){xi=y;xp=O[y];why='+2% 손절(갭)';break;}if(y===ex){xi=y;xp=O[y];why=(kr?'3일차':'2일차')+' 시가 청산';break;}if(H[y]>=s){xi=y;xp=s;why='+2% 손절';break;}}
         if(xi==null){xi=n-1;xp=C[n-1];why='보유 중';}
-        T('sh',mk(i,x,px,xi,xp,1-xp/px,why,{open:why==='보유 중',kind:below(i)?'200↓':'200↑'}));break;}}
+        T('sh',mk(i,x,px,xi,xp,1-xp/px,why,{open:why==='보유 중',kind:below(i)?'200↓':'200↑',stop:s}));break;}}
   });
   return {out,cur,M,S200,L,C,H,O,F,sig,PT};
 }
@@ -443,32 +453,38 @@ function stratCases(R,key,f200){
 function EV(rows){const c=v=>v==null?'—':v;return '<table class="ev"><tr><th style="width:34%">구분</th><th class="kr">코스피<br>승률</th><th>평균</th><th>횟수</th><th class="kr">나스닥<br>승률</th><th>평균</th><th>횟수</th></tr>'+rows.map(r=>'<tr class="'+(r[7]||'')+'"><td>'+(r[7]==='pick'?'✓ ':'')+r[0]+'</td><td class="kr">'+c(r[1])+'</td><td>'+c(r[2])+'</td><td>'+c(r[3])+'</td><td class="kr">'+c(r[4])+'</td><td>'+c(r[5])+'</td><td>'+c(r[6])+'</td></tr>').join('')+'</table>';}
 const FW={
 d23:`<div class="fw"><h4>② FTD 2~3일차 — 의사결정 프레임워크</h4>
-<div class="cc"><b>결론</b> — 시가 대비 +1.25% FTD 다음 날, <b>2일차 시가가 FTD 고가 바로 아래(되돌림 0.15 이내)에서 시작할 때만</b> 매매한다. 시가 진입 → 장중 슈팅에 분할 정리 → 2일차 오후 모양으로 재베팅 (강세: 종가 근처 / 약세: 저가~종가 중간에서 분할) → <b>3일차 오전 매도</b>. 그 외 시가 유형과 깊은 눌림은 매매하지 않는다.<br><span class="mu">기준: 200일선 아래 · 시가 대비 +1.25% FTD · 코스피 44회 중 10회 · 나스닥 52회 중 13회 · 이 매매 방식 백테스트 = 코스피 90% · +1.6% / 나스닥 100% · +1.1%</span></div>
+<div class="cc"><b>결론</b> — 시가 대비 +1.25% FTD 다음 날, <b>2일차 시가가 FTD 범위 되돌림 0.15보다 위에서 시작할 때만</b> 매매한다. 시가 위치로 3개 시나리오 — <b>A 큰 갭</b>(얕은 눌림 사서 당일 종가) · <b>B 작은 갭</b>(깊은 눌림 기다렸다 3일차 오전) · <b>C 최상단</b>(시가 진입 · 약세면 재베팅 · 3일차 오전). 그 아래에서 시작하면 패스. 손절은 FTD 저가가 아니라 시나리오별 되돌림 선.<br><span class="mu">기준: 200일선 아래 · 시가 대비 +1.25% FTD · 백테스트 코스피 22회 86% · +1.6% (FTD 44회 중 패스 15 · 미체결 7) / 나스닥 21회 76% · +0.7%</span></div>
 <h5>되돌림 잣대 (롱 기준 = 고가에서 내려온 비율)</h5>
-<div class="lg"><b>FTD 범위 되돌림</b> = FTD 1일차 고가 → 저가 구간에서 고가로부터 내려온 비율 (100원 구간에서 0.3 = 70원) · <b>스윙 되돌림</b> = FTD 1일차 저가 → 2일차 고가 구간에서 2일차 고가로부터 내려온 비율 — 2일차 오전 슈팅 이후의 눌림을 잴 때 사용</div>
-<h5>판단 순서</h5>
-<div class="lg"><b>표 읽는 법</b> — 승률 = 수익으로 끝난 비율 · 평균 = 1회 평균 수익률 · 횟수 = 표본 수 · <span style="color:#3fb950;font-weight:700">✓ 초록 = 채택한 기준</span> · 회색 = 버린 기준 · 공통: 200일선 아래 · 시가 대비 +1.25% FTD · 청산 3일차 시가~고가 중간 (다른 조건이 따로 적힌 줄 제외)</div>
-<table><tr><th style="width:105px">단계</th><th style="width:34%">판단</th><th>근거</th></tr>
-<tr><td><b>0. 전제</b></td><td>① FTD 당일 물량은 2일차 시가에 정리 · ②는 별도 단타 · 지수 롱 <b>최대 100%</b></td><td class="mu">FTD 당일 이후 이틀의 흐름을 노리는 단타 — 3일차 오후를 넘기면 수익 반납</td></tr>
-<tr class="hl"><td><b>1. 시가 분류</b><br>(9:00)</td><td>2일차 시가가 <b>FTD 고가 대비 되돌림 0.15 이내</b>(FTD 범위 안, 고가 바로 아래)에서 시작하면 매매 · 나머지는 <span class="d">패스</span><br><span class="mu">실제 시가는 FTD 종가 대비 -0.4%~+0.5% (보합 · 살짝 갭 하락)</span></td><td>${EV([['FTD 고가 바로 아래 시작 (되돌림 0.15 이내)','90%','+1.4%',10,'92%','+1.0%',13,'pick'],['FTD 고가 위 갭 (큰 갭은 눌림 없음 · 작은 갭은 깊은 눌림 섞임)','68%','+0.5%',19,'68%','+0.6%',19,'no'],['범위 안 · 시가 되돌림 0.15~0.35','50%','0.0%',6,'70%','+1.3%',10,'no'],['범위 안 · 시가 되돌림 0.35 이상 (갭 하락)','67%','+0.5%',9,'44%','+0.3%',9,'no']])}<div class="lg">이 표는 시가 매수 · 2일차 종가가 FTD 되돌림 0.6 아래면 2일차 종가 정리 기준 · 코스피 큰 갭(+1%↑) 8회는 모두 FTD 고가 아래로 안 내려와 눌림 매수 불가 · 작은 갭 11회 중 4회가 깊은 눌림 · 나스닥 0.15~0.35는 양호하나 코스피는 깊은 눌림 4/6</div></td></tr>
-<tr class="hl"><td><b>2. 진입</b></td><td><b>2일차 시가</b> 근처에서 진입</td><td>${EV([['2일차 시가 진입 (C그룹 전체)','90%','+1.4%',10,'92%','+1.0%',13,'pick']])}</td></tr>
-<tr><td><b>3. 장중 슈팅</b></td><td>오전 · 오후 슈팅이 나오면 <b>분할 정리</b> — 2일차 장중에도 평균 +1.5%까지 올라감</td><td>${EV([['2일차 고가 (장중 최대치)','90%','+1.5%',10,'100%','+1.0%',13,''],['2일차 종가','70%','+0.7%',10,'69%','+0.5%',13,'']])}<div class="lg">2일차 고가는 사후 최대치 — 실제로는 슈팅 구간에서 나눠 파는 것 · 유일한 실패(2026-10-28)도 2일차 장중 +1.4%까지 수익 구간이 있었음</div></td></tr>
-<tr class="hl"><td><b>4-1. 강세</b><br>(오후)</td><td>2일차 종가가 <b>스윙 되돌림 0.25 미만</b>(고가 근처 유지)으로 버티면 <b>종가 근처 다시 베팅</b><br><span class="mu">오전이든 오후든 원웨이 상승 후 가격을 지키며 마감 → 3일차 오전까지 강세가 이어짐</span></td><td>${EV([['C그룹 강세 · 시가 진입','100%','+2.0%',7,'100%','+1.1%',10,'pick'],['(참고) FTD 전체 강세 · 시가 진입','87%','+1.2%',30,'100%','+1.7%',26,'']])}</td></tr>
-<tr class="hl"><td><b>4-2. 약세</b><br>(오후)</td><td>스윙 되돌림 0.25 이상으로 밀리면 <b>저가~종가 중간 가격(스윙 되돌림 0.5~0.65)에서 분할 매수</b> 시작해 다시 베팅<br><span class="mu">약세 날 저가는 스윙 되돌림 0.55~0.8 (중앙 0.6~0.7) · 매수 가격 중앙 0.6</span></td><td>${EV([['C그룹 약세 · 저가~종가 중간 재베팅','67%','+1.1%',3,'100%','+1.3%',3,'pick'],['C그룹 약세 · 시가 진입만','67%','0.0%',3,'67%','+0.6%',3,'no'],['(참고) FTD 전체 약세 · 저가~종가 중간','71%','+1.0%',14,'96%','+1.3%',26,'pick'],['(참고) FTD 전체 약세 · 시가 진입만','36%','-0.4%',14,'50%','+0.1%',26,'no']])}<div class="lg">약세 날 시가 매수자는 3일차 오전까지 가도 본전 근처 → 밀린 자리에서 평단을 낮춰야 엣지가 생김</div></td></tr>
-<tr class="hl"><td><b>5. 청산</b></td><td><b>3일차 오전</b> 시가~고가 사이 매도 · 3일차 종가까지 들고 가지 않음</td><td>${EV([['3일차 시가~고가 중간','90%','+1.4%',10,'92%','+1.0%',13,'pick'],['3일차 시가','80%','+1.2%',10,'77%','+0.4%',13,''],['3일차 종가','90%','+0.1%',10,'85%','+1.1%',13,'no']])}<div class="lg">C그룹 · 2일차 시가 진입 기준 · 코스피는 3일차 오후에 수익 대부분을 반납</div></td></tr>
-<tr><td><b>6. 비중</b></td><td>시가 진입 + 재베팅 합쳐 <b>100% 이내</b> · 약세 재베팅은 분할</td><td class="mu">계좌 기준 손절(-3.3% / -5%) 항상 우선</td></tr>
-<tr><td><b>7. 종목</b></td><td>①과 같음 — <b>직전 상승장 주도주</b> 중 과대 낙폭 종목</td><td><div class="lg">과대 낙폭 주도주는 FTD → 3일차 지수보다 평균 <b>+1.6%</b> 더 오름 · 지수를 이긴 비율 <b>69%</b> (코스피 · 2004년~)</div></td></tr>
+<div class="lg"><b>FTD 범위 되돌림</b> = FTD 1일차 고가 → 저가 구간, 고가에서 내려온 비율 (100원 구간에서 0.3 = 70원) — 시가 분류 · C 손절에 사용 · <b>스윙 되돌림</b> = FTD 1일차 저가 → 2일차 고가 구간, 2일차 고가에서 내려온 비율 — A · B 진입과 손절, C 강세/약세 판정에 사용 · <span class="d">스윙 가격은 2일차 고가가 갱신될 때마다 다시 계산해 지정가를 옮긴다</span></div>
+<h5>1. 시가 분류 (9:00)</h5>
+<div class="lg"><b>표 읽는 법</b> — 승률 = 수익으로 끝난 비율 · 평균 = 1회 평균 수익률 · 횟수 = 표본 수 · <span style="color:#3fb950;font-weight:700">✓ 초록 = 채택</span> · 회색 = 버림 · 아래 표는 각 시나리오 규칙대로(손절 포함) 매매한 결과</div>
+<table><tr><th style="width:150px">시나리오</th><th style="width:30%">2일차 시가</th><th>결과</th></tr>
+<tr class="hl"><td><b>A. 큰 갭</b></td><td>FTD 고가 위 · FTD 종가 대비 <b>+1% 이상</b></td><td>${EV([['스윙 0.3 진입 → 2일차 종가','100%','+1.8%',7,'40%','0.0%',5,'pick']])}<div class="lg">코스피 9회 중 7회 체결 · 9회 모두 FTD 고가 아래로 안 내려옴 · 나스닥은 2일차 종가 청산이 안 맞음 (3일차 시가~고가까지 들면 100% · +1.2%)</div></td></tr>
+<tr class="hl"><td><b>B. 작은 갭</b></td><td>FTD 고가 위 · <b>+1% 미만</b></td><td>${EV([['스윙 0.55 진입 → 3일차 시가~고가','60%','+1.2%',5,'100%','+1.5%',3,'pick'],['시가 추격 → 2일차 종가','20%','-0.9%',10,'64%','+0.4%',14,'no']])}<div class="lg">코스피 10회 중 5회 체결 · 10회 모두 갭을 메우고 FTD 고가 아래로 내려옴 → 시가 추격 금지</div></td></tr>
+<tr class="hl"><td><b>C. 최상단</b></td><td>FTD 범위 안 · <b>되돌림 0.15 이내</b> (고가 바로 아래 · 실제로는 FTD 종가 대비 -0.4%~+0.5%)</td><td>${EV([['시가 진입 · 약세 재베팅 → 3일차 시가~고가','90%','+1.7%',10,'85%','+0.7%',13,'pick']])}</td></tr>
+<tr><td><b>패스</b></td><td>FTD 범위 되돌림 0.15 아래에서 시작</td><td>${EV([['되돌림 0.15~0.35에서 시작 (시가 매수)','50%','0.0%',6,'70%','+1.3%',10,'no'],['되돌림 0.35 이상 (갭 하락)','67%','+0.5%',9,'44%','+0.3%',9,'no']])}<div class="lg">코스피는 0.15~0.35 시작 6회 중 4회가 깊은 눌림(FTD 범위 0.6 이상) · 0.35 이상에서 시작하면 얕은 눌림 0회</div></td></tr>
 </table>
-<h5>약세 케이스 손절 기준</h5>
-<table><tr><th style="width:105px">시점</th><th style="width:34%">기준</th><th>근거 — 스윙 되돌림 0.6 진입 · 코스피 17회 / 나스닥 19회</th></tr>
-<tr><td><b>2일차 장중</b></td><td><b>FTD 1일차 저가 이탈</b> → 재베팅 중단 · 정리 <span class="mu">(= FTD 공통 청산선)</span> · 스윙 0.8~0.9 같은 중간 손절선은 두지 않음</td><td>${EV([['손절 없음','65%','+1.1%',17,'74%','+1.1%',19,''],['장중 FTD 저가 이탈 손절','59%','+1.0%',17,'58%','+0.9%',19,'pick'],['장중 스윙 0.8 이탈 손절','59%','+1.1%',17,'42%','+0.6%',19,'no']])}<div class="lg">최악 손실 — 나스닥 손절 없음 -3.0% → FTD 저가 손절 -1.0% · 코스피는 -2.0% 그대로 (코스피 손실은 2일차가 아니라 3일차 갭에서 나옴) · 0.8 손절은 일시 이탈 후 회복하는 날을 다 잘라냄</div></td></tr>
-<tr><td><b>2일차 종가</b></td><td><b>FTD 저가 아래 마감</b> → 종가 정리</td><td>${EV([['종가 FTD 저가 아래 정리','65%','+1.1%',17,'68%','+0.8%',19,'pick']])}<div class="lg">발동 코스피 2회 · 나스닥 4회 — FTD 실패 신호라 ⑤ 실패 숏 관점으로 전환</div></td></tr>
-<tr><td><b>3일차 아침</b></td><td>갭 하락으로 손실이어도 <b>시가에 던지지 않고 오전 반등에서 정리</b> · 간밤 나스닥 -1.5% 이상 하락이면 반등 나오는 대로 전량 정리</td><td>${EV([['3일차 시가~고가 중간 정리','65%','+1.1%',17,null,null,null,'pick'],['3일차 시가 일괄 정리','65%','+0.7%',17,null,null,null,'no'],['간밤 나스닥 -1.5%↓ → 3일차 시가~고가','0%','-0.6%',3,null,null,null,''],['간밤 나스닥 -1.5%↓ → 3일차 시가','0%','-1.2%',3,null,null,null,'no']])}<div class="lg">코스피 약세 재베팅 손실 6회 중 5회가 3일차 갭 하락 — 손실 평균 시가 정리 -1.2% vs 오전 반등 정리 -0.8%</div></td></tr>
+<h5>2. 시나리오별 실행</h5>
+<table><tr><th style="width:150px">시나리오</th><th style="width:34%">진입 · 청산 · 손절</th><th>근거</th></tr>
+<tr class="hl"><td><b>A. 큰 갭</b></td><td><b>진입</b> 스윙 되돌림 0.3 지정가<br><b>청산</b> 2일차 종가 — 3일차 매매 없음<br><b>손절</b> 스윙 되돌림 0.5 이탈 (진입가 약 -1%)</td><td>${EV([['2일차 종가 청산','100%','+1.5%',7,null,null,null,'pick'],['3일차 시가~고가까지 보유','86%','+1.8%',7,null,null,null,''],['2일차 종가 재베팅 → 3일차 시가','38%','-0.4%',8,null,null,null,'no']])}<div class="lg">2일차에 이미 강하게 당겨 써서 이후 되밀림 (5일차까지 -1.6%) · 진입 후 2일차 저가는 최대 -0.9% → 스윙 0.5 손절은 한 번도 발동 안 함 · FTD 저가까지는 -5.2%로 너무 멂</div></td></tr>
+<tr class="hl"><td><b>B. 작은 갭</b></td><td><b>진입</b> 스윙 되돌림 0.5~0.6 지정가 (시가 추격 금지)<br><b>청산</b> 3일차 오전 시가~고가<br><b>손절</b> 스윙 되돌림 0.7 이탈</td><td>${EV([['스윙 0.4 지정가 → 3일차 시가~고가','75%','+0.7%',8,'100%','+1.4%',10,''],['스윙 0.5~0.6 지정가 → 3일차 시가~고가','80%','+1.3~1.6%',5,'100%','+1.5%',3,'pick'],['스윙 0.5~0.6 지정가 → 2일차 종가','40~60%','0.0%',5,null,null,null,'no']])}<div class="lg">깊게 밀린 날이라 3일차 오전 반등까지 기다려야 수익 · 나스닥은 스윙 0.4에서도 충분</div></td></tr>
+<tr class="hl"><td><b>C. 최상단</b></td><td><b>진입</b> 2일차 시가 → 장중 슈팅에 분할 정리<br><b>4-1 강세</b> 2일차 종가가 스윙 되돌림 0.25 미만이면 종가 근처 재베팅<br><b>4-2 약세</b> 0.25 이상으로 밀리면 저가~종가 중간(스윙 0.5~0.65)에서 분할 재베팅<br><b>청산</b> 3일차 오전 시가~고가<br><b>손절</b> FTD 범위 되돌림 0.5 이탈 (진입가 약 -1.5~2%)</td><td>${EV([['강세 · 시가 진입','100%','+2.0%',7,'100%','+1.1%',10,'pick'],['약세 · 저가~종가 중간 재베팅','67%','+1.1%',3,'100%','+1.3%',3,'pick'],['약세 · 시가 진입만','67%','0.0%',3,'67%','+0.6%',3,'no'],['청산을 3일차 종가로 미루면','90%','+0.1%',10,'85%','+1.1%',13,'no']])}<div class="lg">2일차 장중에도 평균 +1.5%까지 올라감(슈팅 분할 정리 근거) · 약세 날 저가는 스윙 0.55~0.8 · FTD 전체 참고: 약세 재베팅 코스피 71% · +1.0% (14회)</div></td></tr>
 </table>
+<h5>3. 손절 기준 점검 — FTD 저가 대신 시나리오별 되돌림 선</h5>
+<table><tr><th style="width:150px">시나리오</th><th style="width:34%">진입가 → FTD 저가 거리 · 진입 후 2일차 저가</th><th>손절 후보 비교 (코스피)</th></tr>
+<tr><td><b>A. 큰 갭</b></td><td>FTD 저가까지 <b>-5.2%</b> (-2.1~-7.6) · 2일차 저가 -0.5% (최대 -0.9%)</td><td>${EV([['스윙 0.5 이탈 (진입가 약 -1%)','100%','+1.5%',7,null,null,null,'pick'],['진입가 -0.5%','57%','+0.6%',7,null,null,null,'no'],['FTD 저가 이탈','100%','+1.5%',7,null,null,null,'no']])}<div class="lg">-0.5%처럼 붙이면 수익 날 3회를 잘라냄 · FTD 저가는 결과는 같지만 손실 한도가 5배</div></td></tr>
+<tr><td><b>B. 작은 갭</b></td><td>FTD 저가까지 -1.4% (-1.0~-2.0) · 2일차 저가 -0.7% (최대 -1.7%)</td><td>${EV([['스윙 0.7 이탈','60%','+1.2%',5,null,null,null,'pick'],['손절 없음','80%','+1.5%',5,null,null,null,''],['FTD 저가 이탈','60%','+0.9%',5,null,null,null,'no']])}<div class="lg">최악 손실 -0.5%로 가장 작음 · 발동 2회 중 1회는 이후 반등 · 표본 5회</div></td></tr>
+<tr><td><b>C. 최상단</b></td><td>FTD 저가까지 <b>-2.3%</b> (-1.3~-4.5) · 2일차 저가 -0.5% (최대 -3.3%, 2026-10-28)</td><td>${EV([['FTD 범위 0.5 이탈','90%','+1.6%',10,'85%','+0.7%',13,'pick'],['진입가 -1.5%','90%','+1.7%',10,'92%','+0.9%',13,''],['진입가 -1.0%','80%','+1.3%',10,'77%','+0.5%',13,'no'],['FTD 저가 이탈 (= 손절 없음)','90%','+1.4%',10,'92%','+1.0%',13,'no']])}<div class="lg">2026-10-28 손실 -4.1% (3일차 갭까지 보유) → -2.1%로 축소 · 나머지 9회는 진입가 -1.2% 안에서 멈춤</div></td></tr>
+</table>
+<h5>공통 규칙</h5><ul>
+<li><b>3일차 아침 갭 하락</b>: 시가에 던지지 않고 오전 반등에서 정리 (손실 평균 시가 -1.2% vs 반등 -0.8%) · 간밤 나스닥 -1.5% 이상 하락이면 반등 나오는 대로 전량 정리</li>
+<li><b>FTD 저가 이탈</b>은 ②의 손절선이 아니라 FTD 실패 신호 → ⑤ 실패 숏 관점으로 전환</li>
+<li>비중: 시나리오 합쳐 지수 롱 <b>100% 이내</b> · C 재베팅은 분할 · 계좌 기준 손절(-3.3% / -5%) 우선</li>
+<li>종목: ①과 같음 — 직전 상승장 주도주 중 과대 낙폭 종목 (FTD → 3일차 지수 대비 +1.6% · 69%)</li></ul>
 <h5>위험 · 주의</h5><ul>
-<li>일봉 데이터라 2일차 고가 · 저가 중 어느 것이 먼저 나왔는지 모름 — 스윙 되돌림은 <b>오전 슈팅이 먼저 나오는 경우</b>를 가정한 값. 강세 날도 아침에 먼저 밀렸다 올라가면 저가 되돌림이 크게 잡힘 → 정확한 검증은 분봉 필요</li>
-<li>C그룹은 코스피 10회 · 나스닥 13회로 표본이 작음 — FTD 전체 표본(참고 줄)과 방향이 같은지로 확인</li>
-<li>유일한 큰 손실 2026-10-28 (-2.9%): C그룹 · 약세 전형이었으나 3일차 갭 하락 — 최근 변동성 확대 구간은 재베팅 비중을 줄일 것</li></ul>
+<li>일봉 데이터라 2일차 고가 · 저가 중 어느 것이 먼저 나왔는지 모름 — 스윙 되돌림 진입 · 손절은 <b>오전 슈팅 뒤 눌림</b>을 가정한 값, 정확한 검증은 분봉 필요</li>
+<li>시나리오별 표본 5~10회 — 수치보다 방향(어디서 사고 어디서 자르는지)을 참고</li>
+<li>코스피 최대 손실 2026-10-28 (C · 약세 전형) — 최근 변동성 확대 구간은 재베팅 비중을 줄일 것</li></ul>
 </div>`,
 d1:`<div class="fw"><h4>① FTD 당일 — 의사결정 프레임워크</h4>
 <div class="cc"><b>결론</b> — 시가 대비 +1.25% 이상 오르는 FTD가 확인되면 <b>오후에 당일 거래범위 0.5~0.7 지점에서 200%</b> 매수 → <b>2일차 시가 매도</b>. 엣지는 FTD 당일 오후의 상승분에 있고, 오버나잇 갭은 거의 0(동전 던지기)이다. 종가나 고가 근처에서 사면 엣지가 사라진다.<br><span class="mu">기준: 200일선 아래 FTD · 진입 0.6 지점 → 2일차 시가 · 코스피 44회 / 나스닥 52회 · 칸 = 승률 · 평균</span></div>
@@ -518,6 +534,19 @@ function gradeView(R,n,S,kr){
     '<div class="scroll" style="max-height:420px"><table class="stt"><tr><th>FTD일</th><th>200일선 대비</th><th>등급</th><th>확정일</th><th>7일차 (FTD 종가 대비)</th><th class="l">결과</th><th>최대 상승</th></tr>'+tr+'</table></div>'+
     '<div class="note">행 클릭 = 차트에서 해당 FTD로 이동 (FTD · 등급 확정 · PT 시작 / 저가 이탈 마커). 차트의 '+(kr?'20일선(노랑)':'21EMA')+'과 저가 위치로 등급을 눈으로 확인.</div>';
 }
+
+// 전략 구간 음영 · 매매 마커 (2026-12-05): FTD 스터디 표를 볼 때 차트는 선택한 전략의 진입~청산 구간만 칠함
+function stratShade(R,n,list,sel){if(!CH)return;CH.pl.forEach(l=>{try{CH.cs.removePriceLine(l);}catch(e){}});CH.pl=[];
+  if(!SSHADE||!list){CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.fcol[i]||'rgba(0,0,0,0)'})));CH.bandP.setData(R.map((r,i)=>({time:r[0],value:1,color:CH.pcol[i]||'rgba(0,0,0,0)'})));CH.cs.setMarkers(CH.mk);return null;}
+  const col=new Array(n).fill(null),sh=SSEG==='sh'||SSEG==='sh2';
+  list.filter(x=>!x.skip&&x.ei!=null).forEach(x=>{const e=x.xi??n-1,a=x===sel?'0.42':'0.20',c=x.open?'rgba(56,139,253,'+a+')':x.ret>0?'rgba(46,160,67,'+a+')':'rgba(248,81,73,'+a+')';for(let i=x.ei;i<=e;i++)col[i]=c;});
+  CH.bandF.setData(R.map((r,i)=>({time:r[0],value:1,color:col[i]||'rgba(0,0,0,0)'})));CH.bandP.setData(R.map(r=>({time:r[0],value:1,color:'rgba(0,0,0,0)'})));
+  const seen=new Set(),m=[];list.filter(x=>!x.skip).forEach(x=>{if(!seen.has(x.fi)){seen.add(x.fi);m.push({time:R[x.fi][0],position:'belowBar',color:'#3fb950',shape:'arrowUp',text:'FTD'});}});
+  if(sel){const e=sel.ei,xi=sel.xi??n-1;m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(sel.ep,0)});
+    m.push({time:R[xi][0],position:sh?'belowBar':'aboveBar',color:sel.ret>0?'#3fb950':'#f85149',shape:sh?'arrowUp':'arrowDown',text:(sel.open?'보유 ':sel.ret>0?'익절 ':'손실 ')+pct(sel.ret)});
+    const add=(p,c,t,ls)=>{if(p==null||!isFinite(p))return;CH.pl.push(CH.cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:ls,axisLabelVisible:true,title:t}));};
+    add(sel.ep,'#f0f6fc',sh?'숏 진입':'진입',2);add(sel.xp,sel.ret>0?'#3fb950':'#f85149',sel.open?'현재':'청산',2);if(sel.stop!=null)add(sel.stop,'#f85149','손절선',1);}
+  m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);return m;}
 function renderStrat(R,n){
   {const si=document.getElementById('si');if(si)si.style.display='none';}
   const key=KEY,box=document.getElementById('strat');
@@ -531,7 +560,7 @@ function renderStrat(R,n){
   const hdr='<tr><th>FTD일</th><th>진입일</th><th>진입가</th><th>청산일</th><th>청산가</th><th>수익률</th><th class="l">사유</th></tr>';
   const desc={
     d1:'<b>시가 대비 +1.25% 이상 FTD만</b> · FTD 당일 거래범위 0.6 지점(0.5~0.7 중간) 매수 → 2일차 시가 매도 · 최대 200% · <span class="d">FTD로 확정된 날만 모은 사후 기준 — 장중 확정 판단이 핵심 위험</span>',
-    d23:'시가 대비 +1.25% FTD 중 2일차 시가가 FTD 고가 대비 되돌림 0.15 이내(FTD 범위 안)에서 시작한 날만 → 2일차 시가 진입 → 강세(종가가 FTD 저가~2일차 고가 구간의 되돌림 0.25 미만)면 그대로, 약세면 저가~종가 중간 재베팅(평단 = 시가 50% + 재베팅 50%) → 3일차 시가~고가 중간 매도 · 100% (미국장 야간 필터는 미반영)',
+    d23:'시가 대비 +1.25% FTD · 2일차 시가로 3개 시나리오 — A 큰 갭(FTD 고가 위 · +1%↑): 스윙 되돌림 0.3 지정가 → 2일차 종가 (손절 스윙 0.5) / B 작은 갭: 스윙 0.55 지정가 → 3일차 시가~고가 (손절 스윙 0.7) / C 최상단(FTD 범위 되돌림 0.15 이내): 시가 진입 · 약세면 재베팅 → 3일차 시가~고가 (손절 FTD 범위 0.5) · 스윙 = FTD 저가~2일차 고가 · 100% (미국장 야간 필터는 미반영)',
     st:kr?'3일 상회 신호(저가 20일선 3일 연속) + 재시험 없음 → 7일차 종가 매수 · FTD 저가 종가 이탈 손절 · 10일 보유 · 100%':'3일 상회 신호(저가 21EMA 3일 연속) + 재시험 없음 → 7일차 종가 매수 · 21EMA 종가 손절 · 10일 보유 · 100%',
     wk:'3일 상회 신호 후 4~7일차 재시험 → FTD 저가 +1% 지정가 (시가가 FTD 저가 아래면 취소) · FTD 저가 장중 이탈 손절(갭은 종가) · FTD 10일차 종가 청산 · 100%'+(kr?'':' · 나스닥은 200일선 아래 FTD만'),
     sw:'신호 FTD 중 10일차까지 생존 → 약세 갈래는 11일차부터, 강세 갈래는 강세 진입 청산 다음 날부터(그 전에 PT가 나오면 제외) PT 시작(없으면 40일차)까지 10일선 터치 매수 · '+(kr?'20일선':'21EMA')+' 종가 손절 · 10일 보유 · 100%'+(kr?' · 강세·약세 모두':' · 나스닥은 강세 갈래만'),
@@ -546,7 +575,7 @@ function renderStrat(R,n){
       ' · 등급 '+(g0=>g0.g==='강세형'?'<span class="u">강세형</span> ('+R[g0.t][0]+')':g0.g==='유지형'?'<span class="o">유지형</span> ('+R[g0.t][0]+')':g0.g==='없음'?'<span class="d">없음</span>':'<span class="o">확인 중</span>')(ftdGrade(S,i,n))+' · 3일 상회 '+(cnt>=3?'<span class="u">충족</span>':'<span class="o">'+cnt+'/3일</span>')+' · 재시험 '+(rt?'<span class="d">발생</span>':'없음')+(broke?' · <span class="d">FTD 저가 종가 이탈 (실패)</span>':'')+
       ' · 7일차 '+(R[i+6]?R[i+6][0]:'예정')+' · 10일차 '+(R[i+9]?R[i+9][0]:'예정')+'</div>';}
   box.innerHTML='<div class="segs">'+SEG.map(([k,t])=>'<button data-s="'+k+'" class="'+(k===SSEG?'on':'')+'">'+t+(!kr&&(k==='wk'||k==='sh'||k==='sh2')?' <span style="font-weight:400;font-size:10.5px">(참고)</span>':'')+'</button>').join('')+
-    '<label style="margin-left:10px"><input type="checkbox" id="c200" '+(S200F?'checked':'')+'> 200일선 아래 FTD만 (롱 구간)</label><span class="k" style="margin-left:10px">FTD 캔들 기준 (②~⑥)</span><select id="sBody"><option value="-1"'+(BODYSEL===-1?' selected':'')+'>조건 없음 (확정 규칙)</option><option value="0"'+(BODYSEL===0?' selected':'')+'>양봉 (종가 &gt; 시가)</option><option value="1.25"'+(BODYSEL===1.25?' selected':'')+'>시가 대비 +1.25%</option></select></div>'+curHtml+
+    '<label style="margin-left:10px" title="체크하면 차트의 FTD 보유 · 파워트렌드 음영 대신 선택한 전략의 매매 구간(진입~청산)만 음영"><input type="checkbox" id="cSh" '+(SSHADE?'checked':'')+'> 차트 음영 = 전략 구간만</label><label style="margin-left:10px"><input type="checkbox" id="c200" '+(S200F?'checked':'')+'> 200일선 아래 FTD만 (롱 구간)</label><span class="k" style="margin-left:10px">FTD 캔들 기준 (②~⑥)</span><select id="sBody"><option value="-1"'+(BODYSEL===-1?' selected':'')+'>조건 없음 (확정 규칙)</option><option value="0"'+(BODYSEL===0?' selected':'')+'>양봉 (종가 &gt; 시가)</option><option value="1.25"'+(BODYSEL===1.25?' selected':'')+'>시가 대비 +1.25%</option></select></div>'+curHtml+
     (GRV?gradeView(R,n,S,kr):'<div class="note" style="margin:6px 0">'+desc[SSEG]+(REF?' · <span class="d">나스닥은 참고용 — 중앙값이 0에 가깝고 한 건이 수익의 절반 이상 (추세 시장이라 눌림·실패 매매가 잘 통하지 않음)</span>':'')+'<br><span class="mu">③ · ④ 청산 후에는 PT 시작까지 대기 → PT 시작 시 주도주 관성 트레이딩 200% (10일선 스윙은 승률 25~35%로 제외)</span></div>'+
     '<div class="ssum">'+list.length+'회 (완료 '+done.length+') · <span class="u">성공 '+win.length+'</span> · <span class="d">실패 '+loss.length+'</span> · 승률 '+(done.length?(win.length/done.length*100).toFixed(0):0)+'% · 평균 '+pct(avg(done))+' · 중앙 '+(done.length?pct((a=>{a=a.map(x=>x.ret).sort((x,y)=>x-y);const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2;})(done)):'—')+' · 평균 이익 <span class="u">'+pct(avg(win))+'</span> · 평균 손실 <span class="d">'+pct(avg(loss))+'</span> · 최악 '+(done.length?pct(Math.min(...done.map(x=>x.ret))):'—')+
     (S.out[SSEG].some(x=>x.skip)?' · 주문 취소 '+S.out[SSEG].filter(x=>x.skip).length+'회':'')+'</div>'+
@@ -555,6 +584,8 @@ function renderStrat(R,n){
     '<div class="note">행 클릭 = 차트에서 해당 케이스로 이동 (진입 ▲ · 청산 ▼ 마커). 지수 일봉 기준 백테스트 · 표본이 작아 방향 참고용 · 성공 = 수익률 &gt; 0.</div>'+(FW[SSEG]||''));
   box.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{SSEG=b.dataset.s;renderStrat(R,n);});
   document.getElementById('c200').onchange=e=>{S200F=e.target.checked;renderStrat(R,n);};
+  document.getElementById('cSh').onchange=e=>{SSHADE=e.target.checked;renderStrat(R,n);};
+  stratShade(R,n,GRV?null:S.out[SSEG]);
   document.getElementById('sBody').onchange=e=>{BODYSEL=parseFloat(e.target.value);renderStrat(R,n);};
   {const gs=document.getElementById('sGrf');if(gs)gs.onchange=e=>{GRF=e.target.value;renderStrat(R,n);};}
   if(GRV){box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,t=tr.dataset.t,pt=tr.dataset.pt,b=tr.dataset.b;const m=CH.mk.slice();
@@ -565,9 +596,10 @@ function renderStrat(R,n){
       showRange(f-10,Math.min(n-1,Math.max(pt!==''?+pt+5:0,b!==''?+b+5:0,f+25)));
       box.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});return;}
   box.querySelectorAll('table.stt tr[data-f]').forEach(tr=>tr.onclick=()=>{const f=+tr.dataset.f,e=+tr.dataset.e,x=+tr.dataset.x,sh=SSEG==='sh'||SSEG==='sh2';
-    const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
-    if(x!==e||true)m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
-    m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);
+    const L0=S.out[SSEG].filter(z=>!z.skip),sel=L0.find(z=>z.fi===f&&z.ei===e);
+    if(SSHADE&&sel)stratShade(R,n,S.out[SSEG],sel);else{const m=CH.mk.slice();m.push({time:R[e][0],position:sh?'aboveBar':'belowBar',color:'#f0f6fc',shape:sh?'arrowDown':'arrowUp',text:(sh?'숏 ':'진입 ')+nf(+tr.dataset.ep,0)});
+    m.push({time:R[x][0],position:sh?'belowBar':'aboveBar',color:'#d29922',shape:sh?'arrowUp':'arrowDown',text:'청산 '+nf(+tr.dataset.xp,0)});
+    m.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);CH.cs.setMarkers(m);}
     showRange(f-5,Math.max(x,f+10));
     box.querySelectorAll('tr.sel').forEach(t=>t.classList.remove('sel'));tr.classList.add('sel');if(!window.__kbd)window.scrollTo({top:0,behavior:'smooth'});window.__selRow=tr;showSel(tr);});
 }
