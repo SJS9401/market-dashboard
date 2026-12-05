@@ -119,7 +119,7 @@ function drawIndex(sel){const el=document.getElementById('chart');if(ICH){ICH.re
   ICH.subscribeCrosshairMove(p=>{leg(p&&p.time);if(ACT==='i'&&SCH&&p&&p.time&&SCS){try{const sv=SCUR&&SCUR.m[p.time];if(sv)SCH.setCrosshairPosition(sv[4],p.time,SCS);else SCH.clearCrosshairPosition();}catch(e){}}});
   ICH.timeScale().subscribeVisibleLogicalRangeChange(rg=>{if(ACT==='i'&&SCH&&rg)SCH.timeScale().setVisibleLogicalRange(rg);});
   el.onmouseenter=()=>ACT='i';
-  if(sel)zoom(sel.i,sel.ptr?sel.ptr.e:null);else ICH.timeScale().setVisibleLogicalRange({from:R.length-120,to:R.length+3});}
+  if(sel)zoom(sel.i,sel.ptr?sel.ptr.e:null);else ICH.timeScale().setVisibleLogicalRange({from:R.length-250,to:R.length+3});}
 let SCUR=null;
 function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.remove();SCH=null;}const e=LIDX[nm];const lg=document.getElementById('slg');
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));
@@ -141,7 +141,7 @@ function drawStock(nm){const el=document.getElementById('schart');if(SCH){SCH.re
     SCH.timeScale().subscribeVisibleLogicalRangeChange(rg=>{if(ACT==='s'&&ICH&&rg)ICH.timeScale().setVisibleLogicalRange(rg);});
     el.onmouseenter=()=>ACT='s';
     const sync=()=>{const rg=ICH.timeScale().getVisibleLogicalRange();if(rg)SCH.timeScale().setVisibleLogicalRange(rg);};sync();setTimeout(sync,60);setTimeout(()=>{if(CUR)zoom(CUR.i,CUR.ptr?CUR.ptr.e:null);else sync();},200);});}
-function zoom(i,e){const N=R.length;let from=i-25,to=from+120;if(e!=null&&e+10>to){to=e+10;from=Math.min(from,to-120);}if(to>N+3){to=N+3;from=to-Math.max(120,to-from);}ICH.timeScale().setVisibleLogicalRange({from,to});if(SCH)SCH.timeScale().setVisibleLogicalRange({from,to});}
+function zoom(i,e){const N=R.length,W=250;let from=i-40,to=from+W;if(to>N+3){to=N+3;from=to-W;}ICH.timeScale().setVisibleLogicalRange({from,to});if(SCH)SCH.timeScale().setVisibleLogicalRange({from,to});}
 function pick(i,tr){document.querySelectorAll('#tb tr.sel').forEach(x=>x.classList.remove('sel'));if(tr)tr.classList.add('sel');CUR=ROWS.find(r=>r.i===i);
   const r=CUR,ch=[];if(r.prev)ch.push(['직전',r.prev]);r.live.forEach(z=>ch.push(['진행 중',z]));if(r.next)ch.push(['다음',r.next]);
   document.getElementById('chips').innerHTML='<span class="k">'+R[i][0]+' FTD ·</span>'+ch.map(([k,z])=>'<button data-n="'+z[0]+'">'+k+' · '+z[0]+'<span class="t">'+z[1].slice(2)+'~'+z[2].slice(2)+'</span></button>').join('')+'<span class="k" style="margin-left:8px">SK하이닉스 · 삼성전자:</span><button data-n="SK하이닉스">SK하이닉스</button><button data-n="삼성전자">삼성전자</button>';
