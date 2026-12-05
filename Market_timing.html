@@ -25,18 +25,18 @@ label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-weig
 select, input[type=number] { font: inherit; padding: 3px 6px; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; color: #c9d1d9; }
 input[type=number] { width: 58px; }
 .k { color: #8b949e; font-weight: 600; }
-.chartbox { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 6px; }
+.chartbox { background: #C0C0C0; border: 1px solid #30363d; border-radius: 8px; padding: 6px; }
 #chart { position: relative; height: 560px; }
-.lg { position: absolute; left: 8px; top: 6px; z-index: 5; font-size: 12px; line-height: 1.55; pointer-events: none; font-family: Consolas, "Malgun Gothic", monospace; color: #c9d1d9; text-shadow: 0 0 3px #161b22; }
+.lg { position: absolute; left: 8px; top: 6px; z-index: 5; font-size: 12px; line-height: 1.55; pointer-events: none; font-family: Consolas, "Malgun Gothic", monospace; color: #111; background: #ffffffcc; padding: 2px 6px; border-radius: 4px; }
 .selinfo { position: absolute; left: 8px; top: 46px; z-index: 6; display: none; font-size: 12.5px; line-height: 1.6; padding: 5px 10px; border: 1px solid #1f6feb; border-radius: 6px; background: #161b22e6; color: #e6edf3; pointer-events: none; max-width: 70%; }
 .selinfo b { color: #fff; } .selinfo .mu { color: #8b949e; }
 .barcnt { position: absolute; right: 78px; top: 6px; z-index: 7; display:flex; gap:4px; align-items:center; font-size:11.5px; color:#8b949e; }
 .barcnt button { font: inherit; padding: 2px 8px; border: 1px solid #30363d; background: #0d1117cc; color: #8b949e; border-radius: 10px; cursor: pointer; }
 .barcnt button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
 .selbox { position: absolute; top: 0; bottom: 0; background: rgba(31,111,235,.18); border-left: 1px solid #1f6feb; border-right: 1px solid #1f6feb; z-index: 6; pointer-events: none; display: none; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #8b949e; margin: 8px 4px 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #222; margin: 8px 4px 2px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
-.help { font-size: 11.5px; color: #6e7681; margin: 2px 4px 0; }
+.help { font-size: 11.5px; color: #333; margin: 2px 4px 0; }
 #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 10px; }
 .sc { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; }
 .sct { font-weight: 800; font-size: 13px; margin-bottom: 6px; }
@@ -217,9 +217,9 @@ function render(){
   // chart
   const box=document.getElementById('chart');if(CH){CH.chart.remove();CH=null;}
   box.innerHTML='<div class="lg" id="lg"></div><div class="selbox" id="sb"></div><div class="selinfo" id="si"></div><div class="barcnt" id="bc">봉수 '+[[60,'60'],[120,'120'],[250,'1년'],[500,'2년'],[1250,'5년'],[0,'전체']].map(([v,t])=>'<button data-v="'+v+'"'+(v===BARS?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
-  const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#161b22'},textColor:'#8b949e',fontSize:11},
-    grid:{vertLines:{color:'#21262d'},horzLines:{color:'#21262d'}},rightPriceScale:{borderColor:'#30363d',scaleMargins:{top:0.08,bottom:0.22}},
-    timeScale:{borderColor:'#30363d',rightOffset:4},crosshair:{mode:0},
+  const chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#222222',fontSize:11},
+    grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},rightPriceScale:{borderColor:'#808080',scaleMargins:{top:0.08,bottom:0.22}},
+    timeScale:{borderColor:'#808080',rightOffset:4},crosshair:{mode:0},
     handleScroll:{mouseWheel:false,pressedMouseMove:false,horzTouchDrag:true,vertTouchDrag:false},
     handleScale:{mouseWheel:false,pinch:true,axisPressedMouseMove:{time:false,price:true},axisDoubleClickReset:true},
     localization:{locale:'ko-KR',priceFormatter:p=>p<0?'':nf(p,KEY==='KS11'?0:0),timeFormatter:fmtYMD}});
@@ -239,9 +239,9 @@ function render(){
   const cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false});
   cs.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
   const CLs=R.map(r=>r[4]);
-  const MAL=isKR(KEY)?[['5SMA',sma(CLs,5),'#f0f6fc',1],['10SMA',sma(CLs,10),'#58a6ff',1],['20SMA',sma(CLs,20),'#e3b341',1.5],['60SMA',sma(CLs,60),'#d2a8ff',1.5],['120SMA',sma(CLs,120),'#3fb950',1.5],['200SMA',RES.S200,'#8b949e',1.5,2]]
-    :[['21EMA',RES.E21,'#3fb950',1.5],['50SMA',RES.S50,'#f0883e',1.5],['100SMA',sma(CLs,100),'#58a6ff',1.5],['200SMA',RES.S200,'#8b949e',1.5,2]];
-  document.getElementById('malg').innerHTML=MAL.map(([nm,,col,,ls])=>'<span style="color:'+col+';font-weight:700">'+(ls?'- - ':'— ')+nm+'</span>').join('');
+  const MAL=isKR(KEY)?[['5SMA',sma(CLs,5),'#000000',1],['10SMA',sma(CLs,10),'#0000FF',1],['20SMA',sma(CLs,20),'#FFFF00',1.2],['60SMA',sma(CLs,60),'#9900CC',1.4],['120SMA',sma(CLs,120),'#008000',1.4],['200SMA',RES.S200,'#FF0000',2.5]]
+    :[['21EMA',RES.E21,'#008000',1.5],['50SMA',RES.S50,'#E06000',1.5],['100SMA',sma(CLs,100),'#0000FF',1.4],['200SMA',RES.S200,'#FF0000',2.5]];   // 주도주 사이클 탭과 같은 HTS 회색 테마 · 200일선 빨간 실선
+  document.getElementById('malg').innerHTML=MAL.map(([nm,,col,,ls])=>'<span style="color:'+(col==='#FFFF00'?'#8A7800':col)+';font-weight:700">'+(ls?'- - ':'— ')+nm+'</span>').join('');
   MAL.forEach(([nm,arr,col,w,ls])=>{const ln=chart.addLineSeries({color:col,lineWidth:w,lineStyle:ls||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});ln.setData(R.map((r,i)=>arr[i]==null?{time:r[0]}:{time:r[0],value:arr[i]}));});
   vs.setData(R.map((r,i)=>({time:r[0],value:r[5],color:(i&&r[4]>=R[i-1][4]?UP:DN)+'55'})));
   const mk=[];
@@ -257,7 +257,7 @@ function render(){
     const st=[];const tr=RES.trades.find(x=>i>=x.fi&&i<=(x.xi??n-1));const pt=RES.pts.find(x=>i>=x.si&&i<=(x.xi??n-1));
     if(tr)st.push('<span style="color:#3fb950">FTD 보유 중 (기준 저가 '+nf(tr.low,2)+')</span>');if(pt)st.push('<span style="color:#f2cc60">파워트렌드</span>');
     lg.innerHTML='<b>'+IDX[KEY].nm+'</b> '+r[0]+'  시 '+nf(r[1],2)+'  고 '+nf(r[2],2)+'  저 '+nf(r[3],2)+'  종 <span style="color:'+(ch>=0?UP:DN)+'">'+nf(r[4],2)+' ('+pct(ch)+')</span>  거래량 '+nf(r[5])+
-      '<br>'+MAL.map(([nm,arr,col])=>'<span style="color:'+col+'">'+nm+' '+nf(arr[i],2)+'</span>').join('  ')+'  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
+      '<br>'+MAL.map(([nm,arr,col])=>'<span style="color:'+(col==='#FFFF00'?'#8A7800':col)+'">'+nm+' '+nf(arr[i],2)+'</span>').join('  ')+'  '+(isHalf(r[0],IDX[KEY].us)?'<span style="color:#d29922">반일장</span>  ':'')+st.join('  ');};
   legend(null);chart.subscribeCrosshairMove(p=>legend(p&&p.time?p.time:null));
   CH={chart,R,idx,cs,mk,bandF,bandP,fcol,pcol,pl:[]};
   const fi=R.findIndex(r=>r[0]>=OPT.from);chart.timeScale().setVisibleLogicalRange(BARS===0?{from:fi-3,to:n+3}:{from:Math.max(fi,n-BARS),to:n+3});
