@@ -91,9 +91,10 @@ function render(){const gf=document.getElementById('sg').value,f200=document.get
       return '<tr class="r1" data-i="'+r.i+'"><td class="l">'+R[r.i][0]+'</td><td>'+(S200[r.i]?pct(C[r.i]/S200[r.i]-1):'—')+'</td><td class="l '+gc+'">'+r.g+(r.gt?' <span class="mu">'+(r.gt-r.i+1)+'일차</span>':'')+'</td><td class="l">'+res+'</td><td>'+pct(C[i15]/C[r.i]-1)+'</td>'+td(r,r.prev,'prev')+td(r,r.live[0],'live')+td(r,r.next,'next')+'</tr>';}).join('');
   document.querySelectorAll('#tb tr.r1').forEach(tr=>tr.onclick=()=>pick(+tr.dataset.i,tr));
   drawIndex(CUR);}
-function mkChart(el,h){return LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#111111',fontSize:13},grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},
+const ymd=t=>{let y,m,d;if(typeof t==='string'){[y,m,d]=t.split('-');}else if(typeof t==='object'){y=t.year;m=t.month;d=t.day;}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;d=D.getUTCDate();}return y+'/'+String(m).padStart(2,'0')+'/'+String(d).padStart(2,'0');};
+function mkChart(el,h){const c=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'#C0C0C0'},textColor:'#111111',fontSize:13},grid:{vertLines:{color:'#B0B0B0'},horzLines:{color:'#B0B0B0'}},
   rightPriceScale:{scaleMargins:{top:0.08,bottom:0.05},minimumWidth:80,borderColor:'#808080'},timeScale:{rightOffset:5,borderColor:'#808080'},crosshair:{mode:0,vertLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'},horzLine:{color:'#FF0000',width:1,style:0,labelBackgroundColor:'#C00000'}},
-  handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true},localization:{locale:'ko-KR',priceFormatter:p=>nf(p)}});}
+  handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true},localization:{locale:'ko-KR',priceFormatter:p=>nf(p),timeFormatter:ymd}});c.applyOptions({timeScale:{tickMarkFormatter:t=>ymd(t)}});return c;}
 let IB=null,ICS=null,SCS=null,SB=null;
 function drawIndex(sel){const el=document.getElementById('chart');if(ICH){ICH.remove();ICH=null;}ICH=mkChart(el);
   IB=ICH.addHistogramSeries({priceScaleId:'b',priceLineVisible:false,lastValueVisible:false});ICH.priceScale('b').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
