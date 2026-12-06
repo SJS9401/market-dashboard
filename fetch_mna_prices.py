@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""경영권 분쟁 케이스 일봉 (yfinance · KRX 정규장 기준) — data/mna_fetch_request.json 의 종목들을 받아 data/mna_prices.json 저장."""
+"""경영권 분쟁 케이스 일봉 (yfinance · KRX 정규장 기준) — data/mna_req.json 의 종목들을 받아 data/mna_prices.json 저장."""
 import json
 from pathlib import Path
 import yfinance as yf
-req = json.loads(Path("data/mna_fetch_request.json").read_text(encoding="utf-8"))
+req = json.loads(Path("data/mna_req.json").read_text(encoding="utf-8"))
 out = {}
 for it in req["items"]:
     sym = it["sym"]
