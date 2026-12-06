@@ -17,7 +17,7 @@ for it in req["items"]:
             continue
         rows.append([ts.strftime("%Y%m%d"), round(float(r["Open"]), 1), round(float(r["High"]), 1),
                      round(float(r["Low"]), 1), round(float(r["Close"]), 1), int(r["Volume"])])
-    out[sym] = {"name": it.get("name", sym), "rows": rows}
+    out[it.get("key", sym)] = {"name": it.get("name", sym), "rows": rows}
     print(sym, len(rows), rows[-1] if rows else None)
 Path("data/mna_prices.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print("saved")
