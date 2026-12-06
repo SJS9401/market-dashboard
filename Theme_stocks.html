@@ -117,6 +117,7 @@
 <div class="sub-bar">
   <button class="sub-btn active" data-v="time">테마주</button>
   <button class="sub-btn" data-v="type">유형별</button>
+  <button class="sub-btn" data-v="ind">산업 테마</button>
   <button class="sub-btn" data-v="mna">경영권 분쟁·지분 매입</button>
 </div>
 <div class="view active" id="view-time">
@@ -127,6 +128,29 @@
   <div class="intro">유형별 배치 — 대선(Tier 1) · 산업 테마(Tier 1급) · 경영권 분쟁·지분 매입(Tier 1.5~2).</div>
   <div class="cards-grid" id="type-grid"></div>
 </div>
+<div class="view" id="view-ind">
+  <div class="intro">산업 테마는 "성공하면 크기를 가늠할 수 없는 시장"과 "가까운 일정"이 만날 때 불이 붙는다. 케이스별로 일정 공지 · 검증 · 공시 · 거래소 조치를 캔들 위에 겹쳐 보고, 일정과 고점의 거리를 추적한다.</div>
+  <details class="intro" style="margin-top:6px" open><summary style="cursor:pointer;font-weight:700;color:#3fb950">언제 나오나 — 대형 섹터 실적 델타 사이클이 끝난 뒤 (BT 관찰 · 1차 · 2026-12-07)</summary>
+  <table class="evt" style="margin-top:8px"><tr><th class="l">대형 섹터 실적 델타 증가 사이클</th><th class="l">그 뒤의 테마 · 개별주 사이클</th><th class="l">케이스</th></tr>
+  <tr><td class="l">2004~2011 대형주 사이클 (중국 인프라 → 차화정)</td><td class="l">2011~2016 횡보장 개별주 사이클 (삼성전자 갤럭시 사이클은 예외)</td><td class="l">준비 중</td></tr>
+  <tr><td class="l">2020~2021 대형주 사이클</td><td class="l">2021 P2E · NFT (위메이드가 실제 수익을 보여주며 점화)</td><td class="l">준비 중</td></tr>
+  <tr><td class="l">2023 에코프로(2차전지) 사이클</td><td class="l">2023~24 초전도체 LK-99</td><td class="l"><b style="color:#3fb950">초전도체 2023~24</b></td></tr>
+  <tr><td class="l">2025~26 ? (대형주 사이클 위치 판단 필요)</td><td class="l">2026 PQC 양자 — 12/4 양자보안주와 초전도체주(신성델타테크 · 파워로직스)가 동반 상한가</td><td class="l">진행 중 · 준비 중</td></tr>
+  </table>
+  <div style="margin-top:8px;line-height:1.7"><b style="color:#f0f6fc">점화 조건 (BT 프레임)</b><br>
+  ① <b>크기:</b> 성공했을 때의 크기가 바로 가늠되지 않을 만큼 시장이 직관적으로 커 보인다 (초전도체 · AI · NFT/P2E).<br>
+  ② <b>일정 근접:</b> 그 일정이 가까울수록 좋다.<br>
+  ③ <b>① + ②:</b> 초전도체는 논문 직후 발표 일정이 나오며, P2E는 위메이드가 실제 수익을 내는 모습을 보여주며 불이 붙었다.</div>
+  <div style="margin-top:8px;line-height:1.7"><b style="color:#f0f6fc">초전도체에서 확인한 것 (1차)</b><br>
+  ① <b>확정 날짜가 붙을수록 크게 간다.</b> "이르면 8월 말" → 5.3배 · "3/4 APS" → 바닥 대비 6배.<br>
+  ② <b>고점은 일정 1~2주 전, 일정 당일은 매도.</b> 8월 말 일정 → 8/23 · 1/9 공식 석상 → 1/8 · 3/4 APS → 2/21.<br>
+  ③ <b>부정 뉴스는 "남은 일정이 없을 때"만 테마를 죽인다.</b> 일정이 남아 있으면 반박 + 일정으로 재상한가(8/7), 마지막 부정(12/13)은 바닥.<br>
+  ④ <b>대장은 실체 연결 1종목만 끝까지 간다</b> (퀀텀연 지분 → 신성델타테크). 후발은 첫 부정 이벤트에서 탈락하고 2차 마지막 확산 때만 움직인다.<br>
+  ⑤ <b>고점 신호 = 상한가 시가 → 장대 음봉 + 파동 최대 거래대금</b> (8/23 · 2/21).</div></details>
+  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="sc2023">초전도체 2023~24</button><span style="margin-left:8px;color:#6e7681">다음 케이스: PQC 양자 2026 · P2E/NFT 2021 · 2011~16 개별주 (준비 중)</span></div>
+  <div id="ind-body"></div>
+</div>
+
 <div class="view" id="view-mna">
   <div class="intro">경영권 분쟁은 이해관계자의 코멘트·공시·법원 결정 하나가 주가를 압도한다. 케이스별로 데일리 이벤트(공시·뉴스·법원·규제)를 캔들 위에 겹쳐 보고, 어떤 이벤트가 어떤 방향으로 반응했는지 추적한다.</div>
   <details class="intro" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;color:#e3b341">유형별 비교 · 매매 규칙 초안 (2차 · 2026-12-06 · 8개 케이스) — 펼치기</summary>
@@ -424,10 +448,25 @@ MNA_LESSON.hyundaielev = [
   '<b>④ 미공시 매집은 당국 처분으로 끝난다.</b> 2/11 증선위 처분명령(20.78%) → 3/23 사모펀드 의결권 가처분 기각 → 3/30 주총 현정은 승리. KCC 공개매수(2/12)는 표를 되찾지 못함.',
   '<b>매매 연결.</b> 진입 = 매집 주체 노출 공시 · 청산 = 인수 측 "공식 선언"(11/14) 또는 회사 측 유증 결의. 2차 진입 = 유증 금지 가처분 인용일. 체크: 매집의 합법성(5%룰) — 위반이면 의결권이 사라져 표 계산이 뒤집힌다.'
 ];
-let MNA = {}, MNA_CH = null;
+const IND_LESSON = {};
+IND_LESSON.sc2023 = [
+  '<b>유형: 과학 발견형 산업 테마 (1차 정리 · 2026-12-07 · DART 신성델타테크 반영).</b> 크기 = 상온 초전도체(무한대) · 일정 = 연구진의 발표 예고 3번(8월 말 · 1/9 · 3/4 APS). 앞으로 세 가지만 본다: 다음 확정 일정까지 며칠 남았나 · 대장이 바뀌었나 · 상한가 시가 장대 음봉이 나왔나.',
+  '<b>① 일정이 공지되면 다시 선다.</b> 8/4 학회 부정 -20~28% → 8/7 "이르면 8월 말 발표" 상한가. 12/22 장후 APS 3월 발표 확정 → 시간외 상한가 → 2차 파동 시작.',
+  '<b>② 고점은 일정 1~2주 전, 일정 당일·다음 날은 매도.</b> 8월 말 → 8/23 고점(상한가 시가 → -11%) · 1/9 공식 석상 → 1/8 고점, 1/10 -20% · 3/4 APS → 2/21 고점(장중 +24.5% → -17.5%), 3/5 -15%.',
+  '<b>③ 부정 이벤트는 일정이 남아 있으면 눌림, 없으면 끝.</b> 학회(8/3) · CMTC(8/8) · 네이처(8/17) 부정 뒤에도 "8월 말"이 남아 대장은 반등. 발표 무산(9월) = -46%. 검증위 최종 부정(12/13) 다음 날이 바닥 30,650 — 악재가 다 나온 뒤 새 일정(12/22)이 붙자 바닥 대비 6배.',
+  '<b>④ 대장 = 실체 연결 1종목.</b> 초기 거래대금은 서남 · 덕성 · 원익피앤이(초전도선재 · 잡주)가 컸지만, 첫 부정(8/8) 뒤 퀀텀연 지분을 가진 신성델타테크만 8/9~11 · 8/17에 혼자 상승. 2차 파동도 "본사 명의 지분 직접 확보"(2/5)가 대장의 근거를 강화. 후발주는 2차 막바지(2/14~15 서남 · 덕성 2연상)에만 움직임 = 확산은 끝물 신호.',
+  '<b>⑤ 공급 이벤트를 체크한다.</b> 9/19 자사주 20만주 시간외 대량매매(블록딜) 처분 → 9/25 -15% · 임원 매도(8/23 · 1/10 · 1/23~24) · 투자경고 예고(2/7). 지수 급락일에 테마로 쏠림(8/16 코스닥 -2.6%에도 상한가 15개 중 11개).',
+  '<b>매매 연결.</b> 진입 = 날짜 있는 일정 공지 다음 날(갭이면 시가 추격 X — 12/26 시가 +20% → 종가 +6%) · 보유 = 일정 전까지, 부정 뉴스 눌림은 일정이 남아 있으면 대장만 · 청산 = 일정 1~2주 전 상한가 시가 장대 음봉 또는 일정 전날 · 일정 무산 · 최종 부정은 바닥 후보로 관찰. 미확인: 9/5 · 9/14(서남 상한가) · 9/19~21(모비스 3연상) · 1/4 당일 직접 원인.'
+];
+
+let MNA = {};
 function pct(a, b) { return (a / b - 1) * 100; }
-function renderMNA(key) {
-  const body = document.getElementById('mna-body');
+const CUR = {};
+const CASECFG = { mna: { tag: '경영권', file: 'mna_', lesson: MNA_LESSON }, ind: { tag: '산업', file: 'ind_', lesson: IND_LESSON } };
+function renderMNA(key) { return renderCase(key, 'mna'); }
+function renderCase(key, P) {
+  P = P || 'mna'; const CF = CASECFG[P];
+  const body = document.getElementById(P + '-body');
   const go = d => {
     const k = d.ohlc[d.lead], idx = {}; k.forEach((r, i) => idx[r[0]] = i);
     const evBy = {}; d.events.forEach(e => { const r = e.r || e.d; (evBy[r] = evBy[r] || []).push(e); });
@@ -442,38 +481,38 @@ function renderMNA(key) {
         + evs.map(e => '<div class="ev"><span class="act" style="background:' + ACOL[e.a] + '">' + d.actors[e.a] + '</span><span class="tm">' + e.k + ' · ' + e.t + (e.d !== r[0] ? ' (' + e.d.slice(4, 6) + '/' + e.d.slice(6) + ' 발생)' : '') + '</span>' + e.x + e.u.map((u, j) => '<a href="' + u + '" target="_blank" rel="noopener">[' + (j + 1) + ']</a>').join('') + '</div>').join('')
         + (dc.length ? '<div class="dc">공시: ' + dc.map(x => x.t || x).join(' · ') + '</div>' : '') + (!evs.length && !dc.length ? '<div class="dc">이벤트 미확인</div>' : '') + '</td></tr>'; }).join('');
     const comps = d.companions || Object.keys(d.ohlc).filter(c => c !== d.lead);
-    body.innerHTML = '<div class="card"><h3>' + d.title + ' <span class="tag 경영권">경영권</span></h3><div class="meta">' + d.note + '</div>'
+    body.innerHTML = '<div class="card"><h3>' + d.title + ' <span class="tag ' + CF.tag + '">' + CF.tag + '</span></h3><div class="meta">' + d.note + '</div>'
       + '<div class="phase-strip">' + ph + '</div>'
       + '<div class="legend">' + Object.entries(d.actors).map(([a, n]) => '<span><i style="background:' + ACOL[a] + '"></i>' + n + '</span>').join('')
       + '<span>· 배경색 = 국면 · 원 = 이벤트(반응일 기준) · 노란 ▲ = 상한가 · 파란 ▼ = 하한가</span><span>· 이평 ' + MAS.map(([n, c]) => '<b style="color:' + c + '">' + n + '</b>').join(' ') + '</span></div>'
-      + '<div class="ohlc-bar" id="mna-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">아래 종목 차트와 기간 · 크로스헤어 연동 · 같은 날 지수 흐름 비교</span></div>'
-      + '<div class="ohlc" id="mna-idx" style="height:220px"></div>'
+      + '<div class="ohlc-bar" id="' + P + '-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">아래 종목 차트와 기간 · 크로스헤어 연동 · 같은 날 지수 흐름 비교</span></div>'
+      + '<div class="ohlc" id="' + P + '-idx" style="height:220px"></div>'
       + '<div class="ohlc-bar"><b style="color:#f0f6fc">거래대금 대장 ★ ' + d.names[d.lead] + '</b><span style="margin-left:8px">휠 = 1캔들 이동(위 과거·아래 최근) · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 보기 · 더블클릭 = 처음 보기</span></div>'
-      + '<div class="ohlc" id="mna-chart" style="height:440px"></div><div class="ohlc-info" id="mna-info"></div>'
-      + '<div class="ohlc-bar" id="mna-sub">잡주 대장(분위기 메이커): ' + comps.map((c, i) => '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button><span style="margin-left:8px">위 차트와 기간·크로스헤어 연동</span></div>'
-      + '<div class="ohlc" id="mna-chart2" style="height:300px"></div>'
-      + '<div class="lesson">' + (MNA_LESSON[key] || []).map(s => '<div>' + s + '</div>').join('') + '</div>'
-      + '<div class="flt">표 필터: <label><input type="radio" name="mf" value="all" checked> 전체</label><label><input type="radio" name="mf" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="mf" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
+      + '<div class="ohlc" id="' + P + '-chart" style="height:440px"></div><div class="ohlc-info" id="' + P + '-info"></div>'
+      + '<div class="ohlc-bar" id="' + P + '-sub">잡주 대장(분위기 메이커): ' + comps.map((c, i) => '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button><span style="margin-left:8px">위 차트와 기간·크로스헤어 연동</span></div>'
+      + '<div class="ohlc" id="' + P + '-chart2" style="height:300px"></div>'
+      + '<div class="lesson">' + (CF.lesson[key] || []).map(s => '<div>' + s + '</div>').join('') + '</div>'
+      + '<div class="flt">표 필터: <label><input type="radio" name="' + P + 'f" value="all" checked> 전체</label><label><input type="radio" name="' + P + 'f" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="' + P + 'f" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
       + '<div class="evt-wrap"><table class="evt"><tr><th class="l">반응일</th><th>등락</th><th>종가</th><th>거래대금(억)</th><th class="l">이벤트 (주체 · 구분 · 시점)</th></tr>' + rows + '</table></div></div>';
     const PHC = ['#a371f7', '#f85149', '#e3b341', '#3fb950'];
     const bgFn = day => { const i = d.phases.findIndex(p => day >= p.s && day <= p.e); return i < 0 ? null : PHC[i % PHC.length] + '14'; };
     const evMk = (withText) => Object.entries(evBy).map(([day, evs]) => { const main = evs.find(e => e.m) || evs[0];
       return { time: tD(day), position: 'aboveBar', color: ACOL[main.a], shape: 'circle', text: withText ? evs.filter(e => e.m).map(e => e.m).join('·') : '' }; });
-    const info = document.getElementById('mna-info');
+    const info = document.getElementById(P + '-info');
     const selRow = day => { const tr = body.querySelector('tr[data-d="' + day + '"]'); if (!tr) return; body.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel');
       // 페이지는 그대로 두고 표 상자 안에서만 스크롤 (차트가 화면 위로 밀려나지 않게)
       const wrap = tr.closest('.evt-wrap'); if (wrap) { const y0 = window.scrollY; wrap.scrollTop = wrap.scrollTop + tr.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 34; if (window.scrollY !== y0) window.scrollTo(0, y0); } };
     const hover = day => { const ev = day ? (evBy[day] || []).map(e => '[' + d.actors[e.a] + '] ' + e.x).join(' / ') : ''; info.textContent = ev; };
     const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
-    const top = mkCandle(document.getElementById('mna-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true), bgFn, onClick: selRow, onHover: hover });
-    MNA_CH = top;
+    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true), bgFn, onClick: selRow, onHover: hover });
+    CUR[P] = top;
     // 지수 차트 (2026-12-06): 종목과 같은 거래일만 골라 봉 수를 맞춰 연동
     const IDXN = { KS11: '코스피', KQ11: '코스닥' };
-    const drawIdx = code => { const box = document.getElementById('mna-idx'); if (!box) return;
-      document.querySelectorAll('#mna-idxbar button').forEach(x => x.classList.toggle('on', x.dataset.i === code));
+    const drawIdx = code => { const box = document.getElementById(P + '-idx'); if (!box) return;
+      document.querySelectorAll('#' + P + '-idxbar button').forEach(x => x.classList.toggle('on', x.dataset.i === code));
       if (!code) { if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; return; }
       box.style.display = '';
-      const go2 = D => { if (MNA_CH !== top) return; const m = {}; (D.data[code] || []).forEach(r => m[r[0].replace(/-/g, '')] = r);
+      const go2 = D => { if (CUR[P] !== top) return; const m = {}; (D.data[code] || []).forEach(r => m[r[0].replace(/-/g, '')] = r);
         let last = null; const rows = k.map(r => { const x = m[r[0]]; if (x) last = x; const y = x || last; return y ? [r[0], y[1], y[2], y[3], y[4], 0] : null; }).filter(Boolean);
         if (rows.length !== k.length) { box.innerHTML = '<div style="padding:12px;color:#8b949e">이 기간의 ' + IDXN[code] + ' 데이터가 없습니다</div>'; return; }
         const r = top.chart.timeScale().getVisibleRange();
@@ -481,17 +520,17 @@ function renderMNA(key) {
         if (box._sb) box._sb.style.display = 'none';
         linkCharts(top, ic); if (r) ic.chart.timeScale().setVisibleRange(r); };
       if (window._IDXD) go2(window._IDXD); else fetch('data/market_timing_ohlc.json').then(x => x.json()).then(D => { window._IDXD = D; go2(D); }).catch(() => { box.innerHTML = '<div style="padding:12px;color:#8b949e">지수 데이터를 불러오지 못했습니다</div>'; }); };
-    document.querySelectorAll('#mna-idxbar button').forEach(b => b.onclick = () => drawIdx(b.dataset.i));
+    document.querySelectorAll('#' + P + '-idxbar button').forEach(b => b.onclick = () => drawIdx(b.dataset.i));
     drawIdx(d.market || (['041510'].includes(d.lead) ? 'KQ11' : 'KS11'));
     let sub = null;
-    const drawSub = code => { const box = document.getElementById('mna-chart2');
+    const drawSub = code => { const box = document.getElementById(P + '-chart2');
       if (!code) { if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; sub = null; return; }
       box.style.display = '';
       const r = top.chart.timeScale().getVisibleRange();
       sub = mkCandle(box, d.ohlc[code], { title: d.names[code], from: vf, to: vt, markers: evMk(false), bgFn, onClick: selRow, onHover: hover });
       linkCharts(top, sub); if (r) sub.chart.timeScale().setVisibleRange(r); };
     drawSub(comps[0]);
-    document.querySelectorAll('#mna-sub button').forEach(b => b.onclick = () => { document.querySelectorAll('#mna-sub button').forEach(x => x.classList.toggle('on', x === b)); drawSub(b.dataset.c); });
+    document.querySelectorAll('#' + P + '-sub button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + P + '-sub button').forEach(x => x.classList.toggle('on', x === b)); drawSub(b.dataset.c); });
     body.querySelectorAll('.phase').forEach(p => p.onclick = () => top.show(p.dataset.s, p.dataset.e));
     // 표 행 클릭 = 그날 뉴스(원문 헤드라인·부제·매체·시각·링크)와 공시 원문을 행 아래에 펼침 (차트 이동 없음)
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -518,29 +557,30 @@ function renderMNA(key) {
       if (open) { nx.remove(); return; }
       tr.classList.add('sel');
       const dr = document.createElement('tr'); dr.className = 'detail'; dr.innerHTML = '<td colspan="5">' + detailHTML(tr.dataset.d) + '</td>'; tr.after(dr);
-      dr.querySelector('.dt-go').onclick = () => { const i = idx[tr.dataset.d]; top.chart.timeScale().setVisibleLogicalRange({ from: i - 25, to: i + 25 }); document.getElementById('mna-chart').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      dr.querySelector('.dt-go').onclick = () => { const i = idx[tr.dataset.d]; top.chart.timeScale().setVisibleLogicalRange({ from: i - 25, to: i + 25 }); document.getElementById(P + '-chart').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     });
-    body.querySelectorAll('input[name=mf]').forEach(r => r.onchange = () => { const v = r.value; body.querySelectorAll('.evt tr.detail').forEach(x => x.remove());
+    body.querySelectorAll('input[name=' + P + 'f]').forEach(r => r.onchange = () => { const v = r.value; body.querySelectorAll('.evt tr.detail').forEach(x => x.remove());
       body.querySelectorAll('.evt tr[data-d]').forEach(tr => tr.style.display = v === 'all' || (v === 'e' && tr.dataset.f.includes('e')) || (v === 'big' && tr.classList.contains('big')) ? '' : 'none'); });
   };
-  if (MNA[key]) return go(MNA[key]);
+  const ck = P + ':' + key; if (MNA[ck]) return go(MNA[ck]);
   body.innerHTML = '<div class="card">불러오는 중…</div>';
-  fetch('data/mna_' + key + '.json', { cache: 'no-store' }).then(r => r.json()).then(d => { MNA[key] = d; go(d); })
+  fetch('data/' + CF.file + key + '.json', { cache: 'no-store' }).then(r => r.json()).then(d => { MNA[ck] = d; go(d); })
     .catch(e => { body.innerHTML = '<div class="card">데이터를 불러오지 못했습니다: ' + e + '</div>'; });
 }
-document.querySelectorAll('#mna-cases button[data-k]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#mna-cases button').forEach(x => x.classList.toggle('on', x === b));
-  ['mna-idx', 'mna-chart', 'mna-chart2'].forEach(id => { const el = document.getElementById(id); if (el && el._ch) { el._ch.dead = true; try { el._ch.chart.remove(); } catch (e) {} el._ch = null; } });
-  MNA_CH = null; renderMNA(b.dataset.k);
-});
+['mna', 'ind'].forEach(P => document.querySelectorAll('#' + P + '-cases button[data-k]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#' + P + '-cases button').forEach(x => x.classList.toggle('on', x === b));
+  ['-idx', '-chart', '-chart2'].forEach(id => { const el = document.getElementById(P + id); if (el && el._ch) { el._ch.dead = true; try { el._ch.chart.remove(); } catch (e) {} el._ch = null; } });
+  CUR[P] = null; renderCase(b.dataset.k, P);
+}));
 document.querySelectorAll('.sub-btn').forEach(b => b.onclick = () => {
   document.querySelectorAll('.sub-btn').forEach(x => x.classList.toggle('active', x === b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + b.dataset.v));
   if (b.dataset.v === 'type') renderType();
-  if (b.dataset.v === 'mna' && !MNA_CH) renderMNA('hanjinkal');
+  if (b.dataset.v === 'mna' && !CUR.mna) renderCase('hanjinkal', 'mna');
+  if (b.dataset.v === 'ind' && !CUR.ind) renderCase('sc2023', 'ind');
   if (location.hash.slice(1) !== b.dataset.v) history.replaceState(null, '', '#' + b.dataset.v);
 });
-if (location.hash === '#mna' || location.hash === '#type') setTimeout(() => { const b = document.querySelector('.sub-btn[data-v="' + location.hash.slice(1) + '"]'); if (b && DATA) b.click(); else if (b) { const iv = setInterval(() => { if (DATA) { clearInterval(iv); b.click(); } }, 200); } }, 0);
+if (['#mna', '#type', '#ind'].includes(location.hash)) setTimeout(() => { const b = document.querySelector('.sub-btn[data-v="' + location.hash.slice(1) + '"]'); if (b && DATA) b.click(); else if (b) { const iv = setInterval(() => { if (DATA) { clearInterval(iv); b.click(); } }, 200); } }, 0);
 fetch('data/theme_episodes.json', { cache: 'no-store' }).then(r => r.json()).then(d => { DATA = d; renderTime(); })
   .catch(e => { document.getElementById('time-list').innerHTML = '<div class="card">데이터를 불러오지 못했습니다: ' + e + '</div>'; });
 </script>
