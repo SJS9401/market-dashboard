@@ -78,7 +78,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .fin-annual td { padding:0 5px; text-align:right; white-space:nowrap; }
 .fin-annual td:first-child, .fin-annual th:first-child { text-align:left; }
 .fin-annual tr.tz td { background:rgba(46,160,67,0.16); font-weight:700; }
-.fin-up { color:#1a7f37; } .fin-dn { color:#cf222e; }
+.fin-up { color:#cf222e; } .fin-dn { color:#0b57d0; }
 .panel-fin { height:74px; border-top:1px solid #9A9A9A; margin-top:2px; position:relative; }
 .fin-strip { position:absolute; left:0; right:0; top:14px; bottom:0; font-size:10px; font-variant-numeric:tabular-nums; color:#1c2128; overflow:hidden; }
 .fin-strip .fq { position:absolute; top:0; text-align:center; line-height:14px; }
@@ -2346,17 +2346,21 @@ function renderFin(stock, tzs, finFrom, finTo, stockCh, volCh) {
       const pv = _finPrev(r, f.quarter[(y - 1) + '' + q]);
       const s0 = y + QS[q], e0 = y + QE[q];
       if (e0 < finFrom || s0 > finTo) continue;
-      qs.push({ lab: String(y).slice(2) + '.' + q + 'Q', s: new Date(s0).getTime(), e: new Date(e0).getTime(), tz: inTz(s0, e0), ry: _finPct(r[0], pv[0]), oy: _finPct(r[1], pv[1]), opm: _finOpm(r), ofs: r[4] === 'OFS' });
+      qs.push({ lab: String(y).slice(2) + '.' + q + 'Q', s: new Date(s0 + 'T00:00:00').getTime(), e: new Date(e0 + 'T23:59:59').getTime(), tz: inTz(s0, e0), ry: _finPct(r[0], pv[0]), oy: _finPct(r[1], pv[1]), opm: _finOpm(r), ofs: r[4] === 'OFS' });
     }
     volCh.$finStrip = function (ch) {
       const xs = ch.scales.x, ca = ch.chartArea; if (!xs || !ca) return;
-      let html = '<div class="fl" style="width:' + (ca.left - 4) + 'px"><div class="fh">&nbsp;</div><div>매출 YoY</div><div>영업이익 YoY</div><div>OPM</div></div>';
+      // 차트 내부 좌표 → 화면(CSS) 좌표 보정 (캔버스가 늘어나 있거나 패널 여백이 달라도 x축 날짜와 정확히 맞춤)
+      const cr = ch.canvas.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+      const k = ch.width ? cr.width / ch.width : 1, off = cr.left - sr.left;
+      const px = v => off + v * k;
+      let html = '<div class="fl" style="width:' + (px(ca.left) - 4) + 'px"><div class="fh">&nbsp;</div><div>매출 YoY</div><div>영업이익 YoY</div><div>OPM</div></div>';
       qs.forEach(q => {
         let a = xs.getPixelForValue(q.s), b = xs.getPixelForValue(q.e);
         if (b < ca.left || a > ca.right) return;
-        a = Math.max(a, ca.left); b = Math.min(b, ca.right); const w = b - a; if (w < 14) return;
+        a = px(Math.max(a, ca.left)); b = px(Math.min(b, ca.right)); const w = b - a; if (w < 14) return;
         const small = w < 34;
-        html += '<div class="fq' + (q.tz ? ' tz' : '') + '" title="' + (q.ofs ? '별도 기준' : '연결 기준') + '" style="left:' + a + 'px;width:' + w + 'px;border-left:1px solid #d0d7de;' + (small ? 'font-size:8.5px;' : '') + '"><div class="fh">' + q.lab + '</div><div>' + _finFmtPct(q.ry) + '</div><div>' + _finFmtPct(q.oy) + '</div><div>' + (q.opm == null ? '–' : q.opm.toFixed(0) + '%') + '</div></div>';
+        html += '<div class="fq' + (q.tz ? ' tz' : '') + '" title="' + (q.ofs ? '별도 기준' : '연결 기준') + '" style="left:' + a + 'px;width:' + w + 'px;border-left:1px solid #d0d7de;' + (small ? 'font-size:8.5px;' : '') + '"><div class="fh">' + q.lab + '</div><div>' + _finFmtPct(q.ry) + '</div><div>' + _finFmtPct(q.oy) + '</div><div style="color:#1c2128">' + (q.opm == null ? '–' : q.opm.toFixed(0) + '%') + '</div></div>';
       });
       if (strip._last !== html) { strip.innerHTML = html; strip._last = html; }
     };
