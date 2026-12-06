@@ -1667,7 +1667,7 @@ function makeVolumeChart(canvasId, ohlcData, view) {
             const ds = axis.chart.data.datasets.find(d => d._volume) || axis.chart.data.datasets[0];
             if (!ds || !ds.data || !ds.data.length) return;
             const lo = axis.min, hi = axis.max, yrs = (hi - lo) / (365.25 * 86400000);
-            const step = yrs >= 4 ? 12 : yrs >= 2 ? 3 : 1;
+            const step = yrs >= 4 ? 12 : yrs >= 1 ? 3 : 1;
             const out = []; let lastKey = null;
             ds.data.forEach(p => {
               if (p.x < lo || p.x > hi) return;
