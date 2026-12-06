@@ -208,7 +208,7 @@ function mkCandle(box, rows, opt) {
   const idx = {}; rows.forEach((r, i) => idx[tD(r[0])] = i);
   const lg = box.querySelector('.lg');
   const legend = t => { const i = t != null && idx[t] !== undefined ? idx[t] : rows.length - 1; const r = rows[i]; if (!r) return; const pc = i ? rows[i - 1][4] : r[1], ch = (r[4] / pc - 1) * 100, col = ch >= 0 ? '#ff6b6b' : '#58a6ff', tt = tD(r[0]);
-    lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  시 ' + nf(r[1]) + '  고 ' + nf(r[2]) + '  저 ' + nf(r[3]) + '  종 <span style="color:' + col + '">' + nf(r[4]) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%)</span>  대금 ' + nf(r[5]) + '억<br>'
+    lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  시 ' + nf(r[1]) + '  고 ' + nf(r[2]) + '  저 ' + nf(r[3]) + '  종 <span style="color:' + col + '">' + nf(r[4]) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%)</span>' + (opt.noVal ? '' : '  대금 ' + nf(r[5]) + '억') + '<br>'
       + MAS.map(([n, c], j) => maMap[j][tt] != null ? '<span style="color:' + c + '">' + n + ' ' + nf(maMap[j][tt]) + '</span>' : '').join('  '); };
   legend(null);
   chart.subscribeCrosshairMove(p => { const t = p && p.time != null ? (typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0')) : null; legend(t); if (opt.onHover) opt.onHover(t ? t.replace(/-/g, '') : null); });
@@ -477,7 +477,7 @@ function renderMNA(key) {
         let last = null; const rows = k.map(r => { const x = m[r[0]]; if (x) last = x; const y = x || last; return y ? [r[0], y[1], y[2], y[3], y[4], 0] : null; }).filter(Boolean);
         if (rows.length !== k.length) { box.innerHTML = '<div style="padding:12px;color:#8b949e">이 기간의 ' + IDXN[code] + ' 데이터가 없습니다</div>'; return; }
         const r = top.chart.timeScale().getVisibleRange();
-        const ic = mkCandle(box, rows, { title: IDXN[code] + ' 지수', from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
+        const ic = mkCandle(box, rows, { title: IDXN[code] + ' 지수', noVal: true, from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
         if (box._sb) box._sb.style.display = 'none';
         linkCharts(top, ic); if (r) ic.chart.timeScale().setVisibleRange(r); };
       if (window._IDXD) go2(window._IDXD); else fetch('data/market_timing_ohlc.json').then(x => x.json()).then(D => { window._IDXD = D; go2(D); }).catch(() => { box.innerHTML = '<div style="padding:12px;color:#8b949e">지수 데이터를 불러오지 못했습니다</div>'; }); };
