@@ -72,6 +72,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .panel-header { display: flex; align-items: center; gap: 10px; height: 22px; flex: 0 0 auto; padding: 0 0 2px 70px; }
 .panel-label { font-size: 11px; font-weight: 700; color: #1c2128; }
 .panel-canvas-wrap { flex: 1 1 auto; position: relative; min-height: 0; }
+.fin-annual { position:absolute; left:58px; top:4px; z-index:5; pointer-events:none; background:rgba(255,255,255,0.88); border:1px solid #c9ced6; border-radius:4px; padding:3px 5px; font-size:10.5px; color:#1c2128; }
+.fin-annual table { border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.fin-annual th { font-weight:700; color:#57606a; padding:0 5px; text-align:right; font-size:10px; }
+.fin-annual td { padding:0 5px; text-align:right; white-space:nowrap; }
+.fin-annual td:first-child, .fin-annual th:first-child { text-align:left; }
+.fin-annual tr.tz td { background:rgba(46,160,67,0.16); font-weight:700; }
+.fin-up { color:#1a7f37; } .fin-dn { color:#cf222e; }
+.panel-fin { height:74px; border-top:1px solid #9A9A9A; margin-top:2px; position:relative; }
+.fin-strip { position:absolute; left:0; right:0; top:14px; bottom:0; font-size:10px; font-variant-numeric:tabular-nums; color:#1c2128; overflow:hidden; }
+.fin-strip .fq { position:absolute; top:0; text-align:center; line-height:14px; }
+.fin-strip .fq.tz { background:rgba(46,160,67,0.16); }
+.fin-strip .fl { position:absolute; left:0; top:0; line-height:14px; color:#57606a; font-weight:700; text-align:right; }
+.fin-strip .fh { color:#57606a; font-size:9.5px; }
+.fin-note { position:absolute; left:4px; top:0; font-size:10px; color:#57606a; font-weight:700; }
 
 /* 토글 버튼 행 (패널 라벨 바로 옆) */
 .panel-toggle-row { display: flex; gap: 6px; }
@@ -361,6 +375,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
         <div class="panel-canvas-wrap">
           <canvas id="v2-stock"></canvas>
           <div class="drag-overlay" id="drag-overlay-v2-stock"></div>
+          <div class="fin-annual" id="v2-fin-annual" style="display:none"></div>
         </div>
       </div>
       <div class="panel panel-volume">
@@ -372,6 +387,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
           <div class="drag-overlay" id="drag-overlay-v2-volume"></div>
         </div>
       </div>
+      <div class="panel panel-fin" id="v2-fin-panel" style="display:none"><span class="fin-note" id="v2-fin-note">분기 실적</span><div class="fin-strip" id="v2-fin-strip"></div></div>
     </div>
     <div class="legend-row" id="v2-legend"></div>
     <div class="xscroll-wrap" id="v2-xscroll">
@@ -2117,6 +2133,15 @@ function renderV2() {
     rangeEnd = endD.toISOString().slice(0,10);
   }
 
+  // 실적 표시: 매매 구간 앞뒤 3년이 차트 안에 들어오도록 범위 확장 (2026-12-06)
+  const _tzs = (typeof TRADE_ZONES !== 'undefined' ? TRADE_ZONES : []).filter(t => t.stockId === stock.id && t.cycleId === cycle.id);
+  let finFrom = null, finTo = null;
+  if (_tzs.length) {
+    const a = new Date(_tzs.map(t => t.start).sort()[0]); a.setFullYear(a.getFullYear() - 3); finFrom = a.toISOString().slice(0,10);
+    const b = new Date(_tzs.map(t => t.end).sort().slice(-1)[0]); b.setFullYear(b.getFullYear() + 3); finTo = b.toISOString().slice(0,10);
+    if (!v2Expanded && finFrom < rangeStart) rangeStart = finFrom;
+    if (finTo > rangeEnd) rangeEnd = finTo;
+  }
   const kospiF = filterByDate(KOSPI_RAW, rangeStart, rangeEnd);
   const kosdaqF = filterByDate(KOSDAQ_RAW, rangeStart, rangeEnd);
   const nasdaqF = filterByDate(NASDAQ_RAW, rangeStart, rangeEnd);
@@ -2259,7 +2284,78 @@ function renderV2() {
   attachZoomEvents(document.getElementById('v2-price'), () => priceCh, 'v2');
   attachZoomEvents(document.getElementById('v2-stock'), () => stockCh, 'v2');
   attachZoomEvents(document.getElementById('v2-volume'), () => volCh, 'v2');
+  renderFin(stock, _tzs, finFrom, finTo, stockCh, volCh);
 }
+
+// ===== 실적 (연간 = 주가 차트 좌상단 · 분기 = 거래대금 아래, 시간축 정렬) — 2026-12-06 =====
+let LEADER_FIN = null, _finLoading = null;
+function loadFin() {
+  if (LEADER_FIN) return Promise.resolve(LEADER_FIN);
+  if (!_finLoading) _finLoading = fetch('data/leaders_fin.json?v=' + Date.now()).then(r => r.json()).then(j => (LEADER_FIN = j)).catch(() => (LEADER_FIN = {}));
+  return _finLoading;
+}
+function _finPct(cur, prev) {
+  if (cur == null || prev == null) return null;
+  if (prev <= 0 && cur > 0) return '흑전';
+  if (prev > 0 && cur <= 0) return '적전';
+  if (prev <= 0 && cur <= 0) return '적지';
+  return (cur / prev - 1) * 100;
+}
+function _finFmtPct(v) {
+  if (v == null) return '<span style="color:#9aa1a9">–</span>';
+  if (typeof v === 'string') return '<span class="' + (v === '흑전' ? 'fin-up' : 'fin-dn') + '">' + v + '</span>';
+  const t = (v >= 0 ? '+' : '') + (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : Math.round(v)) + '%';
+  return '<span class="' + (v >= 0 ? 'fin-up' : 'fin-dn') + '">' + t + '</span>';
+}
+function _finFmtAmt(v) { if (v == null) return '–'; const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 10000 ? (a / 10000).toFixed(a >= 100000 ? 0 : 1) + '조' : Math.round(a).toLocaleString()); }
+function _finOpm(r) { return (r && r[0] && r[1] != null) ? r[1] / r[0] * 100 : null; }
+function renderFin(stock, tzs, finFrom, finTo, stockCh, volCh) {
+  const annEl = document.getElementById('v2-fin-annual'), panel = document.getElementById('v2-fin-panel'), strip = document.getElementById('v2-fin-strip'), note = document.getElementById('v2-fin-note');
+  annEl.style.display = 'none'; panel.style.display = 'none'; strip.innerHTML = ''; volCh.$finStrip = null;
+  if (!tzs.length) return;
+  loadFin().then(F => {
+    const f = F[stock.id];
+    const y0 = +finFrom.slice(0, 4), y1 = +finTo.slice(0, 4);
+    const inTz = (a, b) => tzs.some(t => t.start <= b && t.end >= a);
+    panel.style.display = '';
+    if (!f) { note.textContent = '분기 실적 — 데이터 없음 (공시 이전 또는 미수집)'; return; }
+    note.textContent = '분기 실적 (억원 기준 · ' + (f.src || '') + ')';
+    // 연간
+    let h = '<table><tr><th>연간</th><th>매출</th><th>YoY</th><th>영업이익</th><th>YoY</th><th>OPM</th></tr>', n = 0;
+    for (let y = y0; y <= y1; y++) {
+      const r = f.annual[String(y)], p = f.annual[String(y - 1)];
+      if (!r) continue; n++;
+      const opm = _finOpm(r);
+      h += '<tr' + (inTz(y + '-01-01', y + '-12-31') ? ' class="tz"' : '') + '><td>' + y + '</td><td>' + _finFmtAmt(r[0]) + '</td><td>' + _finFmtPct(_finPct(r[0], p && p[0])) + '</td><td>' + _finFmtAmt(r[1]) + '</td><td>' + _finFmtPct(_finPct(r[1], p && p[1])) + '</td><td>' + (opm == null ? '–' : opm.toFixed(1) + '%') + '</td></tr>';
+    }
+    h += '</table>';
+    if (n) { annEl.innerHTML = h; annEl.style.display = ''; }
+    // 분기 — 분기 말일 기준으로 거래대금 차트 x축에 정렬
+    const QE = { 1: '-03-31', 2: '-06-30', 3: '-09-30', 4: '-12-31' }, QS = { 1: '-01-01', 2: '-04-01', 3: '-07-01', 4: '-10-01' };
+    const qs = [];
+    for (let y = y0; y <= y1; y++) for (let q = 1; q <= 4; q++) {
+      const r = f.quarter[y + '' + q]; if (!r) continue;
+      const p = f.quarter[(y - 1) + '' + q];
+      const s0 = y + QS[q], e0 = y + QE[q];
+      if (e0 < finFrom || s0 > finTo) continue;
+      qs.push({ lab: String(y).slice(2) + '.' + q + 'Q', s: new Date(s0).getTime(), e: new Date(e0).getTime(), tz: inTz(s0, e0), ry: _finPct(r[0], p && p[0]), oy: _finPct(r[1], p && p[1]), opm: _finOpm(r) });
+    }
+    volCh.$finStrip = function (ch) {
+      const xs = ch.scales.x, ca = ch.chartArea; if (!xs || !ca) return;
+      let html = '<div class="fl" style="width:' + (ca.left - 4) + 'px"><div class="fh">&nbsp;</div><div>매출 YoY</div><div>영업이익 YoY</div><div>OPM</div></div>';
+      qs.forEach(q => {
+        let a = xs.getPixelForValue(q.s), b = xs.getPixelForValue(q.e);
+        if (b < ca.left || a > ca.right) return;
+        a = Math.max(a, ca.left); b = Math.min(b, ca.right); const w = b - a; if (w < 14) return;
+        const small = w < 34;
+        html += '<div class="fq' + (q.tz ? ' tz' : '') + '" style="left:' + a + 'px;width:' + w + 'px;border-left:1px solid #d0d7de;' + (small ? 'font-size:8.5px;' : '') + '"><div class="fh">' + q.lab + '</div><div>' + _finFmtPct(q.ry) + '</div><div>' + _finFmtPct(q.oy) + '</div><div>' + (q.opm == null ? '–' : q.opm.toFixed(0) + '%') + '</div></div>';
+      });
+      if (strip._last !== html) { strip.innerHTML = html; strip._last = html; }
+    };
+    volCh.update('none');
+  });
+}
+Chart.register({ id: 'finStrip', afterDraw(ch) { if (ch.$finStrip) ch.$finStrip(ch); } });
 
 // ===== TAB SWITCHING =====
 function switchView(evt, viewId) {
