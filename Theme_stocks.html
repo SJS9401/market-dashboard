@@ -446,6 +446,8 @@ function renderMNA(key) {
       + '<div class="phase-strip">' + ph + '</div>'
       + '<div class="legend">' + Object.entries(d.actors).map(([a, n]) => '<span><i style="background:' + ACOL[a] + '"></i>' + n + '</span>').join('')
       + '<span>· 배경색 = 국면 · 원 = 이벤트(반응일 기준) · 노란 ▲ = 상한가 · 파란 ▼ = 하한가</span><span>· 이평 ' + MAS.map(([n, c]) => '<b style="color:' + c + '">' + n + '</b>').join(' ') + '</span></div>'
+      + '<div class="ohlc-bar" id="mna-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">아래 종목 차트와 기간 · 크로스헤어 연동 · 같은 날 지수 흐름 비교</span></div>'
+      + '<div class="ohlc" id="mna-idx" style="height:220px"></div>'
       + '<div class="ohlc-bar"><b style="color:#f0f6fc">거래대금 대장 ★ ' + d.names[d.lead] + '</b><span style="margin-left:8px">휠 = 1캔들 이동(위 과거·아래 최근) · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 보기 · 더블클릭 = 처음 보기</span></div>'
       + '<div class="ohlc" id="mna-chart" style="height:440px"></div><div class="ohlc-info" id="mna-info"></div>'
       + '<div class="ohlc-bar" id="mna-sub">잡주 대장(분위기 메이커): ' + comps.map((c, i) => '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button><span style="margin-left:8px">위 차트와 기간·크로스헤어 연동</span></div>'
@@ -465,6 +467,22 @@ function renderMNA(key) {
     const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
     const top = mkCandle(document.getElementById('mna-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true), bgFn, onClick: selRow, onHover: hover });
     MNA_CH = top;
+    // 지수 차트 (2026-12-06): 종목과 같은 거래일만 골라 봉 수를 맞춰 연동
+    const IDXN = { KS11: '코스피', KQ11: '코스닥' };
+    const drawIdx = code => { const box = document.getElementById('mna-idx'); if (!box) return;
+      document.querySelectorAll('#mna-idxbar button').forEach(x => x.classList.toggle('on', x.dataset.i === code));
+      if (!code) { if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; return; }
+      box.style.display = '';
+      const go2 = D => { if (MNA_CH !== top) return; const m = {}; (D.data[code] || []).forEach(r => m[r[0].replace(/-/g, '')] = r);
+        let last = null; const rows = k.map(r => { const x = m[r[0]]; if (x) last = x; const y = x || last; return y ? [r[0], y[1], y[2], y[3], y[4], 0] : null; }).filter(Boolean);
+        if (rows.length !== k.length) { box.innerHTML = '<div style="padding:12px;color:#8b949e">이 기간의 ' + IDXN[code] + ' 데이터가 없습니다</div>'; return; }
+        const r = top.chart.timeScale().getVisibleRange();
+        const ic = mkCandle(box, rows, { title: IDXN[code] + ' 지수', from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
+        if (box._sb) box._sb.style.display = 'none';
+        linkCharts(top, ic); if (r) ic.chart.timeScale().setVisibleRange(r); };
+      if (window._IDXD) go2(window._IDXD); else fetch('data/market_timing_ohlc.json').then(x => x.json()).then(D => { window._IDXD = D; go2(D); }).catch(() => { box.innerHTML = '<div style="padding:12px;color:#8b949e">지수 데이터를 불러오지 못했습니다</div>'; }); };
+    document.querySelectorAll('#mna-idxbar button').forEach(b => b.onclick = () => drawIdx(b.dataset.i));
+    drawIdx(d.market || (['041510'].includes(d.lead) ? 'KQ11' : 'KS11'));
     let sub = null;
     const drawSub = code => { const box = document.getElementById('mna-chart2');
       if (!code) { if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; sub = null; return; }
@@ -512,7 +530,7 @@ function renderMNA(key) {
 }
 document.querySelectorAll('#mna-cases button[data-k]').forEach(b => b.onclick = () => {
   document.querySelectorAll('#mna-cases button').forEach(x => x.classList.toggle('on', x === b));
-  ['mna-chart', 'mna-chart2'].forEach(id => { const el = document.getElementById(id); if (el && el._ch) { el._ch.dead = true; try { el._ch.chart.remove(); } catch (e) {} el._ch = null; } });
+  ['mna-idx', 'mna-chart', 'mna-chart2'].forEach(id => { const el = document.getElementById(id); if (el && el._ch) { el._ch.dead = true; try { el._ch.chart.remove(); } catch (e) {} el._ch = null; } });
   MNA_CH = null; renderMNA(b.dataset.k);
 });
 document.querySelectorAll('.sub-btn').forEach(b => b.onclick = () => {
