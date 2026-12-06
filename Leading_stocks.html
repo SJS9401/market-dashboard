@@ -2311,7 +2311,7 @@ function _finFmtAmt(v) { if (v == null) return '–'; const a = Math.abs(v); ret
 function _finOpm(r) { return (r && r[0] && r[1] != null) ? r[1] / r[0] * 100 : null; }
 function renderFin(stock, tzs, finFrom, finTo, stockCh, volCh) {
   const annEl = document.getElementById('v2-fin-annual'), panel = document.getElementById('v2-fin-panel'), strip = document.getElementById('v2-fin-strip'), note = document.getElementById('v2-fin-note');
-  annEl.style.display = 'none'; panel.style.display = 'none'; strip.innerHTML = ''; volCh.$finStrip = null;
+  annEl.style.display = 'none'; panel.style.display = 'none'; strip.innerHTML = ''; strip._last = null; volCh.$finStrip = null;
   if (!tzs.length) return;
   loadFin().then(F => {
     const f = F[stock.id];
@@ -2319,7 +2319,7 @@ function renderFin(stock, tzs, finFrom, finTo, stockCh, volCh) {
     const inTz = (a, b) => tzs.some(t => t.start <= b && t.end >= a);
     panel.style.display = '';
     if (!f) { note.textContent = '분기 실적 — 데이터 없음 (공시 이전 또는 미수집)'; return; }
-    note.textContent = '분기 실적 (억원 기준 · ' + (f.src || '') + ')';
+    note.textContent = '분기 실적 · ' + (f.src || '') + ' · 초록 = 매매 구간';
     // 연간
     let h = '<table><tr><th>연간</th><th>매출</th><th>YoY</th><th>영업이익</th><th>YoY</th><th>OPM</th></tr>', n = 0;
     for (let y = y0; y <= y1; y++) {
