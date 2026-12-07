@@ -23,7 +23,8 @@ GitHub Pages 의 data/ibd_smt_latest.json 을 읽는다. 07:20까지 못 받으�
 """
 import os, subprocess, sys, datetime
 
-REPO = r"C:\Users\ruzby\Documents\Claude\market-dashboard"
+# 2026-12-07 E드라이브 이전 대비 — 이 파일이 들어 있는 저장소를 그대로 쓴다(C·E 어디에 있어도 동작)
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHED = r"C:\Users\ruzby\Documents\Claude\Scheduled"
 TOKEN_FILE = os.path.join(SCHED, ".github_token")
 LOG_DIR = os.path.join(SCHED, "deploy_logs")
