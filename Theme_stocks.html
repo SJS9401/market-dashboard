@@ -191,7 +191,23 @@
   <div style="position:relative;height:190px;margin-top:6px;background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:4px"><canvas id="d0-share"></canvas></div>
   <div style="font-size:11px;color:#8b949e;margin-top:4px">캔들: 초록 배경 = D0~D2(단타 구간) · 노란 배경 = D3~D9(판별 구간) · 표식 D0 · D2 · 재돌파 · 아래 막대 = 테마 대금 ÷ 코스피+코스닥 대금, 빨간 선 = 대장 대금 ÷ 소속 시장 대금, 점선 = 9% · 5% · 4% 기준. 데이터: KRX OpenAPI(시장 대금 · 시총) + yfinance 수정주가(종목 대금 = 종가 × 거래량 근사). 테마 종목은 케이스별 대표 종목.</div>
   </details>
-</div><div class="ind-t" id="ind-t-cases" style="display:none">  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="sc2023">초전도체 2023~24</button><button data-k="p2e2021">P2E · NFT 2021</button><button data-k="cov2020">코로나 2020</button><button data-k="5g2019">통신장비 5G 2019</button><span style="margin-left:8px;color:#6e7681">다음 케이스: PQC 양자 2026 · 2011~16 개별주 (준비 중)</span></div>
+  <details class="intro" style="margin-top:6px" open id="rot-sec"><summary style="cursor:pointer;font-weight:700;color:#3fb950">대장 교체 · 투경 순환 (12개 케이스 · 2026-12-07)</summary>
+  <div style="margin-top:8px;line-height:1.7">
+  <b style="color:#f0f6fc">무엇을 봤나</b> — 테마 종목 중 매일 거래대금 1위(대형주 제외) · 투자경고 요건 근사(종가가 5거래일 전 대비 +60% 또는 15거래일 전 대비 +100%) · "대장 역전" = 대장이 대금 1위를 2일 이상 내준 구간 · "재탈환 신고가" = 역전이 끝난 뒤 10일 안에 대장이 역전 전 고가를 넘음.<br>
+  ① <b>1급은 "대장 투경 → 후속주 1위 → 대장 재탈환 신고가"가 반복된다.</b> D0~대장 고점 사이 재탈환 신고가 — 초전도체 2회 · P2E 4회 · 코로나 진단 6회 · 코로나 치료제 9회 · 스테이블 1파 1회. 같은 구간 투경 요건에 걸린 테마 종목 6~12개.<br>
+  ② <b>순환 횟수가 사이클 길이를 정했다.</b> 치료제 9회 → 113거래일 · 진단 6회 → 119일 · P2E 4회 → 56일 · 초전도체 2회 → 16일(2차 파동은 별도) · 스테이블 1파 1회 → 12일(투자위험 정지 · 해외 실체 역전으로 순환이 끊김).<br>
+  ③ <b>2급(5G)은 순환은 있지만 과열이 없다</b> — 역전 3회 모두 재탈환했지만 투경 요건 종목 1개, 실적이 받쳐 준 완만한 계단식.<br>
+  ④ <b>3급은 순환이 시작되기 전에 끝난다</b> — 투경 요건 종목 0~3개, D0~고점 1~19일, 재탈환 0~2회(그것도 대부분 2~3일짜리).<br>
+  ⑤ <b>매매 연결</b> — 대장이 투경 · 정지로 쉬는 날 대금 1위를 받는 후속주가 있으면 테마 대금이 유지되는 것(1급 수렴). 후속주까지 투경에 들어가며 하루 전체 조정이 나오면 대장 재돌파 직전(스테이블 6/17 → 6/20). 후속주가 1위를 받아 줘도 대장이 재탈환 신고가를 못 내면 그 회차가 마지막.
+  </div>
+  <div style="margin-top:8px;overflow-x:auto"><table class="evt" id="rot-tbl"></table></div>
+  <div class="ohlc-bar" id="rot-cases" style="margin-top:10px">케이스: </div>
+  <div class="meta" id="rot-meta" style="margin:4px 0 4px;line-height:1.6"></div>
+  <div style="overflow-x:auto"><table id="rot-grid" style="border-collapse:collapse;font-size:10px"></table></div>
+  <div style="font-size:11px;color:#8b949e;margin-top:4px">칸 색 진하기 = 그날 테마 종목 대금 중 그 종목 비중 · 빨간 테두리 = 그날 대금 1위 · ● = 투경 요건 근사 충족 · ◆ = 실제 투자경고 지정일(기사 확인분) · 칸 숫자 = 등락률 · 노란 열 = D0 · 초록 열 = 대장 고점 · 마우스를 올리면 상세.</div>
+  </details>
+
+</div><div class="ind-t" id="ind-t-cases" style="display:none">  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="stb2025">스테이블코인 2025~26</button><button data-k="sc2023">초전도체 2023~24</button><button data-k="p2e2021">P2E · NFT 2021</button><button data-k="cov2020">코로나 2020</button><button data-k="5g2019">통신장비 5G 2019</button><span style="margin-left:8px;color:#6e7681">다음 케이스: PQC 양자 2026 · 2011~16 개별주 (준비 중)</span></div>
   <div id="ind-body"></div></div>
 </div>
 
@@ -610,11 +626,49 @@ function showIndTab(t) {
   t = t || 'sum';
   document.querySelectorAll('#ind-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('.ind-t').forEach(d => d.style.display = d.id === 'ind-t-' + t ? '' : 'none');
-  if (t === 'cases' && !CUR.ind) renderCase('sc2023', 'ind');
+  if (t === 'cases' && !CUR.ind) renderCase('stb2025', 'ind');
   if (t === 'full' && !D0CH) renderD0(0);
+  if (t === 'full' && ROTK < 0) renderRot(0);
   const h = t === 'sum' ? '#ind' : '#ind-' + t; if (location.hash !== h) history.replaceState(null, '', h);
 }
 document.querySelectorAll('#ind-tabs button').forEach(b => b.onclick = () => showIndTab(b.dataset.t));
+// ===== 대장 교체 · 투경 순환 (2026-12-07) =====
+let ROTD = null, ROTK = -1;
+function renderRot(k) {
+  const go = D => {
+    const C = D.cases, TCL = { '1급': '#f85149', '2급': '#e3b341', '3급': '#8b949e', '진행': '#58a6ff' };
+    const tb = document.getElementById('rot-tbl');
+    if (!tb.dataset.done) { tb.dataset.done = 1;
+      tb.innerHTML = '<tr><th class="l">케이스</th><th class="l">등급</th><th class="l">대장</th><th>D0</th><th>대장 고점</th><th>D0~고점 거래일</th><th>대장 대금 1위 일수</th><th>대장 역전</th><th>재탈환 신고가</th><th>투경 요건 종목</th><th class="l">역전 구간 (1위 받은 종목)</th></tr>'
+        + C.map((c, i) => '<tr data-i="' + i + '" style="cursor:pointer"><td class="l">' + c.name + '</td><td class="l" style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</td><td class="l">' + c.lead + '</td><td>' + fd(c.d0).slice(2) + '</td><td>' + fd(c.peak).slice(2) + '</td><td>' + c.n_days + '</td><td>' + c.lead_days + '</td><td>' + c.rev + '</td><td><b>' + c.rev_nh + '</b></td><td>' + c.nwarn + '</td><td class="l" style="white-space:normal;font-size:11px">' + c.det.join(' · ') + '</td></tr>').join('');
+      tb.querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => renderRot(+tr.dataset.i));
+      document.getElementById('rot-cases').innerHTML = '케이스: ' + C.map((c, i) => '<button data-i="' + i + '">' + c.name + '</button>').join('');
+      document.querySelectorAll('#rot-cases button').forEach(b => b.onclick = () => renderRot(+b.dataset.i));
+    }
+    ROTK = k; document.querySelectorAll('#rot-cases button').forEach(b => b.classList.toggle('on', +b.dataset.i === k));
+    const c = C[k];
+    document.getElementById('rot-meta').innerHTML = '<b style="color:#f0f6fc">' + c.name + '</b> <span style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</span> · 대장 ' + c.lead + ' · D0 ' + fd(c.d0) + ' → 고점 ' + fd(c.peak) + ' · 대장 역전 ' + c.rev + '회 중 재탈환 신고가 ' + c.rev_nh + '회 · 투경 요건 종목 ' + c.nwarn + '개';
+    const head = '<tr><th style="position:sticky;left:0;background:#0d1117;z-index:2;text-align:left;padding:2px 6px">종목</th>' + c.dates.map(d => '<th style="padding:1px 2px;color:' + (d === c.d0 ? '#e3b341' : d === c.peak ? '#3fb950' : '#6e7681') + ';font-weight:' + (d === c.d0 || d === c.peak ? 700 : 400) + ';writing-mode:vertical-rl;height:38px">' + d.slice(4, 6) + '/' + d.slice(6) + '</th>').join('') + '</tr>';
+    const body = c.rows.map((nm, ri) => '<tr><td style="position:sticky;left:0;background:#0d1117;z-index:1;white-space:nowrap;padding:2px 6px;color:' + (ri === 0 ? '#f0f6fc' : '#c9d1d9') + ';font-weight:' + (ri === 0 ? 700 : 400) + '">' + (ri === 0 ? '★ ' : '') + nm + '</td>'
+      + c.cells[ri].map((x, ci) => { const d = c.dates[ci], col = d === c.d0 ? 'rgba(227,179,65,.18)' : d === c.peak ? 'rgba(63,185,80,.18)' : 'transparent';
+        if (!x) return '<td style="background:' + col + ';border:1px solid #21262d;width:22px;height:20px"></td>';
+        const a = Math.min(1, x[0] / 60), bg = 'rgba(163,113,247,' + (0.08 + a * 0.8).toFixed(2) + ')';
+        return '<td title="' + nm + ' ' + fd(d) + ' · 대금 비중 ' + x[0] + '% · 등락 ' + (x[3] > 0 ? '+' : '') + x[3] + '%' + (x[2] ? ' · 투경 요건' : '') + (x[4] ? ' · 투자경고 지정' : '') + '" style="background:' + bg + ';border:' + (x[1] ? '2px solid #f85149' : '1px solid #21262d') + ';width:22px;height:20px;text-align:center;color:' + (x[3] >= 0 ? '#ffb3b3' : '#9ecbff') + ';font-size:9px;padding:0">'
+          + (x[4] ? '◆' : x[2] ? '●' : '') + '<div style="font-size:8px;line-height:9px">' + (Math.abs(x[3]) >= 10 ? x[3] : '') + '</div></td>'; }).join('') + '</tr>').join('');
+    document.getElementById('rot-grid').innerHTML = head + body;
+  };
+  if (ROTD) return go(ROTD);
+  fetch('data/ind_rot.json', { cache: 'no-store' }).then(r => r.json()).then(d => { ROTD = d; go(d); });
+}
+IND_LESSON.stb2025 = [
+  '<b>유형: 정책 · 입법 일정형 + 해마다 반복 (1차 정리 · 2026-12-07 · DART 카카오페이 반영).</b> 크기 = 원화 결제 인프라 교체 · 일정 = 법안 발의(6/10) · 통과 날짜는 없음 · 실체 = 해외(미국 서클 주가 · GENIUS 법안). 1파 대장 카카오페이 D-1 → 고점 +199%(5월 저점 대비 4배), 2파 +52%.',
+  '<b>① 초기 판별은 1급 조건.</b> D0 대장 상한가 · D0~D2 그룹 대금 6.8%(NAVER · LG CNS 포함) · 대장 D-5 시총 5.3조 · 하루 1천억↑ 종목 14개 · 10일 최대 그룹 대금 11.8%.',
+  '<b>② 투경이 만든 순환.</b> 선발 대장(코나아이 · 쿠콘, 6/10 투경) → D0 대장(다날 · 아이티센, 6/12 투경) → 후속 대장 LG CNS(6/12~16 대금 1위) · 미투온 → 본 대장(카카오페이 · 미투온, 6/16 투경) → 6/17 하루 전체 조정 → 6/18 NAVER 합류 → 6/20 카카오페이 상표 출원 상한가 = 재돌파(D+9).',
+  '<b>③ 관성 구간이 3거래일로 짧았던 이유.</b> 투경 중 급등 → 6/24 정지 → 6/26 투자위험 · 정지(규제가 연속 상승을 끊음) + 한국은행 경고 + 미국 서클 이틀 -26%(해외 실체 역전) + 국내 일정은 "발의"까지만, 통과 날짜 없음.',
+  '<b>④ 붕괴 뒤 원조 대장의 마지막 상승.</b> 다날 7/1 상한가 → 7/7 고점 · NHN KCP 7/9 상한가 → 7/11 · 쿠콘 7/16 고점. 카카오페이는 이미 10일선 아래. 끝 = 7/16 2대주주 알리페이 EB(약 2,800억) + SSG페이 인수 검토 중단 공시 + GENIUS 하원 부결 → 7/17 -14%(실체를 쥔 주체의 매도).',
+  '<b>⑤ 2파(2026/1/23)는 3일짜리.</b> 정치권 발언 하나로 12종목 일제 급등 · D0~D2 대금은 1파보다 컸지만 대금 1위가 카카오페이 → 다날 → NHN KCP → LG CNS로 하루씩 넘어가며 D2 고점 · D5~D7 그룹 대금 2.1%(1파 8.3%) · 재돌파 없음. 3/5 13종목 일제 반등도 그룹 대금 1.2% = 돈 없는 반등.',
+  '<b>매매 연결.</b> 대형주(NAVER · LG CNS)가 대장일 땐 대금 비중만 보지 말고 재돌파 · 수렴 · D5~D7 대금 유지까지 확인 · 투경 대장은 재돌파 후 2~3일 안에 정지가 올 수 있으니 일부만 들고 원조 대장 · 2등주로 옮길 준비 · 대주주(알리페이) EB · 블록딜 공시는 즉시 청산 · 반복 파동은 D3에 1위가 하루씩 넘어가며 꺼지면 3급. 3파(2026/12/3~ 공청회)는 인증 · 보안 · SI(LG CNS · 한국정보인증 · 아톤)가 앞서며 PQC와 겹치는 중.'
+];
 let MNA = {};
 function pct(a, b) { return (a / b - 1) * 100; }
 const CUR = {};
