@@ -17,3 +17,5 @@
 - 보조: PC 가 켜져 있을 때 이 클론을 고치고 `_claude_bridge\_deploy_request.flag` 로 배포.
 - 데이터 갱신은 전부 GitHub Actions (+ cron-job.org 06:55 dispatch). PC 무관.
 - PC 에 남은 역할: 실적 페이지 업로드(평일 07:05 배포)뿐. 클라우드 세션 GitHub 쓰기 기능이 나오면 이관 예정.
+
+- 2026-12-08: 작업 폴더를 `E:\Claude\market-dashboard`로 이전 (Scheduled는 C 유지, 배포 스크립트·예약 작업은 「E 우선, 없으면 C」). 이전 후 첫 배포 통로 테스트 커밋.
