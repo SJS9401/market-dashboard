@@ -154,6 +154,16 @@ def token():
 
 def main():
     global TK
+    # ── 한국 낮 시간 실행 방지 (2026-12-08 BT 승인) ──
+    # KIS 해외 순위는 한국 평일 낮에 미국 주식 「주간거래」 체결로 바뀐다. 12/8 12:31 KST 수동 실행이
+    # 12/7 정규장 대신 주간거래 값(NVDA 거래대금 $0.2B, 평소 $30B대)을 12/7분으로 저장했다.
+    # 한국 월~금 08:30 이후 실행은 정규장 값을 받을 수 없으므로 파일을 건드리지 않고 끝낸다.
+    # (토·일과 08:30 이전은 그대로. PC 06:15 실행 요청이 주 경로, GitHub 예약은 예비)
+    _k = datetime.now(KST)
+    if os.environ.get("FORCE", "0") != "1" and _k.weekday() <= 4 and (_k.hour, _k.minute) >= (8, 30):
+        print("[SKIP] " + _k.strftime("%Y-%m-%d %H:%M") + " KST — 한국 평일 08:30 이후 실행. "
+              "KIS 값이 주간거래로 바뀌어 정규장 마감 값을 받을 수 없어 종료 (강제 실행은 FORCE=1).")
+        return
     closed, ny = wait_for_close()
     if not closed:
         return
