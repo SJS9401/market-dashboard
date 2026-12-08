@@ -224,7 +224,7 @@
   </details>
 
 
-</div><div class="ind-t" id="ind-t-cases" style="display:none">  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="stb2025">스테이블코인 2025~26</button><button data-k="sc2023">초전도체 2023~24</button><button data-k="p2e2021">P2E · NFT 2021</button><button data-k="cov2020">코로나 2020</button><button data-k="5g2019">통신장비 5G 2019</button><span style="margin-left:8px;color:#6e7681">다음 케이스: PQC 양자 2026 · 2011~16 개별주 (준비 중)</span></div>
+</div><div class="ind-t" id="ind-t-cases" style="display:none">  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="pqc2026">PQC · 보안 2026 (진행)</button><button data-k="stb2025">스테이블코인 2025~26</button><button data-k="sc2023">초전도체 2023~24</button><button data-k="p2e2021">P2E · NFT 2021</button><button data-k="cov2020">코로나 2020</button><button data-k="5g2019">통신장비 5G 2019</button><span style="margin-left:8px;color:#6e7681">다음 케이스: PQC 양자 2026 · 2011~16 개별주 (준비 중)</span></div>
   <div id="ind-body"></div></div>
 </div>
 
@@ -643,7 +643,7 @@ function showIndTab(t) {
   t = t || 'sum';
   document.querySelectorAll('#ind-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('.ind-t').forEach(d => d.style.display = d.id === 'ind-t-' + t ? '' : 'none');
-  if (t === 'cases' && !CUR.ind) renderCase('stb2025', 'ind');
+  if (t === 'cases' && !CUR.ind) renderCase('pqc2026', 'ind');
   if (t === 'full' && !D0CH) renderD0(0);
   if (t === 'full' && ROTK < 0) renderRot(0);
   const h = t === 'sum' ? '#ind' : '#ind-' + t; if (location.hash !== h) history.replaceState(null, '', h);
@@ -695,6 +695,15 @@ function alertMk(code) { const L = (ALERTS || {})[code] || []; const by = {};
   return Object.entries(by).map(([d, a]) => { a.sort((x, y) => pri.indexOf(x[0]) - pri.indexOf(y[0]));
     const labs = [...new Set(a.map(x => x[1]))].filter(x => x !== '주' || a.length === 1);
     return { time: tD(d), position: 'belowBar', color: ALC[a[0][0]], shape: 'square', text: labs.join('·') }; }); }
+IND_LESSON.pqc2026 = [
+  '<b>유형: 해외 실체 발표 연쇄형 · 진행 중 (2026-12-08 · 잠정 1.5급).</b> 크기 = 공공 · 금융 · 통신 암호 전면 교체 · 일정 = 미국 CNSA 2.0 조달 게이트(2027/1/1) · 실체 = 해외(NSA · EU · 클라우드플레어 · Anthropic). 대형 섹터(메모리 · AI LAB) 실적 델타가 꺾인 뒤 나온 테마 — 보안은 아직 AI 수혜 실적 컨센 상향이 없어 실현 여지(BT 판단).',
+  '<b>① 크기는 1.5급.</b> D0(12/3) 대장 상한가 · D0~D2 그룹 대금 5.9%(지니언스 제외 4.8%) — 1급 6.1~12.3% · 2급 4.4% 사이 · 대장 D-5 시총 3,862억 · 대장 하루 대금 코스닥 6.4% · 하루 1천억↑ 7종목 · 테마 최대 8.1%(1급 기준 9%에 못 미침).',
+  '<b>② 질은 진원 · 한빛과 닮았다.</b> 1급 대장 모델 = 직접성 + 실적(씨젠: 글로벌 진단키트 부족 속 독보적 경쟁력 → 실적 폭증 · 신성델타: 지분 관계로 테마 직접). PQC는 직접성이 그나마 아이씨티케이(BTQ 양자보안칩 개발 계약) · 시장이 고른 실적주 지니언스는 PQC 직접성이 없음(제품 검증 단계 · 미국 NSS 조달 연결 없음).',
+  '<b>③ 그룹 정의 = 양자-PQC + 보안/SI 통합.</b> 스테이블(결제 + SI + 플랫폼) · P2E(게임 + NFT)처럼 같은 재료 · 같은 시기에 점화한 하위 그룹은 합침. 코로나 진단/치료제는 시차를 두고 새 D0가 생겨 분리한 경우.',
+  '<b>④ 1급 승격 조건 = 직접 수혜 종목 확인.</b> 국내 종목의 PQC 제품 상용화 · 수주 공시, 미국 · EU 조달 인증, 4분기 실적(2~3월)에서 PQC 매출 확인.',
+  '<b>⑤ 이번 주 체크 4가지 (재돌파 판정 12/9~12/16).</b> (1) 엑스게이트 D0~D2 고가 35,550 종가 돌파 (2) D5~D7(12/10~12/12) 그룹 대금 5%↑ 유지 — 2%대면 3급 쪽 (3) 대장 순환 — 엑스게이트가 쉬는 날 지니언스 · 아이씨티케이가 대금 1위를 받아 주는가 (4) 투경 첫날 룰 — 엑스게이트 · 드림 위 마감, 아이씨티케이 · 케이씨에스 아래 마감, 한국정보인증 지정 여부.',
+  '<b>⑥ 일정.</b> 12/9 과기정통부 · KISA 성과공유회(민간 가이드 초안 — "일정 끝난 다음 날" 신호와 겹침) · 12월 중 국정원 책자 3종 · 12/31 EU 로드맵 1단계 · <b>2027/1/1 CNSA 2.0 조달 게이트</b>(12월 셋째~넷째 주 = 일정 1~2주 전 청산 신호 구간) · 2~3월 4분기 실적 · 4/5~8 RSAC 2027. 리스크: Anthropic 격자암호 공격 평가가 바뀌면 실체 역전(초전도체 학회 부정형).'
+];
 let MNA = {};
 function pct(a, b) { return (a / b - 1) * 100; }
 const CUR = {};
