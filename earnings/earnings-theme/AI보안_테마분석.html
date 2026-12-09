@@ -1,0 +1,1274 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 보안 테마 분석 · 2026-12-09</title><style>
+:root {
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --border:#e2e1dc; --border-strong:#c9c8c1;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7975; --grid:#e8e7e2;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --pos:#2a78d6; --neg:#e34948; --accent-bg:#eef4fd;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:var(--sans); font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:40px 24px 96px; }
+header.doc { border-bottom:2px solid var(--text-primary); padding-bottom:20px; margin-bottom:36px; }
+header.doc .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin:0 0 10px; }
+header.doc h1 { font-size:30px; line-height:1.25; margin:0 0 12px; letter-spacing:-.02em; }
+header.doc .meta { font-size:13px; color:var(--text-secondary); margin:0; }
+h1 { font-size:25px; margin:64px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--border-strong); letter-spacing:-.015em; }
+h2 { font-size:20px; margin:44px 0 14px; padding-bottom:7px; border-bottom:1px solid var(--border-strong); letter-spacing:-.01em; }
+h3 { font-size:16.5px; margin:28px 0 10px; }
+h4 { font-size:15px; margin:22px 0 8px; color:var(--text-secondary); }
+p { margin:0 0 14px; }
+ul, ol { margin:0 0 16px; padding-left:22px; }
+li { margin-bottom:5px; }
+li::marker { color:var(--text-muted); }
+strong { font-weight:650; }
+code { font-family:var(--mono); font-size:.88em; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+pre { background:var(--surface-1); border:1px solid var(--border); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; }
+pre code { background:none; border:none; padding:0; }
+hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--accent-bg);
+  border-left:3px solid var(--series-1); border-radius:0 6px 6px 0; }
+blockquote p:last-child { margin-bottom:0; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; line-height:1.55;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:8px; }
+th, td { padding:8px 11px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--bg); font-weight:650; font-size:11.5px; color:var(--text-secondary); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+em { color:var(--text-secondary); }
+.chart-intro { color:var(--text-secondary); font-size:14px; }
+.fig { margin:0 0 28px; padding:18px 18px 12px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:10px; }
+.fig-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:800px) { .fig-row { grid-template-columns:1fr; } }
+.fig-cap { display:block; margin-bottom:14px; }
+.fig-title { display:block; font-weight:650; font-size:14.5px; }
+.fig-sub { display:block; font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+.chart { position:relative; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; }
+.tbl { margin-top:8px; }
+.tbl summary { cursor:pointer; color:var(--text-muted); font-size:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--text-primary); color:var(--bg); font-size:11.5px; line-height:1.45;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; transform:translate(-50%,-125%); }
+.ax { font-size:11px; fill:var(--text-muted); }
+.axl { font-size:11.5px; fill:var(--text-secondary); }
+.vlab { font-size:11.5px; fill:var(--text-primary); font-weight:600; }
+.gl { stroke:var(--grid); stroke-width:1; }
+footer.doc { margin-top:60px; padding-top:20px; border-top:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); }
+</style></head><body><div class="wrap"><header class="doc"><p class="eyebrow">테마 분석 · 1차 ([테마 분석 모드])</p><h1>AI 보안 테마 분석</h1><p class="meta">작성일 2026-12-09 · 상위 산업: 보안(주)·양자(교차) · 병목: <b>테마 B(수요 견인) — 신뢰 검증 레이어(HSM·PKI·CLM·검증필 암호모듈) A(마감일형, 2027~31)</b> · 주도 섹터 가능성: 글로벌 ★★★ / 한국 ★☆☆</p></header>
+<p><strong>작성일: 2026-12-09 | 모드: [테마 분석 모드] (Step 0~8) | 상위 산업: 보안(주), 양자(교차 참조)</strong>
+<strong>연계: <code>보안_산업기초.md</code>·<code>양자_산업기초.md</code>를 Step 0에서 자동 참조. 다음 단계는 Step 4 후보의 [기업 분석 모드] → [테마 분석 통합 모드].</strong></p>
+<blockquote>
+<p>표기: 사실은 그대로, 전망·추정은 <strong>[전망]</strong>·<strong>[추정]</strong>, 애널리스트 판단은 <strong>[판단]</strong>. 한국 기업 재무는 OpenDART(2026-12-09 조회, 3Q26까지), 주가는 Yahoo Finance(2026-12-09). 블로그 경유 수치는 '(블로그 인용, 원문 확인 필요)'로 표시.</p>
+</blockquote>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>'AI 보안'은 하나의 키워드가 아니라 AI가 보안 수요를 키우는 세 개의 엔진이다.</strong> ① <strong>AI 공격</strong> — AI가 공격을 자동화(AI 활용 공격 +89%, 2025)하자 방어도 AI 플랫폼으로 이동 ② <strong>AI 신원</strong> — AI 에이전트가 새 '직원'이 되면서 기계 신원이 사람 1명당 109개(그중 79개가 AI 에이전트, 팔로알토 2026)로 폭증 ③ <strong>AI 암호분석</strong> — AI가 지금 인터넷 암호의 수학적 약점을 찾아(12/5 Anthropic·OpenAI) PQC 교체를 2027~31년으로 당겼다. 셋 다 출발점이 AI라 하나의 테마로 묶인다.</li>
+<li><strong>테마 전체는 B(수요 견인)지만, 진짜 병목은 '신뢰를 검증하는 레이어'에 있다 — A(마감일형).</strong> 소프트웨어는 무한히 찍어내도, <strong>'검증받은' 암호모듈·HSM·인증서는 그렇지 않다.</strong> 미국 암호모듈 검증(CMVP)은 평균 348일·대기 203개(2026-01), FIPS 140-3 인증 HSM을 가진 곳은 4개사(엔트러스트·마벨·탈레스·유티마코)뿐이다. 여기에 <strong>2027-03-15 '이중 마감'</strong>이 겹친다 — 크롬의 P-256 CA 불신임 + TLS 인증서 최대 수명 200일→100일. 인증서 갱신은 연 1회(2025)→2회(2026)→약 4회(2027)→8회+(2029)로 늘어 '사람 손으로는 불가능'해진다.</li>
+<li><strong>돈은 '설치 기반 + 인증'을 가진 기존 플랫폼으로 간다 — 'PQC = 양자주 수혜' 등식은 성립하지 않는다.</strong> 세 엔진을 모두 쥔 1순위는 <strong>팔로알토</strong>(방화벽 설치 기반 + 사이버아크·베나파이의 기계 신원·인증서 관리 + PQC 탐지, 2026년 주가 +156%), 2순위는 <strong>크라우드스트라이크</strong>(엔드포인트+지스케일러 네트워크, 순신규 ARR +58%). 양자 순수주는 이 테마에서 '장기 옵션' 슬롯이다(P/S 79~200배, 12월 NSA 권고에도 하락 추세 속 20% 반등) [판단].</li>
+<li><strong>한국은 '내수 규제 해자'만 있고 '글로벌 병목 해자'는 없다.</strong> 드림시큐리티(3Q26 매출 +37%, 영업이익 +146%)·한국전자인증(+26%/+40%, OPM 23.5%)·안랩(+23%/+39%)은 실적이 따라오기 시작했지만, 해자의 원천은 국정원 KCMVP·공공 레퍼런스라는 <strong>국내 제도</strong>다. 정보보안 수출은 1,242억 원(−15.9%)에 그친다. SI(삼성SDS·LG CNS)는 물량 수혜·직접성 낮음 — 반복 매출(암호 민첩성 관리)로 바뀌는지가 관건.</li>
+<li><strong>판정: 산업 유형 = 메가 트렌드(AI) 파생형 세큘러 성장. 주도 섹터 가능성 — 글로벌 ★★★ / 한국 ★☆☆.</strong> 한국 보안주의 2026년 +176%(코스닥 −22%)는 정책·사고·PQC 기대가 만든 내수 테마 랠리 성격이 강하다. 한국 종목은 '주도주'가 아니라 <strong>마감일 이벤트(2027-01·03, 2031)에 맞춘 트레이딩 대상</strong>으로 보는 것이 맞다 [판단].</li>
+</ol>
+<hr />
+<h2>1-pager 요약 표</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>핵심 결론</th>
+<th>결정적 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. 산업기초</td>
+<td>보안 B(데이터·암호 E→A), 양자 D(프리커머셜). PQC 수요의 시계는 4개</td>
+<td>보안 지출 2,475억$(2026, +13.6%) / 양자 순수주 P/S 79~200배</td>
+</tr>
+<tr>
+<td>1. 정의·상위 트렌드</td>
+<td>AI가 공격·신원·암호 3경로로 만드는 보안 수요 = AI 메가 트렌드의 필수 동반 지출</td>
+<td>AI 공격 +89%, 기계:사람 신원 109:1, 12/5 AI 암호 약점 공동성명</td>
+</tr>
+<tr>
+<td>2. 병목 역추적</td>
+<td>보안 산업의 병목이 '발견'→'검증·패치·교체'로 이동. 테마는 병목 파생형+해소형</td>
+<td>Glasswing 고위험 취약점 1만 건+, 팔로알토 패치 5배</td>
+</tr>
+<tr>
+<td>3. 밸류체인·병목</td>
+<td><strong>신뢰 검증 레이어 = A(마감일형)</strong>, 플랫폼 B, 에이전트 신원 B→A 후보, Securing AI D, SI 중립~B</td>
+<td>CMVP 348일·203개 대기, 인증 HSM 4개사, 2027-03-15 이중 마감</td>
+</tr>
+<tr>
+<td>4. Moat 후보</td>
+<td>글로벌: PANW &gt; CRWD &gt; FTNT·NET·MSFT, 신뢰 레이어 Thales. 한국: 드림시큐리티·한국전자인증·안랩(내수 해자)</td>
+<td>PANW 2026 +156%, CRWD 순신규 ARR +58%</td>
+</tr>
+<tr>
+<td>5. TAM</td>
+<td>테마 직접 TAM(기계 신원·HSM·PQC·Securing AI) 약 90~100억$(2026) → 약 350억$(2031) [추정]. Q(갱신 횟수·신원 수)가 P를 압도</td>
+<td>CLM 17.7→43.6억$, HSM 21.8→35.1억$, PQC 6→38억$</td>
+</tr>
+<tr>
+<td>6. 판정</td>
+<td>메가 트렌드 파생 세큘러 성장. 글로벌 ★★★ / 한국 ★☆☆</td>
+<td>한국 보안 수출 1,242억 원(−15.9%)</td>
+</tr>
+<tr>
+<td>7. 리스크</td>
+<td>멀티플(금리) 리스크가 가장 큼 — 과거 −41%. 하이퍼스케일러 무료화, 마감 연기, 한국 테마 소멸</td>
+<td>HACK 2022 −34%</td>
+</tr>
+<tr>
+<td>8. 트래킹</td>
+<td>2027-01-01 CNSA 2.0, 2027-03-15 이중 마감, CMVP 큐, 순신규 ARR, 한국 4Q 공공 수주</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>주요 차트</h1><p class="chart-intro">아래 5개 차트는 본문 Step 1~5의 핵심 정량을 요약한다. 수치의 출처·시점은 본문에 있다.</p><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 1 · AI 보안의 마감일 캘린더 — 네 개의 시계 중 날짜가 박힌 것</span><span class="fig-sub">빨강=AI·브라우저·인증서(플랫폼 시계), 파랑=미국 정부 조달, 주황=NIST 표준 퇴출, 초록=한국. 출처: NSA(2026-12-02), 구글(2026-12-03), CA/B 포럼 SC-081v3, CNSA 2.0, 미 행정명령(2026-06-22), NIST IR 8547, Anthropic·OpenAI(2026-12-05).</span></figcaption><svg viewBox="0 0 920 260" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="40" x2="890" y1="215" y2="215" stroke="var(--border-strong)" stroke-width="2"/><line x1="40.0" x2="40.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="40.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026</text><line x1="125.0" x2="125.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="125.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2027</text><line x1="210.0" x2="210.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="210.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2028</text><line x1="295.0" x2="295.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="295.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2029</text><line x1="380.0" x2="380.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="380.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2030</text><line x1="465.0" x2="465.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="465.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2031</text><line x1="550.0" x2="550.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="550.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2032</text><line x1="635.0" x2="635.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="635.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2033</text><line x1="720.0" x2="720.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="720.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2034</text><line x1="805.0" x2="805.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="805.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2035</text><line x1="890.0" x2="890.0" y1="210" y2="220" stroke="var(--border-strong)"/><text x="890.0" y="238" text-anchor="middle" font-size="11" fill="var(--text-muted)">2036</text><line x1="120.8" x2="120.8" y1="174" y2="215" stroke="var(--neg)" stroke-dasharray="2 2"/><circle cx="120.8" cy="215" r="5" fill="var(--neg)"/><text x="120.8" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">NSA 즉시 전환 권고·AI 암호 약점</text><text x="120.8" y="173" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2026-12</text><line x1="125.0" x2="125.0" y1="82" y2="215" stroke="var(--series-1)" stroke-dasharray="2 2"/><circle cx="125.0" cy="215" r="5" fill="var(--series-1)"/><text x="125.0" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">CNSA 2.0 신규제품 PQC</text><text x="125.0" y="81" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2027-01</text><line x1="142.0" x2="142.0" y1="36" y2="215" stroke="var(--neg)" stroke-dasharray="2 2"/><circle cx="142.0" cy="215" r="5" fill="var(--neg)"/><text x="142.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">크롬 P-256 불신임 + 인증서 100일</text><text x="142.0" y="35" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2027-03-15</text><line x1="163.3" x2="163.3" y1="128" y2="215" stroke="var(--text-muted)" stroke-dasharray="2 2"/><circle cx="163.3" cy="215" r="5" fill="var(--text-muted)"/><text x="163.3" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">Anthropic·OpenAI 자체 전환</text><text x="163.3" y="127" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2027 상반기</text><line x1="312.0" x2="312.0" y1="82" y2="215" stroke="var(--neg)" stroke-dasharray="2 2"/><circle cx="312.0" cy="215" r="5" fill="var(--neg)"/><text x="312.0" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">인증서 47일</text><text x="312.0" y="81" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2029-03-15</text><line x1="380.0" x2="380.0" y1="128" y2="215" stroke="var(--series-2)" stroke-dasharray="2 2"/><circle cx="380.0" cy="215" r="5" fill="var(--series-2)"/><text x="380.0" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">NIST RSA·ECC 사용중단</text><text x="380.0" y="127" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2030~</text><line x1="456.5" x2="456.5" y1="36" y2="215" stroke="var(--series-1)" stroke-dasharray="2 2"/><circle cx="456.5" cy="215" r="5" fill="var(--series-1)"/><text x="456.5" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">미 연방 키교환·계약자</text><text x="456.5" y="35" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2030말</text><line x1="507.5" x2="507.5" y1="82" y2="215" stroke="var(--series-3)" stroke-dasharray="2 2"/><circle cx="507.5" cy="215" r="5" fill="var(--series-3)"/><text x="507.5" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">한국 국정원 중요시스템</text><text x="507.5" y="81" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2031</text><line x1="541.5" x2="541.5" y1="174" y2="215" stroke="var(--series-1)" stroke-dasharray="2 2"/><circle cx="541.5" cy="215" r="5" fill="var(--series-1)"/><text x="541.5" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">미 연방 PQC 서명</text><text x="541.5" y="173" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2031말</text><line x1="805.0" x2="805.0" y1="36" y2="215" stroke="var(--series-2)" stroke-dasharray="2 2"/><circle cx="805.0" cy="215" r="5" fill="var(--series-2)"/><text x="805.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">NIST 불허 / 한국 전환 완료 목표</text><text x="805.0" y="35" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2035</text></svg></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 2 · 인증서 1개당 연간 최소 갱신 횟수</span><span class="fig-sub">CA/B 포럼 SC-081v3 최대 수명 기준 근사치. 여기에 기계 신원 109:1(팔로알토 2026)을 곱하면 수동 관리는 불가능 → 인증서 수명주기 관리(CLM) 자동화가 필수재가 된다.</span></figcaption><svg viewBox="0 0 920 126" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="200.0" x2="200.0" y1="10" y2="121" stroke="var(--border-strong)"/><text x="192" y="28" text-anchor="end" font-size="12" fill="var(--text-primary)">~2026-03 (398일)</text><rect x="200.0" y="17" width="81.2" height="16" rx="2" fill="var(--text-muted)"/><text x="286.2" y="29" font-size="11" fill="var(--text-secondary)">약 1회</text><text x="192" y="52" text-anchor="end" font-size="12" fill="var(--text-primary)">2026-03-15~ (200일)</text><rect x="200.0" y="41" width="162.5" height="16" rx="2" fill="var(--series-1)"/><text x="367.5" y="53" font-size="11" fill="var(--text-secondary)">약 2회</text><text x="192" y="76" text-anchor="end" font-size="12" fill="var(--text-primary)">2027-03-15~ (100일)</text><rect x="200.0" y="65" width="325.0" height="16" rx="2" fill="var(--series-2)"/><text x="530.0" y="77" font-size="11" fill="var(--text-secondary)">약 4회</text><text x="192" y="100" text-anchor="end" font-size="12" fill="var(--text-primary)">2029-03-15~ (47일)</text><rect x="200.0" y="89" width="650.0" height="16" rx="2" fill="var(--neg)"/><text x="855.0" y="101" font-size="11" fill="var(--text-secondary)">약 8회</text></svg></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 3 · 테마 직접 하위 시장 규모</span><span class="fig-sub">억 달러. 기계 신원: Fortune BI(2026)·Mordor(플랫폼, 2031), HSM·CLM: Mordor, PQC: MarketsandMarkets(2026-10), Securing AI: Gartner(2026-08). 정의가 서로 겹치는 부분이 있어 단순 합산하지 말 것.</span></figcaption><svg viewBox="0 0 920 270" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="260.0" x2="260.0" y1="10" y2="265" stroke="var(--border-strong)"/><text x="252" y="28" text-anchor="end" font-size="12" fill="var(--text-primary)">기계 신원 관리 2026</text><rect x="260.0" y="17" width="194.2" height="16" rx="2" fill="var(--series-1)"/><text x="459.2" y="29" font-size="11" fill="var(--text-secondary)">47.0억$</text><text x="252" y="52" text-anchor="end" font-size="12" fill="var(--text-primary)">기계 신원 관리 플랫폼 2031 [전망]</text><rect x="260.0" y="41" width="590.0" height="16" rx="2" fill="var(--series-1)"/><text x="855.0" y="53" font-size="11" fill="var(--text-secondary)">142.8억$</text><text x="252" y="76" text-anchor="end" font-size="12" fill="var(--text-primary)">HSM 2026</text><rect x="260.0" y="65" width="90.1" height="16" rx="2" fill="var(--series-3)"/><text x="355.1" y="77" font-size="11" fill="var(--text-secondary)">21.8억$</text><text x="252" y="100" text-anchor="end" font-size="12" fill="var(--text-primary)">HSM 2031 [전망]</text><rect x="260.0" y="89" width="145.0" height="16" rx="2" fill="var(--series-3)"/><text x="410.0" y="101" font-size="11" fill="var(--text-secondary)">35.1억$</text><text x="252" y="124" text-anchor="end" font-size="12" fill="var(--text-primary)">CLM 2026</text><rect x="260.0" y="113" width="73.1" height="16" rx="2" fill="var(--series-4)"/><text x="338.1" y="125" font-size="11" fill="var(--text-secondary)">17.7억$</text><text x="252" y="148" text-anchor="end" font-size="12" fill="var(--text-primary)">CLM 2031 [전망]</text><rect x="260.0" y="137" width="180.1" height="16" rx="2" fill="var(--series-4)"/><text x="445.1" y="149" font-size="11" fill="var(--text-secondary)">43.6억$</text><text x="252" y="172" text-anchor="end" font-size="12" fill="var(--text-primary)">PQC 전용 2026</text><rect x="260.0" y="161" width="24.8" height="16" rx="2" fill="var(--series-2)"/><text x="289.8" y="173" font-size="11" fill="var(--text-secondary)">6.0억$</text><text x="252" y="196" text-anchor="end" font-size="12" fill="var(--text-primary)">PQC 전용 2031 [전망]</text><rect x="260.0" y="185" width="157.0" height="16" rx="2" fill="var(--series-2)"/><text x="422.0" y="197" font-size="11" fill="var(--text-secondary)">38.0억$</text><text x="252" y="220" text-anchor="end" font-size="12" fill="var(--text-primary)">Securing AI 2026 (세그먼트 합)</text><rect x="260.0" y="209" width="60.7" height="16" rx="2" fill="var(--neg)"/><text x="325.7" y="221" font-size="11" fill="var(--text-secondary)">14.7억$</text><text x="252" y="244" text-anchor="end" font-size="12" fill="var(--text-primary)">Securing AI 2027 [전망]</text><rect x="260.0" y="233" width="198.3" height="16" rx="2" fill="var(--neg)"/><text x="463.3" y="245" font-size="11" fill="var(--text-secondary)">48.0억$</text></svg></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 4 · 2026년 주가 — 시장은 이미 수혜자를 골라 샀다</span><span class="fig-sub">2025-12 말 → 2026-12-09 종가, %. 파랑=미국, 주황=한국. 출처: Yahoo Finance(`보안_산업기초.md` 차트 4와 동일 데이터).</span></figcaption><svg viewBox="0 0 920 390" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="267.1" x2="267.1" y1="10" y2="385" stroke="var(--border-strong)"/><text x="212" y="28" text-anchor="end" font-size="12" fill="var(--text-primary)">팔로알토(PANW)</text><rect x="267.1" y="17" width="334.3" height="16" rx="2" fill="var(--series-1)"/><text x="606.4" y="29" font-size="11" fill="var(--text-secondary)">+156%</text><text x="212" y="52" text-anchor="end" font-size="12" fill="var(--text-primary)">옥타(OKTA)</text><rect x="267.1" y="41" width="338.6" height="16" rx="2" fill="var(--series-1)"/><text x="610.7" y="53" font-size="11" fill="var(--text-secondary)">+158%</text><text x="212" y="76" text-anchor="end" font-size="12" fill="var(--text-primary)">포티넷(FTNT)</text><rect x="267.1" y="65" width="282.9" height="16" rx="2" fill="var(--series-1)"/><text x="555.0" y="77" font-size="11" fill="var(--text-secondary)">+132%</text><text x="212" y="100" text-anchor="end" font-size="12" fill="var(--text-primary)">크라우드스트라이크(CRWD)</text><rect x="267.1" y="89" width="255.0" height="16" rx="2" fill="var(--series-1)"/><text x="527.1" y="101" font-size="11" fill="var(--text-secondary)">+119%</text><text x="212" y="124" text-anchor="end" font-size="12" fill="var(--text-primary)">클라우드플레어(NET)</text><rect x="267.1" y="113" width="195.0" height="16" rx="2" fill="var(--series-1)"/><text x="467.1" y="125" font-size="11" fill="var(--text-secondary)">+91%</text><text x="212" y="148" text-anchor="end" font-size="12" fill="var(--text-primary)">HACK ETF</text><rect x="267.1" y="137" width="171.4" height="16" rx="2" fill="var(--series-1)"/><text x="443.6" y="149" font-size="11" fill="var(--text-secondary)">+80%</text><text x="212" y="172" text-anchor="end" font-size="12" fill="var(--text-primary)">체크포인트(CHKP, 레거시)</text><rect x="262.9" y="161" width="4.3" height="16" rx="2" fill="var(--neg)"/><text x="272.1" y="173" font-size="11" fill="var(--text-secondary)">-2%</text><text x="212" y="196" text-anchor="end" font-size="12" fill="var(--text-primary)">S&P500</text><rect x="267.1" y="185" width="12.9" height="16" rx="2" fill="var(--text-muted)"/><text x="285.0" y="197" font-size="11" fill="var(--text-secondary)">+6%</text><text x="212" y="220" text-anchor="end" font-size="12" fill="var(--text-primary)">안랩</text><rect x="267.1" y="209" width="475.7" height="16" rx="2" fill="var(--series-2)"/><text x="747.9" y="221" font-size="11" fill="var(--text-secondary)">+222%</text><text x="212" y="244" text-anchor="end" font-size="12" fill="var(--text-primary)">드림시큐리티</text><rect x="267.1" y="233" width="218.6" height="16" rx="2" fill="var(--series-2)"/><text x="490.7" y="245" font-size="11" fill="var(--text-secondary)">+102%</text><text x="212" y="268" text-anchor="end" font-size="12" fill="var(--text-primary)">한국전자인증</text><rect x="267.1" y="257" width="90.0" height="16" rx="2" fill="var(--series-2)"/><text x="362.1" y="269" font-size="11" fill="var(--text-secondary)">+42%</text><text x="212" y="292" text-anchor="end" font-size="12" fill="var(--text-primary)">케이씨에스</text><rect x="267.1" y="281" width="72.9" height="16" rx="2" fill="var(--series-2)"/><text x="345.0" y="293" font-size="11" fill="var(--text-secondary)">+34%</text><text x="212" y="316" text-anchor="end" font-size="12" fill="var(--text-primary)">엑스게이트</text><rect x="267.1" y="305" width="582.9" height="16" rx="2" fill="var(--series-2)"/><text x="855.0" y="317" font-size="11" fill="var(--text-secondary)">+272%</text><text x="212" y="340" text-anchor="end" font-size="12" fill="var(--text-primary)">한국 보안 바스켓</text><rect x="267.1" y="329" width="377.1" height="16" rx="2" fill="var(--series-2)"/><text x="649.3" y="341" font-size="11" fill="var(--text-secondary)">+176%</text><text x="212" y="364" text-anchor="end" font-size="12" fill="var(--text-primary)">코스닥</text><rect x="220.0" y="353" width="47.1" height="16" rx="2" fill="var(--neg)"/><text x="272.1" y="365" font-size="11" fill="var(--text-secondary)">-22%</text></svg></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 5 · 한국 후보 3Q26 성장률(YoY)</span><span class="fig-sub">%. OpenDART(2026-12-09 조회). 드림시큐리티·한국전자인증·안랩·한컴위드 연결, 케이씨에스·엑스게이트 별도. 엑스게이트는 3Q 영업손실(−15억 원), 케이씨에스는 분기 매출 52억 원으로 규모가 매우 작다.</span></figcaption><svg viewBox="0 0 920 270" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="276.5" x2="276.5" y1="10" y2="265" stroke="var(--border-strong)"/><text x="212" y="28" text-anchor="end" font-size="12" fill="var(--text-primary)">드림시큐리티 영업이익</text><rect x="276.5" y="17" width="573.5" height="16" rx="2" fill="var(--series-2)"/><text x="855.0" y="29" font-size="11" fill="var(--text-secondary)">+146%</text><text x="212" y="52" text-anchor="end" font-size="12" fill="var(--text-primary)">드림시큐리티 매출</text><rect x="276.5" y="41" width="146.7" height="16" rx="2" fill="var(--series-4)"/><text x="428.2" y="53" font-size="11" fill="var(--text-secondary)">+37%</text><text x="212" y="76" text-anchor="end" font-size="12" fill="var(--text-primary)">한국전자인증 영업이익</text><rect x="276.5" y="65" width="158.5" height="16" rx="2" fill="var(--series-2)"/><text x="440.0" y="77" font-size="11" fill="var(--text-secondary)">+40%</text><text x="212" y="100" text-anchor="end" font-size="12" fill="var(--text-primary)">한국전자인증 매출</text><rect x="276.5" y="89" width="100.0" height="16" rx="2" fill="var(--series-4)"/><text x="381.5" y="101" font-size="11" fill="var(--text-secondary)">+26%</text><text x="212" y="124" text-anchor="end" font-size="12" fill="var(--text-primary)">안랩 영업이익</text><rect x="276.5" y="113" width="151.8" height="16" rx="2" fill="var(--series-2)"/><text x="433.3" y="125" font-size="11" fill="var(--text-secondary)">+39%</text><text x="212" y="148" text-anchor="end" font-size="12" fill="var(--text-primary)">안랩 매출</text><rect x="276.5" y="137" width="90.6" height="16" rx="2" fill="var(--series-4)"/><text x="372.1" y="149" font-size="11" fill="var(--text-secondary)">+23%</text><text x="212" y="172" text-anchor="end" font-size="12" fill="var(--text-primary)">케이씨에스 영업이익</text><rect x="276.5" y="161" width="384.0" height="16" rx="2" fill="var(--series-2)"/><text x="665.5" y="173" font-size="11" fill="var(--text-secondary)">+98%</text><text x="212" y="196" text-anchor="end" font-size="12" fill="var(--text-primary)">케이씨에스 매출</text><rect x="276.5" y="185" width="85.5" height="16" rx="2" fill="var(--series-4)"/><text x="367.0" y="197" font-size="11" fill="var(--text-secondary)">+22%</text><text x="212" y="220" text-anchor="end" font-size="12" fill="var(--text-primary)">엑스게이트 매출</text><rect x="276.5" y="209" width="69.0" height="16" rx="2" fill="var(--series-4)"/><text x="350.5" y="221" font-size="11" fill="var(--text-secondary)">+18%</text><text x="212" y="244" text-anchor="end" font-size="12" fill="var(--text-primary)">한컴위드 매출</text><rect x="220.0" y="233" width="56.5" height="16" rx="2" fill="var(--neg)"/><text x="281.5" y="245" font-size="11" fill="var(--text-secondary)">-14%</text></svg></figure><hr /><h1>Step 0. 산업 기초 분석 자동 참조</h1>
+<table>
+<thead>
+<tr>
+<th>참조 문서</th>
+<th>핵심 결론</th>
+<th>본 테마에서 쓰는 부분</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>보안_산업기초.md</code> (2026-12-09)</td>
+<td>세큘러 성장 + AI 메가 트렌드 결합. 수급 <strong>B</strong>, 데이터·암호 <strong>E→A(2027~31)</strong>, Securing AI <strong>D</strong>, 레거시 단품 <strong>F</strong>. PQC는 기존 사업자(플랫폼·HSM·칩·PKI) 유리</td>
+<td>밸류체인 5레이어, 세그먼트 지도, PQC 수요 흐름 순서, 한국 기업 포지션</td>
+</tr>
+<tr>
+<td><code>양자_산업기초.md</code> (2026-12-09)</td>
+<td>메가 트렌드 후보(프리커머셜). 수급 <strong>D</strong>. 순수주 P/S 79~200배, 이벤트 주도</td>
+<td>Q-Day 시계(CRQC 10년 내 28~49%), 'PQC 수요 = 양자주 수혜' 등식 불성립</td>
+</tr>
+</tbody>
+</table>
+<p><strong>두 문서를 합친 출발점 — PQC 수요를 움직이는 4개의 시계</strong></p>
+<table>
+<thead>
+<tr>
+<th>시계</th>
+<th>성격</th>
+<th>2026-12의 변화</th>
+<th>수혜 레이어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 양자 하드웨어(Q-Day)</td>
+<td>느리지만 비교적 예측 가능. RSA-2048 해독 필요 큐비트 2012년 약 10억 → 2025년 100만 미만(Gidney)</td>
+<td>변화 없음</td>
+<td>장기 옵션(양자주)</td>
+</tr>
+<tr>
+<td>② AI 암호분석</td>
+<td>빠르고 예측 불가</td>
+<td><strong>움직임</strong> — 12/5 공동성명: 미공개 모델이 기존 암호의 수학적 약점 발견(격자 논문과 별개)</td>
+<td>암호 민첩성·교체 수요 전체</td>
+</tr>
+<tr>
+<td>③ 규제</td>
+<td>날짜 확정</td>
+<td>CNSA 2.0 2027-01 → 미 연방 2030/31 → NIST 2030/35 → 한국 2031/2035</td>
+<td>정부 조달 인증 보유자</td>
+</tr>
+<tr>
+<td>④ 플랫폼</td>
+<td>날짜 확정·강제력 최강</td>
+<td><strong>움직임</strong> — 크롬 P-256 CA 불신임 2027-03-15</td>
+<td>인증서·PKI·CLM</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>[판단]</strong> 12월 사건으로 PQC는 '양자컴퓨터를 기다리는 먼 미래 시장'에서 <strong>'AI가 앞당기고 브라우저가 강제하는 교체 공사'</strong>로 바뀌었다. 그래서 이 테마의 상위 트렌드는 양자가 아니라 <strong>AI</strong>다.</p>
+</blockquote>
+<hr />
+<h1>Step 1. 테마 키워드 정의 + 상위 트렌드 매핑</h1>
+<h2>1-1. 정의</h2>
+<p><strong>AI 보안 = AI의 확산이 보안 수요를 늘리는 세 경로와, 그 수요를 받아내는 산업 레이어의 총합.</strong></p>
+<table>
+<thead>
+<tr>
+<th>엔진</th>
+<th>무슨 일이 일어나나</th>
+<th>왜 보안 지출이 느나</th>
+<th>대표 세그먼트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① AI 공격 (Security from AI)</strong></td>
+<td>공격자가 AI로 정찰·익스플로잇 작성·피싱을 자동화. CrowdStrike: 2025년 AI 활용 공격 +89%, 침입 후 확산 시간 약 29분</td>
+<td>사람 속도의 방어로는 기계 속도의 공격을 못 막음 → AI 방어 플랫폼(EDR·SecOps) 필요</td>
+<td>엔드포인트, SecOps, 노출관리</td>
+</tr>
+<tr>
+<td><strong>② AI 신원 (Security for AI)</strong></td>
+<td>AI 에이전트가 툴을 호출하고 데이터에 접근하는 '비인간 직원'이 됨. 기계 신원 109:1(그중 79개가 AI 에이전트), 향후 12개월 AI 에이전트 +85%(팔로알토 2026)</td>
+<td>에이전트마다 권한·키·인증서가 필요 → 아이덴티티·PAM·기계 신원·AI 게이트웨이</td>
+<td>아이덴티티, Securing AI</td>
+</tr>
+<tr>
+<td><strong>③ AI 암호분석 (Crypto after AI)</strong></td>
+<td>AI가 기존 공개키 암호의 수학적 약점을 찾고(12/5), PQC(격자)에도 이론적 공격을 냄(11/30)</td>
+<td>암호를 바꿔야 하고, 한 번 바꾸고 끝이 아니라 다시 바꿀 수 있어야 함(암호 민첩성)</td>
+<td>데이터·암호(PQC·PKI·HSM·CLM), 네트워크(방화벽 교체)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>비유:</strong> 도둑(공격자)이 AI를 쓰기 시작했고(①), 회사에 AI 직원이 수만 명 입사했으며(②), 마침 AI가 "지금 쓰는 자물쇠 설계에 결함이 있다"고 알려줬다(③). 경비 시스템을 AI로 바꾸고, AI 직원마다 출입증을 발급·관리하고, 모든 자물쇠를 새 규격으로 교체해야 하는 상황이다.</p>
+<h2>1-2. 상위 트렌드 — AI 메가 트렌드의 '필수 동반 지출'</h2>
+<ul>
+<li><strong>메가 트렌드 적합성: 높음.</strong> AI 인프라 투자는 공격 표면을 넓히고(②), AI 기술 자체가 위협을 키운다(①③). 즉 AI 투자가 늘수록 보안 지출이 따라 느는 <strong>보완재</strong> 관계다.</li>
+<li><strong>턴어라운드 여부: 해당 없음.</strong> 보안 수요는 꺾인 적이 없다(<code>보안_산업기초.md</code> 2단계: 주가는 금리·멀티플로 3번 무너졌지만 지출은 거의 매년 증가). 사이클 반등이 아니다.</li>
+<li><strong>구조조정+메가 성격(부분):</strong> 2025~26년 사상 최대 M&amp;A(2025년 1,020억 달러, 구글-위즈·팔로알토-사이버아크 완료, 크라우드-지스케일러 발표)로 <strong>공급 측이 플랫폼으로 통합되는 중에</strong> AI 수요가 붙고 있다. 메모리 같은 강한 P 사이클은 아니지만, <strong>플랫폼 승자의 가격결정력</strong>이 강해지는 구조다 [판단].</li>
+</ul>
+<h2>1-3. 형제자매 테마</h2>
+<table>
+<thead>
+<tr>
+<th>테마</th>
+<th>관계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>에이전트AI (<code>에이전트AI_테마분석.md</code>)</td>
+<td>엔진 ②의 수요 원천. 에이전트가 늘수록 신원·게이트웨이 수요 증가</td>
+</tr>
+<tr>
+<td>AI 데이터센터·클라우드</td>
+<td>공격 표면 확대. 클라우드 보안(CNAPP) 수요</td>
+</tr>
+<tr>
+<td>PQC·양자내성암호</td>
+<td>엔진 ③의 세부 키워드 — 본 테마에 흡수</td>
+</tr>
+<tr>
+<td>양자컴퓨팅</td>
+<td>Q-Day 시계(①)의 공급자. 본 테마에서는 장기 옵션</td>
+</tr>
+</tbody>
+</table>
+<h2>1-4. narrative 핵심 메시지</h2>
+<ol>
+<li><strong>"AI 시대의 보안은 플랫폼 싸움"</strong> — 수천 개 단품에서 3~4개 플랫폼으로. AI 탐지 성능은 데이터 규모에 비례하므로 큰 플랫폼이 더 강해진다.</li>
+<li><strong>"AI 에이전트 = 새로운 신원"</strong> — CrowdStrike CEO는 지스케일러 인수를 두고 "네트워크가 사람을 장소에 연결하던 시대에서 에이전트를 데이터에 연결하는 시대로" 바뀌었다고 설명했다(2026-11-23).</li>
+<li><strong>"AI가 암호를 깨기 시작했다 — 교체는 마감일이 있다"</strong> — 12월 첫 주 사건. 시장의 첫 반응은 미국 보안 대형주 하루 13~14% 상승, 한국 PQC 관련주 상한가(12/4), 비트코인 −13%.</li>
+<li><strong>(시장의 오해)</strong> "PQC = 양자주 수혜" — 실제 PQC 지출은 보안 산업으로 간다. 양자주의 12월 반응(하락 추세 속 20% 반등)이 이를 보여준다.</li>
+</ol>
+<hr />
+<h1>Step 2. 상위 산업 병목 역추적</h1>
+<h2>2-1. 보안 산업의 병목은 어디로 이동했나</h2>
+<table>
+<thead>
+<tr>
+<th>시기</th>
+<th>병목</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~2025</td>
+<td><strong>'찾기'</strong> — 취약점·위협을 찾는 인력·도구 부족</td>
+<td>보안 인력 부족이 만성 과제</td>
+</tr>
+<tr>
+<td>2026</td>
+<td><strong>'고치기·검증하기'</strong> — AI가 찾는 속도를 사람이 패치·검증하는 속도가 못 따라감</td>
+<td>Anthropic: 소프트웨어 보안의 발전 속도는 이제 AI가 찾은 대량의 취약점을 검증·공개·패치하는 속도에 묶여 있다(Glasswing, 2026-05). 파트너 50여 곳이 고위험 취약점 1만 건+ 발견, 팔로알토 최신 릴리스 패치 평소 5배</td>
+</tr>
+<tr>
+<td>2027~31</td>
+<td><strong>'교체하기·인증받기'</strong> — 암호·인증서·HSM을 마감일까지 바꾸고, 바꾼 것을 정부 인증으로 검증받는 속도</td>
+<td>CMVP 평균 348일·대기 203개(2026-01), 크롬·CA/B 2027-03-15, CNSA 2.0 2027-01</td>
+</tr>
+</tbody>
+</table>
+<h2>2-2. 본 테마와 병목의 관계</h2>
+<table>
+<thead>
+<tr>
+<th>엔진</th>
+<th>관계 유형</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① AI 공격</td>
+<td><strong>병목 파생형 + 해소형</strong></td>
+<td>AI 공격이 새 수요를 만들고(파생), AI 방어가 '패치·대응' 병목을 자동화로 푼다(해소)</td>
+</tr>
+<tr>
+<td>② AI 신원</td>
+<td><strong>병목 파생형</strong></td>
+<td>에이전트 수가 사람 수를 압도하며 신원 관리라는 새 병목 생성</td>
+</tr>
+<tr>
+<td>③ AI 암호분석</td>
+<td><strong>병목 수혜형</strong></td>
+<td>마감일이 있는 교체 공사에서 '인증된 공급자'가 병목 — 그 안의 수혜</td>
+</tr>
+</tbody>
+</table>
+<h2>2-3. 있을 때 vs 없을 때 — 정량 비교</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>없을 때(수동·기존)</th>
+<th>있을 때(AI 보안·자동화)</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인증서 갱신</td>
+<td>연 1회(398일 수명, ~2026-03)</td>
+<td>연 8회+(47일 수명, 2029-03~) — 수동 관리 사실상 불가</td>
+<td>CA/B 포럼 SC-081v3</td>
+</tr>
+<tr>
+<td>신원 관리 대상</td>
+<td>사람 1명</td>
+<td>기계 신원 109개(AI 에이전트 79개)</td>
+<td>팔로알토 2026</td>
+</tr>
+<tr>
+<td>취약점 발견</td>
+<td>모질라: 이전 모델로 파이어폭스 148에서 찾은 수</td>
+<td>Mythos로 파이어폭스 150에서 271개 — 10배+</td>
+<td>Anthropic(2026-05)</td>
+</tr>
+<tr>
+<td>공격 확산</td>
+<td>—</td>
+<td>침입 후 확산 약 29분</td>
+<td>CrowdStrike 2026</td>
+</tr>
+<tr>
+<td>암호모듈 인증</td>
+<td>신규 제품 출시 즉시 판매</td>
+<td>정부 조달은 CMVP 검증 필요 — 평균 348일</td>
+<td>R Street(2026-01 기준)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>결론:</strong> AI가 만든 수요(①②③)는 '구조적으로 필수'다. 특히 인증서 수명 단축과 PQC 마감은 <strong>법·브라우저가 강제</strong>하므로, 경기와 무관하게 지출이 발생한다 [판단].</p>
+<hr />
+<h1>Step 3. 테마 밸류체인 + 병목 구간 식별 + 병목 유형 분류 ★</h1>
+<h2>3-1. 테마 밸류체인 (보안 산업기초 3단계를 AI 보안 관점으로 재배열)</h2>
+<table>
+<thead>
+<tr>
+<th>레이어</th>
+<th>무엇을 파나</th>
+<th>세 엔진 중 어디에 걸리나</th>
+<th>병목 여부 [판단]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1. 실리콘·HSM (하드웨어 신뢰 뿌리)</strong></td>
+<td>보안칩·암호 가속칩·HSM(키 금고 장비)</td>
+<td>③ 암호 교체</td>
+<td><strong>병목</strong> — 인증 HSM 4개사, 교체 강제</td>
+</tr>
+<tr>
+<td><strong>L2. 신뢰 서비스 (PKI·CA·인증서 수명주기 관리·KCMVP 암호모듈)</strong></td>
+<td>인증서 발급, 인증서 자동 갱신·관리(CLM), 검증필 암호 라이브러리</td>
+<td>②③ (에이전트 인증서 + 암호 교체)</td>
+<td><strong>병목</strong> — 2027-03-15 이중 마감, 검증 큐</td>
+</tr>
+<tr>
+<td><strong>L3. 보안 플랫폼</strong></td>
+<td>방화벽·SASE, EDR·XDR, 아이덴티티·PAM, CNAPP, SecOps</td>
+<td>①②③ 모두</td>
+<td>병목 아님(B) — 공급은 소프트웨어, 수요는 급증</td>
+</tr>
+<tr>
+<td><strong>L4. Securing AI</strong></td>
+<td>AI 게이트웨이, AI 사용 통제, AI 앱 보안, AI 거버넌스</td>
+<td>②</td>
+<td>D — 신생사 급증, 플랫폼이 인수 중</td>
+</tr>
+<tr>
+<td><strong>L5. 서비스·SI</strong></td>
+<td>PQC 전환 컨설팅·구축, 관제(MDR), 모의해킹</td>
+<td>①③</td>
+<td>중립~B — 물량은 늘지만 단가 제한, AI 자동화 압력</td>
+</tr>
+<tr>
+<td><strong>L6. 하이퍼스케일러·CDN 번들</strong></td>
+<td>클라우드·OS·브라우저에 내장된 보안·PQC</td>
+<td>③</td>
+<td>'병목 해소자' — 키 교환 PQC를 무료로 깔아버림</td>
+</tr>
+</tbody>
+</table>
+<h2>3-2. 병목 ① 검증 큐 — "새 자물쇠는 공짜인데, 안전 인증 도장은 1년 줄을 서야 받는다"</h2>
+<p><strong>기초 설명.</strong> PQC 알고리즘(ML-KEM·ML-DSA)은 NIST가 공개한 '무료 설계도'다. 그런데 정부·금융·국방에 팔려면 그 알고리즘을 구현한 <strong>암호모듈이 제대로 만들어졌는지 정부가 검증</strong>해야 한다(미국 CMVP/FIPS 140-3, 한국 국정원 KCMVP). 설계도가 공짜여도 <strong>'검증 도장'이 없으면 조달 시장에 못 들어간다.</strong> 이 도장을 받는 데 1년 안팎이 걸리고, 줄이 길다.</p>
+<p><strong>정량.</strong></p>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>값</th>
+<th>출처·시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CMVP 검증 대기</td>
+<td>203개 모듈, 평균 검증 기간 348일</td>
+<td>R Street(2026-01 기준)</td>
+</tr>
+<tr>
+<td>CMVP 큐(과거 최악)</td>
+<td>2024년 중반 300개+ 대기, 리뷰 시작까지 약 2년</td>
+<td>postquantum.com / ABI Research</td>
+</tr>
+<tr>
+<td>FIPS 140-2 일몰</td>
+<td>2026-09-21 FIPS 140-2 인증이 전부 '역사 목록'으로 이동 → 신규 조달은 140-3 필수</td>
+<td>NIST CMVP</td>
+</tr>
+<tr>
+<td>겹치는 압력</td>
+<td>140-3 전환 수요와 PQC 알고리즘 검증이 <strong>같은 큐</strong>를 쓴다</td>
+<td>Keyfactor</td>
+</tr>
+<tr>
+<td>진전</td>
+<td>SafeLogic PQC 포함 FIPS 모듈, 2026-05-19 큐 제출 → 연내 검증 기대(회사 주장)</td>
+<td>SafeLogic</td>
+</tr>
+<tr>
+<td>한국 KCMVP</td>
+<td>인증 획득 기간 장기화·유지보수 시 재검증 부담이 업계 주요 과제(펜타시큐리티, 2026-04). 한컴위드(소프트포럼) 'IQNUS Crypto v1.0' — 국내 최초 양자내성암호 포함 암호모듈 KCMVP 통과(회사 발표)</td>
+<td>바이라인네트워크, 아이뉴스24</td>
+</tr>
+</tbody>
+</table>
+<p><strong>수급 갭 [판단].</strong> 수요 측은 CNSA 2.0(2027-01-01 신규 제품), 미 연방 계약자 규칙(FAR, 2030 준수), 한국 공공 양자보안 의무화(양자법 개정안 2026-05-12 의결, 공포 6개월 후 시행)로 <strong>2027~2030년에 동시에 몰린다.</strong> 공급 측은 검증 기관 처리 능력이 연간 수백 개 모듈 수준이다. → <strong>이미 검증받은 모듈을 가진 회사가 2~3년 시간 우위</strong>를 갖는다. 이 병목은 '돈을 더 내면 풀리는' 병목이 아니라 '시간이 쌓아주는' 병목이다.</p>
+<p><strong>기존 병목과 비교.</strong> HBM에서 TC 본더(한미반도체)가 '장비가 없어서 못 만드는' 물리적 병목이었다면, 검증 큐는 <strong>'만들어도 못 파는' 제도적 병목</strong>이다. 그래서 수혜는 생산 능력이 아니라 <strong>인증 포트폴리오를 가진 회사</strong>에 간다.</p>
+<h2>3-3. 병목 ② HSM — "키 금고를 새 규격으로 바꿔야 하는데, 인증받은 금고 제조사는 4곳"</h2>
+<p><strong>기초 설명.</strong> HSM은 은행·CA·클라우드가 암호키를 보관하는 '물리 금고 컴퓨터'다. PQC 키·서명은 기존보다 수십 배 크다(ML-DSA-65 서명 3,309바이트 vs Ed25519 64바이트, 약 52배). 오래된 HSM은 메모리·연산이 부족해 <strong>소프트웨어 업데이트로는 안 되고 장비를 교체</strong>해야 한다. NSA 권고 6개 조치 중 5번이 '업그레이드 불가 장비, 특히 펌웨어 서명 하드웨어 교체 계획 수립'이다.</p>
+<p><strong>주요 플레이어.</strong></p>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>위치</th>
+<th>포지션</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>탈레스(Thales, HO.PA)</td>
+<td>프랑스</td>
+<td><strong>HSM 출하량 1위</strong>(ABI Research 2Q26)</td>
+<td>Luna HSM — 2024-04 최초 FIPS 140-3 Level 3 HSM(Mordor)</td>
+</tr>
+<tr>
+<td>엔트러스트(Entrust)</td>
+<td>미국, 비상장</td>
+<td>상위권</td>
+<td>FIPS 140-3 HSM 보유</td>
+</tr>
+<tr>
+<td>유티마코(Utimaco)</td>
+<td>독일, 비상장</td>
+<td>상위권</td>
+<td>FIPS 140-3 HSM 보유</td>
+</tr>
+<tr>
+<td>마벨(MRVL)</td>
+<td>미국</td>
+<td>클라우드 HSM 칩(하이퍼스케일러향)</td>
+<td>FIPS 140-3 HSM 보유</td>
+</tr>
+<tr>
+<td>IBM·퓨처렉스·에비던</td>
+<td>미국·프랑스</td>
+<td>중위권</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>집중도:</strong> FIPS 140-3 인증 HSM을 확보한 벤더는 엔트러스트·마벨·탈레스·유티마코 4곳(ABI Research). 상위 업체 합산 점유율 약 60%(MarketReportsWorld, 추정치 — 출처 신뢰도 낮음).</li>
+<li><strong>시장 규모:</strong> 21.8억 달러(2026) → 35.1억 달러(2031) <a href="Mordor">전망</a> / 48억 달러(2032, CAGR 15.3%) <a href="MarketsandMarkets">전망</a>. 시장 정의(클라우드 HSM 포함 여부) 차이로 편차.</li>
+<li><strong>수급 갭 [판단]:</strong> 시장은 작지만(보안 지출의 약 1%) <strong>교체가 강제되는 순간 가격결정력</strong>이 생긴다. Mordor는 'PQC 마감에 따른 HSM 교체'를 북미·유럽의 단기(2년 내) 성장 요인 1순위로 꼽았다.</li>
+</ul>
+<h2>3-4. 병목 ③ 인증서 수명주기 — "2027-03-15, 두 개의 마감이 같은 날 온다"</h2>
+<p><strong>기초 설명.</strong> 웹사이트·서버·AI 에이전트는 '디지털 신분증'인 인증서로 자신을 증명한다. 인증서는 유효기간이 있어서 주기적으로 바꿔야 한다. 지금까지는 1년에 한 번 바꾸면 됐다.</p>
+<p><strong>두 개의 마감 (같은 날, 2027-03-15):</strong>
+1. <strong>크롬 P-256 CA 불신임</strong> — 크롬이 ECDSA P-256 키를 쓰는 인증기관(CA) 체인을 신뢰하지 않는다. 해당 사이트는 전체 화면 경고. 2026-12-02 기준 영향 CA는 크롬 신뢰 인증서의 약 25%였지만, 그중 99% 이상은 3/15 전에 만료된다(구글).
+2. <strong>TLS 인증서 최대 수명 200일 → 100일</strong> — CA/B 포럼 SC-081v3 단계 축소의 2단계. 2029-03-15에는 47일, 도메인 검증 재사용은 10일.</p>
+<p><strong>정량 — 갱신 부담의 폭증.</strong></p>
+<table>
+<thead>
+<tr>
+<th>기간</th>
+<th>최대 수명</th>
+<th>인증서 1개당 연간 최소 갱신</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~2026-03-14</td>
+<td>398일</td>
+<td>약 1회</td>
+</tr>
+<tr>
+<td>2026-03-15~</td>
+<td>200일</td>
+<td>약 2회</td>
+</tr>
+<tr>
+<td>2027-03-15~</td>
+<td>100일</td>
+<td>약 4회</td>
+</tr>
+<tr>
+<td>2029-03-15~</td>
+<td>47일</td>
+<td>약 8회+</td>
+</tr>
+</tbody>
+</table>
+<p>여기에 <strong>기계 신원 109:1</strong>(AI 에이전트 포함)을 곱하면, 기업이 관리해야 할 '인증서 갱신 이벤트'는 사람 수 대비 수백~수천 배가 된다. 수동 관리는 수학적으로 불가능 → <strong>CLM 자동화가 필수재</strong>가 된다.</p>
+<p><strong>주요 플레이어.</strong></p>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>포지션</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>디지서트(DigiCert)</td>
+<td>최대 상업 CA + CLM(Trust Lifecycle Manager)</td>
+<td>비상장</td>
+</tr>
+<tr>
+<td>섹티고(Sectigo)</td>
+<td>대형 CA + CLM</td>
+<td>비상장</td>
+</tr>
+<tr>
+<td>베나파이(Venafi) → 사이버아크 → <strong>팔로알토</strong></td>
+<td>기계 신원·CLM 리더</td>
+<td>사이버아크가 2024년 인수, 팔로알토가 2026-02 사이버아크 인수 완료 → <strong>상장사 중 CLM 최대 노출은 팔로알토</strong> [판단]</td>
+</tr>
+<tr>
+<td>키팩터(Keyfactor)</td>
+<td>CLM·PKI</td>
+<td>비상장</td>
+</tr>
+<tr>
+<td>Let's Encrypt·구글</td>
+<td>무료 인증서</td>
+<td>인증서 '발급' 자체는 무료화 → 돈은 '관리'에 있음</td>
+</tr>
+<tr>
+<td>한국전자인증·드림시큐리티</td>
+<td>국내 CA·PKI</td>
+<td>글로벌 브라우저 루트 등재·글로벌 SSL 판매 구조 확인 필요</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>시장 규모:</strong> CLM 17.7억 달러(2026) → 43.6억 달러(2031, CAGR 19.8%) <a href="Mordor">전망</a>. 기계 신원 관리(CLM·시크릿·워크로드 신원 포함) 47억 달러(2026) → 150억 달러(2034) <a href="Fortune Business Insights">전망</a>.</li>
+<li><strong>PQ 관점 [판단]:</strong> Q(갱신 횟수)는 4~8배로 늘지만, 인증서 1장 가격(P)은 자동화·무료화로 떨어진다. <strong>이익은 인증서 '발급'이 아니라 '관리 구독'으로 이동</strong>한다. 국내 CA의 인증서 판매 매출이 이 흐름에서 오히려 압박받을 수 있다는 점은 리스크다.</li>
+</ul>
+<h2>3-5. 병목 ④ (후보) AI 에이전트 신원 — "AI 직원이 사람보다 많아졌는데, 출입증 관리 시스템이 없다"</h2>
+<ul>
+<li><strong>정량:</strong> 기계 신원 109:1, 그중 AI 에이전트 79개, 향후 12개월 AI 에이전트 +85%(팔로알토, 2,930명 조사, 2026-06). 기존 IAM으로 AI·비인간 신원 리스크를 관리할 수 있다고 확신하지 못하는 보안 리더 92%(Oasis Security·CSA, 2026-01). 단 비율은 조사마다 45:1~144:1로 편차가 크다 — 정의 차이.</li>
+<li><strong>플레이어:</strong> 마이크로소프트(Entra), 팔로알토(사이버아크 PAM), 옥타, 크라우드스트라이크(아이덴티티), 신생사 다수.</li>
+<li><strong>판정 [판단]:</strong> 현재는 <strong>B(수요 견인)</strong> — 공급(소프트웨어)이 막혀 있지 않다. 다만 PAM·기계 신원은 <strong>고객 시스템 깊숙이 박혀 전환 비용이 매우 크다</strong>는 점에서, 플랫폼 승자가 정해지면 <strong>A(구조적 해자)로 굳을 후보</strong>다. 팔로알토의 사이버아크 인수(2026-02 완료)와 크라우드의 지스케일러 인수(2026-11 발표)는 이 자리를 선점하려는 움직임으로 읽힌다.</li>
+</ul>
+<h2>3-6. 병목이 아닌 레이어</h2>
+<table>
+<thead>
+<tr>
+<th>레이어</th>
+<th>판정</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>보안 플랫폼(L3)</td>
+<td><strong>B</strong></td>
+<td>수요 급증(AI 공격 +89%), 공급은 소프트웨어라 제약 없음. 이익은 플랫폼 통합 승자에 집중</td>
+</tr>
+<tr>
+<td>Securing AI(L4)</td>
+<td><strong>D</strong></td>
+<td>수요 연 70~80% 성장 [전망] + 신생사 급증 → 플랫폼이 인수로 정리 중(CRWD-Dreadnode 2026-11 등)</td>
+</tr>
+<tr>
+<td>서비스·SI(L5)</td>
+<td><strong>중립~B</strong></td>
+<td>물량 증가, 단가 제한, AI 자동화가 M/M 매출을 잠식할 위험. 반복 매출(암호 민첩성 관리)로 전환하면 B</td>
+</tr>
+<tr>
+<td>키 교환 PQC(TLS)</td>
+<td><strong>병목 아님</strong></td>
+<td>클라우드플레어 사람 트래픽 73%가 이미 PQC(2026-12-01). 하이퍼스케일러·브라우저가 무료로 해결</td>
+</tr>
+<tr>
+<td>양자 하드웨어</td>
+<td><strong>D(양자 산업)</strong></td>
+<td>본 테마에서는 장기 옵션. PQC 지출의 수혜자가 아님</td>
+</tr>
+</tbody>
+</table>
+<h2>3-7. 본 테마 병목 카테고리 분류 결론</h2>
+<p><strong>[산업기초 4+5 종합 참조]</strong> 보안 B(데이터·암호 E→A), 양자 D.</p>
+<p>→ <strong>AI 보안 테마 전체 = B(수요 견인).</strong>
+→ <strong>핵심 병목 = '신뢰 검증 레이어'(L1 HSM + L2 PKI·CLM·검증필 암호모듈) = A(마감일형 구조적 병목), 유효 구간 2027~2031.</strong></p>
+<ul>
+<li>근거(공급): 인증 HSM 4개사, CMVP 평균 348일, KCMVP 장기화, 브라우저 루트 등재는 사실상 허가제 → <strong>시간이 만든 공급 제약.</strong></li>
+<li>근거(수요): 2027-01(CNSA 2.0) · 2027-03-15(크롬+100일) · 2029-03(47일) · 2030~31(미·한 공공) → <strong>법·브라우저가 강제한 수요 집중.</strong></li>
+<li><strong>전환 경로 [전망]:</strong> 마감 집중기(2027~2031) A → 교체가 끝나는 2032년 이후 E(유지·갱신 수요) 또는 '두 번째 교체'(격자 신뢰 하락 시 HQC 등으로 재전환) 발생 시 A 연장. AI가 암호분석 속도를 계속 높인다면 <strong>'한 번의 교체'가 아니라 '상시 교체'</strong>가 되어, 암호 민첩성 구독이 구조적 수요가 된다 [판단].</li>
+</ul>
+<hr />
+<h1>Step 4. Moat 기업 도출 — 주도주 후보 (스크리닝)</h1>
+<blockquote>
+<p>재무는 대략적 감 잡기 용도. 정밀 검증은 [기업 분석 모드]에서.</p>
+</blockquote>
+<h2>4-1. 글로벌 Moat 후보</h2>
+<table>
+<thead>
+<tr>
+<th>순위 [판단]</th>
+<th>기업</th>
+<th>세 엔진 커버리지</th>
+<th>Moat 성격</th>
+<th>재무 감(感)</th>
+<th>상위 트렌드 직접성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>팔로알토 네트웍스(PANW)</strong></td>
+<td>①방화벽·SASE·XDR ②사이버아크 PAM·기계 신원 ③퀀텀세이프(2026-01 정식 출시, FedRAMP Moderate 2026-09) + 베나파이 CLM + 방화벽 PQC 교체</td>
+<td><strong>설치 기반</strong>(방화벽 = 모든 회사의 출입문) + 플랫폼 전환비용 + 정부 인증</td>
+<td>회계 1분기 매출 +39%(2026-11, 사이버아크 편입 효과 포함), 2026년 주가 +156%</td>
+<td><strong>높음</strong> — 세 엔진 모두 직결. 유일하게 L2(CLM)·L3·③을 한 회사가 가짐</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>크라우드스트라이크(CRWD)</strong></td>
+<td>①EDR·XDR·SecOps ②아이덴티티 ③(제한적) + 지스케일러(네트워크·제로트러스트) 인수 발표</td>
+<td>위협 데이터 규모(센서 설치 기반) + 플랫폼(Falcon Flex)</td>
+<td>3Q FY27 매출 15.8억 달러, ARR 62.6억 달러(+27%), 순신규 ARR 4.19억 달러(+58%), FCF 4.74억 달러. 지스케일러 합산 ARR 100억 달러+</td>
+<td><strong>높음</strong> — ①② 직결, ③은 약함(PQC 교체의 본진인 L1·L2 미보유)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>포티넷(FTNT)</td>
+<td>①③ 방화벽(자체 ASIC)</td>
+<td>하드웨어 설치 기반 + 원가</td>
+<td>Non-GAAP 영업이익률 38%(3Q26)</td>
+<td>중간~높음 — 'PQC 방화벽 교체'(Gartner 2027 방화벽 지출 +13.4%로 상향)의 직접 수혜</td>
+</tr>
+<tr>
+<td>3</td>
+<td>클라우드플레어(NET)</td>
+<td>③ PQC 기본 탑재(사람 트래픽 73%), ①</td>
+<td>네트워크 규모</td>
+<td>2026년 주가 +91%</td>
+<td>중간 — PQC를 '무료 기본 기능'으로 만들어 오히려 단품 시장을 누르는 쪽</td>
+</tr>
+<tr>
+<td>3</td>
+<td>마이크로소프트(MSFT)</td>
+<td>①② 번들(Entra·Defender)</td>
+<td>OS·클라우드 소유</td>
+<td>보안은 전체의 일부</td>
+<td>중간 — 번들로 가격 상한을 정하는 '규칙 제정자'</td>
+</tr>
+<tr>
+<td>신뢰 레이어</td>
+<td>탈레스(HO.PA)</td>
+<td>③ HSM·암호(CPL 사업부)</td>
+<td>HSM 출하 1위 + 인증</td>
+<td>그룹은 방산·항공 비중 큼</td>
+<td>낮음~중간 — 그룹 매출 대비 HSM 비중 작음</td>
+</tr>
+<tr>
+<td>신뢰 레이어(비상장)</td>
+<td>디지서트·섹티고·키팩터·엔트러스트·유티마코</td>
+<td>③ L1·L2</td>
+<td>브라우저 루트 등재·인증</td>
+<td>비상장</td>
+<td>(투자 불가) — 상장사 중 이 레이어 노출은 PANW(베나파이)·탈레스</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[판단] 상위 트렌드 직접성 결론:</strong> 세 엔진을 동시에 가진 곳은 <strong>팔로알토가 유일</strong>하다. 크라우드는 ①②에서 가장 빠르게 크는 도전자다. PQC 교체(③)의 진짜 병목(L1·L2)은 비상장사가 많아, <strong>상장사 노출은 팔로알토·탈레스·포티넷</strong>으로 좁혀진다.</p>
+<h2>4-2. 한국 Moat 후보 (별도 섹션)</h2>
+<p><strong>전제:</strong> 한국 보안 기업의 해자는 <strong>글로벌 병목 해자가 아니라 '국내 제도 해자'</strong>(국정원 KCMVP, 공공·금융 레퍼런스, 국산 암호 ARIA·SEED·KpqC)다. 글로벌 플랫폼은 KCMVP·국내 조달 요건 때문에 한국 공공 시장에 쉽게 못 들어온다 — 이게 한국 기업이 가진 유일하고 실질적인 해자다 [판단].</p>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>레이어</th>
+<th>직접성</th>
+<th>3Q26 실적(OpenDART)</th>
+<th>해자</th>
+<th>확인 필요</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>드림시큐리티(203650)</strong></td>
+<td>L2 PKI·인증, PQC 솔루션</td>
+<td><strong>높음</strong></td>
+<td>매출 1,032억 원(+37.4%), 영업이익 98억 원(+146.2%), OPM 9.5%</td>
+<td>KCMVP 검증 암호모듈, 2026 PQC 시범전환 통신 분야(KREONET) 주관</td>
+<td>연결 매출 중 비보안 자회사 비중(보안 본업 매출 분리)</td>
+</tr>
+<tr>
+<td><strong>한국전자인증(041460)</strong></td>
+<td>L2 CA·인증서</td>
+<td><strong>높음</strong></td>
+<td>매출 109억 원(+25.5%), 영업이익 26억 원(+40.4%), OPM 23.5%</td>
+<td>국내 CA 지위</td>
+<td>글로벌 브라우저 루트 등재 여부, 해외 SSL 매출이 '재판매'인지 '자체 발급'인지 → 2027-03 이중 마감 직접 수혜 여부 결정</td>
+</tr>
+<tr>
+<td><strong>안랩(053800)</strong></td>
+<td>L3 엔드포인트·SecOps</td>
+<td>중간(AI 보안 ①) / 낮음(PQC)</td>
+<td>매출 795억 원(+23.1%), 영업이익 109억 원(+38.7%), OPM 13.8%</td>
+<td>국내 엔드포인트 1위, 공공 설치 기반</td>
+<td>AI 보안 제품 매출 비중</td>
+</tr>
+<tr>
+<td><strong>한컴위드(054920)</strong></td>
+<td>L2 암호모듈</td>
+<td>중간</td>
+<td>매출 1,289억 원(−14.4%), 영업이익 94억 원(OPM 7.3%), 순손실 270억 원</td>
+<td>국내 최초 PQC 포함 KCMVP 암호모듈(소프트포럼)</td>
+<td>연결 매출 대부분이 비보안 사업 — 보안 매출 비중 확인 필수</td>
+</tr>
+<tr>
+<td>케이씨에스(115500)</td>
+<td>L1 암호칩·모듈</td>
+<td>중간</td>
+<td>매출 52억 원(+21.8%), 영업이익 6억 원(별도)</td>
+<td>암호칩</td>
+<td>분기 매출 50억 원 수준 — 테마 대비 실적 규모 매우 작음</td>
+</tr>
+<tr>
+<td>엑스게이트(356680)</td>
+<td>L3 VPN·UTM</td>
+<td>중간</td>
+<td>매출 104억 원(+17.6%), 영업손실 15억 원(별도). 4Q 집중(4Q25 OPM 32.4%)</td>
+<td>PQC VPN 보유</td>
+<td>공공 연말 수주 계절성 — 4Q26 실적이 첫 확인 포인트</td>
+</tr>
+<tr>
+<td>라온시큐어(042510)·지니언스·파수·윈스·이글루</td>
+<td>L2~L5</td>
+<td>낮음~중간</td>
+<td>(본 문서 미조회)</td>
+<td>국내 공공</td>
+<td>PQC 직접성 낮음</td>
+</tr>
+<tr>
+<td>LG CNS(064400)·삼성SDS(018260)</td>
+<td>L5 SI</td>
+<td><strong>낮음</strong></td>
+<td>(본 문서 범위 외)</td>
+<td>캡티브 물량</td>
+<td>아래 4-3 참조</td>
+</tr>
+</tbody>
+</table>
+<p><strong>한국 기업 결론 [판단]:</strong> 실적이 처음으로 테마를 따라오기 시작한 곳은 <strong>드림시큐리티·한국전자인증·안랩</strong> 3곳이다(3Q26 영업이익 +40~146%). 그러나 모두 <strong>국내 공공·금융 수요</strong>에 묶여 있고, 글로벌 병목(검증 큐·HSM·CLM)에서 자리를 가진 한국 상장사는 없다.</p>
+<h2>4-3. SI(삼성SDS·LG CNS) — 보안 전환 서비스 레이어 (BT 논의 결론, 2026-12-09)</h2>
+<ol>
+<li><strong>SI는 제품 사업이 아니라 인력 사업이다.</strong> PQC·AI 보안 지출이 늘면 Q는 늘지만 P는 거의 오르지 않고, 원가가 인건비라 영업 레버리지가 약하다.</li>
+<li><strong>자동화는 양날의 검이다.</strong> 정부 R&amp;D가 '암호자산 자동 탐지·PQC 자율 전환 기술'을 개발 중(과기정통부, 2026-05)인데, 인력×기간(M/M) 대가 구조에서는 자동화가 오히려 매출을 줄일 수 있다.</li>
+<li><strong>영업 레버리지의 유일한 길은 반복 매출이다.</strong> PQC는 한 번 바꾸고 끝이 아니라(NSA 6번 조치: 알고리즘 재교체 여력 확보) <strong>암호 민첩성 지속 관리</strong> 서비스로 전환할 근거가 있다. 그 자리를 팔로알토 퀀텀세이프 같은 글로벌 제품이 이미 노리고 있다.</li>
+<li><strong>무기는 캡티브 물량, 경쟁력은 캡티브+외부의 균형.</strong> LG CNS는 계열사 매출 비중이 2026년 1분기 47%로 50% 아래로 내려왔고, 삼성SDS는 국내 계열사 내부거래 비중이 2025년 68.72%로 오히려 늘었다(CEO스코어). 균형 모델에 가까운 건 <strong>LG CNS</strong>.</li>
+<li><strong>판정: 두 회사 모두 직접성 '낮음'</strong> — 실적 동력은 보안이 아니라 AI·클라우드·AI 데이터센터(삼성SDS 3Q 대외 클라우드 +92%). 본 테마에서는 '물량 수혜' 간접 후보. 확인할 것: 보안 매출 비중, PQC 계약이 일회성 구축인지 지속 관리형인지.</li>
+</ol>
+<h2>4-4. 다음 [기업 분석 모드] 우선 권장 [판단]</h2>
+<table>
+<thead>
+<tr>
+<th>우선</th>
+<th>종목</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>팔로알토(PANW)</strong></td>
+<td>세 엔진 모두 직결 + 상장사 유일 CLM(베나파이) 노출. "AI 보안 주도주" 1순위 가설 검증</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>크라우드스트라이크(CRWD)</strong></td>
+<td>순신규 ARR +58% 가속 + 지스케일러 통합 — 1위 교체 가능성 검증</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>드림시큐리티 또는 한국전자인증</strong></td>
+<td>한국 PQC 직접성 '높음' 중 실적 확인 종목. 단 보안 본업 매출 분리·브라우저 루트 등재 확인이 선결</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>Step 5. 시장 규모 (TAM/CAGR) — PQ 분해</h1>
+<h2>5-1. 출처별 TAM</h2>
+<table>
+<thead>
+<tr>
+<th>범위</th>
+<th>2026</th>
+<th>전망</th>
+<th>CAGR</th>
+<th>출처</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>보안 전체(상위 우산)</strong></td>
+<td>2,475억$</td>
+<td>2,761억$(2027) / 3,728억$(2030) [전망]</td>
+<td>약 11%(2026~30)</td>
+<td>Gartner 3Q26·2027 계획 가이드</td>
+<td>테마 '배경 TAM'</td>
+</tr>
+<tr>
+<td>기계 신원 관리(MIM, CLM·시크릿·워크로드 신원 포함)</td>
+<td>47억$</td>
+<td>150억$(2034) [전망]</td>
+<td>15.6%</td>
+<td>Fortune Business Insights(2026-08)</td>
+<td>엔진 ②</td>
+</tr>
+<tr>
+<td>기계 신원 관리 플랫폼</td>
+<td>48.5억$</td>
+<td>142.8억$(2031) [전망]</td>
+<td>24.1%</td>
+<td>Mordor</td>
+<td>정의가 더 좁고 성장률은 높음</td>
+</tr>
+<tr>
+<td>인증서 수명주기 관리(CLM)</td>
+<td>17.7억$</td>
+<td>43.6억$(2031) [전망]</td>
+<td>19.8%</td>
+<td>Mordor</td>
+<td>엔진 ②③, MIM과 일부 중복</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>21.8억$</td>
+<td>35.1억$(2031) [전망]</td>
+<td>10%</td>
+<td>Mordor</td>
+<td>엔진 ③. M&amp;M은 48억$(2032, 15.3%)</td>
+</tr>
+<tr>
+<td>PQC 전용 제품·서비스</td>
+<td>6억$</td>
+<td>38억$(2031) [전망]</td>
+<td>44.5%</td>
+<td>MarketsandMarkets(2026-10)</td>
+<td>엔진 ③. 방화벽·HSM 교체분은 미포함</td>
+</tr>
+<tr>
+<td>Securing AI</td>
+<td>세그먼트 합계 15억$+(AI 앱 보안 5.1 + 사용 통제 4.3 + 거버넌스 2.8 + 게이트웨이 2.5억$, 기타 제외)</td>
+<td>48억$(2027) [전망]</td>
+<td>2027 세그먼트 성장률 68~73%</td>
+<td>Gartner(2026-08)</td>
+<td>엔진 ②</td>
+</tr>
+</tbody>
+</table>
+<p><strong>테마 직접 TAM 합산 [추정]:</strong> MIM 47 + HSM 22 + PQC 6 + Securing AI 15+ ≈ <strong>약 90~100억$(2026)</strong> → MIM 플랫폼 143 + HSM 35 + PQC 38 + Securing AI 약 135(2027년 48억$에서 연 30% 성장 가정) ≈ <strong>약 350억$(2031)</strong> — 연평균 약 30%. CLM은 MIM에 포함된 것으로 보고 중복 제외. <strong>AI가 키우는 플랫폼 지출(EDR·SecOps·방화벽 교체)은 이 합산에서 뺐다</strong> — 실제 테마 수혜 규모는 더 크지만 분리 불가('알 수 없다').</p>
+<blockquote>
+<p>출처별 편차가 큰 이유: '기계 신원'에 시크릿·워크로드·AI 에이전트를 넣느냐, 'HSM'에 클라우드 HSM 서비스를 넣느냐에 따라 2~3배 차이가 난다. 절대 규모보다 <strong>성장률(15~45%)이 보안 전체(약 11%)의 1.5~4배</strong>라는 점이 핵심이다.</p>
+</blockquote>
+<h2>5-2. PQ 분해 [전망·판단]</h2>
+<table>
+<thead>
+<tr>
+<th>하위 시장</th>
+<th>Q(물량) driver</th>
+<th>P(단가) driver</th>
+<th>결론</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLM·기계 신원</td>
+<td><strong>Q 폭증</strong> — 인증서 갱신 횟수 4~8배(2027~29), 기계 신원 109:1 → AI 에이전트 +85%/년</td>
+<td>인증서 1장 가격 ↓(자동화·무료), 관리 구독 단가 ↑</td>
+<td><strong>Q가 P 하락을 압도.</strong> 돈은 '발급'에서 '관리 구독'으로 이동</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>Q 증가 — 교체 강제(업그레이드 불가 장비), 클라우드 HSM 확대</td>
+<td><strong>P ↑</strong> — PQC·인증 보유 4개사의 가격결정력, 고사양화</td>
+<td><strong>P·Q 동반 상승</strong>(마감 집중기 한정) — 가장 '병목다운' 하위 시장</td>
+</tr>
+<tr>
+<td>PQC 전용</td>
+<td>Q 폭증(작은 기저)</td>
+<td>P 압박 — 알고리즘 무료, 하이퍼스케일러 무료화</td>
+<td>고성장이나 독립 시장으로 크기 어려움 → 플랫폼에 흡수</td>
+</tr>
+<tr>
+<td>방화벽 교체(플랫폼 내)</td>
+<td>Q — PQC 대응 하드웨어 교체 사이클</td>
+<td>P 안정 — 플랫폼 번들</td>
+<td>Gartner가 2027 방화벽 지출 성장을 7.8%→13.4%로 상향(3Q26)</td>
+</tr>
+<tr>
+<td>Securing AI</td>
+<td>Q 폭증 — AI 앱·에이전트 수</td>
+<td>P 미정 — 플랫폼 번들화 진행</td>
+<td>D(동반 확대) — 플랫폼 인수로 정리</td>
+</tr>
+</tbody>
+</table>
+<h2>5-3. 한국 접근 가능 TAM [추정·판단]</h2>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>규모</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>한국 정보보안 시장 전체</td>
+<td>약 7.1조 원(2024)</td>
+<td><code>보안_산업기초.md</code> 5-9</td>
+</tr>
+<tr>
+<td>한국 PQC 전환 — 금융권</td>
+<td>2.4조 원(업계 추산, 다년)</td>
+<td>한국데이터경제신문(블로그 인용, 원문 확인 필요)</td>
+</tr>
+<tr>
+<td>한국 PQC — 공공</td>
+<td>양자법 개정(공공 양자보안 체계 의무 수립, 공포 6개월 후 시행), 시범전환 2025~28, 국정원 중요시스템 2031</td>
+<td>2026 시범전환 예산 45억 원(블로그 인용) — 아직 '마중물' 규모</td>
+</tr>
+<tr>
+<td>글로벌 테마 TAM 중 한국 기업 점유</td>
+<td><strong>사실상 0</strong></td>
+<td>정보보안 수출 1,242억 원(−15.9%), 글로벌 병목 레이어(검증 큐·HSM·CLM)에 한국 상장사 부재</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>한국 접근 가능 TAM = 국내 시장(정보보안 약 7조 원 + PQC 전환 다년 수조 원 추산)에 한정.</strong> 글로벌 P×Q×점유율 관점에서는 0에 가깝다. 단, 국내 TAM은 <strong>KCMVP라는 제도 해자 덕에 글로벌 벤더와 경쟁이 제한</strong>되므로, 국내 기업 입장에서는 '작지만 지켜지는 시장'이다 [판단].</p>
+<hr />
+<h1>Step 6. 산업 유형 + 주도 섹터 가능성 판단</h1>
+<table>
+<thead>
+<tr>
+<th>판단 축</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>산업 유형</strong></td>
+<td><strong>메가 트렌드(AI) 파생형 세큘러 성장.</strong> 신뢰 검증 레이어는 2027~31 마감일형 병목(A)</td>
+</tr>
+<tr>
+<td>상위 트렌드 직접성</td>
+<td>높음 — AI 투자·AI 공격·AI 암호분석 세 경로 모두 보안 지출로 연결</td>
+</tr>
+<tr>
+<td>글로벌 Moat 기업 존재</td>
+<td>있음 — 팔로알토·크라우드스트라이크(플랫폼), 탈레스(HSM), 비상장 CA·CLM</td>
+</tr>
+<tr>
+<td>한국 Moat 기업 존재</td>
+<td><strong>글로벌 병목 해자 없음.</strong> 국내 제도 해자(KCMVP·공공)만 존재</td>
+</tr>
+<tr>
+<td><strong>주도 섹터 가능성 — 글로벌</strong></td>
+<td><strong>★★★ 높음</strong> — 실적(순신규 ARR 가속, 매출 +27~39%)과 스토리(AI·PQC 마감)가 겸비</td>
+</tr>
+<tr>
+<td><strong>주도 섹터 가능성 — 한국</strong></td>
+<td><strong>★☆☆ 낮음</strong> (스킬 규칙: 한국 글로벌 Moat 부재 → 자동 ★☆☆). 단 내수 실적 확인 종목(드림시큐리티·한국전자인증·안랩)은 <strong>이벤트 트레이딩 대상</strong></td>
+</tr>
+<tr>
+<td>분석 방향</td>
+<td>Step 7~8 전체 수행. [기업 분석 모드]는 글로벌(PANW·CRWD) 우선, 한국은 실적 확인 종목 1개</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[판단] BT 관점 정리:</strong>
+- <strong>주도주 후보는 미국 플랫폼(PANW·CRWD)이다.</strong> 세 엔진을 모두 쥔 PANW, 성장 가속의 CRWD. 다만 2026년 이미 +119~156% 올라 '발견 단계'가 아니라 '검증 단계'다 — 기업 분석에서 Terminal 밸류로 남은 여지를 따져야 한다.
+- <strong>한국 보안주는 주도 섹터가 아니라 '마감일 캘린더 트레이딩'이다.</strong> 2026년 바스켓 +176% 중 실적이 받쳐주는 건 소수. 이벤트(2027-01 CNSA 2.0, 2027-03-15 이중 마감, 국내 양자법 시행, 4Q 공공 수주)를 앞두고 기대가 붙고, 실적 미확인 종목은 이벤트 후 소멸 위험이 크다.
+- <strong>양자주는 본 테마의 수혜주가 아니다.</strong> 장기 옵션(Q-Day)으로만 본다 — <code>양자_산업기초.md</code> 결론 유지.</p>
+<hr />
+<h1>Step 7. 리스크 팩터</h1>
+<table>
+<thead>
+<tr>
+<th>리스크</th>
+<th>내용</th>
+<th>확률</th>
+<th>임팩트</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>멀티플 압축(금리·성장 둔화)</strong></td>
+<td>보안주는 수요가 아니라 멀티플로 무너졌다(닷컴 −77%, 2008 −38%, 2022 −41%·HACK −34%)</td>
+<td>중</td>
+<td><strong>높음</strong></td>
+<td>2026년 급등 후라 가장 큰 리스크 [판단]</td>
+</tr>
+<tr>
+<td>하이퍼스케일러·CDN 무료화</td>
+<td>키 교환 PQC·기본 보안을 무료 번들 → 단품 가격 상한 하락</td>
+<td>높음</td>
+<td>중</td>
+<td>이미 진행(클라우드플레어 73%)</td>
+</tr>
+<tr>
+<td>마감 연기·정책 후퇴</td>
+<td>2027~31 마감이 늦춰지면 PQC 수요가 급격히 지연</td>
+<td>저~중</td>
+<td>높음</td>
+<td>가격탄력성이 '마감일'에 의존</td>
+</tr>
+<tr>
+<td>검증 큐가 '매출 이연'으로 작동</td>
+<td>병목이 수혜자에게도 출하 지연을 만듦(인증 대기로 신제품 판매 불가)</td>
+<td>중</td>
+<td>중</td>
+<td>병목의 양면성</td>
+</tr>
+<tr>
+<td>M&amp;A 통합 실패</td>
+<td>CRWD-ZS(2028 하반기 완료 예정), PANW-CyberArk 통합</td>
+<td>중</td>
+<td>중</td>
+<td>플랫폼 서사의 핵심 가정</td>
+</tr>
+<tr>
+<td>'두 번째 교체'(격자 신뢰 하락)</td>
+<td>AI가 격자 암호에 실질 공격을 내면 ML-KEM→HQC 등 재교체</td>
+<td>저</td>
+<td>양면</td>
+<td>암호 민첩성 벤더엔 상방, 이미 교체한 고객엔 비용</td>
+</tr>
+<tr>
+<td>AI 방어 자동화의 서비스 잠식</td>
+<td>관제·SI의 인력 매출 감소</td>
+<td>높음</td>
+<td>중(한국 서비스 기업엔 높음)</td>
+<td>L5 레이어</td>
+</tr>
+<tr>
+<td><strong>한국: 테마 소멸</strong></td>
+<td>실적 미확인 종목은 이벤트 후 급락(2022-03→09 바스켓 −35% 전례)</td>
+<td><strong>높음</strong></td>
+<td>높음</td>
+<td>2026 +176% 이후</td>
+</tr>
+<tr>
+<td>한국: 비보안 매출 착시</td>
+<td>드림시큐리티·한컴위드 연결 매출에 비보안 사업 포함</td>
+<td>중</td>
+<td>중</td>
+<td>기업 분석에서 분리 필수</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>Step 8. 트래킹 지표 + 모멘텀 이벤트</h1>
+<h2>8-1. 선행 트래킹 지표</h2>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>무엇을 알려주나</th>
+<th>확인처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CRWD·PANW 순신규 ARR·플랫폼화 고객 수</td>
+<td>AI 보안 플랫폼 수요 가속 여부</td>
+<td>분기 실적</td>
+</tr>
+<tr>
+<td>PANW 퀀텀세이프·CLM(베나파이) 언급·수주</td>
+<td>PQC가 실제 매출로 잡히는지</td>
+<td>실적 콜</td>
+</tr>
+<tr>
+<td>CMVP 진행 목록(MIP) 대기 수·PQC 검증 모듈 수</td>
+<td>검증 병목의 강도</td>
+<td>NIST CMVP 웹사이트</td>
+</tr>
+<tr>
+<td>크롬 P-256 영향 인증서 비중(25%→)</td>
+<td>2027-03-15 전 교체 진행률</td>
+<td>구글·CT 로그</td>
+</tr>
+<tr>
+<td>Gartner 보안 지출 전망 개정(2027 2,761억$)</td>
+<td>테마 TAM 상향 여부 — 방화벽 상향이 확산되는지</td>
+<td>Gartner 분기 전망</td>
+</tr>
+<tr>
+<td>클라우드플레어 원 서버 쪽 PQ 비율(약 15%)</td>
+<td>서버 측 교체 진행률</td>
+<td>Cloudflare Radar</td>
+</tr>
+<tr>
+<td>한국: 드림시큐리티·한국전자인증·안랩 4Q26 실적</td>
+<td>내수 테마의 실적 확인</td>
+<td>2027-02~03 공시</td>
+</tr>
+<tr>
+<td>한국: KCMVP PQC 알고리즘 검증 대상 포함·검증필 모듈 수</td>
+<td>국내 검증 병목·수혜자</td>
+<td>국정원·KISA</td>
+</tr>
+</tbody>
+</table>
+<h2>8-2. 상방 이벤트 (날짜는 공표 기준)</h2>
+<table>
+<thead>
+<tr>
+<th>날짜</th>
+<th>이벤트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12 중순</td>
+<td>미 FAR 위원회 PQC 계약자 규칙안(행정명령 후 180일, 약 12-19)</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>CNSA 2.0 — 국가안보시스템 신규 제품 PQC 요구</td>
+</tr>
+<tr>
+<td>2027 상반기</td>
+<td>Anthropic·OpenAI 자체 PQC 전환 완료 목표</td>
+</tr>
+<tr>
+<td><strong>2027-03-15</strong></td>
+<td><strong>크롬 P-256 CA 불신임 + TLS 최대 수명 100일 (이중 마감)</strong></td>
+</tr>
+<tr>
+<td>2027</td>
+<td>한국 양자법 개정 시행(공포 6개월 후)에 따른 공공 양자보안 계획 수립, 정보보호 공시 전 상장사 확대, 국정원 실태평가 868개 기관</td>
+</tr>
+<tr>
+<td>2027~</td>
+<td>크롬 Merkle Tree Certificate(MTC) 지원 — PQ 인증서 체계 전환</td>
+</tr>
+<tr>
+<td>2028 하반기(CRWD FY28 H2)</td>
+<td>CRWD-ZS 인수 완료</td>
+</tr>
+<tr>
+<td>2029-03-15</td>
+<td>TLS 최대 수명 47일</td>
+</tr>
+<tr>
+<td>2030~2031</td>
+<td>미 연방 키 교환(2030)·서명(2031) 마감, NIST RSA·ECC 사용중단, 한국 국정원 중요시스템</td>
+</tr>
+</tbody>
+</table>
+<h2>8-3. 하방 이벤트</h2>
+<ul>
+<li>금리 상승·성장주 디레이팅 — 2022년형 −34~41%</li>
+<li>마감 연기(크롬 일정 연기, CNSA 2.0 유예, 국내 2031 일정 후퇴)</li>
+<li>하이퍼스케일러가 CLM·PQC 관리까지 무료 번들</li>
+<li>대형 M&amp;A 무산·통합 차질</li>
+<li>한국: 4Q26 공공 수주 부진, 테마 종목의 대규모 증자·CB 발행</li>
+</ul>
+<hr />
+<h2>출처 (주요)</h2>
+<ul>
+<li>NSA 'Immediate Actions to Push Toward Post-Quantum'(PP-26-4956, 2026-12-02) — Security Magazine·CyberInsider·ExecutiveGov 경유</li>
+<li>Anthropic·OpenAI 공동성명(2026-12-05, anthropic.com/news/joint-statement-cryptography) / Anthropic 격자 논문(2026-11-30)</li>
+<li>빅테크 공동성명(2026-12-02~03, OpenAI X·CNBC·AppleInsider)</li>
+<li>구글 크롬 P-256 CA 불신임 발표(2026-12-03, Help Net Security·BleepingComputer·digg 요약)</li>
+<li>CA/B 포럼 SC-081v3 인증서 수명 일정(DigiCert·Sectigo·ManageEngine)</li>
+<li>NIST CMVP(FIPS 140-2 일몰 2026-09-21), R Street(대기 203개·평균 348일, 2026-01), ABI Research(인증 HSM 4개사, 큐 약 2년), Keyfactor(140-3·PQC 큐 중첩)</li>
+<li>ABI Research HSM Market Data 2Q26(탈레스 출하 1위), Mordor·MarketsandMarkets HSM·CLM·MIM, Fortune Business Insights MIM</li>
+<li>팔로알토 2026 Identity Security Landscape(기계 신원 109:1, AI 에이전트 79, +85%), 팔로알토 퀀텀세이프(2026-01 출시, FedRAMP 2026-09)</li>
+<li>CrowdStrike 3Q FY27 실적·지스케일러 인수 8-K(2026-11-23), 10-Q(Dreadnode 인수)</li>
+<li>Anthropic Project Glasswing 초기 업데이트(2026-05-22)</li>
+<li>Gartner 정보보안 지출(3Q26, 2026-09-24), Securing AI(2026-08-26)</li>
+<li>MarketsandMarkets PQC 시장(2026-10)</li>
+<li>한국: OpenDART 분기 실적(2026-12-09 조회), CEO스코어(내부거래 비중, 2026-06), 비즈워치(LG CNS 캡티브 47%, 2026-05), 지디넷(삼성SDS 대외 클라우드 +92%, 2026-10), 한국경제(12/4 상한가), 보안뉴스(과기정통부 PQC 시범전환·자율 전환 R&amp;D, 2026-05), MTN(양자법 개정 의결, 2026-05), 바이라인네트워크(KCMVP 장기화, 2026-04), 아이뉴스24(한컴위드 KCMVP)</li>
+<li>블로그 인용(원문 확인 필요): 금융권 2.4조 원, 미 연방 71억 달러, 2026 시범전환 45억 원 — '시간에 묻다'(2026-12-06) / NIST IR 8547·CNSA 2.0 일정 — '펀드이지'(2026-12-04)</li>
+<li>산업기초: <code>보안_산업기초.md</code>, <code>양자_산업기초.md</code> (2026-12-09)</li>
+</ul></div></body></html>
