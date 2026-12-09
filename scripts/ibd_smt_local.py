@@ -105,7 +105,8 @@ def main():
     for i in range(1, 6):
         if run(["git", "push", url, "HEAD:main"], secret=token, timeout=120) == 0:
             log(f"pushed (attempt {i})"); return 0
-        run(["git", "pull", "--rebase", "--autostash", url, "main"], secret=token, timeout=120)
+        # 2026-12-09 token fix: pull without token (public repo) so the token never lands in .git\logs
+        run(["git", "pull", "--rebase", "--autostash", f"https://{REMOTE}", "main"], timeout=120)
     log("[ERROR] push failed 5x"); return 1
 
 
