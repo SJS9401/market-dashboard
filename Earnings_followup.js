@@ -1091,9 +1091,8 @@ async function renderThemeStorage() {
     inds.filter(ind => themeList.includes(ind + '_산업기초.html'))
       .forEach(ind => docs.appendChild(docRow('산업기초', ind, 'earnings/earnings-theme/' + ind + '_산업기초.html')));
     const themeHref = 'earnings/earnings-theme/' + it.file;
-    docs.appendChild(docRow('테마기초분석', themeName, themeHref));
-    // 통합본(Step 9)은 같은 문서 안에 덧붙여진다 → 그 위치로 바로 이동하는 링크
-    if (/^#{1,2}\s.*Step 9/m.test(md)) docs.appendChild(docRow('테마통합분석', themeName, themeHref + '#:~:text=' + encodeURIComponent('Step 9. 통합본')));
+    // 통합본(Step 9)도 같은 문서 뒤에 이어 붙으므로 '테마분석' 한 줄로 연결 (순서: 산업기초 > 테마분석 > 테마 리뷰)
+    docs.appendChild(docRow('테마분석', themeName, themeHref));
     reviewList.filter(f => f.startsWith(it.key + '_테마리뷰_')).sort().reverse()
       .forEach(f => docs.appendChild(docRow('테마 리뷰', f.replace(/^.+_테마리뷰_/, '').replace(/\.html$/, '').replace(/_종료$/, ' (종료)'), buildHtmlPath('theme-review', f))));
     section('테마분석 (' + docs.children.length + '개)', docs);
