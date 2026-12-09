@@ -1,0 +1,1180 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>양자 산업 기초 분석 · 2026-12-09</title><style>
+:root {
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --border:#e2e1dc; --border-strong:#c9c8c1;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7975; --grid:#e8e7e2;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --pos:#2a78d6; --neg:#e34948; --accent-bg:#eef4fd;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:var(--sans); font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:40px 24px 96px; }
+header.doc { border-bottom:2px solid var(--text-primary); padding-bottom:20px; margin-bottom:36px; }
+header.doc .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin:0 0 10px; }
+header.doc h1 { font-size:30px; line-height:1.25; margin:0 0 12px; letter-spacing:-.02em; }
+header.doc .meta { font-size:13px; color:var(--text-secondary); margin:0; }
+h1 { font-size:25px; margin:64px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--border-strong); letter-spacing:-.015em; }
+h2 { font-size:20px; margin:44px 0 14px; padding-bottom:7px; border-bottom:1px solid var(--border-strong); letter-spacing:-.01em; }
+h3 { font-size:16.5px; margin:28px 0 10px; }
+h4 { font-size:15px; margin:22px 0 8px; color:var(--text-secondary); }
+p { margin:0 0 14px; }
+ul, ol { margin:0 0 16px; padding-left:22px; }
+li { margin-bottom:5px; }
+li::marker { color:var(--text-muted); }
+strong { font-weight:650; }
+code { font-family:var(--mono); font-size:.88em; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+pre { background:var(--surface-1); border:1px solid var(--border); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; }
+pre code { background:none; border:none; padding:0; }
+hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--accent-bg);
+  border-left:3px solid var(--series-1); border-radius:0 6px 6px 0; }
+blockquote p:last-child { margin-bottom:0; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; line-height:1.55;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:8px; }
+th, td { padding:8px 11px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--bg); font-weight:650; font-size:11.5px; color:var(--text-secondary); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+em { color:var(--text-secondary); }
+.chart-intro { color:var(--text-secondary); font-size:14px; }
+.fig { margin:0 0 28px; padding:18px 18px 12px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:10px; }
+.fig-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:800px) { .fig-row { grid-template-columns:1fr; } }
+.fig-cap { display:block; margin-bottom:14px; }
+.fig-title { display:block; font-weight:650; font-size:14.5px; }
+.fig-sub { display:block; font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+.chart { position:relative; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; }
+.tbl { margin-top:8px; }
+.tbl summary { cursor:pointer; color:var(--text-muted); font-size:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--text-primary); color:var(--bg); font-size:11.5px; line-height:1.45;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; transform:translate(-50%,-125%); }
+.ax { font-size:11px; fill:var(--text-muted); }
+.axl { font-size:11.5px; fill:var(--text-secondary); }
+.vlab { font-size:11.5px; fill:var(--text-primary); font-weight:600; }
+.gl { stroke:var(--grid); stroke-width:1; }
+footer.doc { margin-top:60px; padding-top:20px; border-top:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); }
+</style></head><body><div class="wrap"><header class="doc"><p class="eyebrow">산업 기초 분석 · 대분류(major)</p><h1>양자 산업 기초 분석</h1><p class="meta">작성일 2026-12-09 · 하위: 양자컴퓨팅·양자통신(QKD)·양자센싱·SW/클라우드·소부장·PQC(위협 시계) · 수급 결론: <b>D(동반 확대) — 극저온·광학 소부장 E~A / QKD 중립~F / 센싱 B</b> · 산업 유형: <b>메가 트렌드 후보(프리커머셜)</b></p></header><p><strong>작성일: 2026-12-09 | 분석 단위: 대분류(major) | 모드: [산업 기초 분석 모드]</strong>
+<strong>연계: 'AI 보안' 테마 분석의 Step 0 자동 참조 문서(보안_산업기초.md와 짝). PQC의 시장 구조·공급자(기존 보안사 vs 신생사)는 <code>보안_산업기초.md</code> 참조 — 이 문서는 PQC를 'Q-Day 시계(양자 위협)' 관점에서만 다룬다.</strong></p>
+<blockquote>
+<p>표기: 사실은 그대로, 전망·추정은 <strong>[전망]</strong>·<strong>[추정]</strong>, 애널리스트 판단은 <strong>[판단]</strong>. 주가는 Yahoo Finance 월간 수정종가(2026-12-09 조회, 명목·로그)로 직접 계산했다. 시가총액·TTM 매출은 Yahoo Finance quoteSummary(2026-12-09) 기준. 순수주 지수는 상장 생존 종목만 담아 <strong>생존 편향</strong>이 있다.</p>
+</blockquote>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>양자는 아직 '매출 산업'이 아니라 '옵션 산업'이다.</strong> 양자컴퓨팅 기업 전체 매출은 2025년 10억 달러를 갓 넘었는데(McKinsey, 2026-04), 같은 해 스타트업 투자만 126억 달러(전년 대비 6.3배)였다. 상장 순수주 8개(IonQ·Quantinuum·Rigetti·D-Wave·Infleqtion·QCi·Xanadu·Arqit)의 시가총액 합계는 약 <strong>400억 달러</strong>, TTM 매출 합계는 약 <strong>5억 달러</strong> — 매출 대비 <strong>약 79배</strong>, 파운드리 매출이 섞인 IonQ를 빼면 <strong>약 200배</strong>다(Yahoo, 2026-12-09).</li>
+<li><strong>주가는 실적이 아니라 '사건'으로 움직이고, 한 번 오르면 30~70배, 한 번 빠지면 70~80%다.</strong> 순수주 3종(IONQ·RGTI·QBTS) 동일가중 지수는 SPAC 상장 후 2022-12까지 <strong>−80%</strong>, 2023-04 저점에서 2025-10 고점까지 <strong>71배</strong>, 다시 2026-11까지 <strong>−73%</strong> 빠졌다. 같은 기간 나스닥은 1.55배. 트리거는 구글 Willow(2024-12)·젠슨 황 발언(2025-01)·미 상무부 지분투자(2026-05)·NSA PQC 권고(2026-12) 같은 뉴스였다.</li>
+<li><strong>기술 경쟁의 축은 '큐비트 개수'에서 '오류정정된 논리 큐비트'로 넘어갔다.</strong> 그런데 집계 기준이 제각각이다 — Quantinuum은 오류정정 논리 큐비트 48개를 주장하지만, '버린 실행 없이 오류를 고친' 엄격 기준으로는 2026-11 현재 최다가 8개다(entangledfuture 집계). IBM의 '70 논리 큐비트'는 오류 '검출+사후선별'이라 같은 숫자가 아니다. 숫자 비교 전 기준부터 맞춰야 한다.</li>
+<li><strong>Q-Day 시계는 이제 PQC 수요의 '유일한' 시계가 아니다.</strong> RSA-2048을 깨는 데 필요한 큐비트 추정치는 2012년 약 10억 개 → 2019년 2,000만 개 → 2025년 100만 개 미만으로 1,000분의 1이 됐지만, 실제 기계는 물리 큐비트 수천 개(필요량의 1/160~1/900)·엄격 기준 논리 큐비트 한 자릿수다. 2026년 12월 PQC 전환을 앞당긴 건 양자 하드웨어가 아니라 <strong>AI가 찾은 기존 암호의 수학적 약점</strong>이었다(Anthropic·OpenAI 공동성명, 2026-12-05). 양자 시계는 '느리지만 확실한' 장기 시계, AI 시계는 '빠르고 불확실한' 새 시계다.</li>
+<li><strong>결론: 산업 전체 수급 위치는 D(동반 확대) — 수요(국가 예산·민간 자본)와 공급(플레이어·상장사·증설)이 같이 늘고 있다. 단 희석냉동기·He-3·특수 레이저 같은 극저온/광학 소부장은 E~A(공급 제한) 성격, QKD는 PQC라는 값싼 대체재 때문에 '수요 일정·성장 제한'이다.</strong> 상위 트렌드 판정은 <strong>'메가 트렌드 후보(프리커머셜)'</strong> — 2030년대 결함허용(FTQC) 달성 시 메가 트렌드로 격상되지만, 현재 주식 사이클은 '내러티브 테마'의 반복이다 [판단].</li>
+</ol>
+<hr />
+<h2>1-pager — 5단계 핵심 결론</h2>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>핵심 결론</th>
+<th>결정적 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 역사</strong></td>
+<td>45년 중 40년은 '이론과 학계', 기업화는 10년, 상장은 5년. 매 시대 전환점은 <strong>물리적 시연(양자우위·오류정정)</strong> 과 <strong>국가 자본</strong>이 동시에 왔다</td>
+<td>1994 쇼어 알고리즘 → 2019 구글 양자우위 → 2024 Willow 임계값 이하 오류정정 → 2026 DARPA QBI Stage C 6개사</td>
+</tr>
+<tr>
+<td><strong>2. 주가 사이클</strong></td>
+<td>상장 순수주는 5년간 <strong>3번의 버블·붕괴</strong>. 사이클 길이 1~2년, 진폭 +3,000~7,000% / −70~80%. 매출과 무관한 '사건 주도'</td>
+<td>순수주 지수 2021-10=100 → 20(2022-12) → 1,100(2025-10) → 301(2026-11)</td>
+</tr>
+<tr>
+<td><strong>3. 비즈니스 구조</strong></td>
+<td>돈을 버는 곳은 '하드웨어 판매(국가 연구소)'와 '부품(냉동기·레이저·제어)'. 클라우드 접속(QCaaS)은 작다. 모든 풀스택 기업이 <strong>매출보다 큰 영업손실</strong></td>
+<td>Quantinuum 3Q26 매출 905만$ vs 영업손실 1.33억$, 조정 GM 74.6%</td>
+</tr>
+<tr>
+<td><strong>4. 공급 구조</strong></td>
+<td>하드웨어는 6개 방식 × 수십 개사 <strong>분산 경쟁</strong>(CR3 의미 없음). 반대로 희석냉동기·He-3는 <strong>소수 과점</strong> — 산업의 진짜 공급 병목은 아래층</td>
+<td>DARPA QBI Stage C 6개사(IBM·IonQ·Atom·Diraq·Microsoft·PsiQuantum), 2033 유틸리티 스케일 검증 목표</td>
+</tr>
+<tr>
+<td><strong>5. 수요 구조</strong></td>
+<td>수요자는 <strong>정부(국방·연구)</strong> 가 1순위, 민간은 파일럿. 메가 트렌드 수요(신약·소재·최적화·암호해독)는 아직 '약속' 단계</td>
+<td>2025 대기업 1/3이 연 1천만$+ 지출(McKinsey) / 미 상무부 9개사 20.1억$ 지분투자(2026-05)</td>
+</tr>
+<tr>
+<td><strong>4+5 종합</strong></td>
+<td><strong>D. 동반 확대</strong> (소부장 E~A, QKD 중립~F)</td>
+<td>순수주 P/S 약 79배, 투자금 126억$ vs 매출 10억$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>1단계. 역사 — 시대 chunk × 6 layer</h1>
+<p><strong>chunk 분할 기준:</strong> 수요·기술·패권·사이클·규제 5축이 동시에 꺾인 시점 — ① 1994 쇼어 알고리즘(수요: '암호 해독'이라는 킬러 유스케이스 + 국가안보 자금), ② 2011 D-Wave 첫 상용기(기업 진입), ③ 2019 구글 양자우위(패권·주식시장 진입), ④ 2024 Willow 임계값 이하 오류정정(기술 축 전환·국가 자본). 1981~1993은 chunk 1의 전사(前史)로 함께 다룬다.</p>
+<blockquote>
+<p>비유로 먼저: 양자컴퓨터는 <strong>'동전 수천 개를 동시에 공중에 띄워 놓고 계산하는 기계'</strong> 다. 동전이 공중에 있는 동안(중첩) 앞·뒤의 모든 조합을 한꺼번에 다루지만, 바람 한 점(열·전자기 잡음)만 불어도 동전이 떨어진다(결어긋남). 45년 역사는 결국 <strong>'동전을 더 많이, 더 오래 띄우는 싸움'</strong> 이고, 오류정정은 '동전 여러 개를 한 묶음으로 묶어 하나가 떨어져도 나머지가 대신 기억하게 하는 기술'이다.</p>
+</blockquote>
+<h2>Chunk 1 — 1981~2010: 이론의 시대 — 파인만의 질문, 쇼어의 폭탄</h2>
+<h3>(a) 매크로 배경</h3>
+<p>냉전 말기~탈냉전. 미국 국방·정보기관(NSA·DARPA)이 기초과학의 최대 후원자였고, 1990년대 인터넷 상용화로 <strong>RSA 공개키 암호(1977)</strong> 가 전자상거래·금융의 기반이 됐다. "공개키 암호를 깨는 기계"는 곧 국가안보 문제였다.</p>
+<h3>(b) 패권자 — 국가 연구소와 통신사 연구소</h3>
+<p>상업 패권자는 없다. AT&amp;T 벨연구소(쇼어), IBM 왓슨연구소(베넷의 BB84 양자암호, 1984), NIST·로스앨러모스, 옥스퍼드(도이치), 칼텍이 지식의 패권자. 기업은 1999년 캐나다 <strong>D-Wave</strong>, 2001년 스위스 <strong>ID Quantique</strong>(QKD 상용화)가 처음이다.</p>
+<h3>(c) 산업 변화</h3>
+<ul>
+<li><strong>1981 파인만</strong>: "자연(양자)을 시뮬레이션하려면 양자로 된 컴퓨터가 필요하다" — 산업의 출발 질문.</li>
+<li><strong>1985 도이치</strong>: 범용 양자컴퓨터 개념 정립.</li>
+<li><strong>1984 BB84</strong>(베넷·브라사르): 양자키분배(QKD) — '도청하면 흔적이 남는' 통신.</li>
+<li><strong>1994 쇼어 알고리즘</strong>: 양자컴퓨터가 소인수분해를 효율적으로 풀 수 있음을 증명 → RSA·타원곡선 암호의 사형선고. <strong>이 한 편이 산업에 '돈 줄 이유'를 만들었다.</strong> 1996 그로버 알고리즘(검색 가속, 대칭키는 키 길이 2배로 방어 가능).</li>
+<li><strong>1995~96 양자 오류정정 이론</strong>(쇼어·스테인) — "동전이 떨어져도 고칠 수 있다"는 이론적 출구.</li>
+<li>2001 IBM이 7큐비트 NMR로 15=3×5 소인수분해 시연. 2000년대 초전도 큐비트(트랜스몬, 2007 예일) 등장 — 오늘날 IBM·구글 방식의 원형.</li>
+</ul>
+<h3>(d) 사이클 단계</h3>
+<p>상업 사이클 없음. <strong>정부 R&amp;D 예산 사이클</strong>만 존재 — 쇼어 이후 미 국방·정보기관 자금 유입(1990s 후반), 2001 닷컴 붕괴와 무관하게 유지.</p>
+<h3>(e) 대표 기업 주가</h3>
+<p>순수주 상장 없음. IBM·AT&amp;T 주가에서 양자 비중은 0에 가깝다. (QUBT는 2007년 OTC 기록이 있으나 당시 양자 사업이 아니었다.)</p>
+<h3>(f) 규제 layer</h3>
+<p>암호 수출통제(1990s 미국 '크립토 전쟁') — 양자가 아니라 고전 암호가 규제 대상. 양자 자체에 대한 수출통제는 아직 없었다.</p>
+<hr />
+<h2>Chunk 2 — 2011~2018: 기업 연구소 진입 — 어닐러, 클라우드, 빅테크 랩</h2>
+<h3>(a) 매크로 배경</h3>
+<p>제로금리·빅테크 현금 축적. 2013 스노든 폭로로 "정보기관이 암호화 트래픽을 대량 수집한다"는 사실이 알려지며 <strong>'지금 저장, 나중에 해독(HNDL)'</strong> 위협이 현실 개념이 됐다. 중국은 2016 양자통신 위성 '묵자(墨子)' 발사로 국가 전략화.</p>
+<h3>(b) 패권자 — 빅테크 랩 + 캐나다 D-Wave</h3>
+<ul>
+<li><strong>D-Wave</strong>: 2011 첫 상용 어닐러(D-Wave One, 록히드마틴 구매) → 구글·NASA(2013) 구매. '범용이 아닌 최적화 전용' 논쟁의 중심.</li>
+<li><strong>구글</strong>: 2014 UCSB 마티니스 그룹 영입, 초전도 방식.</li>
+<li><strong>IBM</strong>: 2016 <strong>5큐비트 클라우드 공개(IBM Q Experience)</strong> — 양자를 '서비스'로 판 첫 사례.</li>
+<li>스타트업: Rigetti(2013), IonQ(2015, 메릴랜드대·듀크대 이온트랩), PsiQuantum(2016, 광자).</li>
+<li>중국: 중국과학기술대(USTC) 판젠웨이 그룹, 2017 베이징–상하이 2,000km QKD 백본.</li>
+</ul>
+<h3>(c) 산업 변화</h3>
+<p>큐비트 수 경쟁 시작(5 → 50큐비트급). 방식 분화: 초전도(IBM·구글·Rigetti), 이온트랩(IonQ·Honeywell), 광자(PsiQuantum·Xanadu), 위상(Microsoft Station Q), 어닐링(D-Wave). 2016 NIST가 <strong>PQC 표준화 공모</strong> 시작 — 양자 위협에 대한 '수학적 방어'의 출발.</p>
+<h3>(d) 사이클 단계</h3>
+<p>VC 초기 단계. 연간 스타트업 투자는 수억 달러 수준 [추정, McKinsey 시계열 기준 2010년대 중반 소규모].</p>
+<h3>(e) 대표 기업 주가</h3>
+<p>순수주 없음. 상장 ETF QTUM(Defiance)이 2018-09 상장 — 다만 구성은 반도체·빅테크 위주라 '양자 노출'은 낮다.</p>
+<h3>(f) 규제 layer</h3>
+<p>2018-12 <strong>미국 국가양자이니셔티브법(NQI Act)</strong> — 5년간 12억 달러 승인. 중국 13·14차 5개년 계획에 양자 포함. <strong>국가 간 기술 경쟁 프레임이 처음 법제화</strong>됐다.</p>
+<hr />
+<h2>Chunk 3 — 2019~2023: 양자우위와 SPAC 버블, 그리고 첫 '양자 겨울'</h2>
+<h3>(a) 매크로 배경</h3>
+<p>코로나 유동성 → 2021 SPAC 광풍 → 2022 금리 급등. 미·중 기술 패권 경쟁이 반도체에서 양자로 번졌다(2021 미 상무부가 중국 양자 기관 수출통제 리스트 등재).</p>
+<h3>(b) 패권자 — 구글(시연) vs IBM(로드맵) vs 첫 상장 순수주</h3>
+<ul>
+<li><strong>2019-10 구글 Sycamore(53큐비트) '양자우위' 선언</strong> — 슈퍼컴퓨터로 1만 년 걸릴 계산을 200초에(IBM은 반박).</li>
+<li>2020~21 USTC '구장(九章, 광자)'·'주충지(祖沖之, 초전도)'로 중국도 양자우위 주장.</li>
+<li><strong>Honeywell 양자 부문 + Cambridge Quantum 합병 → Quantinuum(2021)</strong>.</li>
+<li>상장: <strong>IonQ(2021-10, SPAC, 첫 순수 양자컴퓨팅 상장사)</strong>, Arqit(2021), Rigetti(2022-03), D-Wave(2022-08).</li>
+</ul>
+<h3>(c) 산업 변화</h3>
+<p>IBM Eagle(127큐비트, 2021) → Osprey(433, 2022) → Condor(1,121, 2023)로 물리 큐비트 1,000개 돌파. 그러나 <strong>큐비트를 늘릴수록 오류도 늘어나는</strong> 벽에 부딪혀 업계 관심이 '개수'에서 '품질(오류율)'로 이동. 2022-07 NIST가 PQC 1차 알고리즘(Kyber·Dilithium 등) 선정. 2023 Zapata 등 SW 스타트업 고전(2024 파산).</p>
+<h3>(d) 사이클 단계</h3>
+<p><strong>SPAC 버블 → 양자 겨울.</strong> 2022~23 금리 급등으로 적자 성장주 일괄 디레이팅.</p>
+<h3>(e) 대표 기업 주가</h3>
+<p>순수주 지수(IONQ·RGTI·QBTS 동일가중, 2021-10=100) <strong>2022-12 = 20.3(−80%)</strong>, 2023-04 = 15.4(저점). Arqit은 2021-11 고점(수정주가 951.5달러) 대비 2026-12 현재 18.42달러로 −98% — 첫 버블의 상처는 아직 회복되지 않았다. 2023-07 AI 랠리 때 70까지 반등했다가 다시 30대로.</p>
+<h3>(f) 규제 layer</h3>
+<p>2022-05 미 <strong>NSM-10</strong>(국가안보각서: 2035년까지 연방 시스템 PQC 전환) + 2022-09 <strong>CNSA 2.0</strong>(NSA 국가안보시스템 PQC 일정) + 2022-12 '양자컴퓨팅 사이버보안 대비법'. <strong>양자 위협이 '방어 지출'을 법으로 만들어낸 첫 사례</strong> — 여기서 PQC 시장이 탄생했다(공급 구조는 보안_산업기초.md).</p>
+<hr />
+<h2>Chunk 4 — 2024~현재: 오류정정 경쟁과 국가 자본 — '동전 묶음'의 시대</h2>
+<h3>(a) 매크로 배경</h3>
+<p>AI 투자 붐이 'AI 다음 프런티어'를 찾는 자본을 양자로 밀어 넣었다. 2025년 스타트업 투자 <strong>126억 달러(2024년의 6.3배)</strong>, 상위 10건이 60%(McKinsey, 2026-04). 2026년 미 정부는 보조금이 아니라 <strong>지분 투자</strong>로 양자 기업을 직접 보유하기 시작했다.</p>
+<h3>(b) 패권자 — 'FTQC(결함허용) 로드맵을 증명할 수 있는 자'</h3>
+<ul>
+<li><strong>구글</strong>: 2024-12 <strong>Willow(105큐비트) — 큐비트를 늘릴수록 논리 오류율이 '줄어드는' 임계값 이하(below-threshold) 오류정정 최초 시연</strong>. 2025-10 'Quantum Echoes' 검증 가능한 양자우위(Nature).</li>
+<li><strong>Quantinuum</strong>: 이온트랩 Helios(2025-11). 2026-10 논리 메모리 충실도 99.9995%(오류율 약 5×10⁻⁶) 발표. 2026-06 나스닥 상장(QNT, 공모가 60달러, 약 16.8억 달러 조달).</li>
+<li><strong>IBM</strong>: 2029 Starling(논리 200큐비트·1억 게이트), 2033+ Blue Jay(논리 2,000) 로드맵. 2026-11 Nighthawk r3(520큐비트) 발표.</li>
+<li><strong>IonQ</strong>: M&amp;A로 풀스택·수직계열화 — Oxford Ionics(2025, 약 11억 달러), ID Quantique(2025, SK텔레콤 보유 지분 주식교환), SkyWater(파운드리, 약 18억 달러), Elisity(제로트러스트, 최대 13억 달러, 2026-10 발표). 3Q26 매출 1.738억 달러(+336% YoY, 파운드리 8,350만 달러 포함).</li>
+<li><strong>Microsoft</strong>: 2025-02 위상 큐비트 'Majorana 1' 발표(학계 검증 논쟁 지속). PsiQuantum(광자), Atom Computing·Infleqtion(중성원자), Diraq(실리콘 스핀).</li>
+</ul>
+<h3>(c) 산업 변화 — 논리 큐비트 경쟁과 '집계 기준' 문제 【중요】</h3>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>의미</th>
+<th>대표 주장</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>물리 큐비트</td>
+<td>실제 동전 개수</td>
+<td>IBM Condor 1,121(2023), 중성원자 배열 수천 개</td>
+<td>많아도 오류가 많으면 무의미</td>
+</tr>
+<tr>
+<td>오류 <strong>검출</strong> 논리 큐비트</td>
+<td>오류를 '알아채고 그 실행을 버림(사후선별)'</td>
+<td>IBM '70 논리 큐비트'</td>
+<td>버린 실행이 많을수록 실사용 불가 — 고친 게 아님</td>
+</tr>
+<tr>
+<td>오류 <strong>정정</strong> 논리 큐비트</td>
+<td>오류를 실시간으로 '고침'</td>
+<td>Quantinuum 48개(자사 발표)</td>
+<td>오류율 수준·코드 종류가 회사마다 다름</td>
+</tr>
+<tr>
+<td>엄격 집계(버린 실행 없음)</td>
+<td>제3자 기준</td>
+<td>2026-11 기준 18개 기관이 시연, <strong>최다 8개(Quantinuum, 단 오류율 높음)</strong></td>
+<td>entangledfuture.com 집계</td>
+</tr>
+<tr>
+<td>FTQC 유틸리티</td>
+<td>가치 &gt; 비용인 계산</td>
+<td>DARPA QBI 목표 2033</td>
+<td>아직 아무도 달성 못 함</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>같은 '논리 큐비트 48개'와 '8개'가 동시에 맞는 말</strong>일 수 있다. 회사 IR 숫자는 기준을 반드시 확인해야 한다.</p>
+<h3>(d) 사이클 단계</h3>
+<p><strong>두 번째 버블과 두 번째 붕괴.</strong> 2024-10 → 2025-10 순수주 지수 33.8배 → 2026-11까지 −73%. 그러나 이번엔 <strong>매출(IonQ FY26 가이던스 5.05~5.15억 달러)·수주잔고(IonQ RPO 12억 달러, D-Wave RPO +1,221%)·국가 지분</strong>이 실재한다는 점이 2021~22와 다르다.</p>
+<h3>(e) 대표 기업 주가</h3>
+<ul>
+<li>2024-12 Willow 발표 전후 순수주 지수 2024-09 32.5 → 2024-12 365(11배, 3개월).</li>
+<li>2025-01 젠슨 황 "실용 양자컴퓨터는 15~30년" 발언 → 2025-02 223(−39%).</li>
+<li>2026-05 미 상무부 9개사 20.1억 달러 지분투자 발표 → 지수 918(전월 대비 +51%). D-Wave +33%, Rigetti +31% 등(블로그 집계, 원문 확인 필요).</li>
+<li>2026-06~11 하락: IonQ 고점(2026-05, 72.07달러) 대비 −64%(2026-11 저점), Rigetti 고점(2025-10) 대비 −80%, Quantinuum 상장 후 고점 81.74 → 저점 33.6(2026-10).</li>
+<li>2026-12 NSA PQC 권고 → Arqit 장중 +45%, IonQ 9거래일 +50% 등 반등(지수 2026-11 301 → 12월 361).</li>
+</ul>
+<h3>(f) 규제 layer</h3>
+<ul>
+<li>2026-05-21 <strong>미 상무부 CHIPS법 기반 9개사 20.13억 달러 투자 의향서 — 전부 소수·비지배 지분 취득 조건</strong>(NIST 보도자료). IBM 10억 달러(초전도 웨이퍼 파운드리 자회사), GlobalFoundries 3.75억, Atom·D-Wave·Infleqtion·PsiQuantum·Quantinuum 각 1억, Rigetti 최대 1억, Diraq 최대 3,800만.</li>
+<li><strong>DARPA QBI</strong>: 2033년까지 '유틸리티 스케일'(계산 가치 &gt; 비용) 달성 가능성 검증. 2026-10 IBM·IonQ·Atom Computing·Diraq가 최종 Stage C 진입, Microsoft·PsiQuantum 포함 6개사.</li>
+<li>2026-06 미 행정명령: 고가치 자산 PQC 키교환 2030년 말, 서명 2031년 말 마감 — 양자 위협이 만든 <strong>방어 측 규제 시계</strong>.</li>
+<li>한국: 2026-01 '2035 세계 1위 퀀텀칩 제조국·양자기업 2,000개·인력 1만 명' 목표, 양자기술 협의체(삼성전자·LG전자·SKT·KT·국민·신한·한화·LIG), IonQ 국내 공동연구센터(3년간 연 500만 달러).</li>
+</ul>
+<hr />
+<h1>2단계. 주가 사이클</h1>
+<h2>2-1. 순수주 통합 view — '3번의 버블, 2번의 붕괴' (명목, 로그)</h2>
+<figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 1 · 양자 순수주 지수 vs 나스닥 (2021-10=100, 로그)</span><span class="fig-sub">IONQ·RGTI·QBTS 동일가중 월간 리밸런싱. Yahoo Finance 월간 수정종가, 2026-12-09 조회(12월 진행 중). 생존 편향 있음.</span></figcaption><svg viewBox="0 0 920 360" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="60" x2="896" y1="300.0" y2="300.0" stroke="var(--grid)"/><text x="52" y="304.0" text-anchor="end" font-size="11" fill="var(--text-muted)">10</text><line x1="60" x2="896" y1="263.1" y2="263.1" stroke="var(--grid)"/><text x="52" y="267.1" text-anchor="end" font-size="11" fill="var(--text-muted)">20</text><line x1="60" x2="896" y1="214.3" y2="214.3" stroke="var(--grid)"/><text x="52" y="218.3" text-anchor="end" font-size="11" fill="var(--text-muted)">50</text><line x1="60" x2="896" y1="177.4" y2="177.4" stroke="var(--grid)"/><text x="52" y="181.4" text-anchor="end" font-size="11" fill="var(--text-muted)">100</text><line x1="60" x2="896" y1="140.6" y2="140.6" stroke="var(--grid)"/><text x="52" y="144.6" text-anchor="end" font-size="11" fill="var(--text-muted)">200</text><line x1="60" x2="896" y1="91.8" y2="91.8" stroke="var(--grid)"/><text x="52" y="95.8" text-anchor="end" font-size="11" fill="var(--text-muted)">500</text><line x1="60" x2="896" y1="54.9" y2="54.9" stroke="var(--grid)"/><text x="52" y="58.9" text-anchor="end" font-size="11" fill="var(--text-muted)">1000</text><line x1="60" x2="896" y1="18.0" y2="18.0" stroke="var(--grid)"/><text x="52" y="22.0" text-anchor="end" font-size="11" fill="var(--text-muted)">2000</text><text x="99.8" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2022</text><text x="259.0" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2023</text><text x="418.3" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><text x="577.5" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><text x="736.8" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026</text><line x1="60" x2="896" y1="300" y2="300" stroke="var(--border-strong)"/><path d="M60.0,177.4 L73.3,167.3 L86.5,174.3 L99.8,180.7 L113.1,173.8 L126.3,185.2 L139.6,190.4 L152.9,190.0 L166.2,207.2 L179.4,201.7 L192.7,206.2 L206.0,215.7 L219.2,222.4 L232.5,236.6 L245.8,262.3 L259.0,258.5 L272.3,266.4 L285.6,262.8 L298.9,277.0 L312.1,236.0 L325.4,218.5 L338.7,196.4 L351.9,213.7 L365.2,224.8 L378.5,241.3 L391.7,234.7 L405.0,234.4 L418.3,233.6 L431.6,209.6 L444.8,211.6 L458.1,224.4 L471.4,228.8 L484.6,233.9 L497.9,233.9 L511.2,237.4 L524.4,237.3 L537.7,216.0 L551.0,166.4 L564.3,108.5 L577.5,117.9 L590.8,134.8 L604.1,130.8 L617.3,126.2 L630.6,97.0 L643.9,98.1 L657.1,92.5 L670.4,90.8 L683.7,65.2 L697.0,49.8 L710.2,72.0 L723.5,73.3 L736.8,82.5 L750.0,86.1 L763.3,99.7 L776.6,81.6 L789.8,59.4 L803.1,73.8 L816.4,90.0 L829.7,88.7 L842.9,87.2 L856.2,107.7 L869.5,118.8 L882.7,109.1" fill="none" stroke="var(--series-2)" stroke-width="2"/><text x="888.7" y="125.1" font-size="11" fill="var(--series-2)" text-anchor="end">361</text><rect x="70" y="18" width="12" height="3" fill="var(--series-2)"/><text x="88" y="23" font-size="12" fill="var(--text-secondary)">순수주 지수(IONQ·RGTI·QBTS)</text><path d="M60.0,177.4 L73.3,177.4 L86.5,176.9 L99.8,181.9 L113.1,183.8 L126.3,182.0 L139.6,189.6 L152.9,190.7 L166.2,195.5 L179.4,189.4 L192.7,191.9 L206.0,197.8 L219.2,195.8 L232.5,193.5 L245.8,198.4 L259.0,193.0 L272.3,193.5 L285.6,190.1 L298.9,190.1 L312.1,187.0 L325.4,183.6 L338.7,181.5 L351.9,182.7 L365.2,185.9 L378.5,187.4 L391.7,182.0 L405.0,179.1 L418.3,178.6 L431.6,175.4 L444.8,174.3 L458.1,176.9 L471.4,173.3 L484.6,170.5 L497.9,170.5 L511.2,170.5 L524.4,169.1 L537.7,169.1 L551.0,166.0 L564.3,165.6 L577.5,164.7 L590.8,166.9 L604.1,171.4 L617.3,170.9 L630.6,166.4 L643.9,163.1 L657.1,161.1 L670.4,160.3 L683.7,157.3 L697.0,154.8 L710.2,155.5 L723.5,155.9 L736.8,155.5 L750.0,157.3 L763.3,159.9 L776.6,152.1 L789.8,148.0 L803.1,149.5 L816.4,151.1 L829.7,149.2 L842.9,148.3 L856.2,151.1 L869.5,153.1 L882.7,154.1" fill="none" stroke="var(--series-1)" stroke-width="2"/><text x="888.7" y="158.1" font-size="11" fill="var(--series-1)" text-anchor="end">155</text><rect x="260" y="18" width="12" height="3" fill="var(--series-1)"/><text x="278" y="23" font-size="12" fill="var(--text-secondary)">나스닥 종합</text><circle cx="245.8" cy="262.3" r="3.5" fill="var(--text-primary)"/><text x="245.8" y="254.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">−80%</text><circle cx="298.9" cy="277.0" r="3.5" fill="var(--text-primary)"/><text x="298.9" y="269.0" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">저점 15</text><circle cx="564.3" cy="108.5" r="3.5" fill="var(--text-primary)"/><text x="564.3" y="100.5" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Willow</text><circle cx="697.0" cy="49.8" r="3.5" fill="var(--text-primary)"/><text x="697.0" y="41.8" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">고점 1,100</text><circle cx="789.8" cy="59.4" r="3.5" fill="var(--text-primary)"/><text x="789.8" y="51.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">美 지분투자</text></svg></figure>
+
+<p><em>순수주 지수 = IonQ·Rigetti·D-Wave 동일가중 월간 리밸런싱(2021-10=100), 나스닥 종합 동기간 rebased. Yahoo Finance 월간 수정종가, 2026-12-09 조회(12월은 진행 중). 생존 편향 있음.</em></p>
+<table>
+<thead>
+<tr>
+<th>시점</th>
+<th>순수주 지수</th>
+<th>나스닥</th>
+<th>사건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2021-10</td>
+<td>100</td>
+<td>100</td>
+<td>IonQ SPAC 상장</td>
+</tr>
+<tr>
+<td>2022-12</td>
+<td>20.3</td>
+<td>67.5</td>
+<td>금리 급등, SPAC 붕괴 (−80%)</td>
+</tr>
+<tr>
+<td>2023-04</td>
+<td><strong>15.4 (저점)</strong></td>
+<td>78.9</td>
+<td>양자 겨울</td>
+</tr>
+<tr>
+<td>2023-07</td>
+<td>70.0</td>
+<td>92.6</td>
+<td>AI 랠리 동조 (4.5배, 3개월)</td>
+</tr>
+<tr>
+<td>2024-09</td>
+<td>32.5</td>
+<td>117</td>
+<td>재침체</td>
+</tr>
+<tr>
+<td>2024-12</td>
+<td>365</td>
+<td>125</td>
+<td>구글 Willow (11배, 3개월)</td>
+</tr>
+<tr>
+<td>2025-02</td>
+<td>223</td>
+<td>122</td>
+<td>젠슨 황 '15~30년' (−39%)</td>
+</tr>
+<tr>
+<td>2025-10</td>
+<td><strong>1,100 (고점)</strong></td>
+<td>153</td>
+<td>2차 버블 정점 (저점 대비 71배)</td>
+</tr>
+<tr>
+<td>2026-05</td>
+<td>918</td>
+<td>174</td>
+<td>미 정부 지분투자 반등</td>
+</tr>
+<tr>
+<td>2026-11</td>
+<td>301</td>
+<td>158</td>
+<td>고점 대비 −73%</td>
+</tr>
+<tr>
+<td>2026-12</td>
+<td>361</td>
+<td>155</td>
+<td>NSA PQC 권고 반등 (+20%)</td>
+</tr>
+</tbody>
+</table>
+<h2>2-2. 넓은 view — 양자 ETF(QTUM) vs 나스닥</h2>
+<figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 2 · QTUM(양자 ETF) vs 나스닥 (2018-09=100, 로그, 분기말)</span><span class="fig-sub">Defiance Quantum ETF. Yahoo Finance, 2026-12-09.</span></figcaption><svg viewBox="0 0 920 360" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="60" x2="896" y1="300.0" y2="300.0" stroke="var(--grid)"/><text x="52" y="304.0" text-anchor="end" font-size="11" fill="var(--text-muted)">70</text><line x1="60" x2="896" y1="260.6" y2="260.6" stroke="var(--grid)"/><text x="52" y="264.6" text-anchor="end" font-size="11" fill="var(--text-muted)">100</text><line x1="60" x2="896" y1="184.1" y2="184.1" stroke="var(--grid)"/><text x="52" y="188.1" text-anchor="end" font-size="11" fill="var(--text-muted)">200</text><line x1="60" x2="896" y1="82.9" y2="82.9" stroke="var(--grid)"/><text x="52" y="86.9" text-anchor="end" font-size="11" fill="var(--text-muted)">500</text><text x="99.8" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2019</text><text x="199.3" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2020</text><text x="298.9" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2021</text><text x="398.4" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2022</text><text x="497.9" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2023</text><text x="597.4" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><text x="697.0" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><text x="796.5" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026</text><line x1="60" x2="896" y1="300" y2="300" stroke="var(--border-strong)"/><path d="M66.6,260.6 L91.5,283.5 L116.4,264.0 L141.3,260.6 L166.2,255.2 L191.0,240.5 L215.9,264.4 L240.8,234.2 L265.7,226.7 L290.6,201.4 L315.4,187.4 L340.3,180.8 L365.2,179.7 L390.1,168.2 L415.0,178.7 L439.8,202.7 L464.7,215.1 L489.6,205.3 L514.5,186.3 L539.4,177.1 L564.3,182.4 L589.1,168.6 L614.0,155.1 L638.9,152.2 L663.8,152.6 L688.7,123.6 L713.5,132.5 L738.4,109.2 L763.3,94.3 L788.2,89.0 L813.1,91.2 L837.9,43.1 L862.8,52.4 L887.7,73.0" fill="none" stroke="var(--series-3)" stroke-width="2"/><text x="893.7" y="89.0" font-size="11" fill="var(--series-3)" text-anchor="end">547</text><rect x="70" y="18" width="12" height="3" fill="var(--series-3)"/><text x="88" y="23" font-size="12" fill="var(--text-secondary)">QTUM ETF</text><path d="M66.6,260.6 L91.5,281.9 L116.4,265.0 L141.3,261.2 L166.2,261.3 L191.0,248.1 L215.9,265.5 L240.8,236.0 L265.7,224.3 L290.6,208.7 L315.4,205.3 L340.3,195.7 L365.2,195.7 L390.1,187.4 L415.0,197.6 L439.8,225.9 L464.7,230.8 L489.6,231.6 L514.5,214.4 L539.4,201.4 L564.3,206.0 L589.1,191.5 L614.0,181.9 L638.9,173.6 L663.8,170.6 L688.7,163.9 L713.5,176.1 L738.4,158.1 L763.3,146.1 L788.2,143.4 L813.1,151.8 L837.9,130.1 L862.8,127.5 L887.7,139.7" fill="none" stroke="var(--series-1)" stroke-width="2"/><text x="893.7" y="143.7" font-size="11" fill="var(--series-1)" text-anchor="end">299</text><rect x="260" y="18" width="12" height="3" fill="var(--series-1)"/><text x="278" y="23" font-size="12" fill="var(--text-secondary)">나스닥 종합</text></svg></figure>
+
+<p>QTUM(Defiance Quantum ETF, 2018-09=100)은 2026-12 <strong>547</strong>, 나스닥 <strong>299</strong>. 다만 QTUM은 반도체·빅테크·소형 양자주를 섞은 '양자+컴퓨팅 인프라' 바스켓이라 순수주보다 변동성이 훨씬 작다(2022 고점 대비 −35%, 2026-06 고점 대비 −24%). <strong>순수 양자 노출일수록 진폭이 커진다.</strong></p>
+<h2>2-3. 사이클 패턴 framework 【정량】</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>1차 사이클 (2021-10~2023-04)</th>
+<th>2차 사이클 (2023-04~2026-11)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상승기</td>
+<td>(SPAC 상장 직후 짧은 급등)</td>
+<td>2023-04 → 2025-10, 30개월, <strong>+7,040%</strong> (중간 −54% 조정 포함)</td>
+</tr>
+<tr>
+<td>하락기</td>
+<td>18개월, <strong>−85%</strong> (2021-10 → 2023-04)</td>
+<td>13개월, <strong>−73%</strong> (2025-10 → 2026-11)</td>
+</tr>
+<tr>
+<td>트리거(상승)</td>
+<td>상장·유동성</td>
+<td>기술 시연(Willow) → 자본 유입 → 정부 지분</td>
+</tr>
+<tr>
+<td>트리거(하락)</td>
+<td>금리·SPAC 해산·희석</td>
+<td>대규모 유상증자(IonQ 20억$ 등)·실적 미스(Rigetti 3Q26)·밸류 부담</td>
+</tr>
+<tr>
+<td>나스닥 상관</td>
+<td>동행(위험자산)</td>
+<td>상승 때 탈동조, 하락 때 동행</td>
+</tr>
+</tbody>
+</table>
+<p><strong>사이클 공식 [판단]:</strong> <em>기술 시연 뉴스 → 3개월 내 5~10배 → 증자로 현금 확보 → 6~12개월 −60~80% → 다음 시연까지 횡보.</em> 사이클 길이는 1~2.5년으로 반도체(3~4년)보다 짧고, 진폭은 3~5배 크다. <strong>실적이 아니라 '현금 조달 창구가 열리고 닫히는' 주기</strong>다. 순수주가 버블 정점에서 거의 예외 없이 대규모 증자를 하기 때문에, 고점 = 공급(신주) 급증 시점이다.</p>
+<h2>2-4. 개별 종목 snapshot (2026-12-09)</h2>
+<table>
+<thead>
+<tr>
+<th>종목</th>
+<th>현재가</th>
+<th>사상 최고(월말)</th>
+<th>고점 대비</th>
+<th>2025말 대비</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IonQ (IONQ)</td>
+<td>31.05</td>
+<td>72.07 (2026-05)</td>
+<td>−57%</td>
+<td>−31%</td>
+</tr>
+<tr>
+<td>Rigetti (RGTI)</td>
+<td>10.94</td>
+<td>44.27 (2025-10)</td>
+<td>−75%</td>
+<td>−51%</td>
+</tr>
+<tr>
+<td>D-Wave (QBTS)</td>
+<td>9.72</td>
+<td>37.06 (2025-10)</td>
+<td>−74%</td>
+<td>−63%</td>
+</tr>
+<tr>
+<td>Quantinuum (QNT)</td>
+<td>51.96</td>
+<td>81.74 (2026-06)</td>
+<td>−36%</td>
+<td>(2026-06 상장, 공모가 60)</td>
+</tr>
+<tr>
+<td>Infleqtion (INFQ)</td>
+<td>8.86</td>
+<td>16.22 (2026-05)</td>
+<td>−45%</td>
+<td>(2026-02 상장)</td>
+</tr>
+<tr>
+<td>Xanadu (XNDU)</td>
+<td>2.33</td>
+<td>29.1 (2026-04)</td>
+<td>−92%</td>
+<td>(2026-03 상장)</td>
+</tr>
+<tr>
+<td>Arqit (ARQQ)</td>
+<td>18.42</td>
+<td>951.5 (2021-11, 수정)</td>
+<td>−98%</td>
+<td>−16%</td>
+</tr>
+<tr>
+<td>IBM</td>
+<td>286.2</td>
+<td>300.3 (2025-11)</td>
+<td>−5%</td>
+<td>−1%</td>
+</tr>
+<tr>
+<td>Alphabet (GOOGL)</td>
+<td>284.6</td>
+<td>384 (2026-04)</td>
+<td>−26%</td>
+<td>−9%</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>2026년은 순수주에겐 '디레이팅의 해'</strong>였다. 12월 NSA 랠리는 하락 추세 속 반등이지 추세 전환으로 확인된 것이 아니다 [판단].</p>
+<h2>2-5. chunk ↔ 사이클 매핑</h2>
+<table>
+<thead>
+<tr>
+<th>chunk</th>
+<th>사이클</th>
+<th>일치 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (1981~2010)</td>
+<td>상업 사이클 없음</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2 (2011~2018)</td>
+<td>VC 사이클(비상장)</td>
+<td>주가 없음</td>
+</tr>
+<tr>
+<td>3 (2019~2023)</td>
+<td>1차 버블·붕괴</td>
+<td><strong>일치</strong> — 양자우위·SPAC가 chunk 경계이자 사이클 시작</td>
+</tr>
+<tr>
+<td>4 (2024~)</td>
+<td>2차 버블·붕괴</td>
+<td><strong>일치</strong> — Willow가 chunk 경계이자 2차 상승 트리거</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>3단계. 비즈니스 구조 + 밸류체인</h1>
+<h2>3-0. 구조의 앵커 — '아래층이 돈을 벌고, 위층은 약속을 판다'</h2>
+<p>양자 산업은 아직 최종 수요(실제로 쓸모 있는 계산)가 없다. 그래서 돈은 <strong>'기계를 만들려는 사람들에게 물건을 파는 쪽'</strong>(냉동기·레이저·제어장비·파운드리)과 <strong>'기계를 사서 연구하려는 국가'</strong> 사이에서만 돈다. 19세기 골드러시에서 금을 캔 사람보다 청바지·곡괭이를 판 사람이 돈을 번 구조와 같다.</p>
+<h2>3-1. 밸류체인 레이어별 BM 정량</h2>
+<table>
+<thead>
+<tr>
+<th>레이어</th>
+<th>대표 플레이어</th>
+<th>BM</th>
+<th>capabilities</th>
+<th>진입장벽</th>
+<th>수익성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>소부장 — 극저온</strong></td>
+<td>Bluefors(핀란드, 비상장), Oxford Instruments(NanoScience 부문 2025 매각), Maybell</td>
+<td>희석냉동기(대당 수십만~수백만 달러) 판매</td>
+<td>10mK 극저온, He-3 조달</td>
+<td>He-3 공급(트리튬 붕괴 부산물, 국가 비축) + 수십 년 노하우</td>
+<td>흑자 (비상장, 수치 미공개)</td>
+</tr>
+<tr>
+<td><strong>소부장 — 광학·제어</strong></td>
+<td>Toptica, Coherent, Keysight, Zurich Instruments, Quantum Machines, Qblox</td>
+<td>레이저·마이크로파 제어 전자장비</td>
+<td>초정밀 레이저·저잡음 RF</td>
+<td>정밀광학 IP</td>
+<td>기존 계측·광학 사업 마진(흑자)</td>
+</tr>
+<tr>
+<td><strong>소부장 — 칩 제조</strong></td>
+<td>IBM 파운드리 자회사, GlobalFoundries, SkyWater(→IonQ)</td>
+<td>초전도·광자 웨이퍼 위탁생산</td>
+<td>특수 공정</td>
+<td>팹 CapEx</td>
+<td>파운드리 마진 (양자 매출 비중 작음)</td>
+</tr>
+<tr>
+<td><strong>하드웨어 풀스택</strong></td>
+<td>IBM, 구글, Quantinuum, IonQ, Rigetti, D-Wave, PsiQuantum, Atom, Infleqtion, Xanadu, Microsoft</td>
+<td>시스템 판매(국가 연구소·HPC 센터), QCaaS, 공동연구</td>
+<td>큐비트 물리 + 오류정정 + SW 스택</td>
+<td>인재·수억~수십억 달러 자본</td>
+<td><strong>대규모 적자</strong> — Quantinuum 3Q26 매출 905만$·영업손실 1.33억$(조정 GM 74.6%), IonQ 3Q26 조정 EBITDA −1.34억$</td>
+</tr>
+<tr>
+<td><strong>클라우드 유통</strong></td>
+<td>AWS Braket, Azure Quantum, IBM Quantum Platform, Google Cloud</td>
+<td>여러 하드웨어를 시간 단위로 중개</td>
+<td>고객 기반</td>
+<td>하이퍼스케일러 지위</td>
+<td>빅테크 내부 사업(미공개)</td>
+</tr>
+<tr>
+<td><strong>SW·알고리즘</strong></td>
+<td>Classiq, Q-CTRL, Phasecraft, (Zapata 2024 파산)</td>
+<td>SW 라이선스·컨설팅</td>
+<td>알고리즘·컴파일러</td>
+<td>낮음(학계 인력)</td>
+<td>대부분 적자, 생존율 낮음</td>
+</tr>
+<tr>
+<td><strong>양자통신</strong></td>
+<td>ID Quantique(→IonQ), Toshiba, QuantumCTek(688027.SS), SKT·KT 망</td>
+<td>QKD 장비·망 구축(정부·통신사 프로젝트)</td>
+<td>단일광자 광학</td>
+<td>정부 인증</td>
+<td>프로젝트성, 저성장</td>
+</tr>
+<tr>
+<td><strong>양자센싱</strong></td>
+<td>Infleqtion, SandboxAQ(AQNav), Q-CTRL, 원자시계 업체</td>
+<td>원자시계·자력계·관성항법(국방)</td>
+<td>원자물리</td>
+<td>국방 인증</td>
+<td><strong>가장 먼저 상업 매출</strong> — 비GPS 항법 수요</td>
+</tr>
+<tr>
+<td><strong>PQC(방어)</strong></td>
+<td>(보안_산업기초.md 참조)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>3-2. 이익은 어디에 있는가 — 매출 규모 대비 시가총액 괴리 【정량】</h2>
+<figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 3 · 상장 양자 순수주 P/S (시가총액 ÷ TTM 매출)</span><span class="fig-sub">Yahoo Finance quoteSummary, 2026-12-09. IonQ 매출엔 SkyWater 파운드리 포함.</span></figcaption><svg viewBox="0 0 920 328" role="img" style="width:100%;height:auto;font-family:var(--sans)"><text x="250" y="40" text-anchor="end" font-size="12" fill="var(--text-secondary)">IonQ (IONQ)</text><rect x="260" y="27" width="210.3" height="20" rx="3" fill="var(--series-2)"/><text x="476.3" y="41" font-size="12" fill="var(--text-primary)">38배 · 시총 14.4십억$ · 매출 380.4백만$</text><text x="250" y="76" text-anchor="end" font-size="12" fill="var(--text-secondary)">Quantinuum (QNT)</text><rect x="260" y="63" width="356.9" height="20" rx="3" fill="var(--series-2)"/><text x="622.9" y="77" font-size="12" fill="var(--text-primary)">475배 · 시총 13.9십억$ · 매출 29.3백만$</text><text x="250" y="112" text-anchor="end" font-size="12" fill="var(--text-secondary)">Rigetti (RGTI)</text><rect x="260" y="99" width="328.9" height="20" rx="3" fill="var(--series-2)"/><text x="594.9" y="113" font-size="12" fill="var(--text-primary)">293배 · 시총 3.8십억$ · 매출 12.8백만$</text><text x="250" y="148" text-anchor="end" font-size="12" fill="var(--text-secondary)">D-Wave (QBTS)</text><rect x="260" y="135" width="326.3" height="20" rx="3" fill="var(--series-2)"/><text x="592.3" y="149" font-size="12" fill="var(--text-primary)">280배 · 시총 3.7십억$ · 매출 13.2백만$</text><text x="250" y="184" text-anchor="end" font-size="12" fill="var(--text-secondary)">Infleqtion (INFQ)</text><rect x="260" y="171" width="220.8" height="20" rx="3" fill="var(--series-2)"/><text x="486.8" y="185" font-size="12" fill="var(--text-primary)">45배 · 시총 2.0십억$ · 매출 44.3백만$</text><text x="250" y="220" text-anchor="end" font-size="12" fill="var(--text-secondary)">Quantum Computing Inc (QUBT)</text><rect x="260" y="207" width="242.5" height="20" rx="3" fill="var(--series-2)"/><text x="508.5" y="221" font-size="12" fill="var(--text-primary)">66배 · 시총 1.2십억$ · 매출 18.9백만$</text><text x="250" y="256" text-anchor="end" font-size="12" fill="var(--text-secondary)">Xanadu (XNDU)</text><rect x="260" y="243" width="265.5" height="20" rx="3" fill="var(--series-2)"/><text x="531.5" y="257" font-size="12" fill="var(--text-primary)">98배 · 시총 0.7십억$ · 매출 7.5백만$</text><text x="250" y="292" text-anchor="end" font-size="12" fill="var(--text-secondary)">Arqit (ARQQ)</text><rect x="260" y="279" width="329.4" height="20" rx="3" fill="var(--series-2)"/><text x="595.4" y="293" font-size="12" fill="var(--text-primary)">295배 · 시총 0.3십억$ · 매출 1.1백만$</text><text x="260" y="16" font-size="11" fill="var(--text-muted)">P/S(로그 길이) — 합계 79배, IonQ 제외 202배</text></svg></figure>
+
+<table>
+<thead>
+<tr>
+<th>종목</th>
+<th>시가총액 (억$)</th>
+<th>TTM 매출 (백만$)</th>
+<th>P/S</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IonQ (IONQ)</td>
+<td>143.7</td>
+<td>380.4 (파운드리 포함)</td>
+<td>38x</td>
+</tr>
+<tr>
+<td>Quantinuum (QNT)</td>
+<td>139.2</td>
+<td>29.3</td>
+<td>475x</td>
+</tr>
+<tr>
+<td>Rigetti (RGTI)</td>
+<td>37.5</td>
+<td>12.8</td>
+<td>293x</td>
+</tr>
+<tr>
+<td>D-Wave (QBTS)</td>
+<td>36.9</td>
+<td>13.2</td>
+<td>280x</td>
+</tr>
+<tr>
+<td>Infleqtion (INFQ)</td>
+<td>20.0</td>
+<td>44.3</td>
+<td>45x</td>
+</tr>
+<tr>
+<td>QCi (QUBT)</td>
+<td>12.5</td>
+<td>18.9</td>
+<td>66x</td>
+</tr>
+<tr>
+<td>Xanadu (XNDU)</td>
+<td>7.3</td>
+<td>7.5</td>
+<td>98x</td>
+</tr>
+<tr>
+<td>Arqit (ARQQ)</td>
+<td>3.2</td>
+<td>1.1</td>
+<td>295x</td>
+</tr>
+<tr>
+<td><strong>합계</strong></td>
+<td><strong>400.3</strong></td>
+<td><strong>507.5</strong></td>
+<td><strong>79x</strong></td>
+</tr>
+<tr>
+<td>IonQ 제외</td>
+<td>256.6</td>
+<td>127.1</td>
+<td><strong>202x</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Yahoo Finance quoteSummary, 2026-12-09. Quantinuum 시가총액은 전 클래스 합산 기준.</em></p>
+<ul>
+<li><strong>시장이 사는 것은 매출이 아니라 'FTQC 도달 확률 × 2035년 시장'이다.</strong> McKinsey는 2035년 양자컴퓨팅 시장을 430~710억 달러로 본다 [전망]. 현재 순수주 시가총액 400억 달러는 <strong>2035년 시장 추정치 하단의 대부분을 이미 지금 가격에 반영</strong>한 셈이다(점유율·할인율 고려 전) [판단].</li>
+<li>현금은 넉넉하다: IonQ 현금 17억 달러(+10월 증자 후 37억 pro forma), Quantinuum 19.4억, D-Wave 5.0억, Rigetti 5.0억(무차입). <strong>2~5년 버틸 수 있지만, 그 현금 자체가 고점 증자의 결과</strong>다.</li>
+<li>최대 위협은 <strong>빅테크 내재화</strong>: IBM·구글·Microsoft·AWS는 양자를 본업 현금흐름으로 돌린다. 순수주가 이기려면 '방식(모달리티)의 승리'가 필요하다.</li>
+</ul>
+<h2>3-3. 한국 기업의 레이어별 포지션 【핵심】 (테마 직접성 = '양자 기술 매출의 직접 수혜도')</h2>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>레이어</th>
+<th>양자 관련 내용</th>
+<th>직접성</th>
+<th>TTM 매출 / 시총 (Yahoo, 2026-12-09)</th>
+<th>2025말 대비 주가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코위버 (056360)</td>
+<td>양자통신(QKD 장비·광전송)</td>
+<td>통신사 양자암호망용 광전송·QKD 연동 장비</td>
+<td><strong>중간</strong></td>
+<td>675억원 / 651억원 (P/S 0.96)</td>
+<td>+37%</td>
+</tr>
+<tr>
+<td>우리로 (046970)</td>
+<td>양자통신 부품</td>
+<td>단일광자검출기(SPAD)·광부품</td>
+<td><strong>중간</strong></td>
+<td>611억원 / 2,795억원 (P/S 4.6)</td>
+<td><strong>+417%</strong></td>
+</tr>
+<tr>
+<td>케이씨에스 (115500)</td>
+<td>암호모듈·QRNG</td>
+<td>암호칩·양자난수 — 양자보다 PQC/암호 쪽</td>
+<td>낮음~중간</td>
+<td>282억원 / 1,573억원 (P/S 5.6)</td>
+<td>+34%</td>
+</tr>
+<tr>
+<td>SK텔레콤 (017670)</td>
+<td>양자통신·지분</td>
+<td>IDQ 지분을 IonQ 주식으로 교환 → IonQ 주주</td>
+<td>낮음 (매출 비중 미미)</td>
+<td>—</td>
+<td>+38%</td>
+</tr>
+<tr>
+<td>엑스게이트·드림시큐리티·아톤</td>
+<td>PQC(방어)</td>
+<td>VPN·PKI·인증</td>
+<td>양자 산업 기준 <strong>낮음</strong> → 보안_산업기초.md에서 판정</td>
+<td>—</td>
+<td>+272% / +102% / +49%</td>
+</tr>
+<tr>
+<td>삼성전자·LG전자</td>
+<td>(잠재) 소부장·칩</td>
+<td>정부 협의체 참여, 사업 매출 없음</td>
+<td>낮음</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>한국첨단소재·포톤</td>
+<td>광부품(테마 편입)</td>
+<td>양자 매출 확인 안 됨</td>
+<td>낮음</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>한국에는 양자컴퓨터 하드웨어 상장사가 없다.</strong> 상장사 노출은 '양자통신(QKD) 부품'과 'PQC 보안'뿐이고, 2026년 주가 급등(우리로 +417%, 엑스게이트 +272%)은 매출보다 테마 편입 효과가 크다 [판단]. 우리로·코위버의 QKD 매출 비중은 공시로 확인이 필요하다.</p>
+<h2>3-4. 진입장벽 정량 — '자본'보다 '인재와 시간'</h2>
+<ul>
+<li><strong>자본:</strong> 2025 스타트업 투자 126억 달러 중 상위 10건이 60% — 대형 딜(PsiQuantum 10억$, Quantinuum 6억$ 등) 중심. 풀스택 1개사가 FTQC까지 가는 데 수십억 달러 [추정].</li>
+<li><strong>인재:</strong> 실험 양자물리 박사 인력은 전 세계적으로 희소 — 인도만 해도 대학생 5.5만 명이 양자 과목 수강(McKinsey 인용, 2026-02)으로 공급 확대 중.</li>
+<li><strong>시간:</strong> 구글은 2014년 착수 후 임계값 이하 오류정정까지 10년(2024). 신규 진입자가 따라잡는 데 최소 5~10년 [판단].</li>
+<li><strong>국가 선택:</strong> DARPA QBI Stage C·미 상무부 지분투자 명단에 들었느냐가 사실상 '국가 인증' 역할 — 진입장벽이 정책으로 굳어지는 중.</li>
+</ul>
+<hr />
+<h1>4단계. 공급 구조 점검 — 현재 정량 snapshot</h1>
+<h2>4-1. 구조조정 이력</h2>
+<table>
+<thead>
+<tr>
+<th>시기</th>
+<th>이벤트</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2021</td>
+<td>Honeywell 양자 + Cambridge Quantum → Quantinuum</td>
+<td>대기업 사내 부문의 분사·통합</td>
+</tr>
+<tr>
+<td>2022~23</td>
+<td>SPAC 순수주 −80~95% 붕괴, 증자 반복</td>
+<td>1차 정리 — 단, 파산은 소수</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>Zapata(양자 SW) 파산</td>
+<td>SW 레이어 첫 도태</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>IonQ의 Oxford Ionics·IDQ·Lightsynq 등 연쇄 인수, D-Wave의 Quantum Circuits 인수, Oxford Instruments NanoScience 매각</td>
+<td>하드웨어 '규모의 경제' 시도, 소부장 재편</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>IonQ–SkyWater(파운드리)·Elisity(보안) 인수, Quantinuum·Infleqtion·Xanadu 상장, 미 정부 9개사 지분</td>
+<td><strong>수직계열화 + 국가 자본 편입</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ 아직 <strong>'치킨게임 후 과점'은 오지 않았다.</strong> 플레이어 수는 계속 늘고 있다(상장 순수주 2021년 1개 → 2026년 8개+).</p>
+<h2>4-2. 플레이어 수와 집중도 — 방식(모달리티)별</h2>
+<table>
+<thead>
+<tr>
+<th>방식</th>
+<th>대표 기업</th>
+<th>강점</th>
+<th>약점</th>
+<th>2026 현재 지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>초전도</td>
+<td>IBM, 구글, Rigetti, (D-Wave 게이트형)</td>
+<td>빠른 게이트, 반도체 공정 활용</td>
+<td>극저온(10mK)·배선 병목</td>
+<td>구글 Willow 105큐비트 임계값 이하 / IBM Nighthawk r3 520큐비트 / Rigetti 108큐비트 2큐비트 충실도 99.5%</td>
+</tr>
+<tr>
+<td>이온트랩</td>
+<td>Quantinuum, IonQ</td>
+<td>최고 충실도, 전체 연결</td>
+<td>느린 게이트, 확장성</td>
+<td>Quantinuum 논리 메모리 충실도 99.9995% / IonQ 2030 논리 8만 목표(회사 목표)</td>
+</tr>
+<tr>
+<td>중성원자</td>
+<td>Atom Computing, Infleqtion, QuEra, Pasqal</td>
+<td>대규모 배열(수천 개)</td>
+<td>원자 손실·속도</td>
+<td>Infleqtion 오류정정 논리 12개 시연 / Atom DARPA Stage C</td>
+</tr>
+<tr>
+<td>광자</td>
+<td>PsiQuantum, Xanadu, QuantumCTek(구장)</td>
+<td>상온 일부·광통신 공정</td>
+<td>광자 손실, 대규모 팹 필요</td>
+<td>PsiQuantum DARPA Stage C</td>
+</tr>
+<tr>
+<td>실리콘 스핀</td>
+<td>Diraq, Intel</td>
+<td>CMOS 공정 호환</td>
+<td>초기 단계</td>
+<td>Diraq DARPA Stage C</td>
+</tr>
+<tr>
+<td>위상</td>
+<td>Microsoft</td>
+<td>이론상 오류에 강함</td>
+<td>실험 검증 논쟁</td>
+<td>Majorana 1 (2025-02)</td>
+</tr>
+<tr>
+<td>어닐링</td>
+<td>D-Wave</td>
+<td>상용 최적화</td>
+<td>범용 아님</td>
+<td>RPO 3,830만$ (3Q26)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>집중도:</strong> 하드웨어 레이어는 CR3·HHI를 계산할 만큼 매출이 형성되지 않았다. 매출 기준으론 IonQ가 압도적이지만 파운드리 매출이 섞여 있어 의미가 제한적이다 [판단].</li>
+<li><strong>'국가가 고른 6개'</strong> (DARPA QBI Stage C: IBM·IonQ·Atom·Diraq·Microsoft·PsiQuantum)와 <strong>'상무부가 지분을 산 9개'</strong> 가 사실상의 1군이다. Quantinuum·구글은 각각 상무부 명단·자체 자금으로 별도 1군.</li>
+</ul>
+<h2>4-3. 공급 능력 — 하드웨어 '로드맵' vs 실제 납품</h2>
+<table>
+<thead>
+<tr>
+<th>회사</th>
+<th>다음 이정표</th>
+<th>시점</th>
+<th>성격</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IBM</td>
+<td>Starling — 논리 200·1억 게이트</td>
+<td>2029</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>IBM</td>
+<td>Blue Jay — 논리 2,000·10억 게이트</td>
+<td>2033+</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>Quantinuum</td>
+<td>Sol(논리 100, 오류율 ~10⁻⁵) / Apollo</td>
+<td>2027 하반기 / 2029</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>IonQ</td>
+<td>256큐비트 시스템 → 논리 8만</td>
+<td>2027 / 2030</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>Rigetti</td>
+<td>300+큐비트(99.7%) → 1,000큐비트(99.9%)</td>
+<td>2028 중반 / ~2029</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>D-Wave</td>
+<td>게이트형 1만 큐비트 → 논리 100</td>
+<td>(CHIPS 자금)</td>
+<td>회사 목표</td>
+</tr>
+<tr>
+<td>DARPA</td>
+<td>유틸리티 스케일 판정</td>
+<td>2033</td>
+<td>정부 검증 목표</td>
+</tr>
+</tbody>
+</table>
+<p>→ 모든 숫자가 <strong>[전망]</strong>이다. 업계 로드맵은 역사적으로 1~3년씩 밀려 왔다 [판단].</p>
+<h2>4-4. 핵심 투입재 병목 — 산업의 진짜 공급 제약은 '아래층'</h2>
+<table>
+<thead>
+<tr>
+<th>투입재</th>
+<th>공급 구조</th>
+<th>병목 성격</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>희석냉동기</strong></td>
+<td>Bluefors가 사실상 선두, 소수 업체(Oxford Instruments 부문 매각 후 Quantum Design 등)</td>
+<td>초전도·실리콘 스핀 방식의 필수 장비. 큐비트 증설 = 냉동기 증설</td>
+</tr>
+<tr>
+<td><strong>He-3(헬륨-3)</strong></td>
+<td>트리튬 붕괴 부산물 — 미·러 핵무기 프로그램 비축분 의존. Bluefors는 2025-09 달 He-3(Interlune) 구매 계약까지 체결</td>
+<td><strong>물리적 공급 상한</strong> — 가장 구조적인 병목</td>
+</tr>
+<tr>
+<td>특수 레이저·광학</td>
+<td>Toptica·Coherent 등 소수</td>
+<td>이온트랩·중성원자 방식 필수</td>
+</tr>
+<tr>
+<td>극저온 배선·RF 제어</td>
+<td>Keysight·Zurich·Quantum Machines·Qblox</td>
+<td>큐비트 수에 비례해 수요 증가</td>
+</tr>
+<tr>
+<td>초전도·광자 팹</td>
+<td>IBM·GlobalFoundries·SkyWater(IonQ 소유)</td>
+<td>미 정부가 직접 지분 투자 — '국가 전략 자산'화</td>
+</tr>
+<tr>
+<td>인재</td>
+<td>실험물리 박사</td>
+<td>단기 공급 탄력성 0</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>5단계. 수요 구조 점검 — 현재 정량 snapshot</h1>
+<h2>5-1. 수요처 구성 (필수)</h2>
+<ul>
+<li><strong>B2G(정부·국방·국립연구소)가 1순위.</strong> 시스템 판매처는 미 에너지부·공군연구소(AFRL)·DARPA, 각국 HPC 센터(한국 KISTI, 일본 RIKEN, 인도 C-DAC 등). Rigetti의 FY26 매출 목표 약 2,000만 달러는 인도 C-DAC 인수 승인에 달려 있다(3Q26).</li>
+<li><strong>B2B는 파일럿 단계.</strong> McKinsey 분석 162개 기관 중 대기업 1/3이 2025년 1천만 달러 이상, 7%가 5천만 달러 이상 지출. 양자 활용 주체의 72%는 민간 기업(McKinsey, 2026-04) — 단 '활용'은 클라우드 실험 중심이라 매출 기여는 작다.</li>
+<li><strong>B2C 없음.</strong></li>
+</ul>
+<h2>5-2. 수요 집중도</h2>
+<ul>
+<li>상위 고객이 소수 정부 기관이라 <strong>B2G 집중도가 매우 높다</strong> [추정: 하드웨어 시스템 매출의 과반이 정부·국립기관]. 국가 예산 1~2건이 회사 연매출을 좌우한다(Rigetti–C-DAC 사례).</li>
+<li>지역: 미국 &gt; 유럽(영·독·프·네·핀) &gt; 아시아(일·한·인·싱). 중국은 자체 생태계(수출통제로 분리).</li>
+</ul>
+<h2>5-3. 수요 사이클 위치</h2>
+<ul>
+<li><strong>장기 트렌드:</strong> 2025 양자컴퓨팅 기업 매출 10억 달러+ → 2028 최대 44억 달러 [전망] → 2035 시장 430~710억 달러 <a href="McKinsey">전망</a>. IDTechEx는 2047년 하드웨어 시장 298억 달러 [전망] — <strong>기관마다 10배 차이</strong>, 불확실성 그 자체.</li>
+<li><strong>단기 위치:</strong> 자본(투자·정부)은 급증, 최종 수요(유용한 계산)는 0에 가까운 <strong>'수요 형성 전 단계'</strong>.</li>
+</ul>
+<h2>5-4. 메가 트렌드 수요 비중</h2>
+<ul>
+<li>현재 수요의 대부분은 <strong>'R&amp;D·국가 전략'</strong> 이며, 메가 트렌드(신약·소재 시뮬레이션·금융 최적화·AI 결합) 수요는 아직 '약속'이다. McKinsey가 말하는 2035년 경제적 가치 최대 2.7조 달러는 FTQC 달성을 전제로 한다 [전망].</li>
+<li><strong>AI와의 관계가 양방향으로 바뀌는 중:</strong> AI 붐이 양자로 자본을 보냈지만(2025 투자 6.3배), 동시에 <strong>AI가 양자보다 먼저 암호를 위협</strong>하는 사건(2026-12)이 터지며 '양자=암호 위협의 유일 경로' 서사가 약해졌다.</li>
+</ul>
+<h2>5-5. 대체재·보완재</h2>
+<table>
+<thead>
+<tr>
+<th>관계</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>대체재(위협)</strong></td>
+<td>GPU·AI 시뮬레이션 — 양자 화학·최적화 문제 상당수를 고전 AI가 먼저 풀어버리는 사례 증가. <strong>QKD의 대체재는 PQC</strong> — 소프트웨어 업데이트로 끝나는 PQC가 전용 광망이 필요한 QKD보다 압도적으로 싸다(미 NSA는 QKD를 국가안보시스템 용도로 권장하지 않는 입장)</td>
+</tr>
+<tr>
+<td>보완재</td>
+<td>HPC·GPU(하이브리드 양자-고전 계산), AI(오류정정 디코딩·회로 최적화에 AI 활용)</td>
+</tr>
+</tbody>
+</table>
+<h2>5-6. 가격탄력성</h2>
+<p>정부 수요는 <strong>저탄력</strong>(전략 예산), 민간 파일럿은 <strong>고탄력</strong>(경기·금리에 따라 실험 예산 삭감). 시스템 단가는 공개 정보가 제한적이라 정량화 불가 — <strong>현재 확인 불가</strong>.</p>
+<h2>5-7. 수요 driver 분해</h2>
+<table>
+<thead>
+<tr>
+<th>driver</th>
+<th>기여</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>국가안보(암호해독·방어·센싱)</td>
+<td>★★★</td>
+<td>DARPA QBI, 미 상무부 지분, NSA·행정명령</td>
+</tr>
+<tr>
+<td>국가 산업정책(기술 주권)</td>
+<td>★★★</td>
+<td>미 CHIPS 20억$, 한국 2035 전략, 중국 5개년</td>
+</tr>
+<tr>
+<td>민간 자본(AI 다음 프런티어)</td>
+<td>★★☆</td>
+<td>2025 투자 126억$</td>
+</tr>
+<tr>
+<td>실제 상업 유용성</td>
+<td>★☆☆</td>
+<td>아직 '유틸리티 스케일' 미달(DARPA 기준)</td>
+</tr>
+</tbody>
+</table>
+<h2>5-8. 정부 정책 영향 (선택)</h2>
+<p>미국은 2026년 들어 <strong>보조금 → 지분 투자</strong>로 전환(9개사 소수 지분). 이는 수요(국가 구매)와 공급(국가 자본)을 동시에 키우는 정책이라 '동반 확대'를 강화한다. 한국은 2035 퀀텀칩 1위·클러스터(2030 지정 완료) 목표.</p>
+<h2>5-9. 글로벌 vs 한국 수요 분리 (선택)</h2>
+<p>한국 접근 가능 TAM은 ① 정부 양자 R&amp;D·클러스터 예산 ② 통신사 QKD망(SKT·KT) ③ PQC 전환(보안_산업기초.md)로 나뉜다. 하드웨어 완제품은 IonQ 도입(2026) 등 수입 구조라 <strong>한국 상장사가 잡을 수 있는 몫은 부품·통신·보안</strong> [판단].</p>
+<hr />
+<h2>5-10. Q-Day 시계 — PQC 수요의 '여러 시계 중 하나' 【AI 보안 테마 연결 핵심】</h2>
+<figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 4 · Q-Day 격차 — 필요 큐비트는 줄고, 기계는 커지고</span><span class="fig-sub">필요량: Fowler 외(2012)·Gidney·Ekerå(2019)·Gidney(2025, arXiv:2505.15917). 시연: IBM 클라우드 5(2016)·16(2017), 구글 Sycamore 53(2019), IBM Eagle 127(2021)·Osprey 433(2022)·Condor 1,121(2023), 중성원자 배열 약 6,100(2025, Caltech). 오류정정 전 물리 큐비트 기준 — 품질 차이는 반영 안 됨.</span></figcaption><svg viewBox="0 0 920 360" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="60" x2="896" y1="300.0" y2="300.0" stroke="var(--grid)"/><text x="52" y="304.0" text-anchor="end" font-size="11" fill="var(--text-muted)">1</text><line x1="60" x2="896" y1="271.8" y2="271.8" stroke="var(--grid)"/><text x="52" y="275.8" text-anchor="end" font-size="11" fill="var(--text-muted)">10</text><line x1="60" x2="896" y1="243.6" y2="243.6" stroke="var(--grid)"/><text x="52" y="247.6" text-anchor="end" font-size="11" fill="var(--text-muted)">100</text><line x1="60" x2="896" y1="215.4" y2="215.4" stroke="var(--grid)"/><text x="52" y="219.4" text-anchor="end" font-size="11" fill="var(--text-muted)">1천</text><line x1="60" x2="896" y1="187.2" y2="187.2" stroke="var(--grid)"/><text x="52" y="191.2" text-anchor="end" font-size="11" fill="var(--text-muted)">1만</text><line x1="60" x2="896" y1="159.0" y2="159.0" stroke="var(--grid)"/><text x="52" y="163.0" text-anchor="end" font-size="11" fill="var(--text-muted)">10만</text><line x1="60" x2="896" y1="130.8" y2="130.8" stroke="var(--grid)"/><text x="52" y="134.8" text-anchor="end" font-size="11" fill="var(--text-muted)">100만</text><line x1="60" x2="896" y1="102.6" y2="102.6" stroke="var(--grid)"/><text x="52" y="106.6" text-anchor="end" font-size="11" fill="var(--text-muted)">1천만</text><line x1="60" x2="896" y1="74.4" y2="74.4" stroke="var(--grid)"/><text x="52" y="78.4" text-anchor="end" font-size="11" fill="var(--text-muted)">1억</text><line x1="60" x2="896" y1="46.2" y2="46.2" stroke="var(--grid)"/><text x="52" y="50.2" text-anchor="end" font-size="11" fill="var(--text-muted)">10억</text><line x1="60" x2="896" y1="18.0" y2="18.0" stroke="var(--grid)"/><text x="52" y="22.0" text-anchor="end" font-size="11" fill="var(--text-muted)">100억</text><text x="60.0" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2010</text><text x="152.9" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2012</text><text x="245.8" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2014</text><text x="338.7" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2016</text><text x="431.6" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2018</text><text x="524.4" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2020</text><text x="617.3" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2022</text><text x="710.2" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><text x="803.1" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026</text><text x="896.0" y="318" text-anchor="middle" font-size="11" fill="var(--text-muted)">2028</text><path d="M152.9,46.2 L478.0,94.1 L756.7,130.8" fill="none" stroke="var(--neg)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="152.9" cy="46.2" r="4.5" fill="var(--neg)"/><text x="160.9" y="38.2" font-size="11" fill="var(--neg)">Fowler 외 ~10억</text><circle cx="478.0" cy="94.1" r="4.5" fill="var(--neg)"/><text x="486.0" y="86.1" font-size="11" fill="var(--neg)">Gidney·Ekerå 2,000만</text><circle cx="756.7" cy="130.8" r="4.5" fill="var(--neg)"/><text x="764.7" y="122.8" font-size="11" fill="var(--neg)">Gidney <100만</text><path d="M338.7,280.3 L385.1,266.0 L478.0,251.4 L570.9,240.7 L617.3,225.7 L663.8,214.0 L756.7,193.3" fill="none" stroke="var(--series-1)" stroke-width="2"/><circle cx="338.7" cy="280.3" r="3.5" fill="var(--series-1)"/><text x="338.7" y="296.3" text-anchor="middle" font-size="10.5" fill="var(--series-1)">5</text><circle cx="385.1" cy="266.0" r="3.5" fill="var(--series-1)"/><text x="385.1" y="282.0" text-anchor="middle" font-size="10.5" fill="var(--series-1)">16</text><circle cx="478.0" cy="251.4" r="3.5" fill="var(--series-1)"/><text x="478.0" y="267.4" text-anchor="middle" font-size="10.5" fill="var(--series-1)">53</text><circle cx="570.9" cy="240.7" r="3.5" fill="var(--series-1)"/><text x="570.9" y="256.7" text-anchor="middle" font-size="10.5" fill="var(--series-1)">127</text><circle cx="617.3" cy="225.7" r="3.5" fill="var(--series-1)"/><text x="617.3" y="241.7" text-anchor="middle" font-size="10.5" fill="var(--series-1)">433</text><circle cx="663.8" cy="214.0" r="3.5" fill="var(--series-1)"/><text x="663.8" y="230.0" text-anchor="middle" font-size="10.5" fill="var(--series-1)">1,121</text><circle cx="756.7" cy="193.3" r="3.5" fill="var(--series-1)"/><text x="756.7" y="209.3" text-anchor="middle" font-size="10.5" fill="var(--series-1)">6,100</text><rect x="70" y="18" width="12" height="3" fill="var(--neg)"/><text x="88" y="23" font-size="12" fill="var(--text-secondary)">RSA-2048 해독 필요 물리 큐비트(추정)</text><rect x="390" y="18" width="12" height="3" fill="var(--series-1)"/><text x="408" y="23" font-size="12" fill="var(--text-secondary)">시연된 최대 물리 큐비트(대표 사례)</text><text x="831.0" y="161.7" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">격차: 초전도 ~900배 / 중성원자 ~160배 ↕</text></svg></figure>
+
+<p><strong>(1) 필요 큐비트 추정치는 13년간 1,000분의 1로 줄었다.</strong></p>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th>추정</th>
+<th>RSA-2048 해독 요구 자원</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012</td>
+<td>Fowler 외(표면부호)</td>
+<td>물리 큐비트 약 10억 개</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>Gidney·Ekerå</td>
+<td>물리 큐비트 2,000만 개, 8시간</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>Gidney(구글)</td>
+<td><strong>물리 큐비트 100만 개 미만, 1주일 미만</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>(2) 실제 기계는 아직 멀다.</strong> 최대 물리 큐비트는 수천 개(중성원자 배열), 초전도 1,121개(IBM Condor), 엄격 기준 오류정정 논리 큐비트는 한 자릿수(2026-11). '100만 개 노이즈 큐비트'까지 초전도 기준 <strong>약 900배</strong>, 중성원자 배열 기준 <strong>약 160배</strong> 격차 — 게다가 필요한 건 단순 개수가 아니라 오류율 10⁻³ 수준을 유지한 채 1주일 연속 운전이다 [추정].</p>
+<p><strong>(3) 전문가 확률:</strong> Global Risk Institute(2025, 전문가 26명) — 암호 해독 가능 양자컴퓨터(CRQC) 등장 확률 <strong>10년 내 28~49%, 15년 내 51~70%</strong>.</p>
+<p><strong>(4) 그런데 2026년 12월, 시계가 하나 더 생겼다.</strong></p>
+<table>
+<thead>
+<tr>
+<th>시계</th>
+<th>무엇이 움직이나</th>
+<th>속도·확실성</th>
+<th>2026-12 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 양자 하드웨어 시계 (Q-Day)</td>
+<td>큐비트·오류정정</td>
+<td>느림·비교적 예측 가능</td>
+<td>10년 내 28~49%</td>
+</tr>
+<tr>
+<td>② <strong>AI 암호분석 시계</strong></td>
+<td>AI가 수학적 약점 발견</td>
+<td>빠름·예측 불가</td>
+<td>Anthropic·OpenAI가 기존 암호 약점 발견(2026-12-05 공동성명, PQC 표준 무관) + AI가 격자(PQC 기반 수학)에 대한 이론적 양자 알고리즘 도출(2026-11-30)</td>
+</tr>
+<tr>
+<td>③ 규제 시계</td>
+<td>정부 마감일</td>
+<td>확정</td>
+<td>CNSA 2.0 2027-01, 미 연방 2030/2031, NIST 2030 deprecated·2035 disallowed, 한국 2035</td>
+</tr>
+<tr>
+<td>④ 플랫폼 시계</td>
+<td>브라우저·클라우드</td>
+<td>확정·가장 빠름</td>
+<td>크롬 P-256 CA 불신임 2027-03-15</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>[판단] PQC 수요를 당기는 힘의 순서가 바뀌었다.</strong> 과거: ①이 유일한 이유 → ③이 날짜를 박음. 현재: ④·③이 날짜를 박고, ②가 가속하며, ①은 '언젠가는 반드시 온다'는 하한선 역할. 양자 산업 입장에선 <strong>"PQC 수요 = 양자 산업의 수혜"라는 등식이 약해졌다</strong> — PQC 수혜는 보안 산업으로 가고(보안_산업기초.md), 양자 순수주는 Arqit·IonQ처럼 보안 사업을 직접 사거나 만든 곳만 일부 연결된다.</p>
+<hr />
+<h1>4+5 종합: 수급 매트릭스 현재 위치 결론</h1>
+<p><strong>[공급]</strong> 하드웨어 플레이어·상장사·자본은 급증(상장 순수주 1개→8개+, 2025 투자 126억$, 미 정부 9개사 지분). 방식 경쟁이 미결이라 과점화는 아직이며, 고점마다 대규모 증자로 '주식 공급'도 늘어난다. 반면 희석냉동기·He-3·특수 레이저는 소수 과점·물리적 상한.
+<strong>[수요]</strong> 국가 예산·민간 자본 수요는 급증, 최종 상업 수요는 형성 전. 매출(2025 10억$+)은 성장 중이나 자본(126억$) 대비 1/10.</p>
+<p>→ <strong>현재 양자 산업은 D(동반 확대) 카테고리에 위치한다.</strong>
+→ 근거: 공급 측 '플레이어·자본·로드맵 동시 증가' + 수요 측 '정부·자본 수요 급증, 상업 수요 미형성'.
+→ 세그먼트 분기:
+- <strong>극저온·광학 소부장(희석냉동기·He-3·레이저):</strong> <strong>E(점진적 가격 상승)~A(구조적 병목)</strong> — 큐비트 증설 수요 대비 공급자 소수, He-3는 물리적 상한.
+- <strong>QKD 양자통신:</strong> <strong>중립~F 경계</strong> — PQC라는 값싼 대체재, 정부 프로젝트 의존.
+- <strong>양자센싱:</strong> <strong>B(수요 견인)</strong> 초기 — 비GPS 항법 등 국방 수요가 가장 먼저 매출화.
+- <strong>경고:</strong> 자본 조달 창구가 닫히면(금리·실망) D는 <strong>F(공급 과잉)</strong> 로 빠르게 전환된다 — 2022~23, 2026년 하반기가 그 예행연습.</p>
+<h2>상위 트렌드 적합성 판정 [판단]</h2>
+<table>
+<thead>
+<tr>
+<th>기준</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>산업 유형</td>
+<td><strong>메가 트렌드 후보(프리커머셜)</strong> — 5~20년 구조적 흐름 가능성은 높으나 '유틸리티 스케일' 미달성(DARPA 2033 검증 목표)</td>
+</tr>
+<tr>
+<td>현재 주식 사이클 성격</td>
+<td><strong>내러티브 테마 반복</strong> — 매출과 무관한 사건 주도, P/S 79~200배</td>
+</tr>
+<tr>
+<td>주도주 조건(실적+스토리)</td>
+<td>스토리 O / 실적 X — <strong>현 시점 주도주 요건 미충족</strong></td>
+</tr>
+<tr>
+<td>AI 보안 테마에서의 역할</td>
+<td>'장기 시계(Q-Day)'와 '옵션' 슬롯. 단기 수혜(PQC 전환 지출)는 보안 산업이 가져감</td>
+</tr>
+<tr>
+<td>격상 트리거</td>
+<td>① 엄격 기준 논리 큐비트 100개+·오류율 10⁻⁶ 이하 제3자 검증 ② DARPA QBI 유틸리티 판정 ③ 정부 외 상업 매출 비중 50%+</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>부록 — 핵심 출처</h2>
+<ul>
+<li>McKinsey Quantum Technology Monitor 2026 (2026-04-28): 2025 QC 기업 매출 10억$+, 2028 최대 44억$, 2035 QC 시장 430~710억$, 2025 스타트업 투자 126억$(6.3배)</li>
+<li>NIST 보도자료 (2026-05-21): 미 상무부 9개사 20.13억$ 투자 의향서, 소수 지분 조건</li>
+<li>DARPA (2026-10): QBI Stage C — Atom Computing·Diraq·IBM·IonQ 추가, Microsoft·PsiQuantum 포함, 2033 목표</li>
+<li>IonQ 3Q26 실적 (2026-11-05): 매출 1.738억$(+336%), FY26 가이던스 5.05~5.15억$, RPO 12억$, 현금 17억$</li>
+<li>Quantinuum 3Q26 (2026-11): 매출 905만$(+233%), 영업손실 1.33억$, FY26 3,100~3,400만$, Helios 논리 메모리 99.9995%</li>
+<li>D-Wave 3Q26: 매출 451만$(+21%), RPO 3,830만$(+1,221%), CHIPS 1억$ 확정 / Rigetti 3Q26: 매출 140만$, FY26 약 2,000만$ 목표</li>
+<li>Global Risk Institute Quantum Threat Timeline Report 2025: CRQC 10년 내 28~49%, 15년 내 51~70%</li>
+<li>Gidney, "How to factor 2048 bit RSA integers with less than a million noisy qubits" (2025-05, arXiv:2505.15917)</li>
+<li>Anthropic·OpenAI 공동성명 (2026-12-05), Anthropic 격자 논문 (2026-11-30), NSA 권고 (2026-12-02)</li>
+<li>한국 정부 양자 전략 (2026-01-29, 파이낸셜뉴스 보도)</li>
+<li>주가·시가총액·TTM 매출: Yahoo Finance (2026-12-09 조회)</li>
+<li>논리 큐비트 엄격 집계: entangledfuture.com State of Quantum Computing 2026 / newmarketpitch.com</li>
+</ul></div></body></html>
