@@ -578,7 +578,8 @@ function mkTheme(box, k, tv, bgFn) {
 // 두 차트 X축·크로스헤어 연동 (날짜 기준)
 function linkCharts(a, b) {
   if (!a || !b) return; let busy = false;
-  const sync = (x, y) => x.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (busy || x.dead || y.dead) return; const r = x.chart.timeScale().getVisibleRange(); if (!r) return; busy = true; try { y.chart.timeScale().setVisibleRange(r); } catch (e) {} busy = false; });
+  // 따라가는 쪽(y)이 데이터 범위 때문에 잘린 기간을 다시 앞 차트로 되돌려 보내지 않도록 200ms 잠금 (2026-12-09)
+  const sync = (x, y) => x.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (busy || x.dead || y.dead) return; if (x._lock && Date.now() - x._lock < 200) return; const r = x.chart.timeScale().getVisibleRange(); if (!r) return; busy = true; y._lock = Date.now(); try { y.chart.timeScale().setVisibleRange(r); } catch (e) {} busy = false; });
   sync(a, b); sync(b, a);
   const ch = (x, y) => x.chart.subscribeCrosshairMove(p => { if (x.dead || y.dead) return; if (!p || p.time == null) { y.chart.clearCrosshairPosition(); return; } const t = typeof p.time === 'string' ? p.time : null; const i = t ? y.idx[t] : undefined; if (i === undefined) { y.chart.clearCrosshairPosition(); return; } y.chart.setCrosshairPosition(y.rows[i][4], t, y.cs); });
   ch(a, b); ch(b, a);
