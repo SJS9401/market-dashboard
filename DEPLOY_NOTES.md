@@ -19,3 +19,5 @@
 - PC 에 남은 역할: 실적 페이지 업로드(평일 07:05 배포)뿐. 클라우드 세션 GitHub 쓰기 기능이 나오면 이관 예정.
 
 - 2026-12-08: 작업 폴더를 `E:\Claude\market-dashboard`로 이전 (Scheduled는 C 유지, 배포 스크립트·예약 작업은 「E 우선, 없으면 C」). 이전 후 첫 배포 통로 테스트 커밋.
+
+- 2026-12-09 token fix: origin URL is token-free; deploy_dashboard.bat / ibd_smt_local.py / ib_research_watch.py use the token only at push time (pull uses the public URL). Token file: Scheduled\.github_token
