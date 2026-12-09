@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """산업 테마 점화일(D0) 전후 종목 시총 · 거래대금 (KRX OpenAPI 일별 전종목 시세) — 2026-12-07, 테마주 사이클 스터디용.
 입력 data/d0_req.json {"dates": [...YYYYMMDD], "codes": [...6자리]}
-출력 data/d0_krx.json {"rows": {date: {code: [시총억, 거래대금억, 종가, 등락률, 상장주식수, 시장]}}, "tot": {date: [코스피시총억, 코스닥시총억, 코스피대금억, 코스닥대금억]}}
+출력 data/d0_krx.json {"rows": {date: {code: [시총억, 거래대금억, 종가, 등락률, 상장주식수, 시장, 시가, 고가, 저가]}}, "tot": {date: [코스피시총억, 코스닥시총억, 코스피대금억, 코스닥대금억]}}
 """
 import json, os, time, urllib.request
 from pathlib import Path
@@ -31,7 +31,7 @@ for bas in sorted(set(req["dates"])):
             tot[i] += cap; tot[2 + i] += val
             c = short(r.get("ISU_CD", ""))
             if c in codes:
-                day[c] = [round(cap / 1e8), round(val / 1e8, 1), num(r.get("TDD_CLSPRC")), num(r.get("FLUC_RT")), num(r.get("LIST_SHRS")), mk]
+                day[c] = [round(cap / 1e8), round(val / 1e8, 1), num(r.get("TDD_CLSPRC")), num(r.get("FLUC_RT")), num(r.get("LIST_SHRS")), mk, num(r.get("TDD_OPNPRC")), num(r.get("TDD_HGPRC")), num(r.get("TDD_LWPRC"))]
     out["rows"][bas] = day; out["tot"][bas] = [round(t / 1e8) for t in tot]
     print(bas, len(day), out["tot"][bas])
 json.dump(out, open(D / "d0_krx.json", "w"), ensure_ascii=False, separators=(",", ":"))
