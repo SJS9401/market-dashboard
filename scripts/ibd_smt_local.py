@@ -21,7 +21,7 @@ GitHub 서버(클라우드 IP)는 YouTube 가 봇으로 차단한다(2026-10-09 
 GitHub Pages 의 data/ibd_smt_latest.json 을 읽는다. 07:20까지 못 받으면 데일리에는 「IBD 자막 미수신」, 08:20 사후 채우기가 보완한다.
 ※ 작업 스케줄러 「IBD-SMT-Relay」의 실행 시간 제한은 3시간이어야 한다(06:40 시작 → 08:45 마감 + 여유. 2시간이면 08:40에 강제 종료).
 """
-import os, subprocess, sys, datetime
+import os, subprocess, sys, datetime, time, glob, json, shutil
 
 # 2026-12-07 E드라이브 이전 대비 — 이 파일이 들어 있는 저장소를 그대로 쓴다(C·E 어디에 있어도 동작)
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,12 +72,32 @@ def run(cmd, env=None, secret=None, timeout=None):
         log("\n".join(keep)[-6000:])
     return r.returncode
 
+def sync_latest():
+    """2026-12-10: 배포의 보호 파일 복원이 relay 저장 직후 latest 를 GitHub(직전 회차)로 되돌린 사례 →
+    커밋 직전에 latest 가 가장 최근 날짜 파일보다 뒤처져 있으면 다시 맞춘다."""
+    data = os.path.join(REPO, "data")
+    dated = sorted(glob.glob(os.path.join(data, "ibd_smt_20??-??-??.json")))
+    latest = os.path.join(data, "ibd_smt_latest.json")
+    if not dated:
+        return
+    try:
+        cur = json.load(open(latest, encoding="utf-8")).get("base_date", "") if os.path.exists(latest) else ""
+        new = json.load(open(dated[-1], encoding="utf-8")).get("base_date", "")
+    except Exception as e:
+        log(f"[WARN] latest 점검 실패: {type(e).__name__}"); return
+    if new and cur < new:
+        shutil.copyfile(dated[-1], latest)
+        log(f"[FIX] latest {cur or '없음'} → {new} 로 재동기화 (다른 작업이 되돌린 것으로 추정)")
+
 
 def main():
     log("===== start =====")
     if not os.path.isdir(os.path.join(REPO, ".git")):
         log("[ERROR] local repo not found"); return 1
-    run(["git", "pull", "--rebase", "--autostash"], timeout=120)
+    if run(["git", "pull", "--rebase", "--autostash"], timeout=120) != 0:
+        # 2026-12-10: PC 늦게 켜진 날 놓친 작업이 동시에 돌아 배포와 ref 잠금 충돌 → 잠시 뒤 1회 재시도
+        time.sleep(30)
+        run(["git", "pull", "--rebase", "--autostash"], timeout=120)
 
     now = datetime.datetime.now()   # PC 시계 = KST
     DEADLINE = DEADLINE_DST if us_dst(now.date()) else DEADLINE_STD
@@ -89,6 +109,7 @@ def main():
 
     # ibd 파일만 커밋한다 — 다른 작업(대시보드 배포 등) 파일은 건드리지 않는다
     subprocess.run(["git", "reset", "-q"], cwd=REPO)
+    sync_latest()
     run(["git", "add", "--", "data/ibd_smt_*.json"])
     staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=REPO,
                             capture_output=True, text=True).stdout.split()
