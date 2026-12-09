@@ -5,6 +5,8 @@ from pathlib import Path
 import yfinance as yf
 req = json.loads(Path("data/mna_req.json").read_text(encoding="utf-8"))
 out = {}
+# 100 미만 가격(코인 · 환율 등)은 소수 4자리까지 (2026-12-09, 위믹스 $0.2~$25 구간용)
+def rd(v): v = float(v); return round(v, 1) if abs(v) >= 100 else round(v, 4)
 for it in req["items"]:
     sym = it["sym"]
     try:
@@ -15,8 +17,8 @@ for it in req["items"]:
     for ts, r in df.iterrows():
         if r["Close"] != r["Close"]:
             continue
-        rows.append([ts.strftime("%Y%m%d"), round(float(r["Open"]), 1), round(float(r["High"]), 1),
-                     round(float(r["Low"]), 1), round(float(r["Close"]), 1), int(r["Volume"])])
+        rows.append([ts.strftime("%Y%m%d"), rd(r["Open"]), rd(r["High"]),
+                     rd(r["Low"]), rd(r["Close"]), int(r["Volume"])])
     out[it.get("key", sym)] = {"name": it.get("name", sym), "rows": rows}
     print(sym, len(rows), rows[-1] if rows else None)
 Path("data/mna_prices.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
