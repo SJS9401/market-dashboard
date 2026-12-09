@@ -133,6 +133,34 @@ h3 { color:var(--text-bright); margin:0.8rem 0 0.4rem; font-size:1rem; }
 .dropdown-item:hover { background:var(--accent); color:var(--text-bright); }
 .dropdown-item.disabled { color:var(--text-dim); opacity:0.5; cursor:not-allowed; }
 .dropdown-item.disabled:hover { background:transparent; color:var(--text-dim); }
+/* 2026-12-09 신규 — 세부 탭 (실적 팔로업 | 테마 분석 스토리지) */
+.subtab-bar { display:flex; gap:0.3rem; margin:0 0 1.2rem 0; border-bottom:1px solid var(--border-2); }
+.subtab-btn { background:transparent; color:var(--text-dim); border:none; border-bottom:2px solid transparent; padding:0.5rem 0.9rem; font-size:0.9rem; font-weight:600; cursor:pointer; margin-bottom:-1px; }
+.subtab-btn:hover { color:var(--text-bright); }
+.subtab-btn.active { color:var(--text-bright); border-bottom-color:var(--accent); }
+.subtab-count { font-size:0.72rem; color:var(--text-dim); font-weight:400; margin-left:0.25rem; }
+.storage-intro { color:var(--text-dim); font-size:0.82rem; margin:-0.4rem 0 1rem 0; }
+.storage-list { display:flex; flex-direction:column; gap:0.9rem; margin-bottom:1.5rem; }
+.storage-card { background:var(--bg-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:6px; padding:0.9rem 1.1rem; }
+.storage-card.storage-ended { border-left-color:var(--border-2); }
+.storage-head { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.6rem; }
+.storage-title { color:var(--text-bright); font-size:1.1rem; font-weight:600; }
+.storage-date { color:var(--text-dim); font-size:0.75rem; margin-left:auto; }
+.st-active { background:#1f4d2e; border-color:#3fa565; color:#bff0cf; }
+.st-ended { background:#3a2a2a; border-color:#7a4a4a; color:#e0bcbc; }
+.storage-facts { display:grid; grid-template-columns:92px 1fr; gap:0.3rem 0.8rem; font-size:0.82rem; margin-bottom:0.6rem; }
+.storage-facts dt { color:var(--text-dim); }
+.storage-facts dd { margin:0; color:var(--text); line-height:1.45; }
+.storage-card details { margin:0.35rem 0; font-size:0.82rem; }
+.storage-card summary { cursor:pointer; color:#7fa7e8; font-size:0.8rem; }
+.storage-card details ol { margin:0.4rem 0 0.2rem 1.2rem; padding:0; line-height:1.55; }
+.storage-card details li { margin-bottom:0.35rem; }
+.storage-table { border-collapse:collapse; width:100%; margin-top:0.4rem; font-size:0.78rem; }
+.storage-table th, .storage-table td { border:1px solid var(--border-2); padding:0.3rem 0.45rem; text-align:left; vertical-align:top; line-height:1.4; }
+.storage-table th { background:var(--bg-3); color:var(--text-bright); }
+.storage-links { display:flex; gap:0.3rem; flex-wrap:wrap; align-items:center; margin-top:0.6rem; }
+.storage-links .lbl { color:var(--text-dim); font-size:0.72rem; margin-right:0.15rem; }
+.storage-links .sep { width:0.6rem; }
 footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); text-align:center; color:var(--text-dim); font-size:0.8rem; }
 </style>
 </head>
@@ -148,6 +176,12 @@ footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); 
 <button id="nextQuarter">다음 분기</button>
 </div>
 </header>
+<!-- 2026-12-09 신규 — 세부 탭 -->
+<div class="subtab-bar">
+<button class="subtab-btn active" data-view="followup">실적 팔로업</button>
+<button class="subtab-btn" data-view="storage">테마 분석 스토리지<span class="subtab-count" id="storageCount"></span></button>
+</div>
+<div id="viewFollowup">
 <div class="summary-row">
 <div class="watchlist-box"><h3 style="margin-top:0;">워치리스트 — <span id="currentQuarterLabel">-</span></h3><div id="watchlistSummary" class="loading">워치리스트 로딩...</div></div>
 <div class="progress-box"><h3 style="margin-top:0;">진행률</h3><div id="progressStats" class="progress-stats"><div class="stat"><div class="stat-value" id="statR">-</div></div></div></div>
@@ -163,6 +197,12 @@ footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); 
 <h2>Tier 1 <span style="font-size:0.75rem;color:var(--text-dim);font-weight:400;">집중 섹터</span></h2>
 <div id="t1Sectors" class="sector-grid"><div class="loading">섹터 데이터 로딩...</div></div>
 <div id="groupSections"></div>
+</div>
+<!-- 2026-12-09 신규 — 테마 분석 스토리지: 지금까지 작성한 테마 분석 전부 (종료 테마 포함, 분기와 무관) -->
+<div id="viewStorage" style="display:none">
+<div class="storage-intro">지금까지 작성한 테마 분석을 종료 여부와 상관없이 모두 모아 둔 곳입니다. 테마마다 상위 트렌드·병목·시장 규모·판정을 꺼내 두었고, 전문과 관련 산업기초·기업분석으로 바로 갈 수 있습니다.</div>
+<div id="themeStorage" class="storage-list"><div class="loading">테마 분석 로딩...</div></div>
+</div>
 <footer>최종 갱신: <span id="lastUpdate">-</span> · 데이터 source: watchlist.md, earnings_calendar.md, manifest.json</footer>
 </div>
 <script src="nav-loader.js" defer></script>

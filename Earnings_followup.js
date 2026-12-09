@@ -911,7 +911,7 @@ async function renderSectorReviews() {
 function setupSearch() {
   $('searchInput').addEventListener('input', function(e) {
     const q = e.target.value.toLowerCase().trim();
-    document.querySelectorAll('.sector-card').forEach(function(card) {
+    document.querySelectorAll('.sector-card, .storage-card').forEach(function(card) {
       const text = card.textContent.toLowerCase();
       card.style.display = (q === '' || text.includes(q)) ? '' : 'none';
     });
@@ -947,6 +947,168 @@ async function loadHalfYearUpdates() {
   }));
 }
 
+// 2026-12-09 신규 — 세부 탭 (실적 팔로업 | 테마 분석 스토리지)
+//   주소 끝에 #storage 를 붙이면 스토리지 탭으로 바로 열린다
+function setupSubtabs() {
+  const btns = document.querySelectorAll('.subtab-btn');
+  const show = (view) => {
+    btns.forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    $('viewFollowup').style.display = view === 'followup' ? '' : 'none';
+    $('viewStorage').style.display = view === 'storage' ? '' : 'none';
+    // 분기 선택은 실적 팔로업에서만 의미가 있다 (스토리지는 분기 무관)
+    ['prevQuarter', 'quarterSelect', 'nextQuarter'].forEach(id => { if ($(id)) $(id).style.visibility = view === 'storage' ? 'hidden' : ''; });
+    if (history.replaceState) history.replaceState(null, '', view === 'storage' ? '#storage' : location.pathname + location.search);
+  };
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  show(location.hash === '#storage' ? 'storage' : 'followup');
+}
+
+// 테마 분석 스토리지
+// 데이터: manifest.theme 의 {테마}_테마분석.html 전부 (watchlist "테마 리뷰 칸 제외"와 무관하게 모두 표시)
+//   각 테마의 .md 상단 메타데이터 + Executive Summary + 1-pager 요약 표를 읽어 카드로 보여 준다
+//   기업분석(earnings/earnings-company/)은 manifest에 없어서 GitHub 저장소 목록에서 {종목}_{테마}_기업분석.html 을 찾는다
+function parseFrontMatter(md) {
+  const fm = {};
+  const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!m) return fm;
+  for (const line of m[1].split(/\r?\n/)) {
+    const km = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (!km) continue;
+    let v = km[2].replace(/\s+#.*$/, '').trim().replace(/^"(.*)"$/, '$1');
+    if (v === 'null') v = '';
+    fm[km[1]] = v;
+  }
+  return fm;
+}
+function mdSection(md, re) {
+  const lines = md.split(/\r?\n/);
+  const start = lines.findIndex(l => re.test(l));
+  if (start < 0) return [];
+  const out = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^#{1,2}\s/.test(lines[i]) || /^---\s*$/.test(lines[i])) break;
+    out.push(lines[i]);
+  }
+  return out;
+}
+function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function inlineMd(s) { return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>'); }
+function plainMd(s) { return s.replace(/\*\*/g, '').replace(/`/g, '').trim(); }
+function parseOnePager(md) {
+  const rows = mdSection(md, /^##\s*1-pager/).filter(l => /^\|/.test(l) && !/^\|\s*-/.test(l))
+    .map(l => l.split('|').slice(1, -1).map(c => c.trim()));
+  return { head: rows[0] || [], body: rows.slice(1) };
+}
+function parseSummary(md) {
+  return mdSection(md, /^##\s*Executive Summary/).filter(l => /^\s*\d+\.\s/.test(l)).map(l => l.replace(/^\s*\d+\.\s*/, ''));
+}
+async function listCompanyAnalyses() {
+  try {
+    const r = await fetch('https://api.github.com/repos/SJS9401/market-dashboard/contents/earnings/earnings-company');
+    if (!r.ok) return null;
+    return (await r.json()).map(x => x.name).filter(n => /_기업분석\.html$/.test(n));
+  } catch (e) { return null; }
+}
+async function renderThemeStorage() {
+  const container = $('themeStorage');
+  if (!container) return;
+  const files = (state.manifest.theme || []).filter(f => /_테마분석\.html$/.test(f));
+  $('storageCount').textContent = files.length ? '(' + files.length + ')' : '';
+  if (!files.length) {
+    container.innerHTML = '';
+    container.appendChild(el('div', { class: 'empty-state' }, '아직 올라온 테마 분석이 없습니다.'));
+    return;
+  }
+  const [mds, companyFiles] = await Promise.all([
+    Promise.all(files.map(f => fetchQuiet('earnings/earnings-theme/' + f.replace(/\.html$/, '.md')))),
+    listCompanyAnalyses()
+  ]);
+  const themeList = state.manifest.theme || [];
+  const reviewList = state.manifest['theme-review'] || [];
+  const items = files.map((f, i) => {
+    const key = f.replace(/_테마분석\.html$/, '');
+    const md = mds[i] || '';
+    const fm = parseFrontMatter(md);
+    return { key, file: f, md, fm, ended: fm.status === 'sunset', updated: (fm.last_updated || '').slice(0, 10) };
+  });
+  // 진행 중 테마 먼저, 그다음 최근 갱신 순
+  items.sort((a, b) => (a.ended - b.ended) || b.updated.localeCompare(a.updated) || a.key.localeCompare(b.key));
+  container.innerHTML = '';
+  for (const it of items) {
+    const { fm, md } = it;
+    const card = el('div', { class: 'storage-card' + (it.ended ? ' storage-ended' : '') });
+    const head = el('div', { class: 'storage-head' });
+    head.appendChild(el('span', { class: 'storage-title' }, fm.theme_keyword || it.key));
+    head.appendChild(el('span', { class: 'sr-badge ' + (it.ended ? 'st-ended' : 'st-active') },
+      it.ended ? ('종료' + (fm.sunset_date ? ' ' + fm.sunset_date : '')) : '진행 중'));
+    if (it.updated) head.appendChild(el('span', { class: 'storage-date' }, '최종 갱신 ' + it.updated));
+    card.appendChild(head);
+
+    const pager = parseOnePager(md);
+    const pick = (re) => { const r = pager.body.find(row => re.test(plainMd(row[0] || ''))); return r ? plainMd(r[1] || '') : ''; };
+    const cross = (fm.cross_ref_industry || '').replace(/^\[|\]$/g, '');
+    const facts = [
+      ['상위 트렌드', fm.parent_trend],
+      ['산업', [fm.parent_industry, cross].filter(Boolean).join(' · ')],
+      ['병목 유형', fm.bottleneck_category],
+      ['시장 규모', pick(/TAM/)],
+      ['판정', pick(/판정|주도 섹터/)],
+      ['종료 사유', it.ended ? fm.sunset_reason : '']
+    ].filter(x => x[1]);
+    if (!md) facts.push(['', '요약을 불러오지 못했습니다. 전문 링크로 확인하세요.']);
+    const dl = el('dl', { class: 'storage-facts' });
+    for (const [k, v] of facts) { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
+    card.appendChild(dl);
+
+    const summary = parseSummary(md);
+    if (summary.length) {
+      const d = el('details');
+      d.appendChild(el('summary', null, '핵심 논리 (Executive Summary ' + summary.length + '개)'));
+      d.appendChild(el('ol', { html: summary.map(s => '<li>' + inlineMd(s) + '</li>').join('') }));
+      card.appendChild(d);
+    }
+    if (pager.body.length) {
+      const d = el('details');
+      d.appendChild(el('summary', null, '1-pager 요약 표 (단계별 결론·결정적 수치)'));
+      const th = pager.head.map(c => '<th>' + inlineMd(c) + '</th>').join('');
+      const tb = pager.body.map(r => '<tr>' + r.map(c => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>').join('');
+      d.appendChild(el('table', { class: 'storage-table', html: '<thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody>' }));
+      card.appendChild(d);
+    }
+
+    const links = el('div', { class: 'storage-links' });
+    links.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-theme/' + it.file, target: '_blank' }, '테마 분석 전문'));
+    const inds = [fm.parent_industry].concat(cross.split(',')).map(x => (x || '').trim()).filter(Boolean);
+    const indLinks = inds.filter(ind => themeList.includes(ind + '_산업기초.html'));
+    if (indLinks.length) {
+      links.appendChild(el('span', { class: 'sep' }));
+      links.appendChild(el('span', { class: 'lbl' }, '산업기초'));
+      indLinks.forEach(ind => links.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-theme/' + ind + '_산업기초.html', target: '_blank' }, ind)));
+    }
+    const reviews = reviewList.filter(f => f.startsWith(it.key + '_테마리뷰_')).sort().reverse();
+    if (reviews.length) {
+      links.appendChild(el('span', { class: 'sep' }));
+      links.appendChild(el('span', { class: 'lbl' }, '테마 리뷰'));
+      reviews.forEach(f => links.appendChild(el('a', { class: 'theme-review-link', href: buildHtmlPath('theme-review', f), target: '_blank' },
+        f.replace(/^.+_테마리뷰_/, '').replace(/\.html$/, '').replace(/_종료$/, ' 종료'))));
+    }
+    card.appendChild(links);
+    if (companyFiles) {
+      const comps = companyFiles.filter(n => n.endsWith('_' + it.key + '_기업분석.html')).sort();
+      if (comps.length) {
+        const d = el('details');
+        d.appendChild(el('summary', null, '기업분석 ' + comps.length + '개'));
+        const box = el('div', { class: 'storage-links' });
+        comps.forEach(n => box.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-company/' + n, target: '_blank' },
+          n.replace('_' + it.key + '_기업분석.html', ''))));
+        d.appendChild(box);
+        card.appendChild(d);
+      }
+    }
+    container.appendChild(card);
+  }
+}
+
 async function init() {
   const wlText = await fetchText(DATA_PATHS.watchlist);
   if (wlText) {
@@ -969,10 +1131,12 @@ async function init() {
   renderWatchlistSummary();
   renderProgress();
   renderThemeReviews();
+  renderThemeStorage();  // 2026-12-09 — 비동기, 세부 탭 '테마 분석 스토리지'
   renderSectorReviews();  // 비동기 — 분기 확정 후 (분기별 판정)
   renderSectors();
   setupSearch();
   setupQuarterSelector();
+  setupSubtabs();
   $('lastUpdate').textContent = new Date().toLocaleString('ko-KR');
 }
 
