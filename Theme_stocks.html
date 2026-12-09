@@ -427,6 +427,7 @@ function mkCandle(box, rows, opt) {
   const idx = {}; rows.forEach((r, i) => idx[tD(r[0])] = i);
   const lg = box.querySelector('.lg');
   const legend = t => { const i = t != null && idx[t] !== undefined ? idx[t] : rows.length - 1; const r = rows[i]; if (!r) return; const pc = i ? rows[i - 1][4] : r[1], ch = (r[4] / pc - 1) * 100, col = ch >= 0 ? UPC : DNC, tt = tD(r[0]);
+    if (opt.newsFn) { lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  <span style="color:' + col + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</span><br>' + opt.newsFn(r[0]); return; }
     lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  시 ' + nf(r[1]) + '  고 ' + nf(r[2]) + '  저 ' + nf(r[3]) + '  종 <span style="color:' + col + '">' + nf(r[4]) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%)</span>' + (opt.noVal ? '' : '  대금 ' + nf(r[5]) + '억') + '<br>'
       + MAS.map(([n, c], j) => maMap[j][tt] != null ? '<span style="color:' + MATX(c) + '">' + n + ' ' + nf(maMap[j][tt]) + '</span>' : '').join('  '); };
   legend(null);
@@ -864,8 +865,14 @@ function renderCase(key, P) {
       // 페이지는 그대로 두고 표 상자 안에서만 스크롤 (차트가 화면 위로 밀려나지 않게)
       const wrap = tr.closest('.evt-wrap'); if (wrap) { const y0 = window.scrollY; wrap.scrollTop = wrap.scrollTop + tr.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 34; if (window.scrollY !== y0) window.scrollTo(0, y0); } };
     const hover = day => { const ev = day ? (evBy[day] || []).map(e => '[' + d.actors[e.a] + '] ' + e.x).join(' / ') : ''; info.textContent = ev; };
+    // 차트 좌상단 = 그날 뉴스 요약 (2026-12-09, 시고저종은 툴팁에 있으므로 범례는 뉴스로)
+    const escN = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const newsFn = day => { const evs = evBy[day] || [], dc = d.disc[day] || [];
+      if (evs.length) return evs.slice(0, 3).map(e => '<span style="background:' + ACOL[e.a] + ';color:#fff;border-radius:3px;padding:0 4px;margin-right:4px;font-size:10.5px">' + escN(d.actors[e.a]) + '</span>' + escN(e.x)).join('<br>') + (evs.length > 3 ? '<br><span style="color:#666">외 ' + (evs.length - 3) + '건</span>' : '');
+      if (dc.length) return '<span style="color:#555">공시: ' + escN(dc.map(x => x.t || x).join(' · ')) + '</span>';
+      return '<span style="color:#888">이날 뉴스 없음</span>'; };
     const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
-    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true).concat(alertMk(d.lead)), bgFn, onClick: selRow, onHover: hover });
+    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true).concat(alertMk(d.lead)), bgFn, onClick: selRow, onHover: hover, newsFn });
     CUR[P] = top;
     // 지수 차트 (2026-12-06): 종목과 같은 거래일만 골라 봉 수를 맞춰 연동
     const IDXN = { KS11: '코스피', KQ11: '코스닥' };
@@ -888,7 +895,7 @@ function renderCase(key, P) {
       if (!code) { if (box._ch) { box._ch.dead = true; (box._ch.vchart && box._ch.vchart.remove(), box._ch.chart.remove()); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; sub = null; return; }
       box.style.display = '';
       const r = top.chart.timeScale().getVisibleRange();
-      sub = mkCandle(box, d.ohlc[code], { title: d.names[code], from: vf, to: vt, markers: evMk(false).concat(alertMk(code)), bgFn, onClick: selRow, onHover: hover });
+      sub = mkCandle(box, d.ohlc[code], { title: d.names[code], from: vf, to: vt, markers: evMk(false).concat(alertMk(code)), bgFn, onClick: selRow, onHover: hover, newsFn });
       linkCharts(top, sub); if (r) sub.chart.timeScale().setVisibleRange(r); };
     drawSub(comps[0]);
     document.querySelectorAll('#' + P + '-sub button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + P + '-sub button').forEach(x => x.classList.toggle('on', x === b)); drawSub(b.dataset.c); });
