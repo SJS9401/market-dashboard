@@ -79,6 +79,10 @@
   .dt-foot { margin-top: 8px; }
   .dt-go { font-size: 11px; padding: 3px 10px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #c9d1d9; cursor: pointer; }
   .dt-go:hover { border-color: #58a6ff; }
+  .cstack { border: 1px solid #808080; }
+  .cstack > .ohlc { margin: 0 !important; border-radius: 0 !important; }
+  .cstack > .ohlc + .ohlc { border-top: 2px solid #6e6e6e; }
+  .cstack > .ohlc:not(.lead) .barcnt { display: none; }
   .hscroll { position: relative; height: 12px; margin: 3px 0 2px; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; cursor: pointer; }
   .hscroll .th { position: absolute; top: 1px; bottom: 1px; left: 0; width: 40px; background: #484f58; border-radius: 5px; cursor: grab; }
   .hscroll .th:hover, .hscroll .th.on { background: #8b949e; }
@@ -411,12 +415,12 @@ function mkCandle(box, rows, opt) {
     handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: false, price: true }, axisDoubleClickReset: true } };
   const chart = LightweightCharts.createChart(pc, { ...base,
     rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.12, bottom: 0.04 } },
-    timeScale: { borderColor: '#808080', rightOffset: 3, visible: !VOL },
+    timeScale: { borderColor: '#808080', rightOffset: 3, visible: !VOL && !opt.hideTime },
     localization: { locale: 'ko-KR', priceFormatter: p => p < 0 ? '' : nf(p) } });
   const vchart = VOL ? LightweightCharts.createChart(vc, { ...base,
     handleScroll: false, handleScale: false,
     rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.12, bottom: 0 } },
-    timeScale: { borderColor: '#808080', rightOffset: 3 },
+    timeScale: { borderColor: '#808080', rightOffset: 3, visible: !opt.hideTime },
     localization: { locale: 'ko-KR', priceFormatter: p => p < 0 ? '' : nf(p) } }) : null;
   const bgSet = c => { const bg = c.addHistogramSeries({ priceScaleId: 'bg', priceLineVisible: false, lastValueVisible: false });
     c.priceScale('bg').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
@@ -450,7 +454,7 @@ function mkCandle(box, rows, opt) {
   legend(null);
   chart.subscribeCrosshairMove(p => { const t = p && p.time != null ? (typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0')) : null; legend(t); if (opt.onHover) opt.onHover(t ? t.replace(/-/g, '') : null); });
   // 차트 하단 가로 스크롤바 (빠른 좌우 이동): 손잡이 드래그 = 이동, 트랙 클릭 = 그 위치로 점프, 스크롤바 위 휠 = 5캔들씩
-  if (!box._sb) { const sb = document.createElement('div'); sb.className = 'hscroll'; sb.innerHTML = '<div class="th"></div>'; box.after(sb); box._sb = sb;
+  if (!box._sb && !opt.noSB) { const sb = document.createElement('div'); sb.className = 'hscroll'; sb.innerHTML = '<div class="th"></div>'; box.after(sb); box._sb = sb;
     const th = sb.querySelector('.th'); let drag = null;
     const W = () => sb.clientWidth - 82;
     th.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); const c = box._ch; if (!c) return; const r = c.chart.timeScale().getVisibleLogicalRange(); drag = { x: e.clientX, r }; th.classList.add('on'); });
@@ -464,7 +468,7 @@ function mkCandle(box, rows, opt) {
   const sbSync = () => { if (o.dead || !box._sb) return; const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return; const n = rows.length, sb = box._sb, th = sb.querySelector('.th'), W = sb.clientWidth - 82;
     const a = Math.max(0, r.from) / n, b = Math.min(n, r.to + 1) / n; th.style.left = (a * W) + 'px'; th.style.width = Math.max(14, (b - a) * W) + 'px'; };
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => setTimeout(sbSync, 0));
-  box._sb.style.display = '';
+  if (box._sb) box._sb.style.display = '';
   // 우측 상단 봉수 입력 (대시보드 미국장/한국장 카드와 같은 방식) — 입력 후 Enter: 화면 오른쪽 끝 캔들 기준으로 N봉 표시
   const bc = document.createElement('div'); bc.className = 'barcnt'; bc.innerHTML = '<input type="text" title="표시 봉 수 (5~' + rows.length + ', Enter)"><span>봉</span>'; box.appendChild(bc);
   const bIn = bc.querySelector('input');
@@ -490,7 +494,7 @@ function mkCandle(box, rows, opt) {
     const pc = i ? rows[i - 1][4] : r[1], pv = i ? rows[i - 1][5] : null, q = v => '(' + sg((v / pc - 1) * 100) + ')';
     const dt = new Date(t + 'T00:00:00'), tt = tD(r[0]);
     const line = (k, v, e) => '<div><span class="k">' + k + '</span>: ' + v + (e ? ' ' + e : '') + '</div>';
-    tipEl.innerHTML = line('일자', tt.replace(/-/g, '/') + '(' + WD[dt.getDay()] + ')') + '<div class="nm">' + opt.title.replace('★ ', '') + '</div>'
+    tipEl.innerHTML = line('일자', tt.replace(/-/g, '/') + '(' + WD[dt.getDay()] + ')') + '<div class="nm">' + opt.title.replace(/^\[[^\]]*\]\s*/, '').replace('★ ', '') + '</div>'
       + line('시가', nf(r[1]), q(r[1])) + line('고가', nf(r[2]), q(r[2])) + line('저가', nf(r[3]), q(r[3])) + line('종가', '<b>' + nf(r[4]) + '</b>', q(r[4]))
       + line('거래대금', nf(r[5]) + '억', pv ? '(' + sg((r[5] / pv - 1) * 100) + ')' : '')
       + '<div class="nm">[가격 이동평균]</div>' + MAS.map(([n], j) => maMap[j][tt] != null ? line(String(n), nf(maMap[j][tt]), '(' + sg((maMap[j][tt] / r[4] - 1) * 100) + ')') : '').join('');
@@ -513,7 +517,7 @@ function mkCandle(box, rows, opt) {
     if (pl) pl.applyOptions(lo); else pl = cs.createPriceLine(lo);
     const y = cs.priceToCoordinate(c), w = chart.priceScale('right').width();
     if (y == null || !w) { tag.style.display = 'none'; return; }
-    const th = (vchart || chart).timeScale().height(); dtag.style.width = w + 'px'; dtag.style.height = th + 'px'; dtag.style.lineHeight = th + 'px'; dtag.textContent = tD(rows[i][0]).replace(/-/g, '/'); dtag.style.display = 'block';
+    const th = (vchart || chart).timeScale().height(); if (opt.hideTime || !th) dtag.style.display = 'none'; else { dtag.style.width = w + 'px'; dtag.style.height = th + 'px'; dtag.style.lineHeight = th + 'px'; dtag.textContent = tD(rows[i][0]).replace(/-/g, '/'); dtag.style.display = 'block'; }
     tag.style.display = 'block'; tag.style.top = (y - 9) + 'px'; tag.style.width = w + 'px';
     tag.innerHTML = '<div class="p" style="background:' + col + '">' + nf(c) + '</div><div class="c" style="color:' + (ch >= 0 ? '#ff6b6b' : '#6ea8ff') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</div>'; };
   const lastLblAsync = () => setTimeout(lastLbl, 30);
@@ -522,6 +526,7 @@ function mkCandle(box, rows, opt) {
   new ResizeObserver(lastLblAsync).observe(box);
   o.show = (a, b) => { const i = rows.findIndex(r => r[0] >= a), j = rows.length - 1 - [...rows].reverse().findIndex(r => r[0] <= b); chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, i) - 5, to: j + 5 }); setTimeout(() => o.refreshTag && o.refreshTag(), 60); };
   o.home = () => o.show(opt.from || rows[0][0], opt.to || rows[rows.length - 1][0]);
+  o.around = day => { let i = rows.findIndex(r => r[0] >= day); if (i < 0) i = rows.length - 1; chart.timeScale().setVisibleLogicalRange({ from: i - 90, to: i + 29 }); setTimeout(() => o.refreshTag && o.refreshTag(), 60); };
   o.home(); setTimeout(lastLbl, 60); setTimeout(lastLbl, 700); setTimeout(sbSync, 80); setTimeout(sbSync, 700); setTimeout(syncCnt, 80); setTimeout(syncCnt, 700);
   o.refreshTag = lastLbl;
   // 마우스: 휠·드래그 (컨테이너에 1번만 연결, 차트 교체 시 box._ch 갱신)
@@ -539,6 +544,36 @@ function mkCandle(box, rows, opt) {
     box.addEventListener('dblclick', () => box._ch && box._ch.home());
   }
   return o;
+}
+// 테마 합산 거래대금(바, 우측 축 = 억) + 시장(코스피+코스닥) 거래대금 대비 비중(선, 좌측 축 = %) — 2026-12-09
+function mkTheme(box, k, tv, bgFn) {
+  if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; }
+  box.style.position = 'relative'; box.innerHTML = '<div class="lg"></div><div class="pc" style="position:absolute;left:0;right:0;top:0;bottom:0"></div>';
+  const m = {}; (tv || []).forEach(r => m[r[0]] = r);
+  const rows = k.map(r => { const x = m[r[0]]; return [r[0], 0, 0, 0, x ? x[1] : 0, x ? x[2] : null, x ? x[3] : 0]; });
+  const chart = LightweightCharts.createChart(box.querySelector('.pc'), { autoSize: true, ...GRAYOPT,
+    handleScroll: { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: false, price: true } },
+    rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.22, bottom: 0 } },
+    leftPriceScale: { visible: true, borderColor: '#808080', scaleMargins: { top: 0.22, bottom: 0.02 } },
+    timeScale: { borderColor: '#808080', rightOffset: 3 },
+    localization: { locale: 'ko-KR', priceFormatter: p => p < 0 ? '' : nf(p) } });
+  if (bgFn) { const bg = chart.addHistogramSeries({ priceScaleId: 'bg', priceLineVisible: false, lastValueVisible: false });
+    chart.priceScale('bg').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
+    bg.setData(rows.map(r => ({ time: tD(r[0]), value: 1, color: bgFn(r[0]) || 'rgba(0,0,0,0)' }))); }
+  const hs = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false });
+  hs.setData(rows.map(r => ({ time: tD(r[0]), value: r[4], color: r[6] ? '#6f42c1' : '#6f42c180' })));
+  const ls = chart.addLineSeries({ priceScaleId: 'left', color: '#c00000', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', formatter: v => v.toFixed(1) + '%' } });
+  ls.setData(rows.filter(r => r[5] != null).map(r => ({ time: tD(r[0]), value: r[5] })));
+  ls.createPriceLine({ price: 5, color: '#1a7f37', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
+  const idx = {}; rows.forEach((r, i) => idx[tD(r[0])] = i);
+  const lg = box.querySelector('.lg');
+  const legend = t => { const i = t != null && idx[t] !== undefined ? idx[t] : rows.length - 1; const r = rows[i]; if (!r) return;
+    lg.innerHTML = '<b>[테마 합산 대금]</b> ' + tD(r[0]) + '  <b style="color:#5a2ea6">' + nf(r[4]) + '억</b>' + (r[6] ? '' : ' <span style="color:#777">(근사)</span>') + '  · 시장 대비 <b style="color:#c00000">' + (r[5] == null ? '-' : r[5].toFixed(2) + '%') + '</b> <span style="color:#777">(초록 점선 = 5%)</span>'; };
+  legend(null);
+  chart.subscribeCrosshairMove(p => legend(p && typeof p.time === 'string' ? p.time : null));
+  if (!box._bound) { box._bound = true; box.addEventListener('wheel', e => { if (!box._ch) return; e.preventDefault(); const ts = box._ch.chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const s = e.deltaY < 0 ? -1 : 1; ts.setVisibleLogicalRange({ from: r.from + s, to: r.to + s }); }, { passive: false }); }
+  const o = { chart, cs: hs, rows, idx, box }; box._ch = o; return o;
 }
 // 두 차트 X축·크로스헤어 연동 (날짜 기준)
 function linkCharts(a, b) {
@@ -910,16 +945,14 @@ function renderCase(key, P) {
           : '<div class="phase" style="border-left:3px solid #0969da"><b style="color:#58a6ff">선반영 없음</b><br>' + d.pre.none + '</div>') : '') + ph + '</div>'
       + '<div class="legend">' + Object.entries(d.actors).map(([a, n]) => '<span><i style="background:' + ACOL[a] + '"></i>' + n + '</span>').join('')
       + '<span>· 배경색 = 국면 (파란 배경 = 선반영 · D0 전) · 원 = 이벤트(반응일 기준) · 노란 ▲ = 상한가 · 파란 ▼ = 하한가 · 아래 네모 = KIND 시장경보(경? 예고 · 경고 · 정지 · 위험 · 해제, 효력일 기준)</span><span>· 이평 ' + MAS.map(([n, c]) => '<b style="color:' + c + '">' + n + '</b>').join(' ') + '</span></div>'
-      + '<div class="ohlc-bar" id="' + P + '-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">아래 종목 차트와 기간 · 크로스헤어 연동 · 같은 날 지수 흐름 비교</span></div>'
-      + '<div class="ohlc" id="' + P + '-idx" style="height:220px"></div>'
-      + '<div class="ohlc-bar"><b style="color:#f0f6fc">' + (d.leadLabel || '거래대금 대장') + ' ★ ' + d.names[d.lead] + '</b><span style="margin-left:8px">휠 = 1캔들 이동(위 과거·아래 최근) · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 보기 · 더블클릭 = 처음 보기</span></div>'
-      + '<div class="ohlc" id="' + P + '-chart" style="height:440px"></div><div class="ohlc-info" id="' + P + '-info"></div>'
-      + '<div class="ohlc-bar" id="' + P + '-sub">' + (d.subLabel || '잡주 대장(분위기 메이커)') + ': ' + comps.map((c, i) => '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button><span style="margin-left:8px">위 차트와 기간·크로스헤어 연동</span></div>'
-      + '<div class="ohlc" id="' + P + '-chart2" style="height:300px"></div>'
+      + '<div class="ohlc-bar" id="' + P + '-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">휠 = 1캔들 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 보기 · 더블클릭 = 처음 보기 · 국면 카드 클릭 = 그 시점 직전 90 · 이후 30봉</span></div>'
+      + '<div class="ohlc-bar" id="' + P + '-sub"><b style="color:#f0f6fc">후속주</b> <span style="color:#8b949e">' + (d.subLabel || '잡주 대장(분위기 메이커)') + '</span>: ' + comps.map((c, i) => '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button></div>'
+      + '<div class="cstack" id="' + P + '-stack"><div class="ohlc" id="' + P + '-idx" style="height:170px"></div><div class="ohlc lead" id="' + P + '-chart" style="height:340px"></div><div class="ohlc" id="' + P + '-chart2" style="height:260px"></div>' + (P === 'ind' ? '<div class="ohlc" id="' + P + '-theme" style="height:170px"></div>' : '') + '</div><div class="ohlc-info" id="' + P + '-info"></div>'
+      + '<div class="flt">표 필터: <label><input type="radio" name="' + P + 'f" value="all" checked> 전체</label><label><input type="radio" name="' + P + 'f" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="' + P + 'f" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
+      + '<div class="evt-wrap"><table class="evt"><tr><th class="l">반응일</th><th>등락</th><th>종가</th><th>거래대금(억)</th><th class="l">이벤트 (주체 · 구분 · 시점)</th></tr>' + rows + '</table></div>'
       + '<div class="lesson">' + (CF.lesson[key] || []).map(s => '<div>' + s + '</div>').join('') + '</div>'
       + (P === 'ind' ? '<div id="ind-detail"></div>' : '')
-      + '<div class="flt">표 필터: <label><input type="radio" name="' + P + 'f" value="all" checked> 전체</label><label><input type="radio" name="' + P + 'f" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="' + P + 'f" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
-      + '<div class="evt-wrap"><table class="evt"><tr><th class="l">반응일</th><th>등락</th><th>종가</th><th>거래대금(억)</th><th class="l">이벤트 (주체 · 구분 · 시점)</th></tr>' + rows + '</table></div></div>';
+      + '</div>';
     const PHC = ['#a371f7', '#f85149', '#e3b341', '#3fb950'];
     if (P === 'ind') renderDetail(key);
     const bgFn = day => { if (d.pre && d.pre.s && day >= d.pre.s && day <= d.pre.e) return '#0969da38'; const i = d.phases.findIndex(p => day >= p.s && day <= p.e); return i < 0 ? null : PHC[i % PHC.length] + '24'; };
@@ -937,8 +970,9 @@ function renderCase(key, P) {
       if (dc.length) return '<span style="color:#555">공시: ' + escN(dc.map(x => x.t || x).join(' · ')) + '</span>';
       return '<span style="color:#888">이날 뉴스 없음</span>'; };
     const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
-    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '★ ' + d.names[d.lead], from: vf, to: vt, markers: evMk(true).concat(alertMk(d.lead)), bgFn, onClick: selRow, onHover: hover, newsFn });
+    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '[' + (d.leadLabel || '거래대금 대장') + '] ' + d.names[d.lead], hideTime: true, from: vf, to: vt, markers: evMk(true).concat(alertMk(d.lead)), bgFn, onClick: selRow, onHover: hover, newsFn });
     CUR[P] = top;
+    { const stk = document.getElementById(P + '-stack'); if (top.box._sb && stk) stk.after(top.box._sb); }
     // 지수 차트 (2026-12-06): 종목과 같은 거래일만 골라 봉 수를 맞춰 연동
     const IDXN = { KS11: '코스피', KQ11: '코스닥' };
     const drawIdx = code => { const box = document.getElementById(P + '-idx'); if (!box) return;
@@ -949,7 +983,7 @@ function renderCase(key, P) {
         let last = null; const rows = k.map(r => { const x = m[r[0]]; if (x) last = x; const y = x || last; return y ? [r[0], y[1], y[2], y[3], y[4], 0] : null; }).filter(Boolean);
         if (rows.length !== k.length) { box.innerHTML = '<div style="padding:12px;color:#8b949e">이 기간의 ' + IDXN[code] + ' 데이터가 없습니다</div>'; return; }
         const r = top.chart.timeScale().getVisibleRange();
-        const ic = mkCandle(box, rows, { title: IDXN[code] + ' 지수', noVal: true, from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
+        const ic = mkCandle(box, rows, { title: '[지수] ' + IDXN[code], noVal: true, hideTime: true, noSB: true, from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
         if (box._sb) box._sb.style.display = 'none';
         linkCharts(top, ic); if (r) ic.chart.timeScale().setVisibleRange(r); };
       if (window._IDXD) go2(window._IDXD); else fetch('data/market_timing_ohlc.json').then(x => x.json()).then(D => { window._IDXD = D; go2(D); }).catch(() => { box.innerHTML = '<div style="padding:12px;color:#8b949e">지수 데이터를 불러오지 못했습니다</div>'; }); };
@@ -960,11 +994,14 @@ function renderCase(key, P) {
       if (!code) { if (box._ch) { box._ch.dead = true; (box._ch.vchart && box._ch.vchart.remove(), box._ch.chart.remove()); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; sub = null; return; }
       box.style.display = '';
       const r = top.chart.timeScale().getVisibleRange();
-      sub = mkCandle(box, d.ohlc[code], { title: d.names[code], from: vf, to: vt, markers: evMk(false).concat(alertMk(code)), bgFn, onClick: selRow, onHover: hover, newsFn });
+      sub = mkCandle(box, d.ohlc[code], { title: '[후속주] ' + d.names[code], hideTime: P === 'ind', noSB: true, from: vf, to: vt, markers: evMk(false).concat(alertMk(code)), bgFn, onClick: selRow, onHover: hover, newsFn });
       linkCharts(top, sub); if (r) sub.chart.timeScale().setVisibleRange(r); };
     drawSub(comps[0]);
     document.querySelectorAll('#' + P + '-sub button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + P + '-sub button').forEach(x => x.classList.toggle('on', x === b)); drawSub(b.dataset.c); });
-    body.querySelectorAll('.phase').forEach(p => p.onclick = () => top.show(p.dataset.s, p.dataset.e));
+    body.querySelectorAll('.phase').forEach(p => { if (p.dataset.s) p.onclick = () => top.around(p.dataset.s); });
+    // 4단: 테마 합산 거래대금(바) + 시장 거래대금 대비 비중(선) — 산업 테마만
+    if (P === 'ind') { const tb = document.getElementById(P + '-theme'); const gT = TV => { if (CUR[P] !== top || !tb) return; const r = top.chart.timeScale().getVisibleRange(); const tc = mkTheme(tb, k, TV[key], bgFn); linkCharts(top, tc); if (r) tc.chart.timeScale().setVisibleRange(r); };
+      if (window._THEMEV) gT(window._THEMEV); else fetch('data/ind_theme_val.json', { cache: 'no-store' }).then(x => x.json()).then(T => { window._THEMEV = T; gT(T); }).catch(() => {}); }
     // 표 행 클릭 = 그날 뉴스(원문 헤드라인·부제·매체·시각·링크)와 공시 원문을 행 아래에 펼침 (차트 이동 없음)
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const host = u => { try { return new URL(u).hostname.replace(/^www\.|^m\.|^mobile\./, ''); } catch (e) { return u; } };
