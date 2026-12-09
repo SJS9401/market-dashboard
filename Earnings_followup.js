@@ -1020,7 +1020,12 @@ async function renderThemeStorage() {
     return;
   }
   const [mds, companyFiles] = await Promise.all([
-    Promise.all(files.map(f => fetchQuiet('earnings/earnings-theme/' + f.replace(/\.html$/, '.md')))),
+    // GitHub Pages는 메타데이터(---)로 시작하는 .md를 웹페이지로 바꿔 버려 원본을 못 읽는다 → 저장소 원본(raw)에서 읽기
+    Promise.all(files.map(async f => {
+      const name = f.replace(/\.html$/, '.md');
+      return (await fetchQuiet('https://raw.githubusercontent.com/SJS9401/market-dashboard/main/earnings/earnings-theme/' + encodeURIComponent(name)))
+        || (await fetchQuiet('earnings/earnings-theme/' + name));
+    })),
     listCompanyAnalyses()
   ]);
   const themeList = state.manifest.theme || [];
