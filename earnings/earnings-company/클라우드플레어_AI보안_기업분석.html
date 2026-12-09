@@ -1,0 +1,957 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>클라우드플레어 AI 보안 기업 분석 · 2026-12-09</title><style>
+:root {
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --border:#e2e1dc; --border-strong:#c9c8c1;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7975; --grid:#e8e7e2;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --pos:#2a78d6; --neg:#e34948; --accent-bg:#eef4fd;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:var(--sans); font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:40px 24px 96px; }
+header.doc { border-bottom:2px solid var(--text-primary); padding-bottom:20px; margin-bottom:36px; }
+header.doc .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin:0 0 10px; }
+header.doc h1 { font-size:30px; line-height:1.25; margin:0 0 12px; letter-spacing:-.02em; }
+header.doc .meta { font-size:13px; color:var(--text-secondary); margin:0; }
+h1 { font-size:25px; margin:64px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--border-strong); letter-spacing:-.015em; }
+h2 { font-size:20px; margin:44px 0 14px; padding-bottom:7px; border-bottom:1px solid var(--border-strong); letter-spacing:-.01em; }
+h3 { font-size:16.5px; margin:28px 0 10px; }
+h4 { font-size:15px; margin:22px 0 8px; color:var(--text-secondary); }
+p { margin:0 0 14px; }
+ul, ol { margin:0 0 16px; padding-left:22px; }
+li { margin-bottom:5px; }
+li::marker { color:var(--text-muted); }
+strong { font-weight:650; }
+code { font-family:var(--mono); font-size:.88em; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+pre { background:var(--surface-1); border:1px solid var(--border); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; }
+pre code { background:none; border:none; padding:0; }
+hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--accent-bg);
+  border-left:3px solid var(--series-1); border-radius:0 6px 6px 0; }
+blockquote p:last-child { margin-bottom:0; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; line-height:1.55;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:8px; }
+th, td { padding:8px 11px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--bg); font-weight:650; font-size:11.5px; color:var(--text-secondary); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+em { color:var(--text-secondary); }
+.chart-intro { color:var(--text-secondary); font-size:14px; }
+.fig { margin:0 0 28px; padding:18px 18px 12px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:10px; }
+.fig-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:800px) { .fig-row { grid-template-columns:1fr; } }
+.fig-cap { display:block; margin-bottom:14px; }
+.fig-title { display:block; font-weight:650; font-size:14.5px; }
+.fig-sub { display:block; font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+.chart { position:relative; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; }
+.tbl { margin-top:8px; }
+.tbl summary { cursor:pointer; color:var(--text-muted); font-size:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--text-primary); color:var(--bg); font-size:11.5px; line-height:1.45;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; transform:translate(-50%,-125%); }
+.ax { font-size:11px; fill:var(--text-muted); }
+.axl { font-size:11.5px; fill:var(--text-secondary); }
+.vlab { font-size:11.5px; fill:var(--text-primary); font-weight:600; }
+.gl { stroke:var(--grid); stroke-width:1; }
+footer.doc { margin-top:60px; padding-top:20px; border-top:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); }
+</style></head><body><div class="wrap"><header class="doc"><p class="eyebrow">기업 분석 · AI 보안 테마</p><h1>클라우드플레어(NET) — AI 보안 테마 기업 분석</h1><p class="meta">작성일 2026-12-09 · Moat 4/5 · AI 보안 직접 매출 약 25% [추정] · 테마 직접성 중간 · 포지션: 병목 해소자(무료 PQC 공급) / challenger</p></header>
+<p><strong>작성일: 2026-12-09 | 모드: [기업 분석 모드] | 테마: AI 보안 | 상위 산업: 보안</strong>
+<strong>자동 참조: <code>보안_산업기초.md</code>, <code>양자_산업기초.md</code>, <code>AI보안_테마분석.md</code> (2026-12-09)</strong></p>
+<blockquote>
+<p><strong>fact 정확도 한계:</strong> 기업 개요(<code>company-overview</code>)와 BT 첨부 애널리스트 리포트가 없다. 재무는 SEC XBRL(companyfacts)·회사 실적 발표·10-Q, 사업 지표는 3Q26 실적 콜 요약(GuruFocus·Nasdaq)·회사 블로그로 확인했다. 회사는 <strong>제품별 매출을 공시하지 않으므로</strong> 사업부 분해는 [추정]이다. 표기: 사실 / <strong>[전망]</strong> / <strong>[추정]</strong> / <strong>[판단]</strong>.</p>
+</blockquote>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>클라우드플레어에게 PQC는 '파는 상품'이 아니라 '손님을 끌어오는 미끼'다.</strong> 사람 트래픽의 73%를 이미 무료로 PQC 암호화했고, 2026-12-03 '완전 PQC' 목표를 2029→<strong>2027</strong>년으로 당겼다(2027년 1분기 PQ 인증서 MTC 무료 발급 예정). 2027-03-15 이중 마감(크롬 P-256 불신임 + 인증서 100일) 앞에서 "클라우드플레어 뒤에 서면 공짜로 해결된다"는 <strong>고객 유입 퍼널</strong>이 된다 — 가격결정력이 아니라 <strong>유통 해자</strong>다 [판단].</li>
+<li><strong>해자의 본체는 '네트워크 규모'다.</strong> 매출 +39%(3Q26, 6분기 연속 가속), 대형 고객(연 10만 달러+) 약 5,000곳(+25%)이 매출의 75%, 순매출유지율(DNR) 122%(전분기 120%, 전년 119%). 개발자 수는 한 분기 만에 700만→1,000만. 해자 종합 <strong>4/5</strong>.</li>
+<li><strong>AI 보안 테마에서의 위치 = '병목 해소자'.</strong> 테마의 병목인 '신뢰 검증 레이어'(인증 HSM·CA·CLM)를 <strong>공짜로 우회시켜 주는 쪽</strong>이다. 그래서 테마 직접성은 <strong>중간</strong> — 수혜는 PQC 매출이 아니라 플랫폼(보안+개발자) 점유율 확대로 들어온다. 오히려 상업 CA·CLM 업체에는 위협.</li>
+<li><strong>재무: 비GAAP 흑자·현금 창출, GAAP는 9년 연속 영업적자.</strong> 3Q26 비GAAP 영업이익률 17.5%(사상 최고) vs GAAP −8.7%. 차이는 주식보상(2025년 매출의 20.8%). 총이익률은 Workers(AI 개발 플랫폼) 믹스로 72.4%(−290bp YoY). 현금·증권 51.3억 달러 vs 전환사채 44.4억 달러.</li>
+<li><strong>판정: 성장·스토리는 최상급, 밸류는 이미 반영.</strong> 주가는 2026-12-09 376달러(상장 이후 신고가, 2026년 +91%), 시총 약 1,350억 달러, 최근 4분기 매출 대비 약 49배 [추정]. AI 보안 테마의 <strong>주도주 후보라기보다 '에이전트AI 인터넷 인프라' 주도주 후보</strong>이며, 보안 테마에선 2순위 그룹(PANW·CRWD 다음) [판단].</li>
+</ol>
+<hr />
+<h1>주요 차트</h1><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 1 · 연간 매출과 GAAP 영업이익률</span><span class="fig-sub">백만 달러 / %. SEC XBRL companyfacts(2026-12-09 조회). 9년 연속 GAAP 영업적자, 적자 폭은 축소 추세. 2026E 매출 29.6억 달러(회사 가이던스).</span></figcaption><svg viewBox="0 0 920 320" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="864" y1="280.0" y2="280.0" stroke="var(--grid)"/><text x="50" y="284.0" text-anchor="end" font-size="11" fill="var(--text-muted)">0</text><line x1="56" x2="864" y1="225.5" y2="225.5" stroke="var(--grid)"/><text x="50" y="229.5" text-anchor="end" font-size="11" fill="var(--text-muted)">500</text><line x1="56" x2="864" y1="171.0" y2="171.0" stroke="var(--grid)"/><text x="50" y="175.0" text-anchor="end" font-size="11" fill="var(--text-muted)">1,000</text><line x1="56" x2="864" y1="116.5" y2="116.5" stroke="var(--grid)"/><text x="50" y="120.5" text-anchor="end" font-size="11" fill="var(--text-muted)">1,500</text><line x1="56" x2="864" y1="62.0" y2="62.0" stroke="var(--grid)"/><text x="50" y="66.0" text-anchor="end" font-size="11" fill="var(--text-muted)">2,000</text><line x1="56" x2="864" y1="44.1" y2="44.1" stroke="var(--border-strong)" stroke-dasharray="3 3"/><text x="870" y="48.1" font-size="11" fill="var(--text-muted)">0%</text><rect x="69.5" y="265.3" width="62.8" height="14.7" fill="var(--series-1)" rx="2"/><text x="100.9" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">135</text><text x="100.9" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2017</text><rect x="159.2" y="259.0" width="62.8" height="21.0" fill="var(--series-1)" rx="2"/><text x="190.7" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">193</text><text x="190.7" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2018</text><rect x="249.0" y="248.7" width="62.8" height="31.3" fill="var(--series-1)" rx="2"/><text x="280.4" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">287</text><text x="280.4" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2019</text><rect x="338.8" y="233.0" width="62.8" height="47.0" fill="var(--series-1)" rx="2"/><text x="370.2" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">431</text><text x="370.2" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2020</text><rect x="428.6" y="208.5" width="62.8" height="71.5" fill="var(--series-1)" rx="2"/><text x="460.0" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">656</text><text x="460.0" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2021</text><rect x="518.4" y="173.7" width="62.8" height="106.3" fill="var(--series-1)" rx="2"/><text x="549.8" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">975</text><text x="549.8" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2022</text><rect x="608.1" y="138.6" width="62.8" height="141.4" fill="var(--series-1)" rx="2"/><text x="639.6" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">1,297</text><text x="639.6" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2023</text><rect x="697.9" y="97.9" width="62.8" height="182.1" fill="var(--series-1)" rx="2"/><text x="729.3" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">1,670</text><text x="729.3" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><rect x="787.7" y="43.6" width="62.8" height="236.4" fill="var(--series-1)" rx="2"/><text x="819.1" y="274.0" text-anchor="middle" font-size="10.5" fill="#fff">2,168</text><text x="819.1" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><path d="M100.9,79.7 L190.7,255.9 L280.4,225.1 L370.2,163.5 L460.0,138.0 L549.8,143.3 L639.6,112.9 L729.3,88.9 L819.1,90.3" fill="none" stroke="var(--neg)" stroke-width="2"/><circle cx="100.9" cy="79.7" r="3" fill="var(--neg)"/><text x="114.9" y="72.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-7%</text><circle cx="190.7" cy="255.9" r="3" fill="var(--neg)"/><text x="204.7" y="248.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-44%</text><circle cx="280.4" cy="225.1" r="3" fill="var(--neg)"/><text x="294.4" y="218.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-38%</text><circle cx="370.2" cy="163.5" r="3" fill="var(--neg)"/><text x="384.2" y="156.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-25%</text><circle cx="460.0" cy="138.0" r="3" fill="var(--neg)"/><text x="474.0" y="131.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-20%</text><circle cx="549.8" cy="143.3" r="3" fill="var(--neg)"/><text x="563.8" y="136.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-21%</text><circle cx="639.6" cy="112.9" r="3" fill="var(--neg)"/><text x="653.6" y="105.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-14%</text><circle cx="729.3" cy="88.9" r="3" fill="var(--neg)"/><text x="743.3" y="81.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-9%</text><circle cx="819.1" cy="90.3" r="3" fill="var(--neg)"/><text x="833.1" y="83.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--neg)">-10%</text></svg><div style="font-size:12px;color:var(--text-secondary);margin:4px 0 0 56px"><span style="display:inline-block;width:12px;height:10px;background:var(--series-1);margin-right:5px"></span>매출(백만 달러) &nbsp; <span style="display:inline-block;width:14px;height:3px;background:var(--neg);vertical-align:middle;margin-right:5px"></span>GAAP 영업이익률(%)</div></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 2 · 분기 매출 성장률(YoY) — 6분기 연속 가속</span><span class="fig-sub">%. SEC XBRL 분기 매출로 계산(Q4 = 연간 − 1~3Q). 4Q26 가이던스 +37.5% [전망].</span></figcaption><svg viewBox="0 0 920 300" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="890" y1="239.7" y2="239.7" stroke="var(--grid)"/><text x="50" y="243.7" text-anchor="end" font-size="11" fill="var(--text-muted)">25%</text><line x1="56" x2="890" y1="176.2" y2="176.2" stroke="var(--grid)"/><text x="50" y="180.2" text-anchor="end" font-size="11" fill="var(--text-muted)">30%</text><line x1="56" x2="890" y1="112.7" y2="112.7" stroke="var(--grid)"/><text x="50" y="116.7" text-anchor="end" font-size="11" fill="var(--text-muted)">35%</text><line x1="56" x2="890" y1="49.2" y2="49.2" stroke="var(--grid)"/><text x="50" y="53.2" text-anchor="end" font-size="11" fill="var(--text-muted)">40%</text><text x="56.0" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">4Q24</text><text x="175.1" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">1Q25</text><text x="294.3" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2Q25</text><text x="413.4" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">3Q25</text><text x="532.6" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">4Q25</text><text x="651.7" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">1Q26</text><text x="770.9" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2Q26</text><text x="890.0" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">3Q26</text><path d="M56.0,218.1 L175.1,221.9 L294.3,205.4 L413.4,167.3 L532.6,129.2 L651.7,130.5 L770.9,101.3 L890.0,58.1" fill="none" stroke="var(--series-1)" stroke-width="2.2"/><circle cx="56.0" cy="218.1" r="3" fill="var(--series-1)"/><text x="56.0" y="210.1" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">26.7%</text><circle cx="175.1" cy="221.9" r="3" fill="var(--series-1)"/><text x="175.1" y="213.9" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">26.4%</text><circle cx="294.3" cy="205.4" r="3" fill="var(--series-1)"/><text x="294.3" y="197.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">27.7%</text><circle cx="413.4" cy="167.3" r="3" fill="var(--series-1)"/><text x="413.4" y="159.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">30.7%</text><circle cx="532.6" cy="129.2" r="3" fill="var(--series-1)"/><text x="532.6" y="121.2" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">33.7%</text><circle cx="651.7" cy="130.5" r="3" fill="var(--series-1)"/><text x="651.7" y="122.5" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">33.6%</text><circle cx="770.9" cy="101.3" r="3" fill="var(--series-1)"/><text x="770.9" y="93.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">35.9%</text><circle cx="890.0" cy="58.1" r="3" fill="var(--series-1)"/><text x="890.0" y="50.1" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">39.3%</text></svg></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 3 · 주가(로그) — 상장 이후 최대 낙폭 −78%, 2026년 +91%</span><span class="fig-sub">달러, 분기말 수정종가(2026-12는 12/9). 출처: Yahoo Finance.</span></figcaption><svg viewBox="0 0 920 300" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="890" y1="206.4" y2="206.4" stroke="var(--grid)"/><text x="50" y="210.4" text-anchor="end" font-size="11" fill="var(--text-muted)">30</text><line x1="56" x2="890" y1="125.1" y2="125.1" stroke="var(--grid)"/><text x="50" y="129.1" text-anchor="end" font-size="11" fill="var(--text-muted)">100</text><line x1="56" x2="890" y1="50.8" y2="50.8" stroke="var(--grid)"/><text x="50" y="54.8" text-anchor="end" font-size="11" fill="var(--text-muted)">300</text><text x="56.0" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">1909</text><text x="142.3" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2006</text><text x="228.6" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2103</text><text x="314.8" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2112</text><text x="401.1" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2209</text><text x="487.4" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2306</text><text x="573.7" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2403</text><text x="659.9" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2412</text><text x="746.2" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2509</text><text x="832.5" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2606</text><text x="890.0" y="278" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">2612</text><path d="M56.0,238.8 L84.8,244.4 L113.5,223.0 L142.3,194.1 L171.0,185.2 L199.8,143.6 L228.6,148.9 L257.3,121.3 L286.1,117.0 L314.8,106.6 L343.6,112.9 L372.3,180.9 L401.1,165.1 L429.9,178.7 L458.6,157.7 L487.4,153.8 L516.1,156.3 L544.9,137.4 L573.7,127.3 L602.4,137.8 L631.2,139.4 L659.9,120.1 L688.7,117.0 L717.4,79.7 L746.2,73.5 L775.0,79.2 L803.7,76.1 L832.5,64.4 L861.2,40.9 L890.0,35.6" fill="none" stroke="var(--series-1)" stroke-width="2.2"/><circle cx="314.8" cy="106.6" r="3.5" fill="var(--text-primary)"/><text x="314.8" y="97.6" text-anchor="middle" font-size="11" fill="var(--text-secondary)">2021-12 고점</text><circle cx="372.3" cy="180.9" r="3.5" fill="var(--text-primary)"/><text x="372.3" y="171.9" text-anchor="middle" font-size="11" fill="var(--text-secondary)">2022-06 −78%</text><circle cx="890.0" cy="35.6" r="3.5" fill="var(--text-primary)"/><text x="890.0" y="26.6" text-anchor="middle" font-size="11" fill="var(--text-secondary)">376 신고가</text></svg></figure><hr /><h1>항목 1. 입력 정리 + 기업 포지셔닝</h1>
+<h2>1-1. 산업·테마 컨텍스트 요약</h2>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>핵심</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>산업 유형</td>
+<td>보안 = 세큘러 성장 + AI 메가 트렌드 결합, 수급 <strong>B</strong></td>
+<td><code>보안_산업기초.md</code></td>
+</tr>
+<tr>
+<td>테마 병목</td>
+<td>테마 전체 <strong>B</strong>, 핵심 병목 = 신뢰 검증 레이어(HSM·PKI·CLM·검증필 암호모듈) <strong>A(마감일형, 2027~31)</strong></td>
+<td><code>AI보안_테마분석.md</code> Step 3</td>
+</tr>
+<tr>
+<td>테마 Moat 후보 내 위치</td>
+<td>글로벌 3순위 그룹(FTNT·MSFT와 함께). "PQC를 무료 기본 기능으로 만들어 단품 시장을 누르는 쪽"</td>
+<td><code>AI보안_테마분석.md</code> Step 4</td>
+</tr>
+<tr>
+<td>이 문서의 검증 질문</td>
+<td>① 무료 PQC가 NET 자신에게 해자인가 ② 수익화 경로(Zero Trust·SASE, AI 게이트웨이, Workers AI, 크롤러 과금) ③ 보안 vs 개발자·AI 매출 ④ 대형 고객·NRR ⑤ 고밸류 대비 GAAP 적자</td>
+<td>BT 지시</td>
+</tr>
+</tbody>
+</table>
+<h2>1-2. 기업 포지셔닝</h2>
+<p><strong>밸류체인 위치:</strong> 보안 산업기초 기준 <strong>L3(보안 플랫폼 — 네트워크·SASE·WAF·봇 관리)</strong> + <strong>L6(CDN·번들, PQC 무료화 주체)</strong>. AI 보안 테마의 핵심 병목인 L1(HSM)·L2(CA·CLM)는 <strong>직접 보유하지 않는다</strong> — 단 2027년 MTC 발급으로 L2를 '무료로' 잠식하려 한다.</p>
+<p><strong>사업 구성 (회사 공시 기준 단일 세그먼트, 제품군은 회사 설명 기반):</strong></p>
+<table>
+<thead>
+<tr>
+<th>제품군</th>
+<th>무엇</th>
+<th>AI 보안 세 엔진과의 연결</th>
+<th>매출 비중</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>애플리케이션 서비스</td>
+<td>CDN·WAF·DDoS·봇 관리·API 보안</td>
+<td>①AI 공격(봇·DDoS) ③PQC(TLS)</td>
+<td>미공시 — 최대 비중 [추정]</td>
+</tr>
+<tr>
+<td>Cloudflare One (Zero Trust·SASE)</td>
+<td>원격 접속·SWG·CASB, Magic Transit/WAN</td>
+<td>①② / ③(IPsec PQ)</td>
+<td>미공시</td>
+</tr>
+<tr>
+<td>개발자 플랫폼 (Workers, Workers AI, R2, AI Gateway)</td>
+<td>서버리스·AI 추론·에이전트 실행</td>
+<td>②AI 신원(에이전트) — 단 '보안'보다 <strong>에이전트AI</strong> 테마</td>
+<td>미공시 — 가장 빠른 성장</td>
+</tr>
+<tr>
+<td>'Act 4' (AI 크롤 컨트롤·Pay Per Crawl·마이크로페이먼트)</td>
+<td>AI 봇에 콘텐츠 접근 과금</td>
+<td>②③ 경계</td>
+<td>3Q26 '첫 매출' 발생(규모 미공시)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>상위 트렌드(AI 보안) 매출 비중 [추정]:</strong> 회사가 제품별 매출을 공개하지 않아 정밀 계산 불가('알 수 없다'). 판단 근거:
+- 매출 거의 전부가 보안·네트워크·개발자 구독(10-Q: 구독·지원 매출이 사실상 전부).
+- 3Q26 대형 딜 7건 중 <strong>보안 단독/중심 4건</strong>(Magic Transit 1,550만 달러, 연방 SASE 1,030만 달러, 네오뱅크 SASE 연 300만 달러+, 컨설팅사 Zero Trust 700만 달러+), <strong>Workers(AI) 중심 3건</strong>(AI 기업 1,100만 달러 등).
+- 'AI가 새로 만든 보안 수요'(AI 봇 대응·에이전트 제로트러스트·PQC 전환 고객)는 그중 일부.
+→ <strong>AI 보안 직접 매출 약 25% [추정]</strong>, 보안 전체로는 매출의 과반 [추정]. AI 개발자 플랫폼까지 'AI' 전체로 넓히면 비중은 더 크다.</p>
+<hr />
+<h1>항목 2. 비즈니스 모델 &amp; 해자 (Moat) ★</h1>
+<h2>2-1. 비즈니스 모델</h2>
+<ul>
+<li><strong>무료 → 유료 퍼널(freemium):</strong> 무료 고객이 네트워크에 트래픽을 올리면 위협 데이터·학습 데이터가 쌓이고, 일부가 유료 플랜·엔터프라이즈 계약으로 올라간다. 3Q26 유료 고객 순증 약 15.8만(콜 하이라이트, CFO는 '16만'으로 언급).</li>
+<li><strong>풀 오브 펀드(pool-of-funds) 계약:</strong> 대형 고객이 정해진 금액 안에서 보안·네트워크·Workers를 자유롭게 쓰는 다년 계약 — 플랫폼 교차판매를 키우는 구조. 3Q26 상위 딜 전부가 풀 오브 펀드 또는 다년 계약.</li>
+<li><strong>원가 구조:</strong> 자체 엣지 네트워크(네트워크 CAPEX 매출의 15%, 3Q26; 2026년 14~15% 가이던스). 모든 서버에서 모든 서비스를 돌리는 구조라 신제품의 추가 원가가 낮다 — 단 <strong>Workers(AI 추론)는 총이익률이 낮아</strong> 믹스가 늘수록 GPM 하락.</li>
+<li><strong>시너지:</strong> 같은 네트워크 위에서 보안(트래픽 검사)과 개발자 플랫폼(에이전트 실행)이 돌아간다. CEO는 "에이전트 인터넷의 양쪽(에이전트를 만드는 쪽·에이전트에게 콘텐츠를 파는 쪽)에 모두 서 있다"고 설명(3Q26 콜).</li>
+</ul>
+<h2>2-2. 해자 깊이 분석</h2>
+<table>
+<thead>
+<tr>
+<th>Moat 종류</th>
+<th>점수</th>
+<th>근거</th>
+<th>peer 비교</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기술(네트워크 구조)</td>
+<td><strong>4</strong></td>
+<td>전 세계 엣지에서 모든 서비스 동시 실행, 아이솔레이트 기반 서버리스(콘테이너 기반 하이퍼스케일러 대비 콜드스타트 우위 — 회사 주장). PQC 키 교환 2022년부터 기본 탑재</td>
+<td>아카마이·패스틀리는 전송 중심, 하이퍼스케일러는 리전 중심. 엣지+보안+개발자 통합은 NET이 가장 앞섬</td>
+</tr>
+<tr>
+<td>규모의 경제</td>
+<td><strong>4</strong></td>
+<td>무료 고객 퍼널로 트래픽 확보 → 단위 원가 하락. 네트워크 CAPEX 14~15%로 39% 성장 유지</td>
+<td>아카마이(매출 +6%)보다 성장·원가 효율 우위</td>
+</tr>
+<tr>
+<td>네트워크 효과(데이터)</td>
+<td><strong>4</strong></td>
+<td>트래픽 규모 = 봇·공격 탐지 데이터. AI 크롤러 트래픽을 직접 보는 위치 → 'Pay Per Crawl' 같은 시장 규칙 제정</td>
+<td>크롤러 과금 시장에서 사실상 유일한 대규모 게이트키퍼 [판단]</td>
+</tr>
+<tr>
+<td>고객 고착</td>
+<td><strong>3</strong></td>
+<td>DNR 122%(상승), 풀 오브 펀드 다년 계약, Workers 코드 종속. 반면 WAF·CDN 단품은 교체 가능</td>
+<td>PANW·CRWD의 '플랫폼 교체비용'보다는 약함</td>
+</tr>
+<tr>
+<td>규제·인증 장벽</td>
+<td><strong>2</strong></td>
+<td>FedRAMP 등 정부 인증은 확보 중이나, 테마 병목인 '인증 HSM·상업 CA 루트·KCMVP' 해자는 없음</td>
+<td>탈레스(HSM)·디지서트(CA)·PANW(베나파이 CLM) 대비 약함</td>
+</tr>
+<tr>
+<td><strong>종합</strong></td>
+<td><strong>4</strong></td>
+<td>해자의 본체는 '네트워크 규모 + 데이터 + 무료 퍼널'</td>
+<td><strong>포지셔닝: 빠른 추격자 → 엣지 플랫폼 절대 강자 후보.</strong> SASE는 아직 Gartner 2026 MQ '비저너리'(유일), 리더는 넷스코프·카토·팔로알토·지스케일러</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[검증 ①] 무료 PQC는 NET 자신에게 해자인가? — 결론: '해자'가 아니라 '해자의 증폭기'.</strong></p>
+<table>
+<thead>
+<tr>
+<th>질문</th>
+<th>사실</th>
+<th>판단</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PQC 자체로 돈을 받나?</td>
+<td>아니다. PQC 구현은 항상 추가 비용 없이 제공, MTC도 무료(회사 블로그, 2026-12-03)</td>
+<td>가격결정력 없음</td>
+</tr>
+<tr>
+<td>경쟁사가 따라할 수 있나?</td>
+<td>구글·AWS·애플도 PQC를 기본 탑재 중(빅테크 공동성명 서명사들)</td>
+<td>기술 자체는 복제 가능</td>
+</tr>
+<tr>
+<td>그럼 왜 유리한가?</td>
+<td>73% 트래픽이 이미 PQ, 2027 완전 전환 목표(인증·SSH·JWT·Zero Trust 포함), 2027 Q1 MTC 발급</td>
+<td><strong>'시간 선점'</strong> — 2027-03-15 마감 앞에서 고객이 직접 인증서·HSM을 바꾸는 대신 "트래픽을 클라우드플레어 뒤로 옮기는 선택지"가 생김. 신규 고객 유입 → 플랫폼 교차판매로 수익화</td>
+</tr>
+<tr>
+<td>누구에게 위협인가?</td>
+<td>MTC 무료 발급 → 상업 CA·인증서 판매</td>
+<td>디지서트·섹티고 등 <strong>인증서 '발급' 사업자에 부정적</strong>, CLM '관리' 사업자는 덜 영향 [판단]</td>
+</tr>
+</tbody>
+</table>
+<p>비유: 마트가 '자물쇠 교체 무료 서비스'를 내건 것과 같다. 자물쇠로 돈을 벌지 않지만, 그 덕에 고객이 마트(네트워크)로 이사 오고 다른 물건(Zero Trust·Workers)을 산다.</p>
+<p><strong>Moat 지속성:</strong></p>
+<table>
+<thead>
+<tr>
+<th>시점</th>
+<th>유효성</th>
+<th>약화 시그널</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2년(2028)</td>
+<td>높음 — PQC 마감 집중기 + 에이전트 트래픽 급증</td>
+<td>하이퍼스케일러가 엣지 보안을 번들로 무료 제공</td>
+</tr>
+<tr>
+<td>5년(2031)</td>
+<td>중상 — Workers·Act 4가 커지면 고착 강화</td>
+<td>Workers 저마진이 전사 GPM을 70% 아래로 끌어내림(장기 목표 70~77%)</td>
+</tr>
+<tr>
+<td>10년</td>
+<td>중 — 'AI 에이전트 결제 레이어'가 되면 상향, 실패하면 CDN 범용화</td>
+<td>크롤러 과금이 표준으로 자리 잡지 못하거나 규제 개입</td>
+</tr>
+</tbody>
+</table>
+<h2>2-3. 병목 수혜 강도 정량화</h2>
+<table>
+<thead>
+<tr>
+<th>테마 병목 레이어</th>
+<th>카테고리</th>
+<th>NET 수혜 메커니즘</th>
+<th>강도 [판단]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>신뢰 검증 레이어(인증서·PQC)</td>
+<td>A(2027~31)</td>
+<td><strong>가격결정력 아님</strong> → 무료 제공으로 <strong>점유율(트래픽) 확보</strong></td>
+<td>중 — 매출 직접 기여 미미, 고객 유입 효과</td>
+</tr>
+<tr>
+<td>보안 플랫폼(SASE·WAF·봇)</td>
+<td>B</td>
+<td>점유율 확대(연방 SASE·VPN 교체, 레거시 DDoS 하드웨어 교체 딜)</td>
+<td>중상</td>
+</tr>
+<tr>
+<td>AI 에이전트 신원·게이트웨이</td>
+<td>B→A 후보</td>
+<td>신규 시장 — 에이전트 실행(Workers)·에이전트 제로트러스트</td>
+<td>중상(에이전트AI 테마와 공유)</td>
+</tr>
+<tr>
+<td>Securing AI / Act 4</td>
+<td>D</td>
+<td>신규 시장 — 크롤러 과금·마이크로페이먼트, 3Q26 첫 매출</td>
+<td>현재 낮음, 옵션 가치 큼</td>
+</tr>
+</tbody>
+</table>
+<p>수혜 정량 [추정]: 'AI 보안 직접 매출 25%' × 성장률 프리미엄(회사 평균 39% 대비 높을 것으로 추정) — 마진 프리미엄은 <strong>오히려 마이너스</strong>(AI·Workers 저마진). 즉 NET의 테마 수혜는 <strong>Q(고객·트래픽)형</strong>이지 P(단가)형이 아니다.</p>
+<hr />
+<h1>항목 3. 재무 분석</h1>
+<h2>3-1. 실적 추이 — 연간 (백만 달러, SEC XBRL companyfacts, 2026E는 회사 가이던스)</h2>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th>매출</th>
+<th>YoY</th>
+<th>GPM(GAAP)</th>
+<th>영업이익(GAAP)</th>
+<th>OPM</th>
+<th>순이익</th>
+<th>OCF</th>
+<th>CAPEX(설비)</th>
+<th>SBC</th>
+<th>SBC/매출</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2017</td>
+<td>135</td>
+<td>—</td>
+<td>78.5%</td>
+<td>−10</td>
+<td>−7.4%</td>
+<td>−11</td>
+<td>3</td>
+<td>19</td>
+<td>3</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>193</td>
+<td>+43%</td>
+<td>77.2%</td>
+<td>−85</td>
+<td>−44.0%</td>
+<td>−87</td>
+<td>−43</td>
+<td>25</td>
+<td>27</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>2019(상장)</td>
+<td>287</td>
+<td>+49%</td>
+<td>78.0%</td>
+<td>−108</td>
+<td>−37.6%</td>
+<td>−106</td>
+<td>−39</td>
+<td>43</td>
+<td>37</td>
+<td>13%</td>
+</tr>
+<tr>
+<td>2020</td>
+<td>431</td>
+<td>+50%</td>
+<td>76.6%</td>
+<td>−107</td>
+<td>−24.8%</td>
+<td>−119</td>
+<td>−17</td>
+<td>56</td>
+<td>56</td>
+<td>13%</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>656</td>
+<td>+52%</td>
+<td>77.6%</td>
+<td>−128</td>
+<td>−19.5%</td>
+<td>−260</td>
+<td>65</td>
+<td>93</td>
+<td>90</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>975</td>
+<td>+49%</td>
+<td>76.2%</td>
+<td>−201</td>
+<td>−20.6%</td>
+<td>−193</td>
+<td>124</td>
+<td>144</td>
+<td>203</td>
+<td>21%</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>1,297</td>
+<td>+33%</td>
+<td>76.3%</td>
+<td>−185</td>
+<td>−14.3%</td>
+<td>−184</td>
+<td>254</td>
+<td>114</td>
+<td>274</td>
+<td>21%</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>1,670</td>
+<td>+29%</td>
+<td>77.3%</td>
+<td>−155</td>
+<td>−9.3%</td>
+<td>−79</td>
+<td>380</td>
+<td>185</td>
+<td>338</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>2,168</td>
+<td>+30%</td>
+<td>74.5%</td>
+<td>−207</td>
+<td>−9.6%</td>
+<td>−102</td>
+<td>603</td>
+<td>316</td>
+<td>451</td>
+<td>21%</td>
+</tr>
+<tr>
+<td>2026E</td>
+<td>2,963~2,964</td>
+<td>+37% [전망]</td>
+<td>—</td>
+<td>비GAAP 462~463 (15.6%) [전망]</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>회사 발표 잉여현금흐름(FCF): 2024년 1.669억 달러(10.0%), 2025년 2.606억 달러(12.0%), 3Q26 8,210만 달러(10%). 2016년은 XBRL 미제공.</li>
+<li>2021년 순손실 −2.6억 달러는 전환사채 관련 손실 포함.</li>
+<li><strong>비GAAP 영업이익:</strong> 2024년 2.30억 달러(13.8%) → 2025년 3.04억 달러(14.0%) → 2026E 4.62억 달러(15.6%) [전망].</li>
+</ul>
+<h2>3-1b. 실적 추이 — 분기 (백만 달러, Q4 = 연간 − 1~3Q)</h2>
+<table>
+<thead>
+<tr>
+<th>분기</th>
+<th>매출</th>
+<th>YoY</th>
+<th>GPM(GAAP)</th>
+<th>영업이익(GAAP)</th>
+<th>OPM(GAAP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4Q23</td>
+<td>363</td>
+<td>—</td>
+<td>76.9%</td>
+<td>−43</td>
+<td>−11.8%</td>
+</tr>
+<tr>
+<td>1Q24</td>
+<td>379</td>
+<td>—</td>
+<td>77.6%</td>
+<td>−55</td>
+<td>−14.5%</td>
+</tr>
+<tr>
+<td>2Q24</td>
+<td>401</td>
+<td>—</td>
+<td>77.8%</td>
+<td>−35</td>
+<td>−8.7%</td>
+</tr>
+<tr>
+<td>3Q24</td>
+<td>430</td>
+<td>—</td>
+<td>77.7%</td>
+<td>−31</td>
+<td>−7.2%</td>
+</tr>
+<tr>
+<td>4Q24</td>
+<td>460</td>
+<td>+26.7%</td>
+<td>76.3%</td>
+<td>−34</td>
+<td>−7.4%</td>
+</tr>
+<tr>
+<td>1Q25</td>
+<td>479</td>
+<td>+26.4%</td>
+<td>76.0%</td>
+<td>−53</td>
+<td>−11.1%</td>
+</tr>
+<tr>
+<td>2Q25</td>
+<td>512</td>
+<td>+27.7%</td>
+<td>75.0%</td>
+<td>−67</td>
+<td>−13.1%</td>
+</tr>
+<tr>
+<td>3Q25</td>
+<td>562</td>
+<td>+30.7%</td>
+<td>74.0%</td>
+<td>−37</td>
+<td>−6.6%</td>
+</tr>
+<tr>
+<td>4Q25</td>
+<td>615</td>
+<td>+33.7%</td>
+<td>73.3%</td>
+<td>−50</td>
+<td>−8.1%</td>
+</tr>
+<tr>
+<td>1Q26</td>
+<td>640</td>
+<td>+33.6%</td>
+<td>71.3%</td>
+<td>−62</td>
+<td>−9.7%</td>
+</tr>
+<tr>
+<td>2Q26</td>
+<td>696</td>
+<td>+35.9%</td>
+<td>71.8%</td>
+<td>−206</td>
+<td>−29.6%</td>
+</tr>
+<tr>
+<td>3Q26</td>
+<td>783</td>
+<td>+39.3%</td>
+<td>71.2%</td>
+<td>−68</td>
+<td>−8.7%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Delta:</strong> 매출 성장률이 <strong>6분기 연속 가속</strong>(26.4%→39.3%). 2Q26 영업손실 확대는 구조조정 비용(9개월 누계 1.62억 달러) 영향. 4Q26 가이던스 845~846백만 달러(+37.5%) [전망] — 가속은 3Q가 정점일 가능성.</li>
+<li><strong>GPM 하락:</strong> GAAP 77.8%(2Q24) → 71.2%(3Q26). 회사 설명: 저마진 Workers 플랫폼 믹스. AI 수요가 커질수록 GPM이 내려가는 구조 — 해자 작동 신호가 아니라 <strong>'성장의 비용'</strong>.</li>
+</ul>
+<h2>3-2. 사업부별 PQC 분해 (정성 — 세그먼트 미공시)</h2>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>일반 사업(애플리케이션 서비스·CDN·WAF)</th>
+<th>트렌드 사업(Workers·AI·Act 4·Zero Trust)</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>안정~약하락(번들·무료화)</td>
+<td>Zero Trust는 '1세대 벤더'와 가격 경쟁(콜 언급), Workers는 사용량 과금</td>
+<td><strong>가격결정력은 어느 쪽에도 뚜렷하지 않음</strong></td>
+</tr>
+<tr>
+<td>Q</td>
+<td>대형 고객 +25%, 유료 고객 순증 약 15.8만/분기</td>
+<td>개발자 700만→1,000만(한 분기), 대형 AI 딜(1,100만 달러)</td>
+<td>Q 폭증이 성장의 원천</td>
+</tr>
+<tr>
+<td>C</td>
+<td>네트워크 공유 → 낮은 추가 원가</td>
+<td>AI 추론 컴퓨팅 → 원가 높음</td>
+<td>트렌드 사업이 GPM을 끌어내림</td>
+</tr>
+<tr>
+<td>마진</td>
+<td>높음 [추정]</td>
+<td>낮음 [추정]</td>
+<td><strong>해자가 '마진'이 아니라 '점유율·고착'에서 작동</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ 결론: 일반 사업과 트렌드 사업의 PQC 차이는 <strong>"트렌드 사업이 더 싸게 팔리고 더 많이 팔린다"</strong>. 전형적인 '시장 장악 단계' 패턴이며, 해자 작동은 마진이 아니라 DNR(122%↑)·대형 고객 증가로 확인된다.</p>
+<h2>3-3. 재무 건전성 &amp; 희석</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+<th>출처·시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>현금·현금성·매도가능증권</td>
+<td>51.29억 달러</td>
+<td>3Q26 실적(2026-09-30)</td>
+</tr>
+<tr>
+<td>전환사채(비유동)</td>
+<td>44.42억 달러, 유동 부분 0</td>
+<td>3Q26</td>
+</tr>
+<tr>
+<td>순현금 [계산]</td>
+<td>약 6.9억 달러</td>
+<td>51.29 − 44.42</td>
+</tr>
+<tr>
+<td>2026년 9개월 전환사채</td>
+<td>25억 달러 발행, 12.94억 달러 상환, 2031년물 캡드콜 2.6억 달러</td>
+<td>10-Q</td>
+</tr>
+<tr>
+<td>주식보상(SBC)</td>
+<td>3Q26 1.715억 달러, 2025년 4.51억 달러(매출의 20.8%)</td>
+<td>10-Q, XBRL</td>
+</tr>
+<tr>
+<td>유상증자 가능성</td>
+<td>낮음 — OCF 6.03억 달러(2025) 흑자, 현금 충분</td>
+<td>[판단]</td>
+</tr>
+<tr>
+<td>희석 리스크</td>
+<td><strong>중</strong> — 전환사채 전환 + SBC 매년 매출의 약 20%</td>
+<td>[판단]</td>
+</tr>
+<tr>
+<td>CAPEX 부담</td>
+<td>네트워크 CAPEX 매출의 14~15%(2026), AI 추론 GPU 투자 증가 시 상승 가능</td>
+<td>3Q26 콜</td>
+</tr>
+</tbody>
+</table>
+<h2>3-4. 수익성 트렌드 — 회사 레벨</h2>
+<ul>
+<li><strong>GAAP 영업적자 9년 연속</strong>(2017~2025), 2026년 9개월 누계 −3.36억 달러(구조조정 포함). 적자 폭(OPM)은 −44%(2018) → −9.6%(2025)로 축소 추세.</li>
+<li><strong>GAAP와 비GAAP의 차이 = SBC.</strong> 2025년 SBC 4.51억 달러가 GAAP 영업손실 2.07억 달러의 2배 이상. "비GAAP으로는 흑자, 주주 관점에선 매년 매출의 20%를 주식으로 지급".</li>
+<li>피어 대비(회사 레벨): PANW·CRWD는 GAAP 영업이익 흑자(또는 근접)와 FCF 마진 20~30%대(<code>보안_산업기초.md</code>), NET의 FCF 마진 10~12%는 <strong>네트워크 CAPEX 부담</strong>으로 낮다.</li>
+</ul>
+<hr />
+<h1>항목 4. 성장성 분석</h1>
+<h2>4-1. 과거 성장률</h2>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>3년 CAGR(2022→2025)</th>
+<th>5년 CAGR(2020→2025)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매출</td>
+<td>30.5%</td>
+<td>38.1%</td>
+</tr>
+<tr>
+<td>비GAAP 영업이익</td>
+<td>(2022 미조회)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>OCF</td>
+<td>69.4%(124→603)</td>
+<td>흑자 전환(−17→603)</td>
+</tr>
+</tbody>
+</table>
+<h2>4-2. 향후 성장 가시성 — 미래 PQC 전망</h2>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>전망</th>
+<th>근거</th>
+<th>6 카테고리 연동</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>보안 단품 약하락, 플랫폼 계약 단가(ACV)는 상승 [전망]</td>
+<td>풀 오브 펀드 대형화(1,000만 달러급 딜 다수), Zero Trust 가격 경쟁</td>
+<td>보안 플랫폼 B → '안정~약상승'</td>
+</tr>
+<tr>
+<td>Q</td>
+<td>강함 [전망]</td>
+<td>2027-03-15 이중 마감, 에이전트 트래픽, 개발자 1,000만, 대형 고객 +25%</td>
+<td>신뢰 검증 A(NET은 무료 공급자 → Q 수혜) / Securing AI D(Q 폭증)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>상승 압력 [전망]</td>
+<td>Workers AI 추론 원가, 네트워크 CAPEX 14~15%</td>
+<td>GPM 장기 목표 70~77%의 하단 접근 가능성</td>
+</tr>
+<tr>
+<td>→ 매출 성장 가시성</td>
+<td>2026E +37% [전망], RPO 28.77억 달러(+34%)</td>
+<td>트렌드 기여 큼(AI·보안 모두)</td>
+<td></td>
+</tr>
+<tr>
+<td>→ 마진 지속성</td>
+<td>비GAAP OPM 상승(14%→17.5%) vs GPM 하락</td>
+<td>운영 레버리지(인력 구조조정)로 GPM 하락을 상쇄 중</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>수주잔고:</strong> RPO 28.77억 달러(+34%), 단기 RPO +37%(3Q26).</li>
+<li><strong>성장 저해 리스크:</strong> 하이퍼스케일러 가격 경쟁, 1세대 Zero Trust 벤더(지스케일러 등)와의 경쟁 — 지스케일러가 크라우드스트라이크에 인수되면(2028 하반기 완료 예정) 경쟁 강도 상승.</li>
+</ul>
+<h2>4-3. 피어 그룹 비교</h2>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>최근 성장(3Q26 기준)</th>
+<th>수익성</th>
+<th>핵심 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>클라우드플레어</strong></td>
+<td>매출 +39%</td>
+<td>GAAP OPM −8.7%, 비GAAP 17.5%, FCF 10%</td>
+<td>엣지+보안+개발자 통합, PQC 무료 선점</td>
+</tr>
+<tr>
+<td>아카마이(AKAM)</td>
+<td>매출 +6%, 보안 +9%, 클라우드 인프라 +34%</td>
+<td>GAAP OPM 10%</td>
+<td>전송(−3%) 비중 큼 — 레거시 CDN 부담</td>
+</tr>
+<tr>
+<td>지스케일러(ZS)</td>
+<td>분기 매출 9.49억 달러</td>
+<td>비GAAP 순이익 2.08억 달러</td>
+<td>SASE 리더, CRWD에 피인수 예정</td>
+</tr>
+<tr>
+<td>팔로알토(PANW)</td>
+<td>회계 1분기 매출 +39%(사이버아크 편입 포함)</td>
+<td>비GAAP 고마진</td>
+<td>SASE·방화벽 리더 + CLM(베나파이)·PAM</td>
+</tr>
+<tr>
+<td>크라우드스트라이크(CRWD)</td>
+<td>매출 15.8억 달러, ARR +27%, 순신규 ARR +58%</td>
+<td>FCF 4.74억 달러</td>
+<td>엔드포인트 → 네트워크(지스케일러)로 확장</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 5. 통합 모드 입력용 Fact 정리</h1>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>점유율·위치</td>
+<td>Gartner 2026 SASE MQ 유일한 비저너리(리더: 넷스코프·카토·팔로알토·지스케일러). PQ 트래픽 73%(2026-12)</td>
+</tr>
+<tr>
+<td>규모 지표</td>
+<td>대형 고객 약 5,000곳(+25%, 매출의 75%), DNR 122%(3Q26), 유료 고객 분기 순증 약 15.8만, 개발자 1,000만</td>
+</tr>
+<tr>
+<td>매출·마진</td>
+<td>3Q26 매출 7.825억 달러(+39%), GPM GAAP 71.2%/비GAAP 72.4%, OPM GAAP −8.7%/비GAAP 17.5%</td>
+</tr>
+<tr>
+<td>가이던스</td>
+<td>FY26 매출 29.63~29.64억 달러, 비GAAP 영업이익 4.62~4.63억 달러, 4Q26 매출 8.45~8.46억 달러</td>
+</tr>
+<tr>
+<td>수주</td>
+<td>RPO 28.77억 달러(+34%), 단기 RPO +37%</td>
+</tr>
+<tr>
+<td>CAPEX</td>
+<td>네트워크 CAPEX 매출의 15%(3Q26), 2026년 14~15%</td>
+</tr>
+<tr>
+<td>재무</td>
+<td>현금·증권 51.29억 달러, 전환사채 44.42억 달러, SBC 2025년 매출의 20.8%</td>
+</tr>
+<tr>
+<td>지역</td>
+<td>미국 52%, EMEA 26%, 아태 14%, 기타 8%(3Q26)</td>
+</tr>
+<tr>
+<td>PQC 일정</td>
+<td>2026 내부 CA PQ → 2027 Q1 MTC 발급 → 2027 Q2 PQ JWT·TLS·SSH 인증 → 2027 전 제품 완전 PQ(회사, 2026-12-03)</td>
+</tr>
+<tr>
+<td>주가·멀티플(fact)</td>
+<td>2026-12-09 376달러(신고가), 상장(2019-09) 이후 MDD −78%(2021-10→2022-06), 2026년 +91%. 시총 약 1,350억 달러(주식 수 3.584억 주 × 376달러 [계산]), P/S 2026-11-13 기준 40.1배(StockAnalysis), 2026-12-09 기준 약 49배(최근 4분기 매출 27.3억 달러 [계산])</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 6. 구조적 트리거 모니터링</h1>
+<p><strong>상방</strong>
+- 2027 Q1 MTC 무료 발급 개시 + 2027-03-15 이중 마감 전후 신규 고객·트래픽 유입 지표
+- Act 4(크롤러 과금·마이크로페이먼트) 매출 규모 공개
+- Gartner SASE MQ에서 '리더' 진입 — 엔터프라이즈 보안 신뢰도의 공식 확인
+- DNR 125%+ 복귀(과거 고점 수준), 대형 고객 증가율 유지</p>
+<p><strong>하방</strong>
+- GPM 70% 하회(장기 목표 하단 이탈) — Workers AI 원가 통제 실패 신호
+- 매출 성장 감속 전환(4Q26 가이던스 +37.5%가 첫 신호인지)
+- 하이퍼스케일러의 엣지 보안 번들 공세, CRWD+ZS 통합 후 SASE 가격 공세
+- 전환사채·SBC 희석 가속, 금리 상승기 멀티플 압축(2022년 −78% 전례)</p>
+<p><strong>모니터링 캘린더</strong>
+- 2027-02 4Q26 실적(연간 가이던스·DNR)
+- 2027 Q1 MTC 발급 개시, 2027-03-15 크롬·CA/B 마감
+- 연례 'Birthday Week'(9월)·'Security Week' 제품 발표
+- Gartner SASE MQ(연 1회)</p>
+<hr />
+<h1>종합 판단</h1>
+<table>
+<thead>
+<tr>
+<th>축</th>
+<th>평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상위 트렌드 적합성</td>
+<td>높음 — AI(에이전트 인터넷)와 보안 양쪽</td>
+</tr>
+<tr>
+<td>산업(테마) 위치</td>
+<td>보안 플랫폼 L3 + 무료 PQC 공급자. 테마 핵심 병목(L1·L2)은 미보유 → <strong>'병목 해소자'</strong></td>
+</tr>
+<tr>
+<td>해자 강도</td>
+<td>4/5 (네트워크 규모·데이터·퍼널). PQC는 해자의 증폭기</td>
+</tr>
+<tr>
+<td>재무 건전성</td>
+<td>순현금 약 6.9억 달러, OCF 흑자. 단 GAAP 적자·SBC 20%</td>
+</tr>
+<tr>
+<td>성장 가시성</td>
+<td>매우 높음(+39%, 가속, RPO +34%) — 단 GPM 하락 동반</td>
+</tr>
+</tbody>
+</table>
+<p><strong>핵심 투자 포인트 3</strong>
+1. <strong>에이전트 인터넷의 '양쪽'</strong> — 개발자 1,000만, AI 기업 1,100만 달러 딜, Act 4 첫 매출. AI 트래픽이 늘수록 보안·실행·과금이 같은 네트워크로 모인다.
+2. <strong>PQC 시간 선점의 고객 유입 효과</strong> — 2027-03-15 이중 마감 앞에서 '무료 PQ 인증서(MTC)'는 고객이 트래픽을 옮길 이유가 된다.
+3. <strong>성장 가속 + 운영 레버리지</strong> — 매출 성장 6분기 연속 가속, 비GAAP OPM 사상 최고(17.5%), DNR 3분기 연속 상승.</p>
+<p><strong>핵심 리스크 3</strong>
+1. <strong>밸류에이션</strong> — P/S 약 49배(2026-12-09) [추정], 2022년 −78% 전례. 금리·성장 둔화 시 가장 크게 흔들릴 종목.
+2. <strong>GAAP 적자·희석</strong> — 9년 연속 GAAP 영업적자, SBC 매출의 약 21%, 전환사채 44억 달러.
+3. <strong>AI 믹스의 마진 희석</strong> — Workers AI가 커질수록 GPM 하락(77.8%→71.2%). 보안 테마 관점에선 'PQC로 돈을 버는 회사'가 아니라는 점.</p>
+<p><strong>[판단] AI 보안 테마 내 결론:</strong> NET은 테마의 <strong>주도주 1순위가 아니다</strong>(PQC 병목을 매출로 바꾸지 않음). 그러나 <strong>'에이전트AI 인프라'와 'AI 보안'의 교집합</strong>에서 성장 가시성이 가장 높은 종목이며, 2027-03-15 이벤트에서 '무료 해결사'로 주목받을 가능성이 크다. 테마 통합 시 <strong>challenger 유지</strong>, 에이전트AI 테마와의 multi-theme 종목으로 분류 권장.</p>
+<hr />
+<h2>향후 관찰 포인트</h2>
+<ul>
+<li>[ ] 4Q26(2027-02): DNR·대형 고객 증가율·FY27 가이던스, GPM 하락 속도</li>
+<li>[ ] MTC 무료 발급 개시(2027 Q1) 후 PQ 인증서 적용 호스트 수 공개 여부</li>
+<li>[ ] Act 4·Pay Per Crawl 매출 규모 첫 공시</li>
+<li>[ ] Gartner SASE MQ 2027 — 비저너리 → 리더 이동 여부</li>
+<li>[ ] CRWD-ZS 통합 후 SASE 경쟁 구도, 하이퍼스케일러 엣지 보안 가격</li>
+</ul>
+<h2>미확인 항목 (fact 정확도 한계)</h2>
+<ul>
+<li>제품별(애플리케이션 서비스·Zero Trust·Workers) 매출 — 미공시, 25%는 [추정]</li>
+<li>연 100만 달러+ 고객 수(3Q26 원문 미확인), 대형 고객 정확한 수(약 5,000)</li>
+<li>Act 4·크롤러 과금 매출 규모</li>
+<li>정부 인증(FedRAMP High 등) 범위</li>
+<li>2016년 실적(XBRL 미제공)</li>
+</ul>
+<h2>출처</h2>
+<ul>
+<li>Cloudflare 3Q26 실적 발표(2026-11-05, Finviz 게재), FY2025 실적 발표(2026-02-10), 10-Q(2026-09-30, SEC)</li>
+<li>SEC XBRL companyfacts CIK 0001477333 (연간·분기 매출·총이익·영업이익·순이익·OCF·CAPEX·SBC, 2026-12-09 조회)</li>
+<li>3Q26 실적 콜 요약: GuruFocus·Nasdaq(대형 고객·DNR·딜·Act 4·CAPEX·GPM)</li>
+<li>Cloudflare 블로그 'Project Quantum Leap'(2026-12-03), PQ 트래픽 73%</li>
+<li>Gartner 2026 SASE MQ 구도: SDxCentral, Cloudflare 블로그</li>
+<li>아카마이 3Q26(Finviz), 크라우드스트라이크 3Q FY27·지스케일러 인수(SEC 8-K, 2026-11-23)</li>
+<li>주가: Yahoo Finance 월간 수정종가(2026-12-09), 주식 수·P/S: StockAnalysis(2026-11-14)</li>
+</ul></div></body></html>

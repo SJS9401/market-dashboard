@@ -1,0 +1,736 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>아이씨티케이 기업 분석 · AI 보안</title><style>
+:root {
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --border:#e2e1dc; --border-strong:#c9c8c1;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7975; --grid:#e8e7e2;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --pos:#2a78d6; --neg:#e34948; --accent-bg:#eef4fd;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:var(--sans); font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:40px 24px 96px; }
+header.doc { border-bottom:2px solid var(--text-primary); padding-bottom:20px; margin-bottom:36px; }
+header.doc .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin:0 0 10px; }
+header.doc h1 { font-size:30px; line-height:1.25; margin:0 0 12px; letter-spacing:-.02em; }
+header.doc .meta { font-size:13px; color:var(--text-secondary); margin:0; }
+h1 { font-size:25px; margin:64px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--border-strong); letter-spacing:-.015em; }
+h2 { font-size:20px; margin:44px 0 14px; padding-bottom:7px; border-bottom:1px solid var(--border-strong); letter-spacing:-.01em; }
+h3 { font-size:16.5px; margin:28px 0 10px; }
+h4 { font-size:15px; margin:22px 0 8px; color:var(--text-secondary); }
+p { margin:0 0 14px; }
+ul, ol { margin:0 0 16px; padding-left:22px; }
+li { margin-bottom:5px; }
+li::marker { color:var(--text-muted); }
+strong { font-weight:650; }
+code { font-family:var(--mono); font-size:.88em; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+pre { background:var(--surface-1); border:1px solid var(--border); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; }
+pre code { background:none; border:none; padding:0; }
+hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--accent-bg);
+  border-left:3px solid var(--series-1); border-radius:0 6px 6px 0; }
+blockquote p:last-child { margin-bottom:0; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; line-height:1.55;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:8px; }
+th, td { padding:8px 11px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--bg); font-weight:650; font-size:11.5px; color:var(--text-secondary); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+em { color:var(--text-secondary); }
+.chart-intro { color:var(--text-secondary); font-size:14px; }
+.fig { margin:0 0 28px; padding:18px 18px 12px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:10px; }
+.fig-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:800px) { .fig-row { grid-template-columns:1fr; } }
+.fig-cap { display:block; margin-bottom:14px; }
+.fig-title { display:block; font-weight:650; font-size:14.5px; }
+.fig-sub { display:block; font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+.chart { position:relative; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; }
+.tbl { margin-top:8px; }
+.tbl summary { cursor:pointer; color:var(--text-muted); font-size:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--text-primary); color:var(--bg); font-size:11.5px; line-height:1.45;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; transform:translate(-50%,-125%); }
+.ax { font-size:11px; fill:var(--text-muted); }
+.axl { font-size:11.5px; fill:var(--text-secondary); }
+.vlab { font-size:11.5px; fill:var(--text-primary); font-weight:600; }
+.gl { stroke:var(--grid); stroke-width:1; }
+footer.doc { margin-top:60px; padding-top:20px; border-top:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); }
+</style></head><body><div class="wrap"><header class="doc"><p class="eyebrow">기업 분석 · AI 보안 테마</p><h1>아이씨티케이(ICTK, 456010) 기업 분석</h1><p class="meta">작성일 2026-12-09 · 레이어 L1(보안칩) · Moat 3/5 · 테마 직접성 높음 · 트렌드 매출 비중 100%(별도)</p></header>
+<p><strong>작성일: 2026-12-09 | 모드: [기업 분석 모드] | 테마: AI 보안 | 상위 산업: 보안(주)·양자(교차)</strong>
+<strong>자동 참조: <code>보안_산업기초.md</code>, <code>AI보안_테마분석.md</code>(L1 실리콘·HSM 레이어, 신뢰 검증 레이어 A), <code>양자_산업기초.md</code></strong></p>
+<blockquote>
+<p><strong>fact 정확도 한계:</strong> 기업 개요(<code>company-overview</code>)와 BT 첨부 애널리스트 리포트가 없다. 재무는 OpenDART 별도 재무제표(2026-12-09 조회, 3Q26까지), 주가는 Yahoo Finance(2026-12-09 종가), 나머지는 언론 보도·공시 요약 기사다. 제품별 매출·고객별 매출은 공시 원문으로 확인하지 못했다. 표기: 사실 그대로, <strong>[전망]·[추정]·[판단]</strong> 구분.</p>
+</blockquote>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>테마 직접성은 '높음'이지만, 실적은 이제 막 0에서 출발했다.</strong> ICTK는 PUF(칩마다 다른 '반도체 지문') 위에 PQC(ML-KEM·ML-DSA)를 얹은 <strong>보안칩 팹리스</strong>로, AI 보안 테마의 병목 레이어 L1(하드웨어 신뢰 뿌리)에 정확히 서 있다. 그러나 3Q26 분기 매출은 39억 원(+886%), 영업이익은 1억 원으로 <strong>상장 후 첫 분기 흑자</strong>에 불과하다.</li>
+<li><strong>상장 때 약속한 숫자와 실제의 괴리가 크다.</strong> 2024년 상장 당시 공모가 산정에 쓴 추정 순이익은 2025년 +75억 원·2026년 +172억 원이었다. 실제는 2025년 −67억 원, 2026년 3분기 누적 −186억 원(전환사채 평가손실 포함)이다. 영업손익 기준으로도 2025년 −89억 원, 2026년 3분기 누적 −48억 원이다.</li>
+<li><strong>'왜 지금'의 답은 12월 NSA 권고 + 4개의 테마 이벤트다.</strong> 2025-05 SKT 유심 해킹(대안 칩), 2026-05 글로벌 빅테크 공급 시작, 2026-06 산업부 양자내성 통합 보안칩 국책과제 주관(약 70억 원, KT 수요처), 2026-12 NSA PQC 즉시 전환 권고. 주가는 2025년 말 16,530원 → 12/7 고점 39,500원 → 12/9 32,950원(연초 대비 +99%), 12/3 하루 거래대금 약 2,795억 원.</li>
+<li><strong>해자는 '국내 통신 유심의 PUF 보안칩'이라는 틈새에서만 확인된다.</strong> LG유플러스(2018~) 공급 실적, KT 국책과제 수요처, 다수 통신사 보안 인증은 국내 경쟁사 대비 우위다. 그러나 글로벌 보안칩(인피니언·NXP·ST·삼성)과는 매출 규모가 수천 배 차이 나고, PQC 교체 수요의 '진짜 병목'인 <strong>FIPS 140-3·CMVP 같은 정부 검증 포트폴리오는 확인되지 않는다.</strong></li>
+<li><strong>[판단] 이 종목은 '주도주'가 아니라 '테마 옵션 + 트레이딩 대상'이다.</strong> 시가총액 약 4,700억 원 [추정] / 최근 4분기 매출 86억 원 → 매출 대비 약 55배. 실적이 아니라 <strong>이벤트(NSA·크롬 2027-03-15·국내 양자법 시행·빅테크 물량)</strong>가 주가를 움직인다. 미전환 CB 약 130억 원(약 82만 주)과 위드네트웍스 인수(연결 매출이 본업의 4~5배인 저마진 네트워크 장비사 편입)는 희석·희석 착시 리스크다.</li>
+</ol>
+<hr />
+<h1>주요 차트</h1><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 1 · 분기 매출과 영업이익 (별도)</span><span class="fig-sub">억 원. OpenDART(2026-12-09 조회). 4분기 집중 계절성을 3Q26이 처음 깼다 — 첫 영업흑자.</span></figcaption><svg viewBox="0 0 920 300" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="900" y1="270.2" y2="270.2" stroke="var(--grid)"/><text x="50" y="274.2" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-40</text><line x1="56" x2="900" y1="240.7" y2="240.7" stroke="var(--grid)"/><text x="50" y="244.7" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-30</text><line x1="56" x2="900" y1="211.2" y2="211.2" stroke="var(--grid)"/><text x="50" y="215.2" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-20</text><line x1="56" x2="900" y1="181.8" y2="181.8" stroke="var(--grid)"/><text x="50" y="185.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-10</text><line x1="56" x2="900" y1="152.3" y2="152.3" stroke="var(--grid)"/><text x="50" y="156.3" text-anchor="end" font-size="10.5" fill="var(--text-muted)">0</text><line x1="56" x2="900" y1="122.8" y2="122.8" stroke="var(--grid)"/><text x="50" y="126.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">10</text><line x1="56" x2="900" y1="93.3" y2="93.3" stroke="var(--grid)"/><text x="50" y="97.3" text-anchor="end" font-size="10.5" fill="var(--text-muted)">20</text><line x1="56" x2="900" y1="63.8" y2="63.8" stroke="var(--grid)"/><text x="50" y="67.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">30</text><line x1="56" x2="900" y1="34.3" y2="34.3" stroke="var(--grid)"/><text x="50" y="38.3" text-anchor="end" font-size="10.5" fill="var(--text-muted)">40</text><line x1="56" x2="900" y1="152.3" y2="152.3" stroke="var(--border-strong)"/><rect x="68.1" y="140.5" width="46.2" height="11.8" fill="var(--series-1)" rx="2"/><text x="92.2" y="136.5" text-anchor="middle" font-size="10" fill="var(--text-secondary)">4</text><rect x="116.3" y="152.3" width="46.2" height="76.7" fill="var(--series-2)" rx="2"/><text x="140.4" y="240.9" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-26</text><text x="116.3" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">1Q25</text><rect x="188.6" y="128.7" width="46.2" height="23.6" fill="var(--series-1)" rx="2"/><text x="212.7" y="124.7" text-anchor="middle" font-size="10" fill="var(--text-secondary)">8</text><rect x="236.9" y="152.3" width="46.2" height="76.7" fill="var(--series-2)" rx="2"/><text x="261.0" y="240.9" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-26</text><text x="236.9" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">2Q25</text><rect x="309.2" y="140.5" width="46.2" height="11.8" fill="var(--series-1)" rx="2"/><text x="333.3" y="136.5" text-anchor="middle" font-size="10" fill="var(--text-secondary)">4</text><rect x="357.4" y="152.3" width="46.2" height="85.5" fill="var(--series-2)" rx="2"/><text x="381.5" y="249.8" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-29</text><text x="357.4" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">3Q25</text><rect x="429.8" y="81.5" width="46.2" height="70.8" fill="var(--series-1)" rx="2"/><text x="453.9" y="77.5" text-anchor="middle" font-size="10" fill="var(--text-secondary)">24</text><rect x="478.0" y="152.3" width="46.2" height="23.6" fill="var(--series-2)" rx="2"/><text x="502.1" y="187.9" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-8</text><text x="478.0" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">4Q25</text><rect x="550.3" y="134.6" width="46.2" height="17.7" fill="var(--series-1)" rx="2"/><text x="574.5" y="130.6" text-anchor="middle" font-size="10" fill="var(--text-secondary)">6</text><rect x="598.6" y="152.3" width="46.2" height="88.5" fill="var(--series-2)" rx="2"/><text x="622.7" y="252.7" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-30</text><text x="598.6" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">1Q26</text><rect x="670.9" y="102.1" width="46.2" height="50.1" fill="var(--series-1)" rx="2"/><text x="695.0" y="98.1" text-anchor="middle" font-size="10" fill="var(--text-secondary)">17</text><rect x="719.1" y="152.3" width="46.2" height="56.0" fill="var(--series-2)" rx="2"/><text x="743.3" y="220.3" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-19</text><text x="719.1" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">2Q26</text><rect x="791.5" y="37.3" width="46.2" height="115.0" fill="var(--series-1)" rx="2"/><text x="815.6" y="33.3" text-anchor="middle" font-size="10" fill="var(--text-secondary)">39</text><rect x="839.7" y="149.3" width="46.2" height="2.9" fill="var(--series-2)" rx="2"/><text x="863.8" y="145.3" text-anchor="middle" font-size="10" fill="var(--text-secondary)">1</text><text x="839.7" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">3Q26</text></svg><div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:6px 0 0 56px"><span><span style="display:inline-block;width:12px;height:12px;background:var(--series-1);vertical-align:middle;margin-right:5px;border-radius:2px"></span>매출</span><span><span style="display:inline-block;width:12px;height:12px;background:var(--series-2);vertical-align:middle;margin-right:5px;border-radius:2px"></span>영업이익</span></div></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 2 · 상장 추정 순이익 vs 실제</span><span class="fig-sub">억 원. 추정: 2024 상장 공모가 산정 근거(비즈워치, 2024-05-03). 실제: OpenDART 별도. 2026 실제는 3분기 누적(CB 평가손실 포함).</span></figcaption><svg viewBox="0 0 920 300" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="900" y1="257.5" y2="257.5" stroke="var(--grid)"/><text x="50" y="261.5" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-220</text><line x1="56" x2="900" y1="246.1" y2="246.1" stroke="var(--grid)"/><text x="50" y="250.1" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-200</text><line x1="56" x2="900" y1="234.7" y2="234.7" stroke="var(--grid)"/><text x="50" y="238.7" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-180</text><line x1="56" x2="900" y1="223.4" y2="223.4" stroke="var(--grid)"/><text x="50" y="227.4" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-160</text><line x1="56" x2="900" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="50" y="216.0" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-140</text><line x1="56" x2="900" y1="200.6" y2="200.6" stroke="var(--grid)"/><text x="50" y="204.6" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-120</text><line x1="56" x2="900" y1="189.3" y2="189.3" stroke="var(--grid)"/><text x="50" y="193.3" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-100</text><line x1="56" x2="900" y1="177.9" y2="177.9" stroke="var(--grid)"/><text x="50" y="181.9" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-80</text><line x1="56" x2="900" y1="166.5" y2="166.5" stroke="var(--grid)"/><text x="50" y="170.5" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-60</text><line x1="56" x2="900" y1="155.2" y2="155.2" stroke="var(--grid)"/><text x="50" y="159.2" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-40</text><line x1="56" x2="900" y1="143.8" y2="143.8" stroke="var(--grid)"/><text x="50" y="147.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">-20</text><line x1="56" x2="900" y1="132.4" y2="132.4" stroke="var(--grid)"/><text x="50" y="136.4" text-anchor="end" font-size="10.5" fill="var(--text-muted)">0</text><line x1="56" x2="900" y1="121.1" y2="121.1" stroke="var(--grid)"/><text x="50" y="125.1" text-anchor="end" font-size="10.5" fill="var(--text-muted)">20</text><line x1="56" x2="900" y1="109.7" y2="109.7" stroke="var(--grid)"/><text x="50" y="113.7" text-anchor="end" font-size="10.5" fill="var(--text-muted)">40</text><line x1="56" x2="900" y1="98.3" y2="98.3" stroke="var(--grid)"/><text x="50" y="102.3" text-anchor="end" font-size="10.5" fill="var(--text-muted)">60</text><line x1="56" x2="900" y1="87.0" y2="87.0" stroke="var(--grid)"/><text x="50" y="91.0" text-anchor="end" font-size="10.5" fill="var(--text-muted)">80</text><line x1="56" x2="900" y1="75.6" y2="75.6" stroke="var(--grid)"/><text x="50" y="79.6" text-anchor="end" font-size="10.5" fill="var(--text-muted)">100</text><line x1="56" x2="900" y1="64.2" y2="64.2" stroke="var(--grid)"/><text x="50" y="68.2" text-anchor="end" font-size="10.5" fill="var(--text-muted)">120</text><line x1="56" x2="900" y1="52.9" y2="52.9" stroke="var(--grid)"/><text x="50" y="56.9" text-anchor="end" font-size="10.5" fill="var(--text-muted)">140</text><line x1="56" x2="900" y1="41.5" y2="41.5" stroke="var(--grid)"/><text x="50" y="45.5" text-anchor="end" font-size="10.5" fill="var(--text-muted)">160</text><line x1="56" x2="900" y1="30.1" y2="30.1" stroke="var(--grid)"/><text x="50" y="34.1" text-anchor="end" font-size="10.5" fill="var(--text-muted)">180</text><line x1="56" x2="900" y1="132.4" y2="132.4" stroke="var(--border-strong)"/><rect x="84.1" y="132.4" width="110.5" height="17.1" fill="var(--text-muted)" rx="2"/><text x="140.4" y="161.5" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-30</text><rect x="196.7" y="132.4" width="110.5" height="33.0" fill="var(--neg)" rx="2"/><text x="252.9" y="177.4" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-58</text><text x="196.7" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><rect x="365.5" y="89.8" width="110.5" height="42.6" fill="var(--text-muted)" rx="2"/><text x="421.7" y="85.8" text-anchor="middle" font-size="10" fill="var(--text-secondary)">75</text><rect x="478.0" y="132.4" width="110.5" height="38.1" fill="var(--neg)" rx="2"/><text x="534.3" y="182.5" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-67</text><text x="478.0" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><rect x="646.8" y="34.7" width="110.5" height="97.8" fill="var(--text-muted)" rx="2"/><text x="703.1" y="30.7" text-anchor="middle" font-size="10" fill="var(--text-secondary)">172</text><rect x="759.3" y="132.4" width="110.5" height="105.7" fill="var(--neg)" rx="2"/><text x="815.6" y="250.1" text-anchor="middle" font-size="10" fill="var(--text-secondary)">-186</text><text x="759.3" y="272" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026</text></svg><div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:6px 0 0 56px"><span><span style="display:inline-block;width:12px;height:12px;background:var(--text-muted);vertical-align:middle;margin-right:5px;border-radius:2px"></span>상장 시 추정 순이익</span><span><span style="display:inline-block;width:12px;height:12px;background:var(--neg);vertical-align:middle;margin-right:5px;border-radius:2px"></span>실제 순이익</span></div></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 3 · 주가 vs 코스닥 (월말, 2024-05=100, 로그)</span><span class="fig-sub">Yahoo Finance(2026-12는 12/9). 공모가 20,000원, 상장 첫 달 말 15,810원. 이벤트 때마다 급등 → 큰 되돌림을 반복했다.</span></figcaption><svg viewBox="0 0 920 320" role="img" style="width:100%;height:auto;font-family:var(--sans)"><line x1="56" x2="900" y1="223.8" y2="223.8" stroke="var(--grid)"/><text x="50" y="227.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">50</text><line x1="56" x2="900" y1="134.8" y2="134.8" stroke="var(--grid)"/><text x="50" y="138.8" text-anchor="end" font-size="10.5" fill="var(--text-muted)">100</text><line x1="56" x2="900" y1="45.9" y2="45.9" stroke="var(--grid)"/><text x="50" y="49.9" text-anchor="end" font-size="10.5" fill="var(--text-muted)">200</text><text x="56.0" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024-05</text><text x="273.8" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025-01</text><text x="600.5" y="298" text-anchor="middle" font-size="11" fill="var(--text-muted)">2026-01</text><path d="M56.0,134.8 L83.2,201.1 L110.5,222.6 L137.7,192.5 L164.9,216.7 L192.1,220.5 L219.4,259.1 L246.6,196.2 L273.8,209.9 L301.0,215.1 L328.3,172.5 L355.5,139.4 L382.7,112.5 L409.9,130.4 L437.2,164.7 L464.4,171.9 L491.6,129.0 L518.8,102.5 L546.1,152.0 L573.3,129.1 L600.5,123.4 L627.7,122.4 L655.0,152.1 L682.2,89.3 L709.4,37.9 L736.6,117.4 L763.9,158.7 L791.1,134.8 L818.3,86.5 L845.5,104.7 L872.8,85.6 L900.0,40.6" fill="none" stroke="var(--series-2)" stroke-width="2"/><path d="M56.0,134.8 L83.2,134.8 L110.5,140.6 L137.7,146.3 L164.9,147.0 L192.1,150.6 L219.4,162.3 L246.6,162.3 L273.8,153.2 L301.0,150.4 L328.3,163.3 L355.5,155.2 L382.7,152.2 L409.9,144.0 L437.2,140.3 L464.4,141.6 L491.6,134.5 L518.8,126.0 L546.1,124.2 L573.3,122.5 L600.5,94.7 L627.7,89.8 L655.0,106.0 L682.2,89.9 L709.4,103.2 L736.6,123.7 L763.9,154.6 L791.1,135.8 L818.3,132.4 L845.5,153.9 L872.8,151.6 L900.0,153.7" fill="none" stroke="var(--text-muted)" stroke-width="2"/><circle cx="382.7" cy="112.5" r="3.5" fill="var(--text-primary)"/><text x="382.7" y="103.5" text-anchor="middle" font-size="11" fill="var(--text-secondary)">유심 해킹</text><circle cx="709.4" cy="37.9" r="3.5" fill="var(--text-primary)"/><text x="709.4" y="28.9" text-anchor="middle" font-size="11" fill="var(--text-secondary)">빅테크 공급</text><circle cx="900.0" cy="40.6" r="3.5" fill="var(--text-primary)"/><text x="900.0" y="31.6" text-anchor="end" font-size="11" fill="var(--text-secondary)">12/9 32,950원</text></svg><div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:6px 0 0 56px"><span><span style="display:inline-block;width:14px;height:3px;background:var(--series-2);vertical-align:middle;margin-right:5px"></span>아이씨티케이</span><span><span style="display:inline-block;width:14px;height:3px;background:var(--text-muted);vertical-align:middle;margin-right:5px"></span>코스닥</span></div></figure><hr /><h1>항목 1. 입력 정리 + 기업 포지셔닝</h1>
+<h2>1-1. 산업·테마 컨텍스트 요약</h2>
+<table>
+<thead>
+<tr>
+<th>참조</th>
+<th>핵심 결론</th>
+<th>이 기업과의 연결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>보안_산업기초.md</code></td>
+<td>세큘러 성장 + AI 메가 트렌드 결합. 수급 B, <strong>데이터·암호(PQC·PKI·HSM·암호칩) E→A(2027~31)</strong></td>
+<td>ICTK는 '① 실리콘·하드웨어 신뢰 기반' 레이어(보안칩)</td>
+</tr>
+<tr>
+<td><code>AI보안_테마분석.md</code></td>
+<td>테마 B, <strong>신뢰 검증 레이어(L1 HSM·보안칩 + L2 PKI·CLM·검증필 암호모듈) = A(마감일형)</strong>. 한국 주도 섹터 가능성 ★☆☆</td>
+<td>L1. 테마 분석 Step 4에서 별도 후보로 다루지 않았던 종목 — 하드웨어 교체 수요의 한국 상장 '순수주'</td>
+</tr>
+<tr>
+<td><code>양자_산업기초.md</code></td>
+<td>양자 D(프리커머셜). PQC 수요 ≠ 양자주 수혜</td>
+<td>ICTK는 양자컴퓨터가 아니라 <strong>양자 '방어' 칩</strong>. 시장은 양자 테마로도 묶지만 사업 실체는 보안</td>
+</tr>
+</tbody>
+</table>
+<p><strong>병목 유형 카테고리:</strong> L1 보안칩 = <strong>A(마감일형) 후보</strong>. 근거 — 오래된 장비는 PQC 키·서명 크기(ML-DSA 서명이 기존보다 약 52배)를 감당 못해 <strong>하드웨어 교체</strong>가 필요하고(NSA 권고 5번 조치), 인증받은 하드웨어 공급자는 소수다. 단 이 병목의 주 수혜자는 인증 포트폴리오를 가진 대형사이고, ICTK는 그중 <strong>국내 통신·IoT 틈새</strong>에서 수혜를 받는 위치다 [판단].</p>
+<h2>1-2. 기업 포지셔닝</h2>
+<ul>
+<li><strong>밸류체인 위치:</strong> 팹리스(칩 설계) — 설계·IP는 자체, 제조는 외부 파운드리. 보안칩 → 통신사 유심/eSIM·네트워크 장비·IoT 기기 제조사에 공급.</li>
+<li><strong>제품 (더벨, 2026-09):</strong></li>
+<li>PUF+PQC 보안칩 <strong>G5N·G5Q</strong>(NIST ML-KEM·ML-DSA 적용) — LG유플러스 유심·eSIM용 'Giant 5(G5)'는 PUF와 양자암호 기술을 결합한 첫 상용 칩으로 소개됨(더벨, 2025-05)</li>
+<li>PUF 보안칩 G3(K), 인증칩 STR·MTB, 보안모듈 qTrustPCIe·qTrustUSB</li>
+<li>솔루션: qTrustNet 보안 솔루션, PQC 키관리(KMS)·인증기관(CA) 서비스</li>
+<li>개발: 양자난수발생기(QRNG) 통합 G9(더벨, 2025-05), 산업부 양자내성 통합 보안칩 국책과제(약 70억 원, ~2029-12)</li>
+<li><strong>원천 기술:</strong> VIA PUF™ — 반도체 제조 공정의 미세한 편차로 칩마다 고유한 키를 만든다. 키를 메모리에 '저장'하지 않기 때문에 칩을 뜯어도 키를 꺼낼 수 없다는 게 핵심. ISO/IEC 20897(PUF 국제 표준) 충족(회사·더벨).</li>
+<li><strong>사업부 구성:</strong> 단일 사업(보안칩·보안모듈). 2026-09 위드네트웍스(무선 LAN AiriX·자산관리 withVTM, 2025년 매출 약 278억 원·순이익 약 3.6억 원) 지분 56.75% 인수 이사회 결의 — 인수가 약 114억 원(Dealroom), 재원은 2025-05 CB 대금. <strong>완료 시 연결 매출의 약 80%가 비(非)PUF 네트워크 장비</strong>가 된다 [추정].</li>
+<li><strong>상위 트렌드 매출 비중:</strong> 별도 기준 <strong>100%</strong>(전 매출이 보안칩·모듈). 다만 그중 PQC 칩 매출 비중은 미공시 — '현재 확인 불가'.</li>
+</ul>
+<hr />
+<h1>항목 2. 비즈니스 모델 &amp; 해자 (Moat)</h1>
+<h2>2-1. 비즈니스 모델</h2>
+<table>
+<thead>
+<tr>
+<th>구성</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>무엇으로 돈을 버나</td>
+<td>보안칩 판매(개당 단가 × 물량), 보안모듈, 개발 용역·국책과제, 일부 솔루션(KMS·CA)</td>
+</tr>
+<tr>
+<td>고객</td>
+<td><strong>LG유플러스</strong>(2018년부터 PUF 보안 플랫폼 공급, 유심·eSIM), <strong>KT</strong>(국책과제 수요처·실증), <strong>글로벌 빅테크 1곳</strong>(2026-05 본격 공급 시작, 이름 미공개), 2022년 계약한 글로벌 노트북 제조사(딜사이트, 2024-04)</td>
+</tr>
+<tr>
+<td>원가 구조</td>
+<td>팹리스 — 웨이퍼 외주, 패키징·테스트 외주. 매출총이익률 45%(2024) → 51%(2025) → 56%(2026 3분기 누적), 3Q26 단독 57%</td>
+</tr>
+<tr>
+<td>판관비</td>
+<td>연구개발·인력 중심. 분기 매출 20억 원 전후에서는 고정비를 못 덮음 — 손익분기점은 분기 매출 약 35~40억 원 [추정, 3Q26 흑전 기준]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>비유:</strong> 은행 금고(유심·네트워크 장비)의 '열쇠 구멍' 자체를 만드는 회사. 열쇠를 숨겨두는 게 아니라, 금고마다 다른 지문으로 그때그때 열쇠를 만들어 쓴다. 금고 회사(통신사·기기 제조사)에 납품되면 제품 수명 내내 바꾸기 어렵다 — 대신 금고 회사 수가 적어 고객 한두 곳의 주문에 매출이 출렁인다.</p>
+<h2>2-2. 해자 깊이 분석</h2>
+<table>
+<thead>
+<tr>
+<th>Moat 종류</th>
+<th>점수(5점)</th>
+<th>근거</th>
+<th>약점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기술·특허</td>
+<td><strong>4</strong></td>
+<td>PUF 원천 기술, 상장 당시 국내외 특허 138건 취득(CEO스코어, 2024-04), PUF+PQC 통합 칩 상용화(국내 최초 주장), WIPO Global Awards 2026 수상</td>
+<td>PUF는 인피니언·NXP·인트린직ID(현 Synopsys) 등도 보유 — '유일한 기술'은 아님</td>
+</tr>
+<tr>
+<td>인증·규제 장벽</td>
+<td><strong>3</strong></td>
+<td>CC EAL6 설계·제조 환경 사이트 감사, 다수 통신사 보안 인증(하나증권: 소수 기업만 가능)</td>
+<td><strong>FIPS 140-3(미국 CMVP)·KCMVP 칩 단위 검증 보유 여부 확인 불가</strong> — 테마의 핵심 병목(검증 큐)에서 자리 미확인</td>
+</tr>
+<tr>
+<td>고객 고착</td>
+<td><strong>3</strong></td>
+<td>유심·통신장비에 설계 반영되면 제품 수명 동안 교체 어려움. LG유플러스 8년 공급</td>
+<td>고객 집중(통신사 1~2곳 + 빅테크 1곳). 3Q25 분기 매출 4억 원 → 주문 공백 시 매출 급감 이력</td>
+</tr>
+<tr>
+<td>규모의 경제</td>
+<td><strong>1</strong></td>
+<td>—</td>
+<td>분기 매출 39억 원. 글로벌 보안칩 대형사 대비 비교 불가</td>
+</tr>
+<tr>
+<td>CAPA</td>
+<td><strong>2</strong></td>
+<td>팹리스라 CAPA 제약 작음. 2026~29 설비자금 71.8억 원(BTQ 제3자배정)</td>
+<td>파운드리 우선순위 협상력 약함</td>
+</tr>
+<tr>
+<td><strong>종합</strong></td>
+<td><strong>3</strong></td>
+<td><strong>'국내 통신 PUF 보안칩'이라는 틈새 독점</strong></td>
+<td>글로벌로 나가면 후발주자</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Moat 지속성:</strong>
+- <strong>2년(~2028):</strong> 유효 — 국내 통신사 PQC 유심 전환, 국책과제(~2029), 국내 양자법 개정(공공 양자보안 체계 의무 수립) 수요에서 선점 효과.
+- <strong>5년(~2031):</strong> 조건부 — 글로벌 대형사가 PQC 보안칩(인피니언 등)을 범용화하면 단가 경쟁. 빅테크 고객 확대와 정부 검증(FIPS·KCMVP) 확보가 갈림길.
+- <strong>10년:</strong> 불확실 — PQC가 범용 기능이 되면 '보안칩'은 표준 부품. PUF 원천 특허 만료·우회 기술 여부가 관건. '알 수 없다'.
+- <strong>약화 시그널:</strong> 통신사 유심 입찰에서 해외 칩 채택, 빅테크 후속 물량 부재, 정부 과제 종료 후 상용 매출 미발생.</p>
+<p><strong>글로벌 peer 비교 [판단]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>포지션</th>
+<th>ICTK 대비</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인피니언·NXP·STMicro</td>
+<td>글로벌 보안칩(SE·TPM·eSIM) 대형사. PQC 칩·인증 선행</td>
+<td>규모·인증·고객 포트폴리오 압도. ICTK는 PUF 키 저장 방식 차별화만</td>
+</tr>
+<tr>
+<td>삼성전자(시스템LSI 보안칩)</td>
+<td>국내 대형 경쟁자</td>
+<td>국내에서도 규모 압도. 통신 유심 PUF+PQC 레퍼런스는 ICTK 선행</td>
+</tr>
+<tr>
+<td>케이씨에스·라닉스(국내)</td>
+<td>암호칩·차량 보안칩</td>
+<td>비슷한 소형. 통신사 유심 레퍼런스는 ICTK 우위</td>
+</tr>
+<tr>
+<td>PQShield(비상장, 영국)</td>
+<td>PQC IP 라이선스</td>
+<td>칩 판매가 아니라 IP — 대형 칩사에 들어가는 쪽</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>포지셔닝: 국내 '틈새 독점' / 글로벌 '후발주자'.</strong></p>
+<h2>2-3. 병목 수혜 강도 정량화</h2>
+<ul>
+<li><strong>수혜 메커니즘:</strong> 가격결정력(X — 단가 정보 미공개, 대형사와 경쟁) &lt; <strong>점유율·신규 시장(O)</strong> — 통신 유심·네트워크 장비·IoT의 PQC 교체가 '신규 시장'.</li>
+<li><strong>정량 추정 [추정]:</strong> 병목 매출 비중 100%(별도) × 마진 프리미엄(GPM 56%, 반도체 팹리스 평균 수준 — 프리미엄 확인 불가) × 점유 가능성(국내 통신 유심 = 높음, 글로벌 = 낮음).</li>
+<li><strong>수급 갭 감(感):</strong> 한국 이동통신 가입자 중 KT·LG유플러스 비중 약 60%(하나증권, 2026-06). 두 통신사의 유심·장비가 PQC로 바뀌면 국내 시장만으로도 현재 매출(연 86억 원)의 수 배가 가능하다는 것이 시장 기대다 — 다만 <strong>교체 시점·물량·단가는 공개된 계약이 없어 '알 수 없다'.</strong></li>
+</ul>
+<hr />
+<h1>항목 3. 재무 분석</h1>
+<h2>3-1. 실적 추이</h2>
+<p><strong>연간 (별도, 억 원)</strong></p>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th>매출</th>
+<th>YoY</th>
+<th>매출총이익률</th>
+<th>영업이익</th>
+<th>순이익</th>
+<th>영업현금흐름</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023</td>
+<td>62</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>−91</td>
+<td>—</td>
+<td>상장 전(비즈워치, 2024-05)</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>66.8</td>
+<td>+8%</td>
+<td>45%</td>
+<td>−63</td>
+<td>−58</td>
+<td>−59</td>
+<td>2024-05 코스닥 상장(공모가 20,000원)</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>40.2</td>
+<td><strong>−40%</strong></td>
+<td>51%</td>
+<td>−89</td>
+<td>−67</td>
+<td>−29</td>
+<td>2025-05 CB 210억 원, 2025-12 제3자배정 71.8억 원</td>
+</tr>
+<tr>
+<td>2026 3Q 누적</td>
+<td>62.6</td>
+<td>+290%(3Q25 누적 16억 원 대비)</td>
+<td>56%</td>
+<td>−48</td>
+<td><strong>−186</strong></td>
+<td>−84</td>
+<td>금융비용 206억 원(CB·파생 평가손실 추정)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>분기 (별도, 억 원, OpenDART)</strong></p>
+<table>
+<thead>
+<tr>
+<th>분기</th>
+<th>매출</th>
+<th>영업이익</th>
+<th>OPM</th>
+<th>순이익</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1Q25</td>
+<td>4</td>
+<td>−26</td>
+<td>−627%</td>
+<td>−22</td>
+</tr>
+<tr>
+<td>2Q25</td>
+<td>8</td>
+<td>−26</td>
+<td>−312%</td>
+<td>−42</td>
+</tr>
+<tr>
+<td>3Q25</td>
+<td>4</td>
+<td>−29</td>
+<td>−725%</td>
+<td>−25</td>
+</tr>
+<tr>
+<td>4Q25</td>
+<td>24</td>
+<td>−8</td>
+<td>−32%</td>
+<td>22</td>
+</tr>
+<tr>
+<td>1Q26</td>
+<td>6</td>
+<td>−30</td>
+<td>−502%</td>
+<td>−11</td>
+</tr>
+<tr>
+<td>2Q26</td>
+<td>17</td>
+<td>−19</td>
+<td>−112%</td>
+<td>−128</td>
+</tr>
+<tr>
+<td><strong>3Q26</strong></td>
+<td><strong>39</strong></td>
+<td><strong>1</strong></td>
+<td><strong>3%</strong></td>
+<td>−47</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>패턴:</strong> 4분기 집중(통신사·공공 연말 발주) → 1분기 급감의 계절성이 강하다. 3Q26은 이 패턴을 처음 깬 분기(글로벌 빅테크 공급 효과로 추정 — 회사 미확인).</li>
+<li><strong>순이익과 영업이익의 괴리:</strong> 2Q26 순손실 −128억 원은 주가 급등(5월 상한가 후 33,650원)으로 CB 전환권·파생상품 평가손실이 커진 영향으로 보인다 [추정]. <strong>주가가 오를수록 회계상 순손실이 커지는 구조</strong>라 PER은 무의미하다.</li>
+</ul>
+<h2>3-2. 사업부별 PQC 분해</h2>
+<p>단일 사업·제품별 매출 미공시로 <strong>정량 분해 불가 — 정성 narrative</strong>로 대체.</p>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>기존 사업(PUF 보안칩·인증칩, 통신 유심 중심)</th>
+<th>트렌드/병목 사업(PQC 통합칩 G5·글로벌 빅테크향)</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>공개 안 됨</td>
+<td>공개 안 됨 — PQC 통합으로 고사양화, 단가 상승 가능성 [추정]</td>
+<td>가격결정력 확인 불가</td>
+</tr>
+<tr>
+<td>Q</td>
+<td>국내 통신사 발주에 연동, 연 1회 집중</td>
+<td>2026-05 빅테크 공급 시작 → 3Q26 매출 39억 원</td>
+<td><strong>3Q26 급증이 Q 신호</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td>팹리스 외주 원가</td>
+<td>동일</td>
+<td>GPM 45→56% 상승 — 믹스 개선 신호 [추정]</td>
+</tr>
+<tr>
+<td>마진</td>
+<td>적자</td>
+<td>3Q26 첫 흑자(OPM 3%)</td>
+<td>해자 작동 신호라기보다 <strong>고정비 레버리지</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>[판단]</strong> 현재 보이는 개선은 '가격결정력'이 아니라 <strong>'물량이 고정비를 넘어선 효과'</strong>다. 해자가 마진으로 증명되려면 연 매출 수백억 원에서 OPM이 두 자릿수로 유지돼야 한다.</p>
+<h2>3-3. 재무 건전성 &amp; 자금 조달</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값(3Q26 말, 별도)</th>
+<th>판단</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자산총계</td>
+<td>685.9억 원</td>
+<td>—</td>
+</tr>
+<tr>
+<td>현금 + 단기금융상품</td>
+<td>267.8억 + 106.9억 = <strong>374.7억 원</strong></td>
+<td>연간 영업현금 유출(2025 −29억, 2026 3Q 누적 −84억 원) 대비 2~4년치</td>
+</tr>
+<tr>
+<td>부채총계</td>
+<td>229.9억 원(유동 219.3억 원 — CB·파생 포함 추정)</td>
+<td>차입 이자 부담보다 <strong>희석</strong>이 본질</td>
+</tr>
+<tr>
+<td>자본총계</td>
+<td>456.1억 원</td>
+<td>부채비율 약 50%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>자금 조달 이력 (희석 리스크):</strong></p>
+<table>
+<thead>
+<tr>
+<th>시점</th>
+<th>방식</th>
+<th>규모</th>
+<th>조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2024-05</td>
+<td>IPO</td>
+<td>197만 주 × 20,000원 ≈ 394억 원</td>
+<td>희망밴드 13,000~16,000원 상단 초과</td>
+</tr>
+<tr>
+<td>2025-05</td>
+<td>5회차 CB(0% 쿠폰·0% 만기수익률, 만기 2029-05)</td>
+<td>210억 원</td>
+<td>최초 전환가 17,533원 → 리픽싱 최저 12,274원 → 현재 15,777원(뉴스탑코리아)</td>
+</tr>
+<tr>
+<td>2025-12</td>
+<td>제3자배정 유상증자(BTQ 테크놀로지스)</td>
+<td>71.8억 원, 452,058주 × 15,884원</td>
+<td>설비자금(2026~29), 기존 주식의 3.4%</td>
+</tr>
+<tr>
+<td>2026-06</td>
+<td>CB 일부 전환(6/19·6/24)</td>
+<td>약 80억 원 전환</td>
+<td>주가 33,650원 급등 직후</td>
+</tr>
+<tr>
+<td><strong>잔여</strong></td>
+<td>미전환 CB</td>
+<td><strong>약 130억 원 → 최대 823,984주</strong></td>
+<td>현재가(32,950원)가 전환가의 약 2.1배 → <strong>전환 유인 매우 큼 = 오버행</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>유상증자 가능성 [판단]:</strong> 단기(1년)는 낮음 — 현금 375억 원. 다만 위드네트웍스 인수(114억 원)와 국책과제 매칭 투자, 적자 지속 시 2028년 전후 추가 조달 가능성.</li>
+</ul>
+<h2>3-4. 수익성 트렌드 — 회사 레벨</h2>
+<ul>
+<li>매출총이익률: 45%(2024) → 51%(2025) → 56%(2026 3Q 누적) — 개선.</li>
+<li>영업이익률: 2024 −94% → 2025 −221% → 2026 3Q 누적 −77%, 3Q26 단독 +3%.</li>
+<li>peer 대비: 글로벌 보안칩 대형사는 반도체 사업 전체로 흑자. ICTK는 아직 '규모 미달' 단계라 비교 의미 낮음.</li>
+</ul>
+<hr />
+<h1>항목 4. 성장성 분석</h1>
+<h2>4-1. 과거 성장률</h2>
+<ul>
+<li>매출 2023→2025 CAGR <strong>−19%</strong>(62억 → 40억 원). 2026은 3Q 누적만으로 2025 연간의 1.6배.</li>
+<li>영업이익·EPS: 전 기간 적자 — CAGR 산출 불가.</li>
+<li><strong>상장 추정치 대비 달성률:</strong> 추정 순이익 2025년 +75억 원 vs 실제 −67억 원 / 2026년 +172억 원 vs 3Q 누적 −186억 원 → <strong>달성률 0% 미만</strong>. 2025-05 시장 추정(2026년 매출 약 240억 원·영업이익 약 70억 원, 더벨 인용)과 비교해도 2026 3Q 누적 매출 62.6억 원은 연간 목표의 약 26%.</li>
+</ul>
+<h2>4-2. 향후 성장 가시성 — 미래 PQC 전망</h2>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>전망</th>
+<th>근거</th>
+<th>6 카테고리 연동</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>안정~약상승 [전망]</td>
+<td>PQC 통합 칩은 고사양. 그러나 글로벌 대형사 PQC 칩과 경쟁</td>
+<td>L1 = A(마감일형) 후보이나 ICTK는 '국내 틈새'라 강한 P는 어려움</td>
+</tr>
+<tr>
+<td>Q</td>
+<td><strong>불연속 급증 가능</strong> [전망]</td>
+<td>통신사 유심 PQC 전환, 빅테크 물량, 공공 양자보안 의무화(양자법 개정안 2026-05 의결)</td>
+<td>A의 '마감 집중' 구간(2027~31)에 물량이 몰릴 수 있음</td>
+</tr>
+<tr>
+<td>C</td>
+<td>고정비 레버리지로 OPM 개선 [전망]</td>
+<td>분기 매출 40억 원 이상에서 흑자 전환 확인(3Q26)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>→ 매출 성장 가시성</td>
+<td><strong>낮음~중간</strong></td>
+<td>공개 수주·백로그 없음. 4Q 계절성으로 4Q26은 연중 최대 가능성</td>
+<td>트렌드 기여 100%(별도)</td>
+</tr>
+<tr>
+<td>→ 마진 지속성</td>
+<td>불확실</td>
+<td>위드네트웍스 연결(순이익률 약 1%) 시 연결 OPM은 희석</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>수주잔고·백로그:</strong> 공시 없음 — '알 수 없다'.</li>
+<li><strong>성장 저해 리스크:</strong> 고객 집중, 대형사 범용화, 정부 검증 포트폴리오 부재, 인수 통합.</li>
+</ul>
+<h2>4-3. 피어 그룹 비교</h2>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>최근 매출</th>
+<th>OPM</th>
+<th>핵심 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICTK</td>
+<td>3Q26 39억 원(+886%)</td>
+<td>3%(3Q26)</td>
+<td>PUF+PQC 통신 유심 레퍼런스, 적자 탈출 초입</td>
+</tr>
+<tr>
+<td>케이씨에스</td>
+<td>3Q26 52억 원(+21.8%)</td>
+<td>10.8%</td>
+<td>암호모듈·칩, 흑자지만 규모 정체</td>
+</tr>
+<tr>
+<td>드림시큐리티</td>
+<td>3Q26 1,032억 원(+37.4%)</td>
+<td>9.5%</td>
+<td>PKI·인증(L2), 연결 매출에 비보안 포함</td>
+</tr>
+<tr>
+<td>인피니언·NXP</td>
+<td>수십조 원</td>
+<td>반도체 평균</td>
+<td>글로벌 SE·TPM 표준</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 5. 통합 모드 입력용 Fact 정리</h1>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시장 점유율</td>
+<td>국내 보안칩 '사실상 독점적 리더'(하나증권 정성 평가, 수치 없음). 글로벌 점유율 미미 — 수치 없음</td>
+</tr>
+<tr>
+<td>CAPA</td>
+<td>팹리스. 2026~29 설비·설계 인프라 투자 71.8억 원 계획(BTQ 증자 목적)</td>
+</tr>
+<tr>
+<td>마진 구조</td>
+<td>GPM 45%(2024)·51%(2025)·56%(2026 3Q 누적), OPM 3Q26 +3%(첫 흑자)</td>
+</tr>
+<tr>
+<td>기술·R&amp;D</td>
+<td>VIA PUF(ISO/IEC 20897), NIST ML-KEM·ML-DSA 적용 G5N·G5Q, CC EAL6 사이트 감사, 특허 138건(2024-04 기준), 국책과제 약 70억 원(~2029-12)</td>
+</tr>
+<tr>
+<td>고객</td>
+<td>LG유플러스(2018~), KT(국책과제 수요처), 글로벌 빅테크 1곳(2026-05~), 글로벌 노트북 제조사(2022 계약)</td>
+</tr>
+<tr>
+<td>자본</td>
+<td>현금성 374.7억 원, 미전환 CB 약 130억 원(최대 823,984주), 위드네트웍스 56.75% 인수(약 114억 원, 2026-09-30 이사회)</td>
+</tr>
+<tr>
+<td>주가 히스토리(fact)</td>
+<td>공모가 20,000원(2024-05), 상장일 종가 28,700원, 저점 5,340원대(2024-12), 2025말 16,530원, 2026 저점 11,090원(07-30), 고점 39,500원(12-07), 12/9 32,950원</td>
+</tr>
+<tr>
+<td>멀티플 fact</td>
+<td>시가총액 약 4,700억 원 [추정 — 상장주식수 약 1,436만 주 가정], 최근 4분기 매출 86억 원 → P/S 약 55배</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 6. 구조적 트리거 모니터링</h1>
+<p><strong>상방</strong>
+- 글로벌 빅테크 물량의 분기 연속성(4Q26·1Q27 매출이 계절성을 깨는지)
+- KT 상용 공급 전환(국책과제 → 상용 유심·장비 발주)
+- FIPS 140-3·KCMVP 칩 단위 검증 획득 — 테마 병목(검증 큐) 진입 신호
+- 국내 양자법 시행 후 공공 양자보안 계획에 하드웨어(PQC 칩) 의무가 들어가는지
+- 2027-03-15 크롬·인증서 이중 마감 전후 PQC 하드웨어 문의·수주 공시</p>
+<p><strong>하방</strong>
+- CB 잔여분 전환·매도(최대 82만 주)
+- 위드네트웍스 편입으로 '매출은 늘고 마진은 떨어지는' 착시 → 본업 성장 판단 혼선
+- 통신사 유심 입찰에서 해외 칩 채택
+- 4Q26 계절 매출이 기대(3Q 39억 원 이상)에 못 미침
+- 테마 소멸 — 2025-05(유심 해킹)·2026-05(빅테크) 급등 후 각각 약 −37%(2025-05→08 월말)·−61%(2026-05→07 월말) 되돌림 전례</p>
+<p><strong>모니터링 캘린더</strong>
+- 2027-02~03: 4Q26·연간 실적(별도·연결 분리 확인)
+- 2027-01-01 CNSA 2.0 / 2027-03-15 크롬 P-256 불신임 + 인증서 100일
+- 위드네트웍스 인수 완료·연결 편입 공시
+- 국책과제 중간 성과(~2029-12)</p>
+<hr />
+<h1>종합 판단</h1>
+<table>
+<thead>
+<tr>
+<th>축</th>
+<th>평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상위 트렌드 적합성</td>
+<td><strong>높음</strong> — AI 암호분석 → PQC 하드웨어 교체(L1) 직결</td>
+</tr>
+<tr>
+<td>산업 위치</td>
+<td>L1 보안칩 — 테마 병목 레이어(A 후보)</td>
+</tr>
+<tr>
+<td>해자 강도</td>
+<td><strong>3/5</strong> — 국내 통신 PUF 틈새 독점, 글로벌 후발</td>
+</tr>
+<tr>
+<td>재무 건전성</td>
+<td>중간 — 현금 375억 원으로 단기 안전, 희석(CB·증자) 이력 반복</td>
+</tr>
+<tr>
+<td>성장 가시성</td>
+<td>낮음~중간 — 첫 흑자 분기, 공개 수주 없음, 상장 추정치 대비 크게 미달</td>
+</tr>
+</tbody>
+</table>
+<p><strong>핵심 투자 포인트 3</strong>
+1. 한국 상장사 중 <strong>PQC 하드웨어 교체(L1)에 가장 직접적으로 노출된 순수 보안칩 팹리스</strong> — 별도 매출 100%가 테마.
+2. 3Q26 <strong>첫 영업흑자 + 매출 +886%</strong> — 글로벌 빅테크 공급이 실적으로 확인되기 시작한 첫 분기.
+3. 국내 통신(LG유플러스·KT, 가입자 약 60%)·공공 양자보안 의무화라는 <strong>제도 기반 수요</strong>와 국책과제(~2029) 레퍼런스.</p>
+<p><strong>핵심 리스크 3</strong>
+1. <strong>실적 신뢰도</strong> — 상장 추정치(2026 순이익 +172억 원) 대비 대규모 미달 이력. 매출 공백 분기(분기 4억 원) 재발 가능성.
+2. <strong>희석·오버행</strong> — 미전환 CB 최대 82만 주(현재가가 전환가의 2배), 반복된 자금 조달.
+3. <strong>밸류에이션·테마 의존</strong> — P/S 약 55배 [추정], 주가가 이벤트에 따라 ±50% 움직이는 구조. 위드네트웍스 편입 후 본업 성장 착시.</p>
+<p><strong>[판단] BT 트레이딩 관점 — 왜 지금 주목받나, 얼마나 반영됐나</strong>
+- <strong>왜 지금:</strong> 12/2 NSA 권고 → 12/3 거래대금 약 2,795억 원·12/7 고점 39,500원. 한국 PQC 관련주 중 '하드웨어 칩 + 양자' 두 테마에 동시에 걸리는 종목이라 테마 자금이 먼저 몰린다.
+- <strong>반영 정도:</strong> 테마 직접성(높음) 대비 실적(연 매출 100억 원 미만)은 아직 '증거 1개(3Q26)' 단계다. 현재 주가는 2025년 유심 해킹 고점(18,820원 월말)·2026-05 빅테크 고점(33,650원)과 같은 <strong>'이벤트 고점 구간'</strong>에 있다. 과거 두 번 모두 이벤트 후 큰 폭으로 되돌렸다. 실적(4Q26)으로 다음 계단이 확인되기 전까지는 <strong>이벤트 캘린더에 맞춘 단기 트레이딩 대상</strong>으로 보는 것이 맞다.</p>
+<hr />
+<h2>[향후 관찰 포인트]</h2>
+<ol>
+<li>4Q26 매출이 3Q26(39억 원)을 넘어 '계절성 + 빅테크 물량'이 겹치는지 — 연간 매출 100억 원 돌파 여부</li>
+<li>글로벌 빅테크 고객의 이름·용도·물량 공개 여부</li>
+<li>FIPS 140-3 / KCMVP 칩 단위 검증 획득 공시</li>
+<li>미전환 CB(약 130억 원) 전환 청구 공시</li>
+<li>위드네트웍스 연결 편입 후 별도·연결 분리 공시 — 본업 성장 추적은 <strong>별도 기준</strong>으로</li>
+<li>KT 국책과제의 상용 발주 전환 시점</li>
+</ol>
+<h2>출처</h2>
+<ul>
+<li>OpenDART 별도 재무제표(아이씨티케이, 2023~3Q26, 2026-12-09 조회)</li>
+<li>더벨/머니투데이: PQC 글로벌 적용 확대(2026-09-21), 위드네트웍스 인수 추진(2026-10-01), '유심 해킹 대안' 210억 투자유치(2025-05-28)</li>
+<li>머니투데이: 하나증권 '양자 보안칩 국책 개발 주관'(2026-06-12, 목표가 6만 원·매수)</li>
+<li>지디넷코리아: 3Q26 실적(2026-11-24)</li>
+<li>디지털투데이: 제3자배정 유상증자(2025-10-27 결의)</li>
+<li>뉴스탑코리아: CB 전환·오버행(2026)</li>
+<li>비즈워치(2024-05-03): 상장 추정 순이익·2023 실적 / 딜사이트(2024-04-26): 공모 개요·고객 / 헬로티·보안뉴스: 공모가 20,000원 확정</li>
+<li>CEO스코어데일리(2024-04): 특허 138건</li>
+<li>Dealroom: 위드네트웍스 인수가·실적</li>
+<li>Yahoo Finance: 456010.KQ·코스닥 일간/월간 종가(2026-12-09)</li>
+<li><code>보안_산업기초.md</code>, <code>AI보안_테마분석.md</code>, <code>양자_산업기초.md</code></li>
+</ul></div></body></html>
