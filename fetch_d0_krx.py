@@ -19,9 +19,11 @@ def fetch(ep, bas):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode("utf-8")).get("OutBlock_1") or []
 req = json.load(open(D / "d0_req.json"))
-codes = set(req["codes"]); out = {"rows": {}, "tot": {}}
+codes = set(req["codes"]); out = {"rows": {}, "tot": {}, "lim": {}}
+# lim = 그날 시장 전체 상한가 종목 [코드, 종목명, 시장, 등락률, 거래대금억, 시총억] (2026-12-09, 테마 종목폭 고점 신호 점검용) — 가격제한폭 2015-06-15 전 15%, 이후 30%
 for bas in sorted(set(req["dates"])):
-    day, tot = {}, [0, 0, 0, 0]
+    day, tot, lim = {}, [0, 0, 0, 0], []
+    th = 14.5 if bas < "20150615" else 29.5
     for i, (mk, ep) in enumerate(EPS):
         try: rows = fetch(ep, bas)
         except Exception as e: print("fail", bas, mk, e); rows = []
@@ -30,8 +32,10 @@ for bas in sorted(set(req["dates"])):
             cap, val = num(r.get("MKTCAP")) or 0, num(r.get("ACC_TRDVAL")) or 0
             tot[i] += cap; tot[2 + i] += val
             c = short(r.get("ISU_CD", ""))
+            fr = num(r.get("FLUC_RT"))
+            if fr is not None and fr >= th: lim.append([c, r.get("ISU_NM", ""), mk, fr, round(val / 1e8, 1), round(cap / 1e8)])
             if c in codes:
                 day[c] = [round(cap / 1e8), round(val / 1e8, 1), num(r.get("TDD_CLSPRC")), num(r.get("FLUC_RT")), num(r.get("LIST_SHRS")), mk, num(r.get("TDD_OPNPRC")), num(r.get("TDD_HGPRC")), num(r.get("TDD_LWPRC"))]
-    out["rows"][bas] = day; out["tot"][bas] = [round(t / 1e8) for t in tot]
+    out["rows"][bas] = day; out["tot"][bas] = [round(t / 1e8) for t in tot]; out["lim"][bas] = lim
     print(bas, len(day), out["tot"][bas])
 json.dump(out, open(D / "d0_krx.json", "w"), ensure_ascii=False, separators=(",", ":"))
