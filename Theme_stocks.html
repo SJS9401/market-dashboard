@@ -578,9 +578,11 @@ function mkTheme(box, k, tv, bgFn) {
 // 두 차트 X축·크로스헤어 연동 (날짜 기준)
 function linkCharts(a, b) {
   if (!a || !b) return; let busy = false;
-  // 따라가는 쪽(y)이 데이터 범위 때문에 잘린 기간을 다시 앞 차트로 되돌려 보내지 않도록 200ms 잠금 (2026-12-09)
-  const sync = (x, y) => x.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (busy || x.dead || y.dead) return; if (x._lock && Date.now() - x._lock < 200) return; const r = x.chart.timeScale().getVisibleRange(); if (!r) return; busy = true; y._lock = Date.now(); try { y.chart.timeScale().setVisibleRange(r); } catch (e) {} busy = false; });
-  sync(a, b); sync(b, a);
+  // a = 기준 차트(항상 따라가게 함), b = 따라가는 차트. b가 a를 움직이는 건 사용자가 b를 직접 조작한 직후(1.5초)만 — 데이터 범위가 짧은 b가 기간을 되돌리는 것 방지 (2026-12-09)
+  const touch = o => { if (o.box && !o.box._touchB) { o.box._touchB = true; ['wheel', 'mousedown', 'touchstart', 'dblclick'].forEach(ev => o.box.addEventListener(ev, () => { o.box._user = Date.now(); }, { passive: true })); } };
+  touch(b);
+  const sync = (x, y, gate) => x.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (busy || x.dead || y.dead) return; if (gate && !(x.box && x.box._user && Date.now() - x.box._user < 1500)) return; const r = x.chart.timeScale().getVisibleRange(); if (!r) return; busy = true; try { y.chart.timeScale().setVisibleRange(r); } catch (e) {} busy = false; });
+  sync(a, b, false); sync(b, a, true);
   const ch = (x, y) => x.chart.subscribeCrosshairMove(p => { if (x.dead || y.dead) return; if (!p || p.time == null) { y.chart.clearCrosshairPosition(); return; } const t = typeof p.time === 'string' ? p.time : null; const i = t ? y.idx[t] : undefined; if (i === undefined) { y.chart.clearCrosshairPosition(); return; } y.chart.setCrosshairPosition(y.rows[i][4], t, y.cs); });
   ch(a, b); ch(b, a);
 }
