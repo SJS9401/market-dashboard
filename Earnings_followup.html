@@ -161,6 +161,14 @@ h3 { color:var(--text-bright); margin:0.8rem 0 0.4rem; font-size:1rem; }
 .storage-links { display:flex; gap:0.3rem; flex-wrap:wrap; align-items:center; margin-top:0.6rem; }
 .storage-links .lbl { color:var(--text-dim); font-size:0.72rem; margin-right:0.15rem; }
 .storage-links .sep { width:0.6rem; }
+.storage-card details.storage-section { border-top:1px solid var(--border-2); margin:0; padding:0.45rem 0; }
+.storage-card details.storage-section > summary { font-size:0.85rem; font-weight:600; color:#7fa7e8; }
+.storage-card details.storage-section[open] > summary { margin-bottom:0.45rem; }
+.storage-docs { display:flex; flex-direction:column; gap:0.3rem; }
+.storage-doc { display:flex; gap:0.7rem; align-items:baseline; padding:0.35rem 0.6rem; background:var(--bg-3); border:1px solid var(--border-2); border-radius:4px; text-decoration:none; color:var(--text); font-size:0.82rem; max-width:520px; }
+.storage-doc:hover { border-color:var(--accent); color:var(--text-bright); }
+.storage-doc .kind { color:var(--text-dim); font-size:0.75rem; min-width:84px; }
+.storage-doc .name { font-weight:600; }
 footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); text-align:center; color:var(--text-dim); font-size:0.8rem; }
 </style>
 </head>
@@ -206,6 +214,6 @@ footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); 
 <footer>최종 갱신: <span id="lastUpdate">-</span> · 데이터 source: watchlist.md, earnings_calendar.md, manifest.json</footer>
 </div>
 <script src="nav-loader.js" defer></script>
-<script src="Earnings_followup.js?v=20261209b"></script>
+<script src="Earnings_followup.js?v=20261209c"></script>
 </body>
 </html>

@@ -1,0 +1,2490 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESS 테마 분석 (1차) · 2026-08-30</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --surface-1: #fcfcfb;
+  --border: #e2e1dc;
+  --border-strong: #c9c8c1;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7975;
+  --grid: #e8e7e2;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --pos: #2a78d6;
+  --neg: #e34948;
+  --accent-bg: #eef4fd;
+  --warn-bg: #fdf3ec;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #131312;
+    --surface-1: #1a1a19;
+    --border: #33332f;
+    --border-strong: #4a4a45;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #91908a;
+    --grid: #2a2a27;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --pos: #3987e5;
+    --neg: #e66767;
+    --accent-bg: #16212f;
+    --warn-bg: #2a1f17;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131312; --surface-1: #1a1a19; --border: #33332f; --border-strong: #4a4a45;
+  --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #91908a;
+  --grid: #2a2a27; --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+  --pos: #3987e5; --neg: #e66767; --accent-bg: #16212f; --warn-bg: #2a1f17;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-primary);
+  font-family: var(--sans); font-size: 15px; line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 96px; }
+header.doc {
+  border-bottom: 2px solid var(--text-primary); padding-bottom: 20px; margin-bottom: 36px;
+}
+header.doc .eyebrow {
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600; margin: 0 0 10px;
+}
+header.doc h1 { font-size: 30px; line-height: 1.25; margin: 0 0 12px; letter-spacing: -.02em; }
+header.doc .meta { font-size: 13px; color: var(--text-secondary); margin: 0; }
+h1 { font-size: 28px; }
+h2 {
+  font-size: 21px; margin: 52px 0 16px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-strong); letter-spacing: -.01em;
+}
+h3 { font-size: 16.5px; margin: 30px 0 10px; color: var(--text-primary); }
+h4 { font-size: 15px; margin: 22px 0 8px; color: var(--text-secondary); }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+li::marker { color: var(--text-muted); }
+strong { font-weight: 650; }
+code {
+  font-family: var(--mono); font-size: .88em; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px;
+}
+pre {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.6;
+}
+pre code { background: none; border: none; padding: 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+blockquote {
+  margin: 18px 0; padding: 12px 18px; background: var(--accent-bg);
+  border-left: 3px solid var(--series-1); border-radius: 0 6px 6px 0;
+}
+blockquote p:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 0 0 20px; }
+table {
+  border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.55;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+}
+th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th {
+  background: var(--bg); font-weight: 650; font-size: 12px; color: var(--text-secondary);
+  white-space: nowrap; position: sticky; top: 0;
+}
+tr:last-child td { border-bottom: none; }
+em { color: var(--text-secondary); }
+/* figures */
+.chart-intro { color: var(--text-secondary); font-size: 14px; }
+.fig {
+  margin: 0 0 28px; padding: 18px 18px 12px; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.fig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .fig-row { grid-template-columns: 1fr; } }
+.fig-cap { display: block; margin-bottom: 14px; }
+.fig-title { display: block; font-weight: 650; font-size: 14.5px; }
+.fig-sub { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tbl { margin-top: 8px; font-size: 12px; }
+.tbl summary { cursor: pointer; color: var(--text-muted); font-size: 12px; }
+.tbl table { font-size: 12px; margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font-size: 12px; color: var(--text-secondary); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.tip {
+  position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+  background: var(--text-primary); color: var(--bg); font-size: 11.5px; line-height: 1.45;
+  padding: 6px 9px; border-radius: 6px; white-space: nowrap; z-index: 5;
+  transform: translate(-50%, -125%);
+}
+.ax { font-size: 11px; fill: var(--text-muted); }
+.axl { font-size: 11.5px; fill: var(--text-secondary); }
+.vlab { font-size: 11.5px; fill: var(--text-primary); font-weight: 600; }
+.gl { stroke: var(--grid); stroke-width: 1; }
+footer.doc { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-muted); }
+.wide th,.wide td{white-space:nowrap}
+</style>
+</head><body>
+<div class="wrap">
+<header class="doc">
+  <p class="eyebrow">테마 분석 모드 · 1차 분석 (Step 0~8)</p>
+  <h1>ESS 테마 분석</h1>
+  <p class="meta">작성일 2026-08-30 · 상위 트렌드: AI 인프라/전력 부족 · 병목 유형 <strong>D (동반 확대)</strong> · 주도 섹터 가능성 <strong>★☆☆ 낮음</strong> (2026-10-10 하향, 이전 ★★☆ — 6-2a 참조)</p>
+</header>
+<h1>ESS 테마 분석 (1차)</h1>
+<p><strong>작성일: 2026-08-30 | 분석 단위: 테마 키워드 'ESS' | 모드: [테마 분석 모드]</strong></p>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>셀 P는 이미 오르고 있다 — 단, 그 상승은 리튬 원가 전가다.</strong> 중국 314Ah LFP 셀은 2025년 저점 0.24 → 2026년 4월 0.365 RMB/Wh(+52%)로 반등했으나(InfoLink), 같은 기간 원재료 원가 상승분이 +0.08~0.10 RMB/Wh(21세기경제보도) — 판가 상승 +0.10~0.13의 대부분을 설명한다. <strong>P 상승은 마진 확장이 아니다.</strong></li>
+<li><strong>미국 시스템 단 ASP는 여전히 하락한다.</strong> Tesla 에너지 총이익률 39.5%(1Q26) → <strong>20.4%(2Q26)</strong>, Fluence GAAP 총마진 14.8% → <strong>5.1%</strong>. 회사 스스로 "경쟁 심화에 따른 산업용 저장 ASP 하락"을 사유로 명시(Tesla CFO). Q는 폭증(글로벌 ESS 셀 H1 출하 +94.8%)하는데 <strong>P가 마진으로 전환되지 않는 구조</strong>가 재확인됐다.</li>
+<li><strong>진짜 병목은 셀이 아니라 계통이다.</strong> 미국 GSU 변압기 리드타임 100~150주(23~35개월), 38kV 스위치기어 78~104주, 인터커넥션 중위 5년, 전기공 연 8.1만명 부족. 셀 증설 리드타임은 12~18개월로 가장 짧다 — <strong>셀은 순환적 병목, 계통 기자재·시공은 구조적 병목.</strong> 서진시스템 2Q26 영업손실(ERCOT 계통연계 지연으로 Fluence 납기 밀림)이 이 명제의 첫 한국 실증 사례다.</li>
+<li><strong>미국 시장은 ESS를 아직 AI 전력 테마로 인정하지 않았다.</strong> 2026 YTD: Bloom Energy +142.6%, Powell +72.2%, Vertiv +58.8%, GE Vernova +39.8% vs <strong>Fluence −45.0%, Eos −71.6%, Stem −63.9%</strong>. Morgan Stanley의 2026-08-20 "38GW 전력 갭" 리포트는 수혜주로 GEV·ETN·VRT만 지목하고 <strong>배터리를 솔루션 세트에서 제외</strong>했다. 수주는 사상 최대(FLNC 백로그 $64억)인데 주가는 반토막 — 시장은 백로그가 아니라 마진을 본다.</li>
+<li><strong>결론: 주도 섹터 가능성 ★★☆ (중간). 병목 유형은 D(동반 확대).</strong> 한국 3사의 해자는 기술이 아니라 <strong>FEOC·관세가 만든 규제 격리 시장 접근권</strong>이며, 이는 AMPC(2030 소멸)·관세 정책에 종속된 조건부 해자다. 주도주 요건인 "P·Q 동시 증가"는 셀 단에서 부분 성립, 시스템·마진 단에서 미성립. <strong>[2026-10-10 갱신] ★☆☆(낮음)로 하향.</strong> LGES 3Q26 분해 결과 본업(AMPC·보상금 제외)은 여전히 적자이고, 2028으로 갈수록 FEOC 자리의 공급 과잉이 우세해 셀사이드 추정치 시계가 늘어날 수 없는 구조. 분류를 "주도주 후보"에서 "정책 자리 안의 사이클 반등"으로 변경. 반전 조건과 연도별 수요·공급 표는 6-2a.</li>
+</ol>
+<hr />
+
+
+<h2 id="charts">핵심 차트</h2>
+<p class="chart-intro">아래 6개 차트가 본 분석의 정량 골자다. 모든 수치는 본문에 출처·시점이 명시돼 있다.</p>
+
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 1 · 미국 ESS 밸류체인 2026년 YTD 주가 수익률</span>
+    <span class="fig-sub">2026-01-01 ~ 2026-08-28 종가 기준 (stockanalysis.com). ESS 순수주와 AI 전력 인프라주가 정반대로 갈렸다.</span>
+  </figcaption>
+  <div id="c1" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c1t"></div></details>
+</figure>
+
+<div class="fig-row">
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 2 · 중국 314Ah LFP ESS 셀 가격</span>
+    <span class="fig-sub">RMB/Wh. 출처: InfoLink, 21세기경제보도. 2025년 저점 대비 +52%.</span>
+  </figcaption>
+  <div id="c2" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c2t"></div></details>
+</figure>
+
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 3 · ESS 시스템 사업 총이익률</span>
+    <span class="fig-sub">%. 셀 P가 오른 기간에 시스템 단 마진은 오히려 붕괴했다.</span>
+  </figcaption>
+  <div id="c3" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c3t"></div></details>
+</figure>
+</div>
+
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 4 · ESS 프로젝트 밸류체인 단계별 리드타임</span>
+    <span class="fig-sub">개월. 셀은 사슬에서 가장 짧은 구간이다 — 병목은 계통에 있다.</span>
+  </figcaption>
+  <div id="c4" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c4t"></div></details>
+</figure>
+
+<div class="fig-row">
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 5 · 글로벌 ESS 셀 점유율 (H1 2026)</span>
+    <span class="fig-sub">%. 출처: SNE리서치 2026-08-03, 총 461.3GWh. 한국 2사 합계 4.0%.</span>
+  </figcaption>
+  <div id="c5" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c5t"></div></details>
+</figure>
+
+<figure class="fig">
+  <figcaption class="fig-cap">
+    <span class="fig-title">차트 6 · ESS vs EV 배터리 (H1 2026)</span>
+    <span class="fig-sub">GWh. ESS는 아직 EV의 75.8% — 추월은 아직 일어나지 않았다.</span>
+  </figcaption>
+  <div id="c6" class="chart"></div>
+  <details class="tbl"><summary>표로 보기</summary><div id="c6t"></div></details>
+</figure>
+</div>
+
+<h2>Step 0. 산업 기초 분석 참조</h2>
+<p><strong>✅ <code>2차전지_산업기초.md</code>(2026-08-30) 작성 완료 — 자동 참조됨.</strong> (본 테마 분석 발행 직후 후속 작성. 초판에는 부재 경고가 있었으나 해소됨.)</p>
+<p><strong>산업 기초의 4+5 종합 결론 (Step 3 병목 유형 분류의 정량 input):</strong></p>
+<blockquote>
+<p><strong>현재 2차전지 산업 위치 = F(공급 과잉) 후반, G(구조조정)로 이행 중. 단 ESS 세그먼트만 D(동반 확대).</strong>
+근거 — 글로벌 nameplate CAPA <strong>4TWh 초과</strong>(2025년말, IEA, +30% YoY) vs 총수요 <strong>1.6TWh</strong> → <strong>함의 가동률 약 40%</strong>, 과잉 약 900GWh(McKinsey). 구조조정은 서구에서만 진행(Northvolt €150억 파산, 미국 프로젝트 $220억 취소, SKIET 흡수합병)되고 <strong>과잉의 진원지인 중국은 미착수</strong>(2024년 화이트리스트 퇴출 0곳, 신규 16곳).</p>
+</blockquote>
+<p><strong>이것이 본 테마 분석의 D 판정에 주는 함의 — 원인의 규명:</strong></p>
+<ul>
+<li>중국의 <strong>생산 +48.8% vs 내수 EV 장착 -7.2%</strong>(2026 1~2월) 갭을 <strong>ESS(+100%)와 수출(+44.6%)이 흡수</strong>한다. → <strong>ESS는 EV 과잉설비의 배출구</strong>다.</li>
+<li><strong>ESS 팩 가격이 $70/kWh로 처음 전 세그먼트 최저</strong>가 됐다(-45%, BNEF 2025). 새 고부가 시장이라면 가격이 이렇게 빠지지 않는다.</li>
+<li><strong>ESS CR10이 사상 처음 90% 아래(89.8%)로</strong> 떨어졌다 — EV는 과점화(CR3 62.9%)되는데 ESS는 분산된다. <strong>2·3티어가 살길로 몰려든 시장</strong>이라는 뜻이다.</li>
+</ul>
+<p>→ <strong>본 테마의 D 판정은 "수요가 만든 D"가 아니라 "공급이 만든 D"다.</strong> 이 규명이 Step 3-6 결론과 Step 6 주도 섹터 판정을 강화한다.</p>
+<p><strong>상위 산업 컨텍스트 보완</strong>: <code>전력 인프라_산업분석_20260518.docx</code>가 미국 전력망 컨텍스트를 제공한다. 본 분석의 Step 2·Step 3-4(계통 병목)는 이 문서와 직접 연결된다.</p>
+<hr />
+<h2>Step 1. 테마 키워드 정의 + 상위 트렌드 매핑</h2>
+<h3>1-1. 정의</h3>
+<p><strong>ESS(Energy Storage System)</strong> = 계통(grid) 또는 수용가에 설치되어 전력을 저장·방전하는 배터리 시스템. 본 분석의 범위는 <strong>유틸리티 스케일 BESS(Battery Energy Storage System)</strong>를 중심으로 하며, 화학적으로는 <strong>LFP(리튬인산철)가 사실상 표준</strong>이다.</p>
+<p>EV 배터리와의 결정적 차이:
+| 항목 | EV 배터리 | ESS 배터리 |
+|---|---|---|
+| 최우선 스펙 | 에너지밀도(주행거리), 급속충전 | <strong>사이클 수명, $/kWh</strong> |
+| 셀 포맷 | 각형/파우치/원통, OEM별 커스텀 | <strong>대형 각형 표준화 진행</strong>(587~588Ah 수렴) |
+| 구매자 | 완성차 OEM (장기 계약, 스펙 공동개발) | 유틸리티·디벨로퍼·하이퍼스케일러 (<strong>IRR 기반 입찰</strong>) |
+| 가격 결정 | 스펙·품질 프리미엄 존재 | <strong>커모디티 성격 강함</strong> |
+| 화학 | NCM/NCA 중심 → LFP 확산 | <strong>LFP 압도</strong> |</p>
+<h3>1-2. 상위 트렌드</h3>
+<p><strong>AI 인프라 / 전력 부족 (메가 트렌드, 5~20년)</strong></p>
+<p>전달 경로:
+<code>AI 데이터센터 급증
+  → 전력 수요 폭증 (미국 DC 수요 2028년 74GW, 약 49GW 부족 — Morgan Stanley 2026)
+  → ① 신규 발전 부족 + ② 계통 접속 지연(인터커넥션 중위 5년) + ③ 부하 변동성 증대
+  → 기존 계통 자산의 이용률 극대화 필요
+  → ESS (에너지 이동 + 피크 셰이빙 + 계통 접속 가속)</code></p>
+<p><strong>핵심 검증 — 세 갈래 narrative의 진위 (BT 노션 메모 3가지 모멘텀 대조):</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>BT 메모 논리</th>
+<th>검증 결과</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1) 에너지 부족 → Grid 효율 + 온사이트 발전 → ESS</td>
+<td><strong>✅ 성립 (가장 강함)</strong></td>
+<td>PJM IRAS/BYONC 규정이 FERC 접수(2026-08-13, ER26-3515). <strong>50MW 이상 신규 대형부하가 자체 발전·스토리지 미확보 시 최우선 커테일먼트</strong>. 면제 자원에 <strong>스토리지 명시</strong>. Aligned Data Centers가 31MW/62MWh BESS로 계통 접속을 "수년 단축"한 사례 확인</td>
+</tr>
+<tr>
+<td>(2) 에너지 안보 → 재생에너지 → ESS</td>
+<td><strong>△ 부분 성립 (미국에선 약함)</strong></td>
+<td>미국에선 OBBBA로 풍력·태양광 세액공제가 2027년말 가동 시한으로 조기 종료. <strong>단 48E ITC 조기종료가 저장에는 적용되지 않음</strong>(Stoel Rives) — 재생 확대보다 <strong>정책이 저장만 남겨둔 것</strong>이 실질 동인</td>
+</tr>
+<tr>
+<td>(3) 전력 품질 관리 → ESS</td>
+<td><strong>❌ 기술적으로 부정확 (BT 판단이 맞음)</strong></td>
+<td>마이크로초~밀리초 대역은 슈퍼커패시터·랙 BBU 영역. BESS는 "전부하 인수에 수 초 소요"(arXiv 2603.00415 / ScienceDirect). Musk 발언("100ms에 70% 급락")도 <strong>"fast-acting advanced power electronics"</strong>를 언급했지 셀 스펙을 말한 게 아니다</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>narrative 핵심 메시지</strong>: "AI 데이터센터가 전력을 못 구한다 → 계통 접속·용량 확보의 수단으로 ESS를 산다." 시장은 이를 <strong>에너지 저장이 아니라 '계통 접속권 구매'</strong>로 이해하기 시작했다. 이것이 2026년 narrative의 실질이다.</p>
+<h3>1-3. 형제자매 테마</h3>
+<ul>
+<li><strong>전력 인프라</strong> (변압기·스위치기어·송배전) — 상위 트렌드 내 <strong>진짜 병목</strong> 보유</li>
+<li><strong>온사이트 발전</strong> (가스터빈·연료전지) — ESS와 <strong>직접 경쟁</strong> 관계. Bloom Energy YTD +142.6%가 증거</li>
+<li><strong>데이터센터 냉각</strong> (액체냉각)</li>
+<li><strong>자율주행</strong> — EV 배터리 수요의 2030년대 재점화 경로 (BT 메모의 "AMPC 종료 + 자율주행 가시화 = 배터리 사이클 재도래" 시나리오)</li>
+</ul>
+<hr />
+<h2>Step 2. 상위 산업 병목 역추적</h2>
+<h3>2-1. 미국 전력 산업의 현재 병목 위치</h3>
+<p>AI 데이터센터 → 전력 공급까지의 공정 흐름과 각 구간 소요:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>구간</th>
+<th>리드타임</th>
+<th>병목 강도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 부지·인허가</td>
+<td>12~24개월 (주민 반대 증가)</td>
+<td>중</td>
+</tr>
+<tr>
+<td>② <strong>인터커넥션 큐 대기</strong></td>
+<td><strong>중위 5년</strong> (신청→상업운전), 큐 총량 2,600GW = 현 설치 발전용량의 2배</td>
+<td><strong>최상</strong></td>
+</tr>
+<tr>
+<td>③ <strong>대형 변압기(GSU &gt;50MVA) 조달</strong></td>
+<td><strong>100~150주 = 23~35개월</strong> (근본 원인: 방향성 전기강판 GOES 공급 제약)</td>
+<td><strong>최상</strong></td>
+</tr>
+<tr>
+<td>④ <strong>스위치기어(38kV 특수)</strong></td>
+<td><strong>78~104주 = 18~24개월</strong></td>
+<td>상</td>
+</tr>
+<tr>
+<td>⑤ 발전설비(가스터빈)</td>
+<td>2028년까지 슬롯 소진</td>
+<td>상</td>
+</tr>
+<tr>
+<td>⑥ <strong>전기공 시공 인력</strong></td>
+<td>연 8.1만명 신규 필요(BLS), 노조 전기공 30%가 은퇴 연령, DC 1개 피크 1,500명</td>
+<td><strong>최상</strong></td>
+</tr>
+<tr>
+<td>⑦ <strong>ESS 셀 조달</strong></td>
+<td><strong>45~60일</strong> (수주잔고 2027 1Q까지)</td>
+<td>중</td>
+</tr>
+<tr>
+<td>⑧ PCS/인버터</td>
+<td>부족 보도 없음</td>
+<td>하</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>핵심</strong>: ESS 셀은 이 사슬에서 <strong>가장 짧은 리드타임 구간</strong>이다. "당신의 공사 일정은 시공이 아니라 전기 기자재 리드타임이 정한다"(Terrapin Consulting, 2026).</p>
+</blockquote>
+<h3>2-2. ESS는 이 병목과 어떤 관계인가</h3>
+<p><strong>→ 병목 파생형 (Derived Demand)</strong>, 부분적으로 <strong>병목 우회형(Bypass)</strong>.</p>
+<p>ESS는 병목(변압기·인터커넥션·인력)을 해소하지 않는다. 오히려 <strong>같은 병목을 통과해야 하는 설비</strong>다. ESS가 파는 것은:</p>
+<ol>
+<li><strong>계통 접속 가속</strong> — 기존 접속 용량 내에서 피크를 깎아 더 큰 부하를 붙일 수 있게 함. (Aligned Data Centers 사례: 31MW/62MWh로 접속을 "수년 단축")</li>
+<li><strong>커테일먼트 면제권</strong> — PJM BYONC에서 스토리지가 적격 자원. <strong>규제가 만든 수요</strong></li>
+<li><strong>용량 시장 참여</strong> — 발전이 아니라 용량 상품으로서의 ESS</li>
+</ol>
+<h3>2-3. 정량 비교 — 있을 때 vs 없을 때</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>시나리오</th>
+<th>데이터센터 100MW 부지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESS 없음</td>
+<td>계통 접속 100MW 신청 → 큐 중위 5년 + 변압기 24~35개월. <strong>PJM 신규 대형부하는 2027-06 이후 자체 발전·스토리지 미확보 시 일반 고객보다 먼저 차단</strong></td>
+</tr>
+<tr>
+<td>ESS 있음 (예: 30MW/60MWh)</td>
+<td>접속 용량 70MW로 신청 가능 → 큐 순위·심사 부담 경감. IRAS 노출 축소/제거. 피크 시간대 자가 방전으로 부하 평활</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>ESS는 "전력을 만드는 설비"가 아니라 "허가·접속을 사는 설비"</strong>다. 이 프레임이 2026년 ESS 수요의 실체다.</p>
+<p><strong>결론: 상위 산업 병목 구조 안에서 ESS는 구조적으로 필수인가?</strong>
+→ <strong>조건부 YES.</strong> 계통 병목이 지속되는 한 필수적이다. <strong>단, ESS가 그 병목을 소유하지는 않는다.</strong> 병목의 렌트(rent)는 변압기·스위치기어·시공 업체가 가져가고, ESS는 병목의 존재로 인해 <strong>수량(Q)이 늘어나는 파생 수요</strong>를 얻는다. 이것이 Q는 폭증하는데 P·마진이 안 오르는 구조적 이유다.</p>
+<hr />
+<h2>Step 3. ESS 밸류체인 + 병목 구간 식별 + 병목 유형 분류 【핵심】</h2>
+<h3>3-1. 기초 설명 — 왜 ESS가 어려운가</h3>
+<p><strong>비유</strong>: ESS 사업은 "발전소"가 아니라 <strong>"물탱크 임대업"</strong>에 가깝다.</p>
+<ul>
+<li>물(전기)을 만들지 않는다. 싸게 받아 비쌀 때 내보낼 뿐.</li>
+<li>탱크의 성능 차이(사이클 수명 10,000회 vs 12,000회)는 <strong>IRR 계산에서 소수점 몇 자리를 바꾸는 수준</strong>이다.</li>
+<li>발주처(유틸리티·디벨로퍼)는 <strong>IRR 모델</strong>로 의사결정한다. 스펙 프리미엄을 지불할 유인이 구조적으로 낮다.</li>
+<li>반면 반도체(HBM)는 "없으면 GPU가 안 돌아간다" → 스펙 프리미엄이 곧 성능이고 성능이 곧 매출이다.</li>
+</ul>
+<p><strong>→ ESS와 HBM의 결정적 차이는 여기다. ESS의 최종 수요자는 성능을 사지 않고 IRR을 산다.</strong></p>
+<p>단, <strong>2026년의 예외</strong>: 하이퍼스케일러가 직접 발주하는 경우 IRR이 아니라 <strong>"납기 확실성 + FEOC 준수"</strong>를 산다. 이 세그먼트에서만 비가격 프리미엄이 발생할 여지가 있다 — 다만 명시적 가격 프리미엄의 증거는 <strong>확인 불가</strong>.</p>
+<h3>3-2. 주요 플레이어 상세</h3>
+<p><strong>(A) 글로벌 ESS 셀 — H1 2026 출하 461.3GWh (+71% YoY), SNE리서치 (2026-08-03)</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>순위</th>
+<th>업체</th>
+<th>국가</th>
+<th>출하(GWh)</th>
+<th>M/S</th>
+<th>YoY</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>CATL</strong></td>
+<td>CN</td>
+<td>125.0</td>
+<td><strong>27.1%</strong></td>
+<td>+81%</td>
+<td>ESS 매출 RMB 532.3억(전체 19.23%), <strong>ESS 총마진 23.96%</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>EVE Energy</td>
+<td>CN</td>
+<td>48.0</td>
+<td>10.4%</td>
+<td>+69%</td>
+<td>ESS 매출 RMB 150.9억(+69%), <strong>ESS 총마진 12.51%</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>HiTHIUM(해신)</td>
+<td>CN</td>
+<td>46.2</td>
+<td>10.0%</td>
+<td>—</td>
+<td>비상장, IPO 추진</td>
+</tr>
+<tr>
+<td>4</td>
+<td>BYD</td>
+<td>CN</td>
+<td>35.7</td>
+<td>7.7%</td>
+<td>—</td>
+<td>2,710Ah 대형셀, 14.5MWh 컨테이너</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CALB</td>
+<td>CN</td>
+<td>31.5</td>
+<td>6.8%</td>
+<td>—</td>
+<td>588/684Ah, 450Wh/L</td>
+</tr>
+<tr>
+<td>6</td>
+<td>REPT Battero</td>
+<td>CN</td>
+<td>31.4</td>
+<td>6.8%</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Cornex</td>
+<td>CN</td>
+<td>30.2</td>
+<td>6.5%</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Gotion</td>
+<td>CN</td>
+<td>20.8</td>
+<td>4.5%</td>
+<td>+41%</td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Great Power</td>
+<td>CN</td>
+<td>20.5</td>
+<td>4.4%</td>
+<td><strong>+202%</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>LG에너지솔루션</strong></td>
+<td>KR</td>
+<td><strong>12.0</strong></td>
+<td><strong>2.6%</strong></td>
+<td><strong>+357%</strong></td>
+<td>북미 10.3GWh(+483%), <strong>북미 M/S 13.6%</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>삼성SDI</strong></td>
+<td>KR</td>
+<td><strong>6.4</strong></td>
+<td><strong>1.4%</strong></td>
+<td>+20%</td>
+<td>북미 4.7GWh(+16%), <strong>AI DC향 1.6GWh</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>중국 상위 7사 합계 72.6%</strong> / <strong>한국 2사 합계 4.0%</strong></li>
+<li><strong>CR10이 91.2%(H1'25) → 82.3%(H1'26)로 9%p 하락</strong> — 호황이 선두 독식으로 이어지지 않았다. 2·3티어가 물량을 나눠 가짐 = <strong>커모디티의 전형적 거동</strong></li>
+<li><strong>지역 반전</strong>: 비중국 258.7GWh(56.1%)가 사상 처음 중국(202.5GWh, 43.9%)을 추월. 북미 +83%, 유럽 +74%</li>
+</ul>
+<p><strong>(B) 시스템 인티그레이터</strong></p>
+<ul>
+<li>글로벌: <strong>중국계 76%</strong> (Wood Mackenzie, 2025 실적 기준, 2026-07 발표) — 유럽 67%, 아시아 90%</li>
+<li><strong>북미만 예외</strong>: Tesla 39%, Sungrow 10%, Powin 3위 / <strong>중국계 북미 점유율 16%</strong> (전년 23% → 하락). ※ 이 세부 수치는 2024년 기준, 2025~26 갱신치 확인 불가</li>
+<li>→ <strong>북미는 관세·FEOC로 격리된 유일한 프리미엄 시장</strong></li>
+</ul>
+<p><strong>(C) 미국 LFP 국산화 — CAPA 파이프라인</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>주체</th>
+<th>위치</th>
+<th>규모/내용</th>
+<th>가동 시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tesla</td>
+<td>네바다 / 텍사스 브룩셔</td>
+<td>자체 LFP 셀 7GWh(초기 램프) / Megapack 3 설계능력 <strong>50GWh/년</strong></td>
+<td>2026-08 생산 개시</td>
+</tr>
+<tr>
+<td><strong>LG엔솔</strong></td>
+<td>미시간 홀랜드·랜싱, 캐나다 넥스트스타, 테네시 얼티엄, 오하이오 혼다JV</td>
+<td><strong>북미 ESS 5개 거점</strong>, 연말 북미 CAPA <strong>50GWh+</strong></td>
+<td>랜싱 2026-08-19 가동</td>
+</tr>
+<tr>
+<td><strong>삼성SDI</strong></td>
+<td>인디애나 스타플러스(SPE) 30GWh 중 <strong>약 22GWh LFP</strong> + 뉴칼라일 시너지셀즈(GM 지분 100% 인수)</td>
+<td>북미 ESS CAPA <strong>30GWh</strong>, 글로벌 42GWh 목표</td>
+<td><strong>미국 LFP 양산 2026-10</strong></td>
+</tr>
+<tr>
+<td>Ultium Cells(GM+LGES)</td>
+<td>테네시 스프링힐</td>
+<td>NMC→LFP 전환</td>
+<td>상업생산 2027년 말</td>
+</tr>
+<tr>
+<td>SK온</td>
+<td>조지아(일부 라인 LFP 전환), 테네시(검토)</td>
+<td>연 20GWh+ 목표</td>
+<td>하반기 전환 착수</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>2027~2028년 미국 내 FEOC-준수 LFP CAPA가 100GWh를 넘긴다.</strong> 현재의 북미 공급 부족은 <strong>2년 시한부</strong>다.</p>
+<h3>3-3. 수급 갭 정량화</h3>
+<p><strong>수요 (Fact)</strong>
+| 지표 | 수치 | 출처·시점 |
+|---|---|---|
+| 미국 유틸리티급 누적 가동 | 43.6GW(2025년말) → <strong>51.7GW(2026-06-30)</strong> | EIA |
+| 미국 H1 2026 신규 | <strong>8,207MW (95개 프로젝트)</strong> | EIA Form 860M |
+| 미국 2026 하반기 예정 | <strong>14GW</strong> → 연간 약 22.3GW | EIA |
+| 미국 2027 예정 | <strong>26GW</strong> (+44% 누적) | EIA |
+| 글로벌 ESS 셀 H1 2026 출하 | <strong>467.84GWh (+94.8%)</strong> / Q2 단독 262GWh | ICC |
+| 미국 6월 단월 설치 | <strong>13.0GWh (+76% YoY)</strong> | SNE리서치 |
+| 인터커넥션 큐 스토리지 | 749GW (전년비 <strong>−16%</strong>) / 후기단계 <strong>161GW</strong> | Berkeley Lab, 2025년말 |
+| PJM 큐 스토리지 | <strong>67GW</strong> (가동은 596MW뿐) | pv magazine USA, 2026-05 |</p>
+<p><strong>공급 (Fact)</strong>
+| 지표 | 수치 | 출처 |
+|---|---|---|
+| CATL 가동률 | <strong>94.86%</strong> | 2026 반기보고서 |
+| 셀 수주잔고 | <strong>2027년 1분기까지 확정</strong> | 21세기경제보도 2026-04 |
+| Book-to-bill | <strong>1.2 이상 수개월 연속</strong> | ICC 2026-08 |
+| 셀 납기 리드타임 | 45~60일, 긴급주문 <strong>5~10% 프리미엄</strong> | 2026-03 |
+| 신규 CAPA | 楚能 588Ah <strong>80GWh</strong>(의창), CATL 587Ah 복수라인, Envision 790Ah 등 | 2026 |</p>
+<p><strong>갭 판정</strong>: 2026년 현재 <strong>글로벌 셀 수급은 타이트</strong>하다("有钱买不到货" — 돈 있어도 못 산다, 상하이증권보 2026-06). 그러나:</p>
+<ul>
+<li>셀 증설 리드타임 <strong>12~18개월</strong> → 2026 하반기 500Ah+ 라인 대량 가동으로 완화 전망</li>
+<li>수요 CAGR <strong>93%(2025) → 약 54%(2026)로 둔화</strong></li>
+<li>→ <strong>자기해소형(self-correcting) 갭.</strong> 구조적 공급 제한이 아니다.</li>
+</ul>
+<p><strong>북미 세그먼트만 분리하면 다른 결론</strong>: FEOC 55%(2026 착공 기준, 발전 40%보다 엄격) + 중국산 실효관세 <strong>약 40.9%</strong> vs 한국 <strong>12.5%</strong> → 비중국 CAPA만 접근 가능한데, 그 CAPA가 2026년 현재 부족하다. <strong>이것이 한국 3사가 얻은 유일한 갭이며, 2027~28 미국 현지 CAPA 대량 가동 시 소멸한다.</strong></p>
+<h3>3-4. 공정 흐름 — 어디서 왜 병목이 발생하는가</h3>
+<p><code>[리튬·양극재] → [셀] → [모듈/팩] → [DC블록·컨테이너] → [PCS/인버터]
+                                                              ↓
+                                            [변압기·스위치기어] ← ★구조적 병목
+                                                              ↓
+                                            [EPC 시공 (전기공)] ← ★구조적 병목
+                                                              ↓
+                                            [인터커넥션 승인] ← ★구조적 병목
+                                                              ↓
+                                                        [상업 운전]</code></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>구간</th>
+<th>2026 상태</th>
+<th>리드타임</th>
+<th>증설 리드타임</th>
+<th>성격</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>리튬</td>
+<td>탄산리튬 7.4만(2025-10) → <strong>18.2만(2026-01 오버슈팅)</strong> → 15.4만 CNY/t(2026-08)</td>
+<td>—</td>
+<td>2~4년</td>
+<td>사이클</td>
+</tr>
+<tr>
+<td><strong>셀</strong></td>
+<td><strong>타이트</strong> (가동률 95%, 수주 2027 1Q)</td>
+<td>45~60일</td>
+<td><strong>12~18개월</strong></td>
+<td><strong>순환적</strong></td>
+</tr>
+<tr>
+<td>PCS/인버터</td>
+<td>부족 보도 없음</td>
+<td>—</td>
+<td>짧음</td>
+<td>여유</td>
+</tr>
+<tr>
+<td><strong>변압기(GSU)</strong></td>
+<td><strong>극심</strong></td>
+<td><strong>100~150주</strong></td>
+<td>3~5년 (GOES 포함)</td>
+<td><strong>구조적</strong></td>
+</tr>
+<tr>
+<td><strong>스위치기어</strong></td>
+<td><strong>극심</strong></td>
+<td>78~104주</td>
+<td>2~3년</td>
+<td><strong>구조적</strong></td>
+</tr>
+<tr>
+<td><strong>전기공 인력</strong></td>
+<td><strong>극심</strong></td>
+<td>—</td>
+<td>4~5년 (도제)</td>
+<td><strong>구조적</strong></td>
+</tr>
+<tr>
+<td><strong>인터커넥션</strong></td>
+<td><strong>극심</strong></td>
+<td>중위 5년</td>
+<td>규제 개혁 필요</td>
+<td><strong>구조적</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>비대칭의 핵심</strong>: 셀은 <strong>가격이 오르는 병목</strong>이고, 변압기·인력은 <strong>비용을 올리되 ESS 매출 인식을 지연시키는 병목</strong>이다. 셀 업체 입장에서 계통 병목은 수혜가 아니라 리스크다. <strong>서진시스템 2Q26 영업손실 194억원(ERCOT 계통 혼잡 → Fluence 납기 지연)이 이 명제의 실증</strong>이다.</p>
+</blockquote>
+<h3>3-5. 기존 병목과 구조 비교</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>HBM (A유형)</th>
+<th>ESS (D유형)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공급자 수</td>
+<td>3사 과점 (SKH·삼성·MU)</td>
+<td><strong>10사+ (CR10 82.3%, 하락 중)</strong></td>
+</tr>
+<tr>
+<td>기술 진입장벽</td>
+<td>TSV·본딩 수율, 수년 격차</td>
+<td><strong>587Ah 스펙 수렴, 진입 용이</strong></td>
+</tr>
+<tr>
+<td>고객</td>
+<td>엔비디아 등 소수, 성능이 곧 매출</td>
+<td><strong>다수 유틸리티·디벨로퍼, IRR 기반</strong></td>
+</tr>
+<tr>
+<td>ASP 거동</td>
+<td>세대별 강한 상승</td>
+<td><strong>원가 연동, 시스템 단 하락</strong></td>
+</tr>
+<tr>
+<td>마진</td>
+<td>50%+</td>
+<td><strong>선두 24%, 2티어 12.5%</strong></td>
+</tr>
+<tr>
+<td>병목 소유</td>
+<td><strong>HBM 자체가 병목</strong></td>
+<td><strong>병목은 계통에 있음</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>ESS는 HBM 모델이 아니다.</strong> 구조적으로 더 가까운 것은 <strong>태양광 모듈(2010년대)</strong> 또는 <strong>LCD 패널</strong>이다: 메가 트렌드 위에 있고 Q는 폭증하지만, 표준화·과잉투자로 마진이 붕괴하는 경로.</p>
+<h3>3-6. 병목 유형 분류 【결론】</h3>
+<p><strong>수요: 급증</strong> (글로벌 셀 출하 +94.8%, 미국 설치 +54%)
+<strong>공급: 증가</strong> (중국 대증설 + 미국 현지 LFP 100GWh+ 파이프라인, 증설 리드타임 12~18개월)</p>
+<h1>→ <strong>카테고리 D. 동반 확대</strong></h1>
+<p><strong>ASP 안정~약상승, Q 폭증, 지속성은 시장 침투율 도달까지</strong></p>
+<p><strong>단서 조항 2개:</strong></p>
+<ol>
+<li><strong>2026년 현재 국면은 D 안의 일시적 B(수요 견인)</strong> — 셀 P가 +52% 반등했고 판매자 우위 시장이다. 다만 상승분의 대부분이 리튬 원가 전가이며, 신규 CAPA 가동 시 완화된다.</li>
+<li><strong>북미 FEOC-준수 세그먼트만 분리하면 준-A 성격</strong> — 공급 제한(규제) × 수요 급증. <strong>그러나 AMPC $35/kWh가 P의 상한을 고정</strong>한다. 미국 정부가 중국 대비 가격을 맞춰주는 한, 셀 업체는 ASP를 올릴 유인이 없다(BT 노션 메모의 핵심 통찰 — <strong>본 분석에서 재확인</strong>). A 유형의 "ASP 강한 상승"이 발현되지 않는 <strong>A의 변종</strong>이다.</li>
+</ol>
+<p><strong>산업 기초와의 정합성 (<code>2차전지_산업기초.md</code> 4+5 종합)</strong>: 산업 전체는 <strong>F(공급 과잉) 후반 → G 이행 중</strong>인데 ESS 세그먼트만 D다. 즉 <strong>본 테마의 D는 산업 전체의 과잉 CAPA가 찾아낸 배출구</strong>이며, 이것이 "Q는 폭증하는데 P·마진이 따라오지 않는" 구조의 근본 원인이다.</p>
+<p><strong>향후 전환 경로:</strong>
+<code>현재: D (동반 확대)
+  ├─ 시나리오 1 (확률 高): 2027~28 중국+미국 CAPA 동시 대량 가동
+  │    → F (공급 과잉). Tesla·Fluence 마진 추가 압박. 태양광 모듈 경로
+  ├─ 시나리오 2 (확률 中): 중국 수출통제 유예 만료(2026-11-10) 미연장
+  │    → 비중국 셀 A유형 급전환. 한국 3사 ASP 결정력 일시 확보
+  └─ 시나리오 3 (확률 中, 2030 이후): AMPC 종료 + 자율주행 EV 수요 재점화
+       → G(구조조정) 통과 후 A. BT 노션 메모의 "2030년 배터리 사이클 재도래" 시나리오</code></p>
+<hr />
+<h2>Step 4. Moat 기업 도출 — 주도주 후보 스크리닝</h2>
+<h3>4-1. 미국 종목 — 밸류체인 전 구간 (BT 요청 항목)</h3>
+<p><strong>⚠️ 2026년 미국 시장의 결정적 사실: "ESS 순수주"와 "AI 전력 인프라주"의 주가가 정반대로 갈렸다.</strong></p>
+<p><strong>(A) ESS 순수 플레이 — 전멸</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>종목</th>
+<th>티커</th>
+<th>2026 YTD</th>
+<th>최근 분기</th>
+<th>ESS 비중</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fluence Energy</td>
+<td>FLNC</td>
+<td><strong>−45.0%</strong></td>
+<td>3Q FY26 매출 $6.50억, <strong>GAAP 총마진 5.1%</strong>(전년 14.8%), 조정EBITDA −$2,930만. 백로그 <strong>$64억</strong>(사상 최대), 수주 $14.4억(3배). FY26 가이던스 2회 하향</td>
+<td>~100%</td>
+<td>❌ 백로그 최대 + 마진 붕괴. UBS "Sell" 강등(EV 배터리의 ESS 전환 → 공급과잉 우려)</td>
+</tr>
+<tr>
+<td>Eos Energy</td>
+<td>EOSE</td>
+<td><strong>−71.6%</strong></td>
+<td>2Q26 매출 $6,880만(+351%), <strong>총마진 −71%</strong>, 조정EBITDA −$7,140만. 백로그 $8.07억</td>
+<td>~100%</td>
+<td>❌ 매출의 80%가 관계사. 비리튬(아연) + 전량 미국산이 유일한 강점</td>
+</tr>
+<tr>
+<td>Stem</td>
+<td>STEM</td>
+<td><strong>−63.9%</strong></td>
+<td>2Q26 매출 $3,370만(−12%), 총마진 41%, <strong>조정EBITDA +$620만 흑전</strong></td>
+<td>저장 AUM 1.8GWh vs 태양광 38.3GW → <strong>실질 태양광 SW</strong></td>
+<td>❌ 시총 $52M, 소멸 위기</td>
+</tr>
+<tr>
+<td>Energy Vault</td>
+<td>NRGV</td>
+<td>−23.2% (1년 <strong>+115.9%</strong>)</td>
+<td>2Q26 매출 $1,740만(+104%), <strong>총마진 31.0%</strong>. 백로그 <strong>$20억(+107%)</strong>, 60%가 자가보유</td>
+<td>~100%</td>
+<td>△ <strong>1.25GW AI 인프라 계약</strong>(2027까지 $5~6억). 자산보유 모델 전환이 차별점</td>
+</tr>
+<tr>
+<td>ESS Tech</td>
+<td>GWH</td>
+<td><strong>−81.4%</strong></td>
+<td>H1'26 매출 $20.1만(−93%), <strong>계속기업 존속 불확실성 명시</strong></td>
+<td>~100%</td>
+<td>❌ 투자 부적격</td>
+</tr>
+<tr>
+<td>Tesla</td>
+<td>TSLA</td>
+<td>−22.5%</td>
+<td>2Q26 Energy 매출 <strong>$31.4억</strong>(+13%), 배포 <strong>13.5GWh</strong>, <strong>총마진 39.5%→20.4%</strong>. Megapack 3 텍사스 8/6 생산 개시(설계능력 50GWh/년)</td>
+<td><strong>11.1%</strong></td>
+<td>△ ESS는 최고 자산이나 전사 실적(영업이익률 1.4%)에 희석</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(B) AI 전력 인프라 — 폭등</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>종목</th>
+<th>티커</th>
+<th>2026 YTD</th>
+<th>최근 분기</th>
+<th>상승 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bloom Energy</strong></td>
+<td>BE</td>
+<td><strong>+142.6%</strong></td>
+<td>2Q26 매출 <strong>$10.65억(+165.5%)</strong>, GAAP 영업이익 $1.82억(흑전), 조정EBITDA $2.53억. FY26 가이던스 $39~42억 상향</td>
+<td>온사이트 연료전지. <strong>ESS가 아니라 ESS의 경쟁재</strong></td>
+</tr>
+<tr>
+<td><strong>Powell Industries</strong></td>
+<td>POWL</td>
+<td><strong>+72.2%</strong></td>
+<td>3Q FY26 매출 $3.12억(+9%), 총마진 30.6%. <strong>신규수주 $9.34억(+158%), B/B 3.0x, 백로그 $24억(+69%)</strong>. DC BTM 단일 $4억+ 수주</td>
+<td>중전압 스위치기어 = <strong>구조적 병목 소유</strong></td>
+</tr>
+<tr>
+<td><strong>Vertiv</strong></td>
+<td>VRT</td>
+<td><strong>+58.8%</strong></td>
+<td>2Q26 매출 $32.7억(+24%), <strong>조정영업마진 22.6%(+410bp)</strong>, 조정FCF $9.25억(+234%). FY26 유기성장 30~32% 상향</td>
+<td>DC 전력·냉각 통합. UPS/BBU = <strong>마이크로초 대역 실소유자</strong></td>
+</tr>
+<tr>
+<td><strong>nVent</strong></td>
+<td>NVT</td>
+<td><strong>+46.3%</strong></td>
+<td>2Q26 매출 $14.7억(<strong>+53%</strong>), 조정영업마진 21.9%. FY26 매출성장 26~28%→<strong>37~39% 상향</strong>. DC 매출 2026년 $20억(전년 2배)</td>
+<td>액체냉각·전력 인클로저</td>
+</tr>
+<tr>
+<td><strong>Quanta Services</strong></td>
+<td>PWR</td>
+<td><strong>+42.9%</strong></td>
+<td>2Q26 매출 $95.6억, 조정EBITDA $11억(분기 최대). <strong>백로그 $534억 사상 최대</strong></td>
+<td>송전 시공 인력 = <strong>구조적 병목 소유</strong></td>
+</tr>
+<tr>
+<td><strong>GE Vernova</strong></td>
+<td>GEV</td>
+<td><strong>+39.8%</strong></td>
+<td>2Q26 매출 $111억(+22%). <strong>Electrification 매출 $36억(+68%), 수주 $63억(+66%), 마진 18.4%</strong>, 장비 백로그 $406억(+69%)</td>
+<td>가스터빈+전력망 과점</td>
+</tr>
+<tr>
+<td>Eaton</td>
+<td>ETN</td>
+<td>+27.5%</td>
+<td>2Q26 매출 $85.3억(+21%), Electrical Americas 마진 27.5%, <strong>12개월 수주 +41%</strong></td>
+<td>스위치기어·변압기 과점</td>
+</tr>
+<tr>
+<td>EnerSys</td>
+<td>ENS</td>
+<td>+26.7%</td>
+<td>1Q FY27 매출 $9.36억(+4.8%), <strong>조정영업마진 19.1%</strong>(전년 13.6%)</td>
+<td>DC 백업전원 + 45X</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(C) 소재/업스트림</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>종목</th>
+<th>티커</th>
+<th>YTD (1년)</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Albemarle</strong></td>
+<td>ALB</td>
+<td>−2.4% (<strong>1년 +58.8%</strong>)</td>
+<td>2Q26 매출 $17.4억(+31%), <strong>조정EBITDA $8.58억(+155%)</strong>. <strong>Energy Storage 세그먼트 매출 $12.77억(+77.9%), 조정EBITDA +229.3%</strong>. 실현단가 <strong>$19.53/kg LCE(+60.5%)</strong>. Capex −15%</td>
+</tr>
+<tr>
+<td>Lithium Americas</td>
+<td>LAC</td>
+<td>−29.6%</td>
+<td>Thacker Pass Phase 1 4만t/년, 기계적 완공 2027년 말</td>
+</tr>
+<tr>
+<td>Microvast</td>
+<td>MVST</td>
+<td>−74.2%</td>
+<td><strong>중국 생산기지 = FEOC 리스크</strong></td>
+</tr>
+<tr>
+<td>Novonix / ABAT</td>
+<td>NVX/ABAT</td>
+<td>−65.3% / −23.1%</td>
+<td>자금조달 리스크</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(D) 발주처</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>종목</th>
+<th>YTD</th>
+<th>BESS 파이프라인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NextEra</td>
+<td>NEE</td>
+<td>+4.2%</td>
+</tr>
+<tr>
+<td>Sunrun</td>
+<td>RUN</td>
+<td>−52.3%</td>
+</tr>
+<tr>
+<td>Vistra / Constellation</td>
+<td>VST/CEG</td>
+<td>−14.8% / −21.3%</td>
+</tr>
+<tr>
+<td>AES</td>
+<td>AES</td>
+<td>+6.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(E) 중국 — 실적과 주가가 동행하는 유일한 지역</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>기업</th>
+<th>H1 2026</th>
+<th>주가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CATL</strong> (300750.SZ / 3750.HK)</td>
+<td>매출 RMB 2,769억, 순이익 <strong>RMB 432.8억(+42%)</strong>. ESS 매출 RMB 532.3억(전체 19.23%, +87% YoY), <strong>ESS 총마진 23.96%</strong></td>
+<td>HK$628.5(8/19), <strong>1년 +51.15%</strong>. 2026-04 홍콩 최대 $50억 증자</td>
+</tr>
+<tr>
+<td><strong>EVE Energy</strong> (300014.SZ)</td>
+<td>매출 RMB 456.9억(+62.2%), 순이익 <strong>RMB 33.0억(+105.7%)</strong>. ESS 매출 RMB 150.9억(+69%). 2026 누적 <strong>152GWh+ 수주</strong></td>
+<td>등락률 확인 불가</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4-2. 미국 종목 종합 판정</h3>
+<blockquote>
+<p><strong>미국 시장에서 "ESS 주도주"는 존재하지 않는다. 존재하는 것은 "AI 전력 인프라 주도주"이며, 그 안에 ESS는 아직 포함되지 않았다.</strong></p>
+</blockquote>
+<p>근거:</p>
+<ul>
+<li>Morgan Stanley 2026-08-20 "38GW 전력 갭" 리포트 → 수혜주 <strong>GEV·ETN·VRT 3종목만</strong>, 배터리는 솔루션 세트에서 <strong>제외</strong></li>
+<li>백로그 사상 최대(FLNC $64억, NRGV $20억, EOSE $8.07억)에도 <strong>주가 −45~−72%</strong></li>
+<li>반면 병목을 소유한 POWL(백로그 +69%, B/B 3.0x)·PWR(백로그 $534억)은 +72%·+43%</li>
+</ul>
+<p><strong>시장의 판단 요약</strong>: ESS는 <strong>수주는 나오지만 마진이 안 나오는 사업</strong>으로 분류되어 있다. 미국 ESS 셀 시장은 2026년 1월 시점에 이미 <strong>"공급과잉 시장으로 전환"</strong>(Solar Power World)됐다.</p>
+<p><strong>따라서 BT 질문 "미국 종목 통해 글로벌 주도 섹터 진입 가능성"에 대한 답:</strong>
+→ <strong>현시점 부정.</strong> 미국에서 ESS가 AI 전력 테마 바스켓에 편입되려면 <strong>FLNC/Tesla Energy의 총마진이 돌아서야</strong> 한다. 이것이 가장 명확한 관찰 지표다(Step 8).</p>
+<h3>4-3. 한국 기업 — 별도 섹션</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>기업</th>
+<th>테마 직접성</th>
+<th>2Q26 실적</th>
+<th>ESS 포지션</th>
+<th>Moat 성격</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LG에너지솔루션</strong> (373220)</td>
+<td><strong>높음</strong></td>
+<td>매출 7.56조(+24.8%), 영업이익 1,133억(흑전) — <strong>AMPC 2,410억 제외 시 −1,277억 적자</strong></td>
+<td>ESS 상반기 매출 <strong>전년 4.6배</strong>, 비중 20%대 후반. 북미 5개 거점, 연말 북미 CAPA <strong>50GWh+</strong>. <strong>누적 수주 140GWh</strong>(테슬라·Terra-Gen·델타). 랜싱 8/19 가동(테슬라 약 6조원). 글로벌 M/S 2.6%(<strong>+357%</strong>), <strong>북미 M/S 13.6%</strong></td>
+<td><strong>규제 격리 시장 접근권 + 북미 최대 비중국 CAPA + 선점 고객</strong></td>
+<td>⭕ <strong>1순위 후보</strong></td>
+</tr>
+<tr>
+<td><strong>삼성SDI</strong> (006400)</td>
+<td><strong>높음</strong></td>
+<td>매출 3.77조(+18.5%), <strong>영업이익 2,038억 — 7분기 만 흑전</strong>(AMPC·관세환급 기여)</td>
+<td>미국 LFP 양산 <strong>2026-10</strong>. SPE 30GWh 중 22GWh LFP + 뉴칼라일 GM 지분 100% 인수. 북미 CAPA 30GWh, 글로벌 42GWh. <strong>NextEra 6.3GWh</strong>, 테슬라 추정 10GWh/3조원(공시유보). 회사: 수주가 <strong>2029년까지 CAPA 상당 소진</strong>, 2028년부터 초과 전망. SDC 지분 5% 매각 <strong>4.45조</strong></td>
+<td><strong>미국 노출도 최대 + 투자 재원 확보 + 각형 LFP</strong></td>
+<td>⭕ <strong>1순위 후보 (모멘텀 최강)</strong></td>
+</tr>
+<tr>
+<td><strong>엘앤에프</strong> (066970)</td>
+<td><strong>중간</strong></td>
+<td>매출 8,850억(<strong>+70.2%</strong>), 영업이익 208억</td>
+<td>삼성SDI <strong>1조 6,000억 LFP 양극재 계약</strong>(2027~, 연 6만톤). "중국 외 LFP 소재 생산 가능한 최초 업체"</td>
+<td><strong>비중국 LFP 양극재 선점 = FEOC 직결</strong></td>
+<td>⭕ <strong>2순위 (8월 +49.7%로 이미 반영 진행)</strong></td>
+</tr>
+<tr>
+<td><strong>포스코퓨처엠</strong> (003670)</td>
+<td>중간</td>
+<td>매출 6,795억(+2.8%), 영업이익 267억(<strong>+2,423%</strong>)</td>
+<td>포항 라인 전환 + 연 5만톤 LFP</td>
+<td>소재 국산화</td>
+<td>△</td>
+</tr>
+<tr>
+<td><strong>SK온/SK이노</strong> (096770)</td>
+<td>중간</td>
+<td>SK온 영업이익 8,218억 — <strong>일회성 보상금 1조 제외 시 −1,800억 적자</strong></td>
+<td>조지아 일부 라인 LFP 전환. <strong>Flatiron 1GWh + 2030까지 6.2GWh 우선협상권</strong>(최대 2조)</td>
+<td>후발</td>
+<td>△</td>
+</tr>
+<tr>
+<td><strong>에코프로비엠</strong> (247540)</td>
+<td><strong>낮음</strong></td>
+<td>매출 5,767억(<strong>−26.0%</strong>), 영업이익 180억(<strong>−63%</strong>)</td>
+<td><strong>LFP 투자 원점 재검토(2026-04-29)</strong> — 삼원계 집중</td>
+<td><strong>테마 이탈</strong></td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>LS일렉트릭</strong> (010120)</td>
+<td>중간</td>
+<td>매출 1.58조, 영업이익 1,785억(<strong>+64.4%</strong>), 신규수주 1.9조(+225%), 수주잔고 약 7조</td>
+<td>자체 ESS <strong>G2 2026-07 양산, 8월 초도 출하</strong>. 북미 DC 전력설비 연쇄 수주</td>
+<td><strong>전력기기 = 진짜 병목 소유</strong></td>
+<td>⭕ <strong>병목 관점 최우선</strong></td>
+</tr>
+<tr>
+<td><strong>HD현대일렉트릭</strong> (267260)</td>
+<td>낮음(ESS) / <strong>높음(병목)</strong></td>
+<td>매출 1.14조, 영업이익 2,870억(+37.3%), <strong>수주잔고 84.9억달러(+29.6%)</strong></td>
+<td>변압기</td>
+<td><strong>구조적 병목 소유</strong></td>
+<td>⭕</td>
+</tr>
+<tr>
+<td><strong>효성중공업</strong> (298040)</td>
+<td>낮음(ESS) / <strong>높음(병목)</strong></td>
+<td>매출 1.69조, 영업이익 2,643억(+60.9%), <strong>수주잔고 17.5조(+63%)</strong></td>
+<td>변압기·전력기기</td>
+<td><strong>구조적 병목 소유</strong></td>
+<td>⭕</td>
+</tr>
+<tr>
+<td><strong>서진시스템</strong> (178320)</td>
+<td>높음</td>
+<td>매출 4,102억(+58.6%), <strong>영업손실 194억</strong></td>
+<td><strong>ERCOT 계통 혼잡 → Fluence 납기 지연</strong>. 반도체 부문이 상쇄</td>
+<td>ESS 함체</td>
+<td>⚠️ <strong>계통 병목 리스크의 실증 사례</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>4-4. Moat 성격 정밀 진단 — 한국 3사</h3>
+<p><strong>해자의 실체 = 규제 격리 시장 접근권 (Regulatory Moat)</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>해자 유형</th>
+<th>존재 여부</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기술 격차</td>
+<td><strong>약함</strong></td>
+<td>삼성SDI 글로벌 M/S 1.4%(전년 2.0%에서 <strong>하락</strong>), LGES 2.6%. CATL ESS 총마진 23.96% vs 2티어 12.51% — 마진 격차의 원인은 <strong>수율</strong>이며 한국 3사가 CATL 대비 수율 우위를 입증한 데이터 없음</td>
+</tr>
+<tr>
+<td>특허</td>
+<td>확인 불가</td>
+<td>LFP 특허는 만료</td>
+</tr>
+<tr>
+<td><strong>생산능력(북미)</strong></td>
+<td><strong>강함</strong></td>
+<td>북미 M/S 19.7%(전년 13.9%). 비중국 CAPA로는 사실상 유일 대안</td>
+</tr>
+<tr>
+<td>고객 고착</td>
+<td><strong>중간</strong></td>
+<td>테슬라·NextEra·Google과 장기 계약. 단 하이퍼스케일러는 멀티벤더 지향</td>
+</tr>
+<tr>
+<td><strong>전환비용</strong></td>
+<td><strong>약함</strong></td>
+<td>ESS 셀은 컨테이너 단위 교체 가능</td>
+</tr>
+<tr>
+<td><strong>규제 (핵심)</strong></td>
+<td><strong>강함, 그러나 조건부</strong></td>
+<td>FEOC 55%(2026 착공) → 2030년 75%. 중국산 실효관세 40.9% vs 한국 12.5%. <strong>AMPC $35/kWh는 2030년 75%, 2031년 50%, 2032년 25%, 2033년 0%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>핵심 리스크</strong>: 이 해자는 <strong>미국 정부가 만들어준 것</strong>이며, <strong>미국 정부가 만든 P 상한(AMPC)</strong>과 세트로 온다. BT의 노션 메모 핵심 통찰 — <em>"AMPC가 2030년까지 있기 때문에 ASP를 굳이 올릴 이유가 없음"</em> — 은 본 분석에서 <strong>완전히 재확인</strong>된다. AMPC는 방패이자 천장이다.</p>
+</blockquote>
+<h3>4-5. 재무 정성 지표 (감 잡기 용도, 정확도 부족)</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>기업</th>
+<th>2Q26 매출</th>
+<th>2Q26 영업이익</th>
+<th>ESS 관련 매출/비중</th>
+<th>보조금 제외 시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LG에너지솔루션</td>
+<td>7.56조</td>
+<td>1,133억</td>
+<td>ESS 비중 20%대 후반</td>
+<td><strong>−1,277억 (적자)</strong></td>
+</tr>
+<tr>
+<td>삼성SDI</td>
+<td>3.77조</td>
+<td>2,038억</td>
+<td>ESS 비중 미공시 (대신證 추정 2026년 4.2조)</td>
+<td>AMPC·환급 기여분 미분리, <strong>확인 불가</strong></td>
+</tr>
+<tr>
+<td>SK온</td>
+<td>2.95조</td>
+<td>8,218억</td>
+<td>ESS 초기</td>
+<td><strong>−1,800억 (적자)</strong></td>
+</tr>
+<tr>
+<td>CATL</td>
+<td>RMB 2,769억(H1)</td>
+<td>순이익 RMB 432.8억(H1)</td>
+<td><strong>ESS RMB 532.3억 (19.23%)</strong></td>
+<td>ESS 총마진 23.96%</td>
+</tr>
+<tr>
+<td>Tesla</td>
+<td>$282억(전사)</td>
+<td>영업이익률 1.4%</td>
+<td><strong>Energy $31.4억 (11.1%)</strong></td>
+<td>Energy 총마진 20.4%</td>
+</tr>
+<tr>
+<td>Fluence</td>
+<td>$6.50억</td>
+<td>조정EBITDA −$2,930만</td>
+<td>~100%</td>
+<td>GAAP 총마진 5.1%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>관통하는 사실: 한국 3사 모두 보조금·일회성을 제외하면 여전히 적자다.</strong> 주도주 요건인 "실적"이 아직 자생적으로 성립하지 않았다.</p>
+</blockquote>
+<hr />
+<h2>Step 5. 시장 규모 (TAM/CAGR) — PQ 분해</h2>
+<h3>5-1. TAM</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>수치</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>미국 신규 설치 2026~2031</td>
+<td><strong>146GW / 499GWh</strong> (5년 전 대비 +250%)</td>
+<td>Wood Mackenzie, 2026-06-24</td>
+</tr>
+<tr>
+<td>미국 누적 2031</td>
+<td><strong>200GW / 655GWh</strong> (향후 6년 약 4배)</td>
+<td>Wood Mackenzie</td>
+</tr>
+<tr>
+<td>미국 저장 전망 2035</td>
+<td><strong>204GW</strong> (상향)</td>
+<td>BloombergNEF</td>
+</tr>
+<tr>
+<td>글로벌 ESS 셀 H1 2026 출하</td>
+<td>461.3GWh (SNE) / 467.84GWh (ICC)</td>
+<td>2026-08</td>
+</tr>
+<tr>
+<td>하이퍼스케일러향 BESS 2035</td>
+<td><strong>20GW</strong> (2030까지 약 9GW)</td>
+<td>Jefferies</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>턴키 시스템 가격 (BNEF Energy Storage Systems Cost Survey, 2025년 데이터, 2025-12 발표)</strong>
+| 지역 | 2025 $/kWh | YoY |
+|---|---|---|
+| 글로벌 평균 | <strong>$117</strong> | <strong>−31%</strong> |
+| 중국 | $73 | −29% |
+| 유럽 | $177 | −37% |
+| <strong>미국</strong> | <strong>$219</strong> | — |</p>
+<p><strong>→ 미국 TAM 개략 산정 (2026년 기준):</strong></p>
+<ul>
+<li>22.3GW × 약 2.5h duration ≈ <strong>55.8GWh</strong> × $219/kWh ≈ <strong>약 $122억 (약 17조원)</strong></li>
+<li>2031년: 655GWh 누적 기준, 연간 신규 약 100GWh × 가격 하락 반영 $150/kWh ≈ <strong>약 $150억/년</strong></li>
+</ul>
+<h3>5-2. PQ 분해 【핵심】</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>축</th>
+<th>2024→2025</th>
+<th>2025→2026</th>
+<th>2026~2031 [전망]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q (수량)</strong></td>
+<td>미국 +52% (12.4→18.9GW)</td>
+<td>미국 +18%(18.9→22.3GW), 글로벌 셀 <strong>+94.8%</strong></td>
+<td>WoodMac AAGR <strong>7%</strong>, 2028~31 가속</td>
+</tr>
+<tr>
+<td><strong>P (셀, 중국)</strong></td>
+<td><strong>하락</strong> (0.30→0.24 RMB/Wh 저점)</td>
+<td><strong>+52% 반등</strong> (0.24→0.365)</td>
+<td><strong>하락 재개 전망</strong> (500Ah+ 대량 가동)</td>
+</tr>
+<tr>
+<td><strong>P (시스템, 글로벌)</strong></td>
+<td><strong>−31%</strong> ($169→$117/kWh)</td>
+<td>중국 시스템 +19%(0.41→0.49 RMB/Wh) / 미국 하락 지속</td>
+<td>BNEF: 2035년 중국 4h $41, 미국 $108 [전망]</td>
+</tr>
+<tr>
+<td><strong>C (원가)</strong></td>
+<td>리튬 하락</td>
+<td><strong>리튬 7.4만→18.2만 CNY/t 오버슈팅 후 15.4만</strong>, 셀 원가 +0.08~0.10 RMB/Wh</td>
+<td>리튬 사이클 종속</td>
+</tr>
+<tr>
+<td><strong>마진</strong></td>
+<td>—</td>
+<td><strong>Tesla Energy 39.5%→20.4%, Fluence 14.8%→5.1%</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>PQ 판정: Q는 명백한 폭증, P는 셀 단에서만 일시 상승(원가 전가), 시스템 단에서는 하락, 마진은 붕괴.</strong>
+<strong>BT가 쓰는 "PQ 동시 증가" 프레임 기준으로는 — 현시점 미성립.</strong></p>
+</blockquote>
+<h3>5-3. 한국 접근 가능 TAM</h3>
+<p><code>한국 접근 가능 TAM = 북미 FEOC-준수 시장 × 한국 3사 점유율</code></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>북미 ESS 셀 시장 H1 2026</td>
+<td><strong>75.9GWh (+83%)</strong></td>
+</tr>
+<tr>
+<td>한국 3사 북미 M/S</td>
+<td><strong>19.7%</strong> (전년 13.9%) — LGES 13.6% + 삼성SDI 등</td>
+</tr>
+<tr>
+<td><strong>한국 접근 물량 (H1 2026 실적)</strong></td>
+<td>약 <strong>15.0GWh</strong></td>
+</tr>
+<tr>
+<td>연환산</td>
+<td>약 <strong>30GWh</strong></td>
+</tr>
+<tr>
+<td>셀 단가 약 $90/kWh 가정</td>
+<td><strong>약 $27억 (약 3.7조원/년)</strong></td>
+</tr>
+<tr>
+<td>한국 3사 CAPA 목표(2026년말)</td>
+<td>LGES 북미 50GWh+ / 삼성SDI 북미 30GWh / SK온 20GWh+ = <strong>약 100GWh</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>→ 시사점 2가지:</strong></p>
+<ol>
+<li><strong>현재 실적(30GWh)과 CAPA 목표(100GWh)의 갭이 3배</strong>다. 이 갭이 메워지면 매출은 3배가 되지만, <strong>메워지지 않으면 가동률 하락 = 마진 붕괴</strong>다. 이것이 2027~28년의 핵심 분기점.</li>
+<li>한국 접근 가능 TAM은 <strong>0이 아니다</strong>. 따라서 Step 6에서 자동 ★☆☆ 판정은 회피된다. 다만 그 TAM은 <strong>글로벌 TAM의 일부(북미 한정)이고 규제 종속적</strong>이다.</li>
+</ol>
+<hr />
+<h2>Step 6. 산업 유형 + 주도 섹터 가능성 판단</h2>
+<h3>6-1. 산업 유형</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>후보</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메가 트렌드</td>
+<td>△ — 상위 트렌드(AI 전력)는 메가지만, ESS는 그 <strong>파생 수요</strong>이지 병목이 아님</td>
+</tr>
+<tr>
+<td><strong>세큘러 성장</strong></td>
+<td><strong>⭕ 채택</strong> — Q는 다년간 구조적 성장, P는 커모디티 거동</td>
+</tr>
+<tr>
+<td>구조조정+메가</td>
+<td>❌ — 구조조정이 아직 일어나지 않았다(CR10 하락 중)</td>
+</tr>
+<tr>
+<td>사이클 반등</td>
+<td>△ — 2026 셀 가격 반등은 리튬 사이클 성격</td>
+</tr>
+<tr>
+<td>일시적 테마</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>→ 산업 유형: 세큘러 성장 (Secular Growth). 단, 2026년의 셀 가격 반등 국면은 사이클 반등 성격이 강하다.</strong></p>
+<h3>6-2. 주도 섹터 가능성</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>요건</th>
+<th>충족</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상위 메가 트렌드 위에 있는가</td>
+<td><strong>⭕</strong></td>
+<td>AI 인프라/전력 부족 (5~20년)</td>
+</tr>
+<tr>
+<td>산업 병목 구간인가</td>
+<td><strong>❌</strong></td>
+<td>병목은 변압기·인터커넥션·인력. ESS는 병목 <strong>파생</strong></td>
+</tr>
+<tr>
+<td>한국에 Moat 기업이 있는가</td>
+<td><strong>△</strong></td>
+<td>존재하나 <strong>규제 기반 조건부 해자</strong>. 기술 격차 미입증</td>
+</tr>
+<tr>
+<td>P·Q 동시 증가하는가</td>
+<td><strong>❌</strong></td>
+<td>Q 폭증 ✅ / P 셀 단 일시 상승(원가 전가) △ / 시스템 P 하락 ❌ / <strong>마진 붕괴</strong> ❌</td>
+</tr>
+<tr>
+<td>실적이 자생적으로 나오는가</td>
+<td><strong>❌</strong></td>
+<td>한국 3사 전원 보조금·일회성 제외 시 적자</td>
+</tr>
+<tr>
+<td>글로벌 시장이 인정하는가</td>
+<td><strong>❌</strong></td>
+<td>미국 ESS 순수주 YTD −45~−81%, MS 리포트에서 배터리 제외</td>
+</tr>
+</tbody>
+</table></div>
+<h1>→ <strong>주도 섹터 가능성: ★★☆ (중간)</strong></h1>
+<p><strong>BT의 노션 메모 결론과의 대조:</strong></p>
+<blockquote>
+<p>BT: <em>"주도 섹터가 되려면 ESS 사업에서 P 상승 트리거가 나와주는 것이 중요한데, 아직까지 보여지진 않음"</em></p>
+</blockquote>
+<p><strong>→ 본 분석의 판정: 대체로 맞다. 단 한 가지를 수정해야 한다.</strong>
+<strong>셀 단 P는 이미 올랐다(+52%).</strong> 그런데도 마진은 붕괴했다. 이는 BT의 결론을 <strong>약화시키는 게 아니라 오히려 강화한다</strong> — P가 올라도 마진으로 전환되지 않는다면, 그 P 상승은 주도 섹터의 근거가 못 된다. 관찰 지표를 <strong>"ESS ASP 상승"에서 "ESS 총이익률 반등"으로 교체</strong>해야 한다.</p>
+<h3 id="s62a">6-2a. 판정 갱신 (2026-10-10) — ★★☆ → ★☆☆ (낮음)</h3>
+<p><strong>트리거</strong>: LGES 3Q26 잠정실적 분해(<code>LGES_3Q26잠정실적_분해.md</code>, v2) + BT와의 소크라테스 검토.</p>
+<p><strong>사실 (분해 결과)</strong>: 영업이익 7,560억 = AMPC 4,169억(55%) + 스텔란티스 일회성 보상금 ~4,000억(MS·JPM 추정, 회사 미확인) + 본업 −609억. 8개 분기 중 AMPC 제외 ESS 흑자는 2Q25·3Q25 두 분기뿐이며 둘 다 북미 증설 전. 북미 증설이 시작된 4Q25부터 ESS는 "AMPC 제외 적자 / 포함 흑자" 구조로 고정됐다. 3Q26 ESS 매출은 ~3.1조(IBK·한화·역산 일치)로 EV와의 격차가 1Q25 3.8조 → 3Q26 2,000~5,000억으로 좁혀졌고 4Q26 역전 가능 — Q는 확인됐으나 P(AMPC 제외 마진)는 미확인.</p>
+<p><strong>논리 (BT 결론, 채택)</strong>: 주도주의 실적 요건은 지수 성장이고, 그것이 주가로 연결되는 메커니즘은 셀사이드 추정치 시계가 1년 → 2년 → 3년 → 4~5년 뒤로 늘어나며 상승을 정당화하는 것이다. ESS는 장치산업이라 지수 구간은 "가동률이 고정비를 넘는 구간"이며, 그 길이와 높이는 ① EV→ESS 전환+신설 CAPA 계단과 ② 중국이 비우는 GWh ÷ FEOC 적합 CAPA(가동률)가 결정한다. 2028년으로 갈수록 ②의 분모(LGES 북미 50GWh + 삼성SDI SPE 30GWh + SK온 + 테슬라 네바다 + AESC 등 &gt;100GWh)가 분자(WoodMac 유틸리티 연 ~90GWh, 2026~27 정체)를 넘어 과잉이 우세하다. <strong>추정치가 멀리 갈수록 좋아져야 주도주인데, 멀리 갈수록 나빠지는 구조</strong>이므로 2026~27 BEP 돌파 구간은 주도주의 출발점이 아니라 사이클 반등의 끝자락이다. 따라서 ESS 관련 종목은 본 프로젝트 정의상 "메가트렌드 안의 주도주 후보"가 아니라 <strong>"정책이 만든 자리 안의 사이클 반등"</strong>으로 분류한다 (2차전지_산업기초의 "공급이 만든 D"와 일치). 트레이딩 대상에서 제외하는 것이 아니라, 보유 기간·익스포저 기준을 주도주가 아닌 사이클 기준으로 적용한다.</p>
+<p><strong>보정</strong>: "2028 과잉"은 확정이 아니라 우세. 분모 133GWh(2027E)는 미검증, 발표된 전환·신설이 CAPEX 감축(LGES 2026 −40%) 속에 실제 지어진다는 전제가 흔들릴 수 있음.</p>
+<p><strong>반전 조건 (세 가지가 동시에 충족될 때 재평가, 2026-12 ~ 2027-1H 판가름)</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>조건</th>
+<th>확인 수단</th>
+<th>시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>재무부 "실효 지배" 해석 엄격(시나리오 A) → 테슬라-CATL 네바다 경로 차단</td>
+<td><code>핸드오프_FEOC규정_스케줄러.md</code> 시나리오 판정</td>
+<td>2026-12-31 safe harbor 기한 전후</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>경쟁사 FEOC 적합 CAPA 미건설·지연 (삼성SDI SPE 30GWh, SK온, AESC, 테슬라 LFP)</td>
+<td>각사 실적 콜 CAPA 코멘트, CAPEX 가이던스</td>
+<td>2027-1H</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>AI DC 수요가 WoodMac Q3 2026 전망(유틸리티 2026~31 누적 534GWh) 대비 재차 상향</td>
+<td>WoodMac/ACP 분기 모니터, PJM 큐 스토리지</td>
+<td>분기</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>표 6-2a-1. 북미 ESS "자리" 수요 (GWh)</strong> — BT 논리 "중국이 비우는 GWh ÷ FEOC 적합 CAPA"의 분자</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>연도</th>
+<th>미국 설치 수요 총량 (저 / 기준 / 고)</th>
+<th>FEOC 적합 필수 비중 (가정)</th>
+<th>자리 수요 (기준 / 고)</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025A</td>
+<td>51 (실적)</td>
+<td>~30%</td>
+<td>~15</td>
+<td>WoodMac/ACP 2026-03. FEOC 발효 전, 선구매 구간</td>
+</tr>
+<tr>
+<td>2026E</td>
+<td>55 / 60 / 65</td>
+<td>55%</td>
+<td>33 / 36</td>
+<td>MACR 저장 55%, EO 8/26(≥69kV 중국 BESS 금지). 1H26 실적 27.3</td>
+</tr>
+<tr>
+<td>2027E</td>
+<td>58 / 65 / 80</td>
+<td>70%</td>
+<td>46 / 56</td>
+<td>WoodMac Q3 2026 "유틸리티 2026~27 정체". ESC 2027 수요 60</td>
+</tr>
+<tr>
+<td>2028E</td>
+<td>62 / 75 / 100</td>
+<td>80%</td>
+<td>60 / 80</td>
+<td>2028부터 +8~11%/년. 고 = AI DC 상향(R3)</td>
+</tr>
+<tr>
+<td>2029E</td>
+<td>65 / 85 / 115</td>
+<td>85%</td>
+<td>72 / 98</td>
+<td></td>
+</tr>
+<tr>
+<td>2030E</td>
+<td>68 / 95 / 130</td>
+<td>90%</td>
+<td>86 / 117</td>
+<td>MACR 75%. AMPC 75%로 축소 시작</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>표 6-2a-2. 북미 ESS "자리" 공급과 비율 (GWh)</strong> — 분모와 가동률</p>
+<div class="tablewrap"><table class="wide">
+<thead>
+<tr>
+<th>연도</th>
+<th>미국 셀 CAPA 총량 (ESC, 중국계 포함)</th>
+<th>FEOC 적합 CAPA 추정 — LGES / 삼성SDI / 테슬라 네바다(그레이) / 기타</th>
+<th>적합 합계</th>
+<th>자리 CAPA ÷ 자리 수요 (기준 / 고)</th>
+<th>자리 가동률 (기준 / 고)</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025A</td>
+<td>20</td>
+<td>15 / 3 / 0 / 2</td>
+<td><strong>20</strong></td>
+<td>1.3</td>
+<td>75%</td>
+<td>선구매</td>
+</tr>
+<tr>
+<td>2026E</td>
+<td>96</td>
+<td>40 / 8 / 10 / 5</td>
+<td><strong>53~63</strong></td>
+<td>1.6~1.9 / 1.5~1.8</td>
+<td>53~63%</td>
+<td>과잉 시작 (체감은 팩·컨테이너 병목으로 타이트)</td>
+</tr>
+<tr>
+<td>2027E</td>
+<td>133</td>
+<td>50 / 18 / 10 / 10</td>
+<td><strong>78~88</strong></td>
+<td>1.7~1.9 / 1.4~1.6</td>
+<td>52~59%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2028E</td>
+<td>n/a (발표분 ~150)</td>
+<td>55 / 30 / 10 / 15</td>
+<td><strong>100~110</strong></td>
+<td>1.7~1.8 / 1.25~1.4</td>
+<td>55~60% / 73~80%</td>
+<td>기준 과잉 / 고 균형</td>
+</tr>
+<tr>
+<td>2029E</td>
+<td>n/a</td>
+<td>60 / 30 / 10 / 20</td>
+<td><strong>110~120</strong></td>
+<td>1.5~1.7 / 1.1~1.2</td>
+<td>60~65% / 82~89%</td>
+<td>기준 완화 / 고 타이트</td>
+</tr>
+<tr>
+<td>2030E</td>
+<td>n/a</td>
+<td>60 / 30 / 10 / 20</td>
+<td><strong>110~120</strong></td>
+<td>1.3~1.4 / ~1.0</td>
+<td>72~78% / ~100%</td>
+<td>기준 균형 / 고 숏티지</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>출처·등급</strong>: 2025A 51GWh = WoodMac/ACP Energy Storage Monitor 2026-03 (A). "2026~27 정체, 2028부터 +8~11%/년" = WoodMac Q3 2026 (B) — 같은 보고서의 누적 715GWh(2031)는 이보다 높은 연간치를 함의해 2차 전재 간 불일치 → 저/기준/고 3열 처리. 미국 셀 CAPA 20/96/133 = Energy Storage Coalition 2026-03 (B) — <strong>FEOC 적합이 아닌 "국내 생산" 총량</strong>으로 Gotion·AESC·EVE 미시시피 등 중국계 포함(Anza: "상당 부분은 세액공제 프로젝트에 파이낸싱 불가"). 필수 비중은 MACR·EO로부터의 가정(C). <strong>회사별 적합 CAPA는 추정(C~D)</strong>: LGES 북미 ESS 50GWh+ 2026말(회사, 실효 40), 삼성SDI SPE 30GWh 목표(회사), 테슬라 네바다 ~10GWh는 CATL 장비 → R1 판정에 따라 갈리는 그레이, 기타(SK온·T1/Freyr·ABF)는 미확인. 자리 가동률 = 자리 수요 ÷ 적합 CAPA.</p>
+<p><strong>읽는 법</strong>: 기준 케이스에서 자리 가동률은 2026~28년 내내 50~60%에 머물고 2030년에야 70%대다. 장치산업 BEP 가동률을 65~70%로 보면 <strong>기준 케이스에서는 2029~30년 전까지 BEP 돌파 구간이 오지 않고</strong>, 그때는 AMPC가 줄기 시작한다. 고 케이스(R3)에서만 2028년에 BEP를 넘고 2029~30이 숏티지가 된다. BT의 결론("추정치 시계를 2028 이후로 늘릴 수 없다")은 기준 케이스의 숫자 그대로이고, 반전은 R3(고 수요) + R1(테슬라 그레이 10GWh가 분모에서 이탈) + R2(SDI·기타 증설 지연)가 겹쳐 2028 비율이 1.25 → ~1.0으로 내려올 때만 성립한다.</p>
+<p><strong>"자리"의 뜻</strong>: 2023 에코프로 검증에서 쓴 용어. 시장 전체가 아니라 <strong>정책(FEOC·MACR·EO)이 중국 셀을 배제해서 비중국 공급자에게만 열어 둔 시장 구간</strong>을 말한다. "자리 수요" = 미국 설치 수요 중 세액공제(48E/MACR)나 계통 보안(EO ≥69kV) 때문에 FEOC 적합 셀을 써야만 하는 양. "자리 CAPA" = 그 자리에 들어갈 수 있는 FEOC 적합 셀 생산능력. "자리 가동률" = 자리 수요 ÷ 자리 CAPA — 자리 안의 공급자들이 평균적으로 얼마나 공장을 돌릴 수 있는지. 2023년의 자리가 '하이엔드 삼원계'였고 시장이 재정의하면 사라지는 자리였다면, 2026년의 자리는 '정책 격리 구간'이고 정책이 바뀌면 넓어지거나(느슨) 좁아진다(엄격).</p>
+<p><strong>표 6-2a-3. 시나리오 3단계 — Worst / Base / Best (GWh)</strong></p>
+<p>시나리오를 가르는 변수는 세 개뿐이다: ① 설치 수요(AI DC 강도, R3) ② 자리의 폭(재무부 실효지배 해석, R1 — 느슨하면 테슬라-CATL·라이선스형 공장이 자리 안으로 들어와 분모가 커짐) ③ 경쟁사 증설 실행(R2).</p>
+<div class="tablewrap"><table class="wide">
+<thead>
+<tr>
+<th>시나리오</th>
+<th>수요</th>
+<th>자리 폭 (R1)</th>
+<th>경쟁사 증설 (R2)</th>
+<th>분모에 들어오는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Worst</strong> (한국 셀 기준)</td>
+<td>저 — 2026~27 정체 장기화</td>
+<td>느슨 — 테슬라 네바다 + 라이선스형(포드-CATL 등) 적합 인정</td>
+<td>전부 실행</td>
+<td>LGES·SDI·SK온·테슬라·라이선스형·기타 전부</td>
+</tr>
+<tr>
+<td><strong>Base</strong></td>
+<td>기준 — 2028부터 +8~11%</td>
+<td>중간 — 테슬라 그레이 절반</td>
+<td>대체로 실행</td>
+<td>LGES·SDI·기타, 테슬라 절반</td>
+</tr>
+<tr>
+<td><strong>Best</strong></td>
+<td>고 — AI DC 상향</td>
+<td>엄격 — 테슬라·라이선스형 배제</td>
+<td>SDI·기타 지연</td>
+<td>LGES + SDI(지연) + 기타 절반</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worst</strong></p>
+<div class="tablewrap"><table class="wide">
+<thead>
+<tr>
+<th>연도</th>
+<th>설치 수요</th>
+<th>필수 비중</th>
+<th>자리 수요</th>
+<th>자리 CAPA</th>
+<th>CAPA÷수요</th>
+<th>자리 가동률</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026E</td>
+<td>55</td>
+<td>55%</td>
+<td>30</td>
+<td>68</td>
+<td>2.3</td>
+<td>44%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2027E</td>
+<td>58</td>
+<td>70%</td>
+<td>41</td>
+<td>100</td>
+<td>2.4</td>
+<td>41%</td>
+<td>과잉 심화</td>
+</tr>
+<tr>
+<td>2028E</td>
+<td>62</td>
+<td>80%</td>
+<td>50</td>
+<td>130</td>
+<td>2.6</td>
+<td>38%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2029E</td>
+<td>65</td>
+<td>85%</td>
+<td>55</td>
+<td>145</td>
+<td>2.6</td>
+<td>38%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2030E</td>
+<td>68</td>
+<td>90%</td>
+<td>61</td>
+<td>150</td>
+<td>2.5</td>
+<td>41%</td>
+<td>과잉 + AMPC 75%</td>
+</tr>
+<tr>
+<td>판정</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>BEP 돌파 없음. 2023년형 "자리 소멸"은 아니지만 자리 안 가격 경쟁 → 2티어 마진(3~8%)도 못 받음. 주도주 가능성 0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Base</strong> (BT 결론 = 이 케이스)</p>
+<div class="tablewrap"><table class="wide">
+<thead>
+<tr>
+<th>연도</th>
+<th>설치 수요</th>
+<th>필수 비중</th>
+<th>자리 수요</th>
+<th>자리 CAPA</th>
+<th>CAPA÷수요</th>
+<th>자리 가동률</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026E</td>
+<td>60</td>
+<td>55%</td>
+<td>33</td>
+<td>58</td>
+<td>1.8</td>
+<td>57%</td>
+<td>과잉 시작 (체감은 팩 병목)</td>
+</tr>
+<tr>
+<td>2027E</td>
+<td>65</td>
+<td>70%</td>
+<td>46</td>
+<td>83</td>
+<td>1.8</td>
+<td>55%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2028E</td>
+<td>75</td>
+<td>80%</td>
+<td>60</td>
+<td>105</td>
+<td>1.8</td>
+<td>57%</td>
+<td>과잉</td>
+</tr>
+<tr>
+<td>2029E</td>
+<td>85</td>
+<td>85%</td>
+<td>72</td>
+<td>115</td>
+<td>1.6</td>
+<td>63%</td>
+<td>완화</td>
+</tr>
+<tr>
+<td>2030E</td>
+<td>95</td>
+<td>90%</td>
+<td>86</td>
+<td>115</td>
+<td>1.3</td>
+<td>75%</td>
+<td>균형, AMPC 75%</td>
+</tr>
+<tr>
+<td>판정</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>BEP(65~70%) 돌파가 2029~30에야 오고 그때 AMPC 축소. 추정치 시계를 2028 이후로 늘릴 수 없음 → 주도주 아님, 사이클 반등</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Best</strong></p>
+<div class="tablewrap"><table class="wide">
+<thead>
+<tr>
+<th>연도</th>
+<th>설치 수요</th>
+<th>필수 비중</th>
+<th>자리 수요</th>
+<th>자리 CAPA</th>
+<th>CAPA÷수요</th>
+<th>자리 가동률</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026E</td>
+<td>65</td>
+<td>60%</td>
+<td>39</td>
+<td>50</td>
+<td>1.3</td>
+<td>78%</td>
+<td>BEP 근접</td>
+</tr>
+<tr>
+<td>2027E</td>
+<td>80</td>
+<td>75%</td>
+<td>60</td>
+<td>70</td>
+<td>1.2</td>
+<td>86%</td>
+<td>BEP 돌파</td>
+</tr>
+<tr>
+<td>2028E</td>
+<td>100</td>
+<td>85%</td>
+<td>85</td>
+<td>85</td>
+<td>1.0</td>
+<td>100%</td>
+<td>숏티지 진입</td>
+</tr>
+<tr>
+<td>2029E</td>
+<td>115</td>
+<td>90%</td>
+<td>104</td>
+<td>95</td>
+<td>0.9</td>
+<td>&gt;100%</td>
+<td>숏티지</td>
+</tr>
+<tr>
+<td>2030E</td>
+<td>130</td>
+<td>95%</td>
+<td>124</td>
+<td>100</td>
+<td>0.8</td>
+<td>&gt;100%</td>
+<td>숏티지 (AMPC 축소를 P 상승이 상쇄)</td>
+</tr>
+<tr>
+<td>판정</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>2027 BEP 돌파 → 2028~30 숏티지 → P·Q 동시 상승. 추정치 시계가 4~5년 뒤로 늘어남 → 주도주 요건 성립.</strong> 단 R1·R2·R3 세 개가 동시에 와야 하며, 판가름 시점은 2026-12~2027-1H</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>세 시나리오의 차이는 수요보다 분모가 만든다.</strong> 2028년 자리 수요는 Worst 50 ↔ Best 85로 1.7배 차이인데, 자리 CAPA는 Worst 130 ↔ Best 85로 1.5배 차이 — 둘이 곱해져 가동률이 38% ↔ 100%로 갈린다. 그리고 분모를 가르는 R1(실효지배 해석)은 수요 변수와 달리 <strong>한 번의 규정 발표로 결정</strong>된다. 핸드오프_FEOC규정_스케줄러.md의 시나리오 A/B/C가 곧 이 표의 Best/Base/Worst 분모다.</p>
+<p><strong>재진입 트리거 (BT 결정 2026-10-10)</strong>: 수요 추정치 상향 이벤트 중 <strong>듀레이션 연장</strong> 뉴스·통계를 1순위로 본다 — 신규 수주는 선구매일 수 있고 설치 통계는 후행. 기준선: 유틸리티 GWh÷GW 2025 3.0h → 2Q26 3.7h, 플래그 기준 ≥4.0h 두 분기 연속 또는 ELCC 제도 변경. 감시 핸드오프: <code>핸드오프_ESS듀레이션_스케줄러.md</code>.</p>
+<p><strong>[2026-10-10 최종 정정 — Base 수요와 판정 시점]</strong> 표 6-2a-1·6-2a-3의 Base 수요(2030 설치 95GWh)는 WoodMac의 MW 성장률("2026~27 정체, 2028~ +8~11%")을 GWh에 적용한 오류였다. 같은 보고서의 GWh 누적(유틸리티 2026~31 534GWh)을 연도별로 풀면 설치 수요는 <strong>2026 55 → 2027 62 → 2028 82 → 2029 108 → 2030 130GWh</strong>이고(듀레이션 연장이 전망에 내재), 자리 가동률은 <strong>2027 52% → 2028 63%(근접) → 2029 80%(BEP 돌파) → 2030 102%(숏티지)</strong>가 된다. 2026~28 결론은 유지되고, 뒤쪽이 Base와 Best의 중간으로 이동한다.</p>
+<p>따라서 판정은 <strong>★☆☆ 유지하되 조건부</strong>로 둔다: 장치산업을 1.5~2년 앞서 보는 시장의 창에 지금(4Q26)은 2028까지만 들어오지만, <strong>2027년 상반기에 2029가 창에 들어오는 시점에 재판정</strong>한다. 재판정 3조건 — ① 듀레이션 ≥4.0h로 GWh 경로 실현 ② FEOC 규정 엄격·중간(A·B) ③ <strong>셀 증설·전환 발표 합계가 셀사이드 자리 CAPA 전망(2028 105 / 2029~30 115)을 넘어 2029~30 공급÷수요 1.5 이상으로 되돌아가지 않을 것</strong>(BT 지정 기준). ③의 구분법: 발표 시점 자리 가동률 65% 위면 수요 대응, 아래면 점유율 경쟁; 제3자 수요 전망이 발표보다 먼저 올랐으면 수요. EV→ESS 전환은 그린필드보다 빨라(6~12개월) 분모 고정 전제가 가장 약한 고리이며, 2023년 양극재는 각사 증설 근거가 다 맞았는데 합이 수요를 넘은 순간 무너졌다. 동료 공유본: <code>ESS_주도섹터판정_20261010.docx</code>.</p>
+<p><strong>[2026-10-12 보강 — 셀사이드 6건 교차 점검]</strong> ① 미국 설치는 2026 정체 확인(EIA 1~8월 27.3GWh −5%, 8월 −37%; WoodMac 1H 27.3GWh와 수준 일치, EIA 월간은 잠정치) → Base 2026 55는 유지하되 하방 50. ② <strong>2026~27 한국 ESS 성장의 대부분은 자리 전환</strong>(중국 70%→50%면 비중국 물량 15→25GWh, 시장 정체에서도 +67%)이지 시장 성장이 아님 — 테슬라(CATL 셀) 3Q ESS 13.7GWh 컨센 −19%가 반대면. 2028년쯤 전환 종료 후 시장 성장률로 수렴. ③ DC BTM BESS는 약 1h(2h 미만, 씨티 전문가 콜) → DC는 MW 시장, 듀레이션 신호는 계통 쪽에서만. 핸드오프 보조 신호에서 "하이퍼스케일러 6h+" 삭제. ④ P 지표 신설: 중국 LFP ESS 셀 가격 — 번스타인 8월 중국 가동률 96%, 출하 +100% vs CAPA +66%는 글로벌 ESS가 수요&gt;공급으로 넘어가는 첫 신호. ⑤ 번스타인 LGES Market-Perform·CATL 최선호 = 본 문서 분류와 일치.</p>
+<p><strong>유지 관찰 지표</strong>: AMPC 제외 ESS OPM(회사 4Q26 흑자 목표 → 2027 OPM 가이던스 개시 여부) · AMPC÷미국 생산 GWh(3Q26 379억/GWh, 11GWh) · EV AMPC 복귀(1Q26 40억 → GM 오하이오 재가동) · 11/3 LGES 확정실적 콜(보상금 금액·ESS 세그먼트·CAPA 계단).</p>
+<h3>6-3. 분석 방향</h3>
+<p>세큘러 성장 → <strong>Step 7~8 전체 수행</strong>. 단, <strong>[테마 분석 통합 모드] 진입은 현시점 비권장</strong>. 통합 모드 진입 = 워치리스트 자동 등록 = "한국 주도 섹터 확정" 선언인데, 위 요건 6개 중 3개가 미충족이다.</p>
+<p><strong>권장 경로:</strong></p>
+<ol>
+<li>~~<code>[산업 기초 분석 모드] 2차전지</code> 선행~~ → <strong>2026-08-30 완료</strong> (<code>2차전지_산업기초.md</code>)</li>
+<li>워치리스트 <strong>수동 등록</strong> (트래킹 대상으로만)</li>
+<li>Step 8 트래킹 지표 관찰 → <strong>총이익률 반등 확인 시</strong> [기업 분석 모드] 삼성SDI·LGES 진행</li>
+<li>그 다음 [테마 분석 통합 모드]</li>
+</ol>
+<p><strong>산업 기초가 추가한 관찰 지표 1개 (Step 8에 반영 권장)</strong>: 주도주는 카테고리 <strong>G→A</strong>(구조조정 통과 후 생존자가 새 수요를 만남)에서 나온다. 2차전지는 아직 G를 통과하지 않았다 — <strong>중국 2·3티어의 실제 도태(공급사 35개 → 감소, ESS CR10 재상승)가 관측되는 시점이 이 산업의 진짜 변곡점</strong>이며, 그전까지 ESS 랠리는 D 국면의 물량 랠리로 봐야 한다.</p>
+<hr />
+<h2>Step 7. 리스크 팩터</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>리스크</th>
+<th>확률</th>
+<th>임팩트</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>2027~28 공급과잉 재발</strong></td>
+<td><strong>高</strong></td>
+<td><strong>極大</strong></td>
+<td>중국 500Ah+ 신규 라인(楚能 80GWh 등) + 미국 현지 LFP 100GWh+ 동시 가동. 수요 CAGR 93%(2025)→54%(2026) 둔화. <strong>D → F 전환</strong>. UBS가 이미 이 논리로 FLNC "Sell" 강등</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>AMPC가 P 상한을 고정</strong></td>
+<td><strong>確定</strong></td>
+<td>大</td>
+<td>$35/kWh 크레딧이 존속하는 한 중국 대비 가격 매칭 유인이 지속. <strong>2030년 75% → 2033년 0%</strong> 축소. 정책 종료 시 한국 3사 원가 경쟁력 노출</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>계통 병목이 매출 인식을 지연</strong></td>
+<td><strong>高</strong></td>
+<td>中</td>
+<td>변압기 23~35개월, 인터커넥션 중위 5년, 전기공 부족. <strong>서진시스템 2Q26 영업손실이 실증</strong>. 수주는 늘어도 인식이 밀린다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>CAPA 3배 갭 미충족</strong></td>
+<td>中</td>
+<td><strong>極大</strong></td>
+<td>한국 3사 북미 CAPA 목표 약 100GWh vs 현재 접근 물량 약 30GWh/년. 미충족 시 가동률 하락 → 고정비 부담 → 적자 지속</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>FEOC 규정 완화/변경</strong></td>
+<td>中</td>
+<td>大</td>
+<td>규제 격리 시장이 해자의 원천. 미중 무역 협상 진전 시 소멸 가능</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>리튬 가격 급등</strong></td>
+<td>中</td>
+<td>中</td>
+<td>7.4만→18.2만 CNY/t 오버슈팅 경험. 원가 전가 지연 시 마진 압박</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>온사이트 발전에 잠식</strong></td>
+<td>中</td>
+<td>大</td>
+<td>Bloom Energy YTD +142.6%. 하이퍼스케일러가 ESS 대신 연료전지·가스를 선택하면 파생 수요 자체가 축소. <strong>Vistra·Constellation의 2026 전략이 이미 가스·원자력 우선</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>중국 수출통제 유예 연장</td>
+<td>中</td>
+<td>中(반대 방향)</td>
+<td>2026-11-10 만료. 연장 시 현상 유지 / <strong>미연장 시 비중국 셀 A유형 급전환 (상방 리스크)</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>미국 EV 수요 부진 지속</td>
+<td>高</td>
+<td>中</td>
+<td>2Q26 BEV 24.2만대(<strong>−13.9% YoY</strong>), 하이브리드가 2.4배. EV 라인의 ESS 전환은 <strong>선택이 아니라 생존 대응</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Step 8. 트래킹 지표 + 모멘텀 이벤트</h2>
+<h3>8-1. 선행 트래킹 지표 (중요도순)</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>지표</th>
+<th>현재값</th>
+<th>임계선</th>
+<th>소스·주기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>Tesla Energy 총이익률</strong></td>
+<td><strong>20.4%</strong> (2Q26, 전분기 39.5%)</td>
+<td><strong>25% 회복 = 시스템 단 가격 결정력 복원 신호</strong></td>
+<td>Tesla 분기 실적</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>Fluence GAAP 총마진</strong></td>
+<td><strong>5.1%</strong> (3Q FY26, 전년 14.8%)</td>
+<td><strong>10%+ 회복</strong></td>
+<td>FLNC 분기 실적</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>삼성SDI·LGES ESS 부문 총이익률</strong></td>
+<td>미공시</td>
+<td><strong>공시 개시 자체가 신호</strong></td>
+<td>분기 컨콜</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><strong>중국 314Ah 셀 가격</strong></td>
+<td>0.365 RMB/Wh (2026-04) → 6개월 +15%↑ (2026-08)</td>
+<td><strong>0.45 돌파 = 진짜 타이트 / 0.30 하회 = 과잉 전환</strong></td>
+<td>InfoLink·ICC 월간</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>탄산리튬 가격</strong></td>
+<td>약 15.4만 CNY/t (2026-08-14)</td>
+<td>셀 P 상승의 원가 요인 분리용</td>
+<td>GFEX 선물</td>
+</tr>
+<tr>
+<td>6</td>
+<td>미국 월간 설치량</td>
+<td>6월 13.0GWh(+76%)</td>
+<td>EIA-860M 월간</td>
+<td>EIA</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>한국 3사 북미 M/S</strong></td>
+<td><strong>19.7%</strong> (H1 2026, 전년 13.9%)</td>
+<td><strong>25% 돌파 = 격리 시장 지배력 확립</strong></td>
+<td>SNE 반기</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>CR10</strong></td>
+<td><strong>82.3%</strong> (H1'26, 전년 91.2%)</td>
+<td><strong>재상승 = 구조조정 시작 신호 (D→G→A 경로)</strong></td>
+<td>ICC 반기</td>
+</tr>
+<tr>
+<td>9</td>
+<td>미국 대형 변압기 리드타임</td>
+<td>100~150주</td>
+<td>단축 = 계통 병목 완화</td>
+<td>업계 조사</td>
+</tr>
+<tr>
+<td>10</td>
+<td>미국 BEV 판매</td>
+<td>2Q26 24.2만대 (−13.9%)</td>
+<td>회복 = EV 사이클 재점화</td>
+<td>Urban Science 분기</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8-2. 상방 이벤트</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>이벤트</th>
+<th>시점</th>
+<th>임팩트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PJM IRAS/BYONC FERC 승인</strong></td>
+<td><strong>의견제출 마감 2026-09-03, 발효 희망 2026-10-12</strong> (Docket ER26-3515)</td>
+<td><strong>極大</strong> — 스토리지가 커테일먼트 면제 자원으로 확정. PJM 가동 596MW vs 큐 67GW</td>
+</tr>
+<tr>
+<td><strong>중국 수출통제 유예 만료</strong></td>
+<td><strong>2026-11-10</strong></td>
+<td><strong>大</strong> — 미연장 시 비중국 셀 A유형 전환</td>
+</tr>
+<tr>
+<td>삼성SDI 미국 LFP 양산</td>
+<td><strong>2026년 10월</strong></td>
+<td>大 — 첫 매출 인식</td>
+</tr>
+<tr>
+<td>삼성SDI 테슬라 대형계약 확정</td>
+<td>미정 (공시유보 2030-01-01까지)</td>
+<td>大</td>
+</tr>
+<tr>
+<td>Fluence 하이퍼스케일러 첫 발주</td>
+<td><strong>2026년 3분기 예상</strong> (2곳 계약 체결)</td>
+<td>中 — ESS의 AI 테마 편입 촉매</td>
+</tr>
+<tr>
+<td>하이퍼스케일러 ESS 가격 프리미엄 확인</td>
+<td>미정</td>
+<td><strong>極大</strong> — BT 메모가 지목한 유일한 진짜 P 트리거</td>
+</tr>
+<tr>
+<td>미국 중간선거 후 전력 착공</td>
+<td>2026-11 이후</td>
+<td>中</td>
+</tr>
+<tr>
+<td>Energy Vault 1.25GW AI 인프라 계약 매출화</td>
+<td>2027년까지 $5~6억</td>
+<td>中</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8-3. 하방 이벤트</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>이벤트</th>
+<th>시점</th>
+<th>임팩트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>중국 500Ah+ 신규 CAPA 대량 가동</strong></td>
+<td><strong>2026 하반기~2027</strong></td>
+<td><strong>極大</strong> — 楚能 80GWh 등. 가격 재하락</td>
+</tr>
+<tr>
+<td><strong>미국 현지 LFP CAPA 동시 가동</strong></td>
+<td>2027~2028</td>
+<td><strong>極大</strong> — Ultium 테네시(2027말), SK온, Tesla 네바다. 격리 시장 프리미엄 소멸</td>
+</tr>
+<tr>
+<td>AMPC 축소 개시</td>
+<td><strong>2030년(75%)</strong></td>
+<td>大</td>
+</tr>
+<tr>
+<td>FLNC/EOSE 추가 가이던스 하향</td>
+<td>분기별</td>
+<td>中 — 테마 센티먼트</td>
+</tr>
+<tr>
+<td>하이퍼스케일러의 온사이트 발전 선회</td>
+<td>상시</td>
+<td>大 — Bloom Energy 대체 경로</td>
+</tr>
+<tr>
+<td>리튬 급등에 따른 마진 압박</td>
+<td>상시</td>
+<td>中</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>부록 A. BT 노션 메모(2026-08-24) 대비 Delta</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>BT 메모</th>
+<th>본 분석 검증</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"ESS가 EV 비중을 넘겼다 (중국 국해증권)"</td>
+<td><strong>❌ 아직 아님.</strong> H1 2026 ESS 461.3GWh vs EV 608.5GWh = <strong>ESS는 EV의 75.8%</strong>, 합산 비중 43.1% (SNE리서치 2026-08-03). ※ ESS는 출하, EV는 사용량 기준이라 엄밀한 1:1 비교는 아님. 국해증권 리포트 원문 <strong>확인 불가</strong></td>
+<td><strong>⚠️ 전제 수정 필요.</strong> 다만 성장률 격차(71% vs 20%)로 추월은 시간 문제 — <strong>"추월했다"가 아니라 "추월할 것이다"로 표현 교정</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>"LGES 미국 8곳 중 5곳 ESS 전환"</td>
+<td><strong>⭕ 사실상 확인.</strong> 회사 공식 표현은 "<strong>북미 ESS 생산 거점 5곳</strong>"(캐나다 포함). 랜싱 2026-08-19 가동으로 완성</td>
+<td>표현만 정정</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"SDI SDC 지분 매각 → ESS 증설 자금"</td>
+<td><strong>⭕ 매각 확인</strong> (4조 4,500억, 주당 34만원, 15.22%→10.22%). <strong>용도는 "미래 성장동력 확보"로만 공시, 배분 미공개 — 시장 해석</strong></td>
+<td>매각은 Fact, 용도는 Forecast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"GM JV 청산으로 확보한 부지"</td>
+<td><strong>⚠️ 정정 — 청산 아님.</strong> GM 보유 <strong>49.99% 전량 인수</strong>(2026-08-11 공시)로 삼성SDI <strong>100% 단독법인</strong> 전환. 인디애나 뉴칼라일 시너지셀즈</td>
+<td>사실 정정</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"셀사이드에서 ESS ASP를 다룬 곳이 전혀 없음"</td>
+<td><strong>⭕ 한국 셀사이드는 그렇다.</strong> 그러나 <strong>중국·글로벌 데이터는 존재하며 P는 이미 상승 중</strong>: 314Ah 0.24→0.365 RMB/Wh (+52%), 6개월간 +15%↑</td>
+<td><strong>⚠️ 가장 중요한 Delta.</strong> 데이터가 없는 게 아니라 한국 셀사이드가 안 볼 뿐</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"ESS는 가격 결정력 없음, Q↑ P→ 또는 P↓"</td>
+<td><strong>⭕⭕ 강하게 재확인.</strong> P가 올랐음에도 <strong>Tesla Energy 총마진 39.5→20.4%, Fluence 14.8→5.1%</strong>. P 상승분의 대부분은 리튬 원가 전가(+0.08~0.10 vs 판가 +0.10~0.13)</td>
+<td><strong>결론 유지, 근거 강화</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>"AMPC 2030까지 있어서 ASP 올릴 이유 없음"</td>
+<td><strong>⭕⭕ 완전 재확인.</strong> AMPC $35/kWh(셀)+$10/kWh(모듈). <strong>2029년까지 100% → 2030년 75% → 2033년 0%</strong>. 중국산 실효관세 40.9% vs 한국 12.5%</td>
+<td><strong>결론 유지. AMPC = 방패이자 천장</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>"마이크로초 전력품질은 ESS가 아니라 SW·UPS"</td>
+<td><strong>⭕⭕ 기술적으로 정확.</strong> 슈퍼커패시터(μs~ms), 랙 BBU(ms~s), UPS(ms), <strong>BESS는 "전부하 인수에 수 초"</strong>(arXiv 2603.00415). Musk도 "fast-acting advanced power electronics" 언급</td>
+<td><strong>결론 유지. 판단 정확</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>"하이퍼스케일러 직접 발주 시 ASP 상향이 상승 트리거"</td>
+<td><strong>⭕ 유효한 관찰 포인트.</strong> 명시적 가격 프리미엄 증거는 <strong>확인 불가</strong>. Fluence가 하이퍼스케일러 2곳과 계약, <strong>첫 발주 2026 3Q 예상</strong> — 이때 마진 확인 가능</td>
+<td><strong>트래킹 지표로 승격</strong> (Step 8-2)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"중간선거 + 중국 배터리 정책 강화 시 매매 고려"</td>
+<td><strong>⭕ 타이밍 로직 유효.</strong> 추가 촉매 2개: <strong>PJM IRAS 발효 2026-10-12 목표</strong>, <strong>중국 수출통제 유예 만료 2026-11-10</strong></td>
+<td><strong>날짜 2개 추가</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td>(미커버) 미국 종목</td>
+<td>미국 ESS 순수주 전멸(FLNC −45%, EOSE −72%), AI 전력기기 폭등(BE +143%, POWL +72%). <strong>MS "38GW 갭" 리포트가 배터리를 제외</strong></td>
+<td><strong>신규 — 글로벌 주도 섹터 진입 부정 근거</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td>(미커버) 진짜 병목 위치</td>
+<td>변압기 100~150주, 인터커넥션 중위 5년, 전기공 연 8.1만 부족. 셀 증설 12~18개월로 최단</td>
+<td><strong>신규 — 테마 프레임 재정의</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2>부록 B. 자료 한계 (확인 불가 항목)</h2>
+<ol>
+<li>삼성SDI ESS 매출 비중·수주잔고 총액 (미공시)</li>
+<li>삼성SDI 4.45조원의 구체적 사용처 배분 (미공시)</li>
+<li>삼성SDI 시너지셀즈 인수금액 (미공시)</li>
+<li>한국 3사 EV 배터리 가동률 (미공시)</li>
+<li>Tesla Energy 수주잔고 (회사 "robust"로만 표현)</li>
+<li>Fluence 수주 단가 $/kWh (미공개)</li>
+<li>하이퍼스케일러 직접 발주의 명시적 가격 프리미엄 유무</li>
+<li>중국 국해증권 리포트 원문</li>
+<li>미국 전력기기 종목(ETN·VRT·PWR·GEV·NVT)의 ESS 매출 비중 (전 종목 세그먼트 미분리)</li>
+<li>2026년 6월 미국 단월 설치량 (EIA 월별 breakdown 미공개, H1 합계 8,207MW만 확인)</li>
+<li>Wood Mackenzie 북미 인티그레이터 2025~26 갱신 점유율</li>
+</ol>
+<h3>출처 간 상충 — 인용 시 주의</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>본 분석 채택값</th>
+<th>유통되는 다른 값</th>
+<th>판단 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>중국산 ESS 배터리 총 실효관세</td>
+<td><strong>약 40.9%</strong> (MFN 3.4% + Section 301 배터리 25% + Section 301 강제노동 12.5%)</td>
+<td><strong>58.4%</strong> (+ IEEPA 펜타닐 20% + 상호 10%)</td>
+<td><strong>연방대법원이 2026-02-20 IEEPA 관세를 무효화</strong>(<em>Learning Resources, Inc. v. Trump</em>). 58.4%는 그 30%p를 여전히 포함한 구버전. 반대로 37.5%로 쓰는 자료는 MFN 3.4% 누락</td>
+</tr>
+<tr>
+<td>FEOC material assistance 기준(저장, 2026 착공)</td>
+<td><strong>非PFE 55% 이상</strong></td>
+<td>45%</td>
+<td>IRS Notice 2026-15 원문 기준 표(저장 55% / 발전 40%, 2030년 이후 저장 75%)</td>
+</tr>
+<tr>
+<td>미국 2026 grid-scale BESS 전망</td>
+<td><strong>약 22.3GW</strong> (EIA: H1 8.3GW + 하반기 14GW)</td>
+<td>"2026년 29% 축소" (WoodMac)</td>
+<td>축소 전망은 <strong>2025-07-01자</strong>로 ITC 폐지 시나리오 전제. WoodMac 2026-06-24 신규 전망(2026~31 146GW/499GWh)이 이를 대체</td>
+</tr>
+<tr>
+<td>ESS vs EV 출하 비교</td>
+<td>ESS 461.3 / EV 608.5 GWh</td>
+<td>"ESS가 EV 추월"</td>
+<td>ESS는 <strong>출하(shipments)</strong>, EV는 <strong>사용량(usage)</strong> 기준. 집계 정의가 달라 엄밀한 1:1 비교 아님</td>
+</tr>
+</tbody>
+</table></div>
+<h2>부록 C. 주요 출처</h2>
+<p><strong>설치량·시장</strong>: EIA(todayinenergy #67925, Form 860M), ACP/Wood Mackenzie US Energy Storage Monitor, SEIA, Berkeley Lab "Queued Up: 2026 Edition", Modo Energy(ERCOT·CAISO·PJM), SNE리서치(2026-08-03), ICC, TrendForce
+<strong>가격</strong>: InfoLink(ESS spot price 2026-01-06/03-20/04-20), BNEF Energy Storage Systems Cost Survey 2025, 21세기경제보도(2026-04), 상하이증권보(2026-06-26), GFEX
+<strong>정책</strong>: 26 U.S.C. §45X, IRS Notice 2026-15, PJM FERC Docket ER26-3515(2026-08-13), Stoel Rives(OBBBA 48E), Morgan Lewis(2026-03), Honigman(2026-07 Section 301), MOFCOM 공고 제58호·제70호
+<strong>기업</strong>: 각사 IR·분기보고서, DART 공시(삼성SDI 2026-08-11·08-21), stockanalysis.com(2026-08-28 종가), Energy-Storage.News, pv magazine, Latitude Media
+<strong>기술</strong>: arXiv 2603.00415 / ScienceDirect "Grid Integration of AI Data Centers"
+<strong>BT 원자료</strong>: 노션 "ESS 3가지 모멘텀 발생?"(2026-08-24), 하나증권 ESS 리포트
+<strong>연계 문서</strong>: <code>2차전지_산업기초.md</code>(2026-08-30) — Step 0 자동 참조, 4+5 종합 결론이 Step 3 병목 유형 분류의 정량 input</p>
+<hr />
+<p><em>본 문서는 [테마 분석 모드] 1차 분석(Step 0~8)이다. Step 9 통합본은 [테마 분석 통합 모드] 별도 호출 시 본 파일에 append된다.</em></p>
+<footer class="doc">
+ESS_테마분석 · 1차 분석 · 생성 2026-08-30 · Step 9 통합본은 [테마 분석 통합 모드] 별도 호출 시 append
+</footer>
+</div>
+<script>
+const D = {"c1": [{"n": "Bloom Energy", "t": "BE", "v": 142.6, "g": "AI 전력(연료전지)"}, {"n": "Powell Industries", "t": "POWL", "v": 72.2, "g": "AI 전력(스위치기어)"}, {"n": "Vertiv", "t": "VRT", "v": 58.8, "g": "AI 전력(DC전력)"}, {"n": "nVent", "t": "NVT", "v": 46.3, "g": "AI 전력(냉각·인클로저)"}, {"n": "Quanta Services", "t": "PWR", "v": 42.9, "g": "AI 전력(시공)"}, {"n": "GE Vernova", "t": "GEV", "v": 39.8, "g": "AI 전력(발전·전력망)"}, {"n": "Generac", "t": "GNRC", "v": 34.8, "g": "AI 전력(발전기)"}, {"n": "Eaton", "t": "ETN", "v": 27.5, "g": "AI 전력(전력기기)"}, {"n": "EnerSys", "t": "ENS", "v": 26.7, "g": "산업전지"}, {"n": "Enphase", "t": "ENPH", "v": 16.2, "g": "인버터"}, {"n": "Albemarle", "t": "ALB", "v": -2.4, "g": "리튬"}, {"n": "Tesla", "t": "TSLA", "v": -22.5, "g": "ESS 셀·시스템"}, {"n": "Energy Vault", "t": "NRGV", "v": -23.2, "g": "ESS 순수"}, {"n": "Fluence Energy", "t": "FLNC", "v": -45.0, "g": "ESS 순수"}, {"n": "Sunrun", "t": "RUN", "v": -52.3, "g": "주택용 저장"}, {"n": "Stem", "t": "STEM", "v": -63.9, "g": "ESS 순수"}, {"n": "Eos Energy", "t": "EOSE", "v": -71.6, "g": "ESS 순수"}, {"n": "ESS Tech", "t": "GWH", "v": -81.4, "g": "ESS 순수"}], "c2": [{"l": "2025년 중순 (사이클 저점)", "s": "25 중순", "v": 0.24}, {"l": "2025년 10월", "s": "25.10", "v": 0.3}, {"l": "2026년 1월", "s": "26.01", "v": 0.27}, {"l": "2026년 3월 6일", "s": "26.03", "v": 0.36}, {"l": "2026년 4월 20일", "s": "26.04", "v": 0.365}], "c3": [{"n": "Tesla Energy", "sub": "1Q26 → 2Q26", "a": 39.5, "b": 20.4, "al": "1Q26", "bl": "2Q26"}, {"n": "Fluence", "sub": "전년 → 3Q FY26", "a": 14.8, "b": 5.1, "al": "전년", "bl": "3Q FY26"}], "c4": [{"n": "ESS 셀 조달 (납기)", "lo": 1.5, "hi": 2, "txt": "45~60일", "k": "cell", "note": "순환적 — 2027 1Q까지 수주 확정"}, {"n": "ESS 셀 CAPA 증설", "lo": 12, "hi": 18, "txt": "12~18개월", "k": "cell", "note": "순환적 — 사슬 내 최단, 자기해소형"}, {"n": "스위치기어 (38kV 특수)", "lo": 18, "hi": 24, "txt": "18~24개월", "k": "struct", "note": "구조적 — 증설 리드타임 2~3년"}, {"n": "대형 변압기 (GSU >50MVA)", "lo": 23, "hi": 35, "txt": "23~35개월", "k": "struct", "note": "구조적 — 근본 원인은 GOES 전기강판 제약"}, {"n": "전기공 인력 확보", "lo": 48, "hi": 60, "txt": "도제 4~5년", "k": "struct", "note": "구조적 — 연 8.1만명 신규 필요(BLS)"}, {"n": "인터커넥션 승인", "lo": 60, "hi": 60, "txt": "중위 5년", "k": "struct", "note": "구조적 — 큐 총량 2,600GW"}], "c5": [{"n": "CATL", "v": 27.1, "g": 125.0, "kr": 0}, {"n": "EVE Energy", "v": 10.4, "g": 48.0, "kr": 0}, {"n": "HiTHIUM", "v": 10.0, "g": 46.2, "kr": 0}, {"n": "BYD", "v": 7.7, "g": 35.7, "kr": 0}, {"n": "CALB", "v": 6.8, "g": 31.5, "kr": 0}, {"n": "REPT Battero", "v": 6.8, "g": 31.4, "kr": 0}, {"n": "Cornex", "v": 6.5, "g": 30.2, "kr": 0}, {"n": "AESC", "v": 4.6, "g": "—", "kr": 0}, {"n": "Gotion", "v": 4.5, "g": 20.8, "kr": 0}, {"n": "Great Power", "v": 4.4, "g": 20.5, "kr": 0}, {"n": "LG에너지솔루션", "v": 2.6, "g": 12.0, "kr": 1}, {"n": "삼성SDI", "v": 1.4, "g": 6.4, "kr": 1}], "c6": [{"n": "ESS 배터리", "v": 461.3, "y": "+71%", "b": "출하 기준(SNE)"}, {"n": "EV 배터리", "v": 608.5, "y": "+20%", "b": "사용량 기준(SNE)"}]};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function tip(host){
+  const t = document.createElement('div'); t.className='tip'; host.appendChild(t);
+  return {
+    show(x,y,htmlStr){ t.innerHTML=htmlStr; t.style.left=x+'px'; t.style.top=y+'px'; t.style.opacity=1; },
+    hide(){ t.style.opacity=0; }
+  };
+}
+function svgEl(w,h){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`); s.setAttribute('role','img');
+  return s;
+}
+function mk(tag,attrs,txt){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(txt!=null) e.textContent=txt;
+  return e;
+}
+function table(hostId, cols, rows){
+  const h=document.getElementById(hostId); if(!h) return;
+  h.innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+
+/* ---- Chart 1: diverging horizontal bars ---- */
+function chart1(){
+  const host=document.getElementById('c1'); host.innerHTML='';
+  const d=D.c1, n=d.length, rowH=25, padT=26, padB=26, padL=132, padR=52;
+  const W=880, H=padT+padB+n*rowH;
+  const s=svgEl(W,H); const tp=tip(host);
+  const max=Math.max(...d.map(x=>Math.abs(x.v)));
+  const plotW=W-padL-padR, zero=padL+plotW*(max/(2*max));
+  const sc=v=>(v/max)*(plotW/2);
+  [-100,-50,0,50,100,150].forEach(g=>{
+    if(Math.abs(g)>max*1.02) return;
+    const x=zero+sc(g);
+    s.appendChild(mk('line',{x1:x,x2:x,y1:padT-8,y2:H-padB+2,class:'gl','stroke-dasharray':g===0?'':'2 3'}));
+    s.appendChild(mk('text',{x:x,y:padT-14,'text-anchor':'middle',class:'ax'},g+'%'));
+  });
+  d.forEach((r,i)=>{
+    const y=padT+i*rowH, bh=15, w=sc(Math.abs(r.v));
+    const col=r.v>=0?css('--pos'):css('--neg');
+    const x=r.v>=0?zero:zero-w;
+    const rect=mk('rect',{x:x,y:y+(rowH-bh)/2,width:Math.max(w,1.5),height:bh,fill:col,
+      rx:3, ry:3});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mouseenter',e=>{
+      const b=host.getBoundingClientRect(), rb=rect.getBoundingClientRect();
+      tp.show(rb.left+rb.width/2-b.left, rb.top-b.top, '<b>'+esc(r.n)+'</b> ('+esc(r.t)+')<br>'+r.v.toFixed(1)+'% · '+esc(r.g));
+    });
+    rect.addEventListener('mouseleave',()=>tp.hide());
+    s.appendChild(rect);
+    s.appendChild(mk('text',{x:padL-10,y:y+rowH/2+4,'text-anchor':'end',class:'axl'},r.n));
+    const lx=r.v>=0?x+w+7:x-7;
+    s.appendChild(mk('text',{x:lx,y:y+rowH/2+4,'text-anchor':r.v>=0?'start':'end',class:'vlab'},
+      (r.v>0?'+':'')+r.v.toFixed(1)+'%'));
+  });
+  host.appendChild(s);
+  table('c1t',['종목','티커','구간','2026 YTD'],d.map(r=>[r.n,r.t,r.g,(r.v>0?'+':'')+r.v.toFixed(1)+'%']));
+}
+
+/* ---- Chart 2: line ---- */
+function chart2(){
+  const host=document.getElementById('c2'); host.innerHTML='';
+  const d=D.c2, W=430,H=250,padL=48,padR=22,padT=18,padB=44;
+  const s=svgEl(W,H); const tp=tip(host);
+  const ys=[0.20,0.25,0.30,0.35,0.40];
+  const yMin=0.20,yMax=0.40;
+  const X=i=>padL+(W-padL-padR)*(i/(d.length-1));
+  const Y=v=>padT+(H-padT-padB)*(1-(v-yMin)/(yMax-yMin));
+  ys.forEach(g=>{
+    s.appendChild(mk('line',{x1:padL,x2:W-padR,y1:Y(g),y2:Y(g),class:'gl'}));
+    s.appendChild(mk('text',{x:padL-8,y:Y(g)+4,'text-anchor':'end',class:'ax'},g.toFixed(2)));
+  });
+  const path=d.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(' ');
+  s.appendChild(mk('path',{d:path,fill:'none',stroke:css('--series-1'),'stroke-width':2,
+    'stroke-linejoin':'round','stroke-linecap':'round'}));
+  d.forEach((p,i)=>{
+    const c=mk('circle',{cx:X(i),cy:Y(p.v),r:4.5,fill:css('--series-1'),
+      stroke:css('--surface-1'),'stroke-width':2});
+    c.style.cursor='pointer';
+    c.addEventListener('mouseenter',()=>{
+      const b=host.getBoundingClientRect(), cb=c.getBoundingClientRect();
+      tp.show(cb.left+cb.width/2-b.left, cb.top-b.top, '<b>'+esc(p.l)+'</b><br>'+p.v.toFixed(3)+' RMB/Wh');
+    });
+    c.addEventListener('mouseleave',()=>tp.hide());
+    s.appendChild(c);
+    if(i===0||i===d.length-1)
+      s.appendChild(mk('text',{x:X(i),y:Y(p.v)-13,'text-anchor':i===0?'start':'end',class:'vlab'},p.v.toFixed(3)));
+    s.appendChild(mk('text',{x:X(i),y:H-padB+18,'text-anchor':'middle',class:'ax'},p.s));
+  });
+  host.appendChild(s);
+  table('c2t',['시점','가격(RMB/Wh)'],d.map(p=>[p.l,p.v.toFixed(3)]));
+}
+
+/* ---- Chart 3: grouped bars ---- */
+function chart3(){
+  const host=document.getElementById('c3'); host.innerHTML='';
+  const d=D.c3, W=430,H=250,padL=44,padR=18,padT=18,padB=52;
+  const lg=document.createElement('div'); lg.className='legend';
+  lg.innerHTML='<span><i style="background:'+css('--series-1')+'"></i>직전 분기</span>'+
+               '<span><i style="background:'+css('--series-2')+'"></i>최근 분기</span>';
+  host.appendChild(lg);
+  const s=svgEl(W,H); const tp=tip(host);
+  const yMax=45;
+  const Y=v=>padT+(H-padT-padB)*(1-v/yMax);
+  [0,10,20,30,40].forEach(g=>{
+    s.appendChild(mk('line',{x1:padL,x2:W-padR,y1:Y(g),y2:Y(g),class:'gl'}));
+    s.appendChild(mk('text',{x:padL-8,y:Y(g)+4,'text-anchor':'end',class:'ax'},g+'%'));
+  });
+  const gw=(W-padL-padR)/d.length, bw=34;
+  d.forEach((r,i)=>{
+    const cx=padL+gw*(i+0.5);
+    [[r.a,css('--series-1'),-1,r.al],[r.b,css('--series-2'),1,r.bl]].forEach(([v,col,side,lab])=>{
+      const x=cx+side*(bw/2+1)-(side<0?bw:0);
+      const rect=mk('rect',{x:x,y:Y(v),width:bw,height:Y(0)-Y(v),fill:col,rx:3,ry:3});
+      rect.style.cursor='pointer';
+      rect.addEventListener('mouseenter',()=>{
+        const b=host.getBoundingClientRect(), rb=rect.getBoundingClientRect();
+        tp.show(rb.left+rb.width/2-b.left, rb.top-b.top,'<b>'+esc(r.n)+'</b><br>'+esc(lab)+': '+v+'%');
+      });
+      rect.addEventListener('mouseleave',()=>tp.hide());
+      s.appendChild(rect);
+      s.appendChild(mk('text',{x:x+bw/2,y:Y(v)-6,'text-anchor':'middle',class:'vlab'},v+'%'));
+    });
+    s.appendChild(mk('text',{x:cx,y:H-padB+18,'text-anchor':'middle',class:'axl'},r.n));
+    s.appendChild(mk('text',{x:cx,y:H-padB+33,'text-anchor':'middle',class:'ax'},r.sub));
+  });
+  host.appendChild(s);
+  table('c3t',['기업','직전 분기','최근 분기'],d.map(r=>[r.n+' ('+r.sub+')',r.al+' '+r.a+'%',r.bl+' '+r.b+'%']));
+}
+
+/* ---- Chart 4: horizontal bars w/ ranges ---- */
+function chart4(){
+  const host=document.getElementById('c4'); host.innerHTML='';
+  const d=D.c4, n=d.length, rowH=32, padT=26,padB=26,padL=170,padR=100;
+  const W=880,H=padT+padB+n*rowH;
+  const s=svgEl(W,H); const tp=tip(host);
+  const max=62, plotW=W-padL-padR;
+  const X=v=>padL+plotW*(v/max);
+  [0,12,24,36,48,60].forEach(g=>{
+    s.appendChild(mk('line',{x1:X(g),x2:X(g),y1:padT-8,y2:H-padB+2,class:'gl'}));
+    s.appendChild(mk('text',{x:X(g),y:padT-14,'text-anchor':'middle',class:'ax'},g+'개월'));
+  });
+  d.forEach((r,i)=>{
+    const y=padT+i*rowH, bh=16;
+    const col = r.k==='cell'? css('--series-1') : (r.k==='struct'? css('--series-2') : css('--text-muted'));
+    const by=y+(rowH-bh)/2;
+    if(r.hi>r.lo){
+      s.appendChild(mk('rect',{x:X(r.lo)+1,y:by,width:Math.max(X(r.hi)-X(r.lo)-1,2),height:bh,
+        fill:col,rx:3,ry:3,opacity:0.34}));
+    }
+    const rect=mk('rect',{x:X(0),y:by,width:Math.max(X(r.lo)-X(0),2),height:bh,fill:col,rx:3,ry:3});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mouseenter',()=>{
+      const b=host.getBoundingClientRect(), rb=rect.getBoundingClientRect();
+      tp.show(rb.left+rb.width/2-b.left, rb.top-b.top,'<b>'+esc(r.n)+'</b><br>'+esc(r.txt)+'<br>'+esc(r.note));
+    });
+    rect.addEventListener('mouseleave',()=>tp.hide());
+    s.appendChild(rect);
+    s.appendChild(mk('text',{x:padL-10,y:y+rowH/2+4,'text-anchor':'end',class:'axl'},r.n));
+    s.appendChild(mk('text',{x:X(r.hi)+8,y:y+rowH/2+4,class:'vlab'},r.txt));
+  });
+  host.appendChild(s);
+  const lg=document.createElement('div'); lg.className='legend';
+  lg.innerHTML='<span><i style="background:'+css('--series-1')+'"></i>셀 (순환적 병목)</span>'+
+               '<span><i style="background:'+css('--series-2')+'"></i>계통 (구조적 병목)</span>'+
+               '<span style="opacity:.7">연한 부분 = 범위 상단</span>';
+  host.appendChild(lg);
+  table('c4t',['단계','리드타임','성격'],d.map(r=>[r.n,r.txt,r.note]));
+}
+
+/* ---- Chart 5: horizontal bars, KR highlighted ---- */
+function chart5(){
+  const host=document.getElementById('c5'); host.innerHTML='';
+  const d=D.c5, n=d.length, rowH=22, padT=10,padB=18,padL=98,padR=52;
+  const W=430,H=padT+padB+n*rowH;
+  const s=svgEl(W,H); const tp=tip(host);
+  const max=28, plotW=W-padL-padR, X=v=>padL+plotW*(v/max);
+  d.forEach((r,i)=>{
+    const y=padT+i*rowH, bh=13;
+    const col=r.kr?css('--series-2'):css('--series-1');
+    const rect=mk('rect',{x:padL,y:y+(rowH-bh)/2,width:Math.max(X(r.v)-padL,2),height:bh,fill:col,rx:3,ry:3});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mouseenter',()=>{
+      const b=host.getBoundingClientRect(), rb=rect.getBoundingClientRect();
+      tp.show(rb.left+rb.width/2-b.left, rb.top-b.top,'<b>'+esc(r.n)+'</b><br>'+r.v.toFixed(1)+'% · '+r.g+'GWh');
+    });
+    rect.addEventListener('mouseleave',()=>tp.hide());
+    s.appendChild(rect);
+    s.appendChild(mk('text',{x:padL-8,y:y+rowH/2+4,'text-anchor':'end',class:'axl'},r.n));
+    s.appendChild(mk('text',{x:X(r.v)+6,y:y+rowH/2+4,class:'vlab'},r.v.toFixed(1)+'%'));
+  });
+  host.appendChild(s);
+  const lg=document.createElement('div'); lg.className='legend';
+  lg.innerHTML='<span><i style="background:'+css('--series-1')+'"></i>중국·기타</span>'+
+               '<span><i style="background:'+css('--series-2')+'"></i>한국</span>';
+  host.appendChild(lg);
+  table('c5t',['업체','점유율','출하(GWh)'],d.map(r=>[r.n,r.v.toFixed(1)+'%',r.g]));
+}
+
+/* ---- Chart 6: two bars ---- */
+function chart6(){
+  const host=document.getElementById('c6'); host.innerHTML='';
+  const d=D.c6, W=430,H=250,padL=52,padR=18,padT=22,padB=56;
+  const s=svgEl(W,H); const tp=tip(host);
+  const yMax=700, Y=v=>padT+(H-padT-padB)*(1-v/yMax);
+  [0,200,400,600].forEach(g=>{
+    s.appendChild(mk('line',{x1:padL,x2:W-padR,y1:Y(g),y2:Y(g),class:'gl'}));
+    s.appendChild(mk('text',{x:padL-8,y:Y(g)+4,'text-anchor':'end',class:'ax'},g));
+  });
+  const gw=(W-padL-padR)/d.length, bw=76;
+  d.forEach((r,i)=>{
+    const cx=padL+gw*(i+0.5);
+    const col=i===0?css('--series-1'):css('--text-muted');
+    const rect=mk('rect',{x:cx-bw/2,y:Y(r.v),width:bw,height:Y(0)-Y(r.v),fill:col,rx:4,ry:4});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mouseenter',()=>{
+      const b=host.getBoundingClientRect(), rb=rect.getBoundingClientRect();
+      tp.show(rb.left+rb.width/2-b.left, rb.top-b.top,'<b>'+esc(r.n)+'</b><br>'+r.v+' GWh · YoY '+r.y);
+    });
+    rect.addEventListener('mouseleave',()=>tp.hide());
+    s.appendChild(rect);
+    s.appendChild(mk('text',{x:cx,y:Y(r.v)-8,'text-anchor':'middle',class:'vlab'},r.v.toFixed(1)));
+    s.appendChild(mk('text',{x:cx,y:H-padB+19,'text-anchor':'middle',class:'axl'},r.n));
+    s.appendChild(mk('text',{x:cx,y:H-padB+35,'text-anchor':'middle',class:'ax'},'YoY '+r.y));
+    s.appendChild(mk('text',{x:cx,y:H-padB+49,'text-anchor':'middle',class:'ax'},r.b));
+  });
+  host.appendChild(s);
+  table('c6t',['구분','H1 2026 (GWh)','YoY','기준'],d.map(r=>[r.n,r.v,r.y,r.b]));
+}
+
+function draw(){ chart1(); chart2(); chart3(); chart4(); chart5(); chart6(); }
+draw();
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+</script>
+</body></html>

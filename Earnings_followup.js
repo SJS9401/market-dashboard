@@ -1065,49 +1065,46 @@ async function renderThemeStorage() {
     for (const [k, v] of facts) { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
     card.appendChild(dl);
 
-    const summary = parseSummary(md);
-    if (summary.length) {
-      const d = el('details');
-      d.appendChild(el('summary', null, '핵심 논리 (Executive Summary ' + summary.length + '개)'));
-      d.appendChild(el('ol', { html: summary.map(s => '<li>' + inlineMd(s) + '</li>').join('') }));
+    // 2026-12-09 v2 — 접는 칸 4개: 핵심 논리 / 1-pager / 테마분석(산업기초·테마기초·테마통합·테마 리뷰) / 기업분석
+    const section = (title, content) => {
+      const d = el('details', { class: 'storage-section' });
+      d.appendChild(el('summary', null, title));
+      d.appendChild(content);
       card.appendChild(d);
-    }
+    };
+    const docRow = (kind, name, href) => el('a', { class: 'storage-doc', href, target: '_blank' },
+      [el('span', { class: 'kind' }, kind), el('span', { class: 'name' }, name)]);
+
+    const summary = parseSummary(md);
+    if (summary.length) section('핵심 논리 (Executive Summary ' + summary.length + '개)',
+      el('ol', { html: summary.map(s => '<li>' + inlineMd(s) + '</li>').join('') }));
     if (pager.body.length) {
-      const d = el('details');
-      d.appendChild(el('summary', null, '1-pager 요약 표 (단계별 결론·결정적 수치)'));
       const th = pager.head.map(c => '<th>' + inlineMd(c) + '</th>').join('');
       const tb = pager.body.map(r => '<tr>' + r.map(c => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>').join('');
-      d.appendChild(el('table', { class: 'storage-table', html: '<thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody>' }));
-      card.appendChild(d);
+      section('1-pager 요약 표 (단계별 결론·결정적 수치)',
+        el('table', { class: 'storage-table', html: '<thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody>' }));
     }
 
-    const links = el('div', { class: 'storage-links' });
-    links.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-theme/' + it.file, target: '_blank' }, '테마 분석 전문'));
+    const docs = el('div', { class: 'storage-docs' });
+    const themeName = fm.theme_keyword || it.key;
     const inds = [fm.parent_industry].concat(cross.split(',')).map(x => (x || '').trim()).filter(Boolean);
-    const indLinks = inds.filter(ind => themeList.includes(ind + '_산업기초.html'));
-    if (indLinks.length) {
-      links.appendChild(el('span', { class: 'sep' }));
-      links.appendChild(el('span', { class: 'lbl' }, '산업기초'));
-      indLinks.forEach(ind => links.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-theme/' + ind + '_산업기초.html', target: '_blank' }, ind)));
-    }
-    const reviews = reviewList.filter(f => f.startsWith(it.key + '_테마리뷰_')).sort().reverse();
-    if (reviews.length) {
-      links.appendChild(el('span', { class: 'sep' }));
-      links.appendChild(el('span', { class: 'lbl' }, '테마 리뷰'));
-      reviews.forEach(f => links.appendChild(el('a', { class: 'theme-review-link', href: buildHtmlPath('theme-review', f), target: '_blank' },
-        f.replace(/^.+_테마리뷰_/, '').replace(/\.html$/, '').replace(/_종료$/, ' 종료'))));
-    }
-    card.appendChild(links);
+    inds.filter(ind => themeList.includes(ind + '_산업기초.html'))
+      .forEach(ind => docs.appendChild(docRow('산업기초', ind, 'earnings/earnings-theme/' + ind + '_산업기초.html')));
+    const themeHref = 'earnings/earnings-theme/' + it.file;
+    docs.appendChild(docRow('테마기초분석', themeName, themeHref));
+    // 통합본(Step 9)은 같은 문서 안에 덧붙여진다 → 그 위치로 바로 이동하는 링크
+    if (/^#{1,2}\s.*Step 9/m.test(md)) docs.appendChild(docRow('테마통합분석', themeName, themeHref + '#:~:text=' + encodeURIComponent('Step 9. 통합본')));
+    reviewList.filter(f => f.startsWith(it.key + '_테마리뷰_')).sort().reverse()
+      .forEach(f => docs.appendChild(docRow('테마 리뷰', f.replace(/^.+_테마리뷰_/, '').replace(/\.html$/, '').replace(/_종료$/, ' (종료)'), buildHtmlPath('theme-review', f))));
+    section('테마분석 (' + docs.children.length + '개)', docs);
+
     if (companyFiles) {
       const comps = companyFiles.filter(n => n.endsWith('_' + it.key + '_기업분석.html')).sort();
       if (comps.length) {
-        const d = el('details');
-        d.appendChild(el('summary', null, '기업분석 ' + comps.length + '개'));
         const box = el('div', { class: 'storage-links' });
         comps.forEach(n => box.appendChild(el('a', { class: 'theme-review-link', href: 'earnings/earnings-company/' + n, target: '_blank' },
           n.replace('_' + it.key + '_기업분석.html', ''))));
-        d.appendChild(box);
-        card.appendChild(d);
+        section('기업분석 (' + comps.length + '개)', box);
       }
     }
     container.appendChild(card);
