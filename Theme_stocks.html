@@ -580,6 +580,7 @@ function renderType() {
 }
 // ===== 경영권 분쟁 세부 탭 =====
 const ACOL = { Y: '#ff7b72', K: '#79c0ff', C: '#d2a8ff', R: '#e3b341', M: '#57606a' };
+const MKC = { Y: '#b71c1c', K: '#0b4aa2', C: '#5b2bb0', R: '#7a4f00', M: '#24292f' }; // 차트 위 글자용 진한 색
 const MNA_LESSON = {
   koreazinc: [
     '<b>① 공개매수가 = 첫 기준선.</b> 9/13 시가가 정확히 공개매수가 66만원(장전 발표). 주가가 공개매수가를 넘은 9/19부터 시장은 가격 인상·대항 공개매수에 베팅했고, 실제 인상(9/26, 75만)은 이미 주가에 반영돼 당일은 약세였다.',
@@ -803,7 +804,7 @@ IND_LESSON.stb2025 = [
   '<b>매매 연결.</b> 대형주(NAVER · LG CNS)가 대장일 땐 대금 비중만 보지 말고 재돌파 · 수렴 · D5~D7 대금 유지까지 확인 · 투경 대장은 재돌파 후 2~3일 안에 정지가 올 수 있으니 일부만 들고 원조 대장 · 2등주로 옮길 준비 · 대주주(알리페이) EB · 블록딜 공시는 즉시 청산 · 반복 파동은 D3에 1위가 하루씩 넘어가며 꺼지면 3급. 3파(2026/12/3~ 공청회)는 인증 · 보안 · SI(LG CNS · 한국정보인증 · 아톤)가 앞서며 PQC와 겹치는 중.'
 ];
 // ===== KIND 시장경보 마커 (2026-12-08) =====
-let ALERTS = null; const ALC = { 주의: '#9e9e9e', 경고예고: '#ffb366', 경고: '#ff8c00', 경고재지정: '#ff8c00', 경고복귀: '#ff8c00', 위험예고: '#ff6b6b', 위험: '#d00000', 위험해제: '#2e8b57', 정지예고: '#606060', 정지경고: '#000000', 정지위험: '#000000', 경고해제: '#2e8b57', 무증정지: '#606060' };
+let ALERTS = null; const ALC = { 주의: '#4d4d4d', 경고예고: '#b35900', 경고: '#a64600', 경고재지정: '#a64600', 경고복귀: '#a64600', 위험예고: '#c62828', 위험: '#d00000', 위험해제: '#2e8b57', 정지예고: '#606060', 정지경고: '#000000', 정지위험: '#000000', 경고해제: '#2e8b57', 무증정지: '#606060' };
 fetch('data/ind_alerts.json', { cache: 'no-store' }).then(r => r.json()).then(d => ALERTS = d).catch(() => ALERTS = {});
 function alertMk(code) { const L = (ALERTS || {})[code] || []; const by = {};
   L.forEach(([d, ty, lab]) => { (by[d] = by[d] || []).push([ty, lab]); });
@@ -857,9 +858,9 @@ function renderCase(key, P) {
       + '<div class="flt">표 필터: <label><input type="radio" name="' + P + 'f" value="all" checked> 전체</label><label><input type="radio" name="' + P + 'f" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="' + P + 'f" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
       + '<div class="evt-wrap"><table class="evt"><tr><th class="l">반응일</th><th>등락</th><th>종가</th><th>거래대금(억)</th><th class="l">이벤트 (주체 · 구분 · 시점)</th></tr>' + rows + '</table></div></div>';
     const PHC = ['#a371f7', '#f85149', '#e3b341', '#3fb950'];
-    const bgFn = day => { const i = d.phases.findIndex(p => day >= p.s && day <= p.e); return i < 0 ? null : PHC[i % PHC.length] + '38'; };
+    const bgFn = day => { const i = d.phases.findIndex(p => day >= p.s && day <= p.e); return i < 0 ? null : PHC[i % PHC.length] + '24'; };
     const evMk = (withText) => Object.entries(evBy).map(([day, evs]) => { const main = evs.find(e => e.m) || evs[0];
-      return { time: tD(day), position: 'aboveBar', color: ACOL[main.a], shape: 'circle', text: withText ? evs.filter(e => e.m).map(e => e.m).join('·') : '' }; });
+      return { time: tD(day), position: 'aboveBar', color: MKC[main.a], shape: 'circle', text: withText ? evs.filter(e => e.m).map(e => e.m).join('·') : '' }; });
     const info = document.getElementById(P + '-info');
     const selRow = day => { const tr = body.querySelector('tr[data-d="' + day + '"]'); if (!tr) return; body.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel');
       // 페이지는 그대로 두고 표 상자 안에서만 스크롤 (차트가 화면 위로 밀려나지 않게)
@@ -868,7 +869,7 @@ function renderCase(key, P) {
     // 차트 좌상단 = 그날 뉴스 요약 (2026-12-09, 시고저종은 툴팁에 있으므로 범례는 뉴스로)
     const escN = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const newsFn = day => { const evs = evBy[day] || [], dc = d.disc[day] || [];
-      if (evs.length) return evs.slice(0, 3).map(e => '<span style="background:' + ACOL[e.a] + ';color:#fff;border-radius:3px;padding:0 4px;margin-right:4px;font-size:10.5px">' + escN(d.actors[e.a]) + '</span>' + escN(e.x)).join('<br>') + (evs.length > 3 ? '<br><span style="color:#666">외 ' + (evs.length - 3) + '건</span>' : '');
+      if (evs.length) return evs.slice(0, 3).map(e => '<span style="background:' + MKC[e.a] + ';color:#fff;border-radius:3px;padding:0 4px;margin-right:4px;font-size:10.5px">' + escN(d.actors[e.a]) + '</span>' + escN(e.x)).join('<br>') + (evs.length > 3 ? '<br><span style="color:#666">외 ' + (evs.length - 3) + '건</span>' : '');
       if (dc.length) return '<span style="color:#555">공시: ' + escN(dc.map(x => x.t || x).join(' · ')) + '</span>';
       return '<span style="color:#888">이날 뉴스 없음</span>'; };
     const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
