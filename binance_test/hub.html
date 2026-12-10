@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이낸스 테스트 진행 중</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#14171a;color:#e8ecef;font:15px/1.6 Inter,"Malgun Gothic",system-ui,sans-serif}
+#stab{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(2.4vw,12px) 4px;max-width:1400px;margin:0 auto}
+#stab button{border:1px solid #30363d;background:#161b22;color:#8b949e;font:700 14px Inter,"Malgun Gothic",sans-serif;padding:6px 16px;border-radius:16px;cursor:pointer;min-height:36px}
+#stab button.on{background:#e8251a;color:#fff;border-color:#e8251a}
+#stab button:focus-visible{outline:2px solid #f2cc60;outline-offset:2px}
+#frame{width:100%;border:0;display:block;min-height:2400px;background:#14171a}
+#plan{display:none;max-width:1100px;margin:0 auto;padding:10px max(2.4vw,12px) 40px}
+.card{background:#1d2226;border:1px solid #333b42;border-radius:10px;padding:14px 18px;margin-top:12px}
+.card h2{font-size:18px;margin:0 0 8px}.card h3{font-size:15px;margin:12px 0 4px;color:#f2cc60}
+.card ol,.card ul{margin:0;padding-left:20px}.card li{margin:3px 0}
+.m{color:#8d98a2;font-size:13.5px}
+code{background:#0d1117;border:1px solid #333b42;border-radius:4px;padding:1px 6px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #333b42;padding:6px 8px;text-align:left}th{color:#8d98a2;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stab" role="tablist" aria-label="종목"></div>
+<iframe id="frame" title="종목 분석"></iframe>
+<div id="plan">
+  <div class="card">
+    <h2>예정 — 새 종목 · 자산 분석 대기열</h2>
+    <p class="m" style="margin:0">채팅에서 <code>바이낸스 테스트: ○○ 분석해줘</code>처럼 종목(또는 자산)을 말하면 아래 절차로 SKHY와 같은 화면을 만들어 이 줄 위에 [○○] 탭으로 추가합니다. 데이터는 말할 때만 수집합니다 (자동 갱신 없음).</p>
+    <table style="margin-top:10px"><thead><tr><th>종목 · 자산</th><th>바이낸스 심볼</th><th>요청일</th><th>상태</th></tr></thead>
+    <tbody id="queue"><tr><td colspan="4" class="m">대기 중인 종목 없음</td></tr></tbody></table>
+  </div>
+  <div class="card">
+    <h2>분석 절차 (SKHY와 동일)</h2>
+    <ol>
+      <li><b>데이터</b>: 바이낸스 선물(USDT-M) 1분 · 5분 · 15분 · 1시간 · 4시간 · 일봉 전체 기간 (3분봉은 1분봉에서 합성)</li>
+      <li><b>화면</b>: 상단 전체 흐름 차트 + 아래 두 분봉 차트 · RSI(14) · 거래대금 · 세션 띠(아시아 / 유럽 / 미국) · 크로스헤어 연동 · [시각 연습]</li>
+      <li><b>신호</b>: RSI 과열 70 / 과매도 30 기준 봉 + 다이버전스 매매 신호(B · S) · 기준 봉 유지 · 꼬리 확인 — 석한형 원본과 같은 계산</li>
+      <li><b>구간</b>: 그 시점의 코스피(또는 해당 지수) FTD 일차 음영 — FTD가 없으면 일봉 구간을 BT가 지정</li>
+      <li><b>점검 항목</b> (SKHY에서 정한 순서)
+        <ul>
+          <li>4시간봉 승부 자리: 일봉 수렴 뒤 하락 장대봉(평소 2배) 2~3번 + 깊이(종목 변동성 · 수렴 폭 대비) → 첫 4시간봉 매수 신호, 청산은 과매수 구간</li>
+          <li>FTD 구간: 당일~2·3일차 승부(4시간봉 첫 과매수까지) → 첫 랠리 5분봉 단타 → 꼭지 뒤 첫 반등 5분봉 → 4~7일차·보유 구간 15분봉 단타, 1시간봉 과매수에서 마무리</li>
+          <li>세션별 차이(아시아 하락 → 미국 개장, 미국 하락 → 아시아 신호), 이벤트 일정 겹침 여부</li>
+        </ul></li>
+      <li><b>결과</b>: 이 종목 탭 규칙 카드에 "이 종목에서 맞았던 것 / 달랐던 것"을 기록 → SKHY 규칙과 비교</li>
+    </ol>
+    <p class="m" style="margin-top:8px">작업 파일: <code>_claude_bridge/work_rsi_div/</code> (README · 바이낸스 수집 스크립트 · 분할 스크립트 · TradingView 지표)</p>
+  </div>
+</div>
+<script>
+{
+/* 종목 탭 목록 — 새 종목은 여기에 한 줄 추가 */
+const SYMS = [
+  { id:'SKHY', label:'SKHY (SK하이닉스)', src:'index.html' },
+];
+const QUEUE = [];   // 예: { name:'삼성전자', sym:'SSNLFUSDT', date:'2026-12-xx', state:'대기' }
+const TABS = SYMS.map(s => [s.id, s.label]).concat([['PLAN','예정']]);
+const $ = id => document.getElementById(id);
+let cur = null;
+try { cur = localStorage.getItem('bnc_tab'); } catch(e){}
+if (!TABS.some(t => t[0] === cur)) cur = SYMS.length ? SYMS[0].id : 'PLAN';
+if (QUEUE.length) $('queue').innerHTML = QUEUE.map(q => `<tr><td>${q.name}</td><td>${q.sym}</td><td>${q.date}</td><td>${q.state}</td></tr>`).join('');
+function show(id){
+  cur = id; try { localStorage.setItem('bnc_tab', id); } catch(e){}
+  $('stab').innerHTML = TABS.map(t => `<button role="tab" data-v="${t[0]}" class="${t[0]===id?'on':''}" aria-selected="${t[0]===id}">${t[1]}</button>`).join('');
+  const s = SYMS.find(x => x.id === id), f = $('frame');
+  if (s){ f.style.display = ''; $('plan').style.display = 'none'; if (f.dataset.src !== s.src){ f.dataset.src = s.src; f.src = s.src + '?v=' + Date.now(); } }
+  else { f.style.display = 'none'; $('plan').style.display = 'block'; }
+  fit();
+}
+$('stab').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+function fit(){
+  const f = $('frame');
+  try { if (f.style.display !== 'none' && f.contentDocument) f.style.height = Math.max(2400, f.contentDocument.documentElement.scrollHeight + 20) + 'px'; } catch(e){}
+  try { if (window.frameElement) window.frameElement.style.height = (document.documentElement.scrollHeight + 10) + 'px'; } catch(e){}
+}
+setInterval(fit, 1500);
+show(cur);
+}
+</script>
+</body>
+</html>

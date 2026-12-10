@@ -158,7 +158,14 @@ const SETS_UNUSED = [['pull','2~3일차 눌림 (1·3·5·15분)',['1m','3m','5m'
 const RANGES = [['ftd','FTD 이후 11/27~','2026-11-27','2026-12-11'],['all','전체 기간',null,null],['pre','바닥 포함 11/24~','2026-11-24','2026-12-11']];
 const SESS = [['all','24시간'],['kr','한국장 09:00~15:30'],['us','미국장 22:30~05:00']];
 const KST = 9*3600, HZ = [1,2,4,8,12];
-const FTD = ['2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14'];
+/* ===== 종목 설정 (새 종목은 이 블록만 바꾸면 됨) ===== */
+const CFG = {
+  sym: 'SKHY',                       // 표시 이름
+  prefix: 'skhy_',                   // 데이터 파일 앞부분 (skhy_1m.json …)
+  ftd: ['2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14'],  // 코스피 FTD 1일차부터 거래일
+  qual4h: ['2026-07-29T13','2026-11-25T21']   // 4시간봉 승부 조건에 맞은 매수 신호 봉(시작 시각, 한국시간)
+};
+const FTD = CFG.ftd;
 const FTDT = FTD.map(d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10), 0) / 1000);   // 09:00 KST = 00:00 UTC
 const dayOf = t => { let k = -1; for (let j=0;j<FTDT.length;j++) if (t >= FTDT[j]) k = j; return k < 0 || t >= FTDT[k] + 86400*4 ? 0 : k + 1; };
 const ZC = d => d===1 ? '#e8251a24' : d<=3 ? '#e3a21a2e' : d<=7 ? '#1f9a422a' : d<=12 ? '#2f6fe426' : null;
@@ -193,7 +200,7 @@ async function getRaw(tf, onProg){
       if (!cur || cur[0] !== k){ if (cur) out.push(cur); cur = [k, x[1], x[2], x[3], x[4], x[5]]; }
       else { cur[2] = Math.max(cur[2], x[2]); cur[3] = Math.min(cur[3], x[3]); cur[4] = x[4]; cur[5] += x[5]; } }
     if (cur) out.push(cur); return raw['3m'] = out; }
-  const res = await fetch(`skhy_${tf}.json`); const rd = res.body.getReader(); const parts = []; let got = 0;
+  const res = await fetch(`${CFG.prefix}${tf}.json`); const rd = res.body.getReader(); const parts = []; let got = 0;
   for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onProg) onProg(got); }
   return raw[tf] = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
 }
@@ -260,7 +267,7 @@ async function drawPane(p){
   A.S.refs.forEach(x => mk.push({ time:T(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'과매수' }));
   A.B.refs.forEach(x => mk.push({ time:T(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'과매도' }));
   A.S.sigs.forEach(s => mk.push({ time:T(s.i), position:'aboveBar', color:A.ok('sell',s)?'#e06000':'#8a6a45', shape:'circle', text:'S'+s.n }));
-  const QUAL = p.tf==='4h' ? [Date.UTC(2026,6,29,4)/1000, Date.UTC(2026,10,25,12)/1000] : [];
+  const QUAL = p.tf==='4h' ? CFG.qual4h.map(s => Date.parse(s+':00:00+09:00')/1000) : [];
   A.B.sigs.forEach(s => { const q = QUAL.includes(A.b[s.i][0]); mk.push({ time:T(s.i), position:'belowBar', color:q?'#d4a000':(A.ok('buy',s)?'#067a32':'#3f6b4f'), shape:q?'arrowUp':'circle', size:q?2:1, text:'B'+s.n+(q?'★':'') }); });
   mk.sort((a,z) => a.time - z.time); p.cs.setMarkers(mk);
   legend(p, null);
