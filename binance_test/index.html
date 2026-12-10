@@ -361,7 +361,7 @@ function initPractice(){
   PR.rs = PR.rc.addLineSeries({ color:'#4a1d96', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
   let lock = false; const mir = (a, z) => a.timeScale().subscribeVisibleLogicalRangeChange(r => { if (lock || !r) return; lock = true; z.timeScale().setVisibleLogicalRange(r); lock = false; });
   mir(PR.pc, PR.rc); mir(PR.rc, PR.pc);
-  PR.pc.subscribeVisibleLogicalRangeChange(() => { if (PR.sig) { clearTimeout(PR.tm); PR.tm = setTimeout(drawPractice, 200); } });
+  PR.pc.timeScale().subscribeVisibleLogicalRangeChange(() => { if (PR.sig) { clearTimeout(PR.tm); PR.tm = setTimeout(drawPractice, 200); } });
   PR.pc.subscribeCrosshairMove(e => { if (e && e.time != null) try { PR.rc.setCrosshairPosition(0, e.time, PR.rs); } catch(_){} else try { PR.rc.clearCrosshairPosition(); } catch(_){} });
   PR.pc.subscribeClick(e => { if (!e || e.time == null || !PR.D) return; const i = PR.D.findIndex(x => x[0] === e.time); if (i < 0) return;
     if (PR.g[i] === PR.mode) delete PR.g[i]; else PR.g[i] = PR.mode; drawPractice(); });
