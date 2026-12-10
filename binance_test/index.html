@@ -43,6 +43,32 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
     <p>바이낸스 SKHYUSDT 무기한 선물 · 2026/07/10 ~ 12/10 · 석한형 차트의 매매 신호 규칙(기준 봉 유지 포함) · 시각은 한국시간 · 코스피 FTD 11/27 = 1일차</p></div>
     <div id="stat" style="font-size:13px;color:var(--mute)">데이터 준비 중…</div>
   </div>
+<style>
+.rule{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:12px 16px;margin-bottom:10px;font-size:14px}
+.rule h2{font-size:18px;margin-bottom:6px}.rule .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:6px 24px}
+.rule h3{font:700 14px Inter,sans-serif;margin:6px 0 2px;color:var(--red)}.rule ul{margin:0;padding-left:18px}.rule li{margin:2px 0}.rule .m{color:var(--mute);font-size:12.5px}
+</style>
+  <details class="rule" open><summary style="cursor:pointer"><b>규칙 카드 — 바이낸스 SKHY 분봉 RSI 다이버전스 (2026/12/10 정리 · 잠정)</b></summary>
+  <div class="cols">
+   <div><h3>공통</h3><ul>
+    <li>신호는 SKHY로 보고, 레버리지를 크게 쓸 땐 KORU로 매매</li>
+    <li>데이터는 BT가 말할 때만 추가 수집 (지금은 7/10~12/10 고정본)</li></ul>
+   <h3>① FTD 보유 구간 단타 — 줄일 자리 찾기</h3><ul>
+    <li>보유 기간: 강세형 5거래일 · 약세형 10거래일 — 그 안에서 분봉 신호대로 매매</li>
+    <li>분봉: 2~3일차 5분 · 4~7일차 15분 · 1시간</li>
+    <li>검증 가정: 100% 진입 → 첫 매도 신호에 전량 → 이후 재량</li>
+    <li>손절 후보: 계좌 -3.3% · -5% · -7% (이번엔 -3.3%가 미국 개장 급락에 자주 걸림)</li>
+    <li>세션 해석: 4시간봉 최근 신호가 매수면 아시아 급락 → 미국 갭하락 후 반등 그림 유효 / 매도(반등 고점 뒤 첫 조정)면 15분 매수 신호는 믿지 않고 1시간 매수 신호까지 대기</li>
+    <li class="m">테스트 중: 한국장 하락 신호 → 미국 개장 첫 15분봉 종가 매수 / 미국장 하락(-1% 이하) 뒤 한국장 신호 즉시 매수 — 청산은 과매수 구간</li></ul></div>
+   <div><h3>② 4시간봉 승부 베팅</h3><ul>
+    <li><b>진입</b>: 일봉 수렴 구간 뒤 하락 장대봉(하루 범위 ≥ 직전 10일 평균 2배, 공격적이면 1.5~1.7배 · 재량)이 2~3번 나온 뒤의 첫 4시간봉 매수 신호(B)</li>
+    <li>깊이: 종목 변동성 · 수렴 폭 대비 판단 — SKHY는 박스 고점 대비 약 -30% 이상</li>
+    <li>수렴 구간 안에서 나온 매수 신호는 쓰지 않음 (예: 7/17 · 9/15)</li>
+    <li><b>재량 진입</b>: 신호가 없어도 4시간봉 발산 3파 · 매도 CMX 느낌이면 진입, -6% 정도 역행은 견딤 (예: 10/15)</li>
+    <li><b>청산</b>: 매도 신호를 기다리지 않고 과매수 구간(RSI 70 이상)에서 조금이라도 높게 — 진입 뒤 과매수가 보통 2번</li>
+    <li>이번 사례: 7/29 → 첫 과매수 +19% · 10/15(재량) → +21% · 11/25 → +20%</li>
+    <li class="m">차트의 <b style="color:#b38600">B★ (노란 화살표)</b> = 위 진입 조건에 맞은 4시간봉 매수 신호. 사례가 2~3건뿐이라 기준선(2배 · -30%)은 다음 사례로 계속 확인</li></ul></div>
+  </div></details>
   <div class="ctl" role="group" aria-label="화면">
     <b>일차</b><div class="seg" id="days"></div>
   </div>
@@ -212,7 +238,8 @@ async function drawPane(p){
   A.S.refs.forEach(x => mk.push({ time:T(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'과매수' }));
   A.B.refs.forEach(x => mk.push({ time:T(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'과매도' }));
   A.S.sigs.forEach(s => mk.push({ time:T(s.i), position:'aboveBar', color:A.ok('sell',s)?'#e06000':'#8a6a45', shape:'circle', text:'S'+s.n }));
-  A.B.sigs.forEach(s => mk.push({ time:T(s.i), position:'belowBar', color:A.ok('buy',s)?'#067a32':'#3f6b4f', shape:'circle', text:'B'+s.n }));
+  const QUAL = p.tf==='4h' ? [Date.UTC(2026,6,29,4)/1000, Date.UTC(2026,10,25,12)/1000] : [];
+  A.B.sigs.forEach(s => { const q = QUAL.includes(A.b[s.i][0]); mk.push({ time:T(s.i), position:'belowBar', color:q?'#d4a000':(A.ok('buy',s)?'#067a32':'#3f6b4f'), shape:q?'arrowUp':'circle', size:q?2:1, text:'B'+s.n+(q?'★':'') }); });
   mk.sort((a,z) => a.time - z.time); p.cs.setMarkers(mk);
   legend(p, null);
 }
