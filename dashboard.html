@@ -353,7 +353,7 @@
   const up200=S200[last]&&S200[last-20]&&S200[last]>S200[last-20]&&C[last]>S200[last];
   // 국면 · 코멘트 (심플: 현재 숫자 + 다음 확인 기준만)
   const fOn=lf!=null&&kk<=25&&!fBrk&&!cur,nf=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(0);
-  let ph,l1='',l2='',l3='',td=[];const H=R.map(x=>x[2]),O=R.map(x=>x[1]);
+  let ph,l0='',l1='',l2='',l3='',td=[];const H=R.map(x=>x[2]),O=R.map(x=>x[1]);
   const ntd=(ds,k)=>{let t=new Date(ds+'T00:00:00Z');let c=0;while(c<k){t=new Date(t.getTime()+86400000);const w=t.getUTCDay();if(w!==0&&w!==6)c++;}return (t.getUTCMonth()+1)+'/'+t.getUTCDate();};   // 주말만 건너뜀 (휴장일 미반영)
   if(cur){const s0=cur[0],k2=last-s0,rr=C[last]/C[s0]-1;let x10=false,x20=false;for(let i=s0+1;i<=Math.min(last,s0+10);i++)if(C[i]<S10[i])x10=true;for(let i=s0+1;i<=Math.min(last,s0+20);i++)if(C[i]<S20[i])x20=true;
    ph=Y('② PT '+(k2+1)+'일차');
@@ -387,7 +387,20 @@
       else td.push('<b>③ 강세</b> '+M('대상 아님')+(sDay==null?' (7일 안 강세형 없음)':ib?' (장중 이탈 있었음)':' (재시험 있었음 → ④)'));}
     if(ND>=8&&ND<=12&&sDay!=null&&!ib&&rj==null){td.push('<b>③ 보유</b> · 12일차('+ntd(dl,12-D)+') 종가 청산 · 손절 '+(o.us?'21EMA 종가':'FTD 고가 '+nf(fh))+' 이탈');}
     if(rj!=null&&ND<=10&&maOk)td.push('<b>④ 보유</b>'+(o.us?' '+M('(참고용)'):'')+' (재시험 '+(rj-lf+1)+'일차 매수) · 10일차('+ntd(dl,10-D)+') 종가 청산 · 손절 '+nf(fl)+' 이탈');
-    if(ND>=13&&ND<=15)td.push('8~15일 강세형 여부 확인 · 신규 단타 없음 · PT 가능성 판단');}}
+    if(ND>=13&&ND<=15)td.push('8~15일 강세형 여부 확인 · 신규 단타 없음 · PT 가능성 판단');
+    // ---- 현재 매매 구간 표시 (2026-12-10 BT) : FTD N일차 / 등급 / 보유 유형 N일차(종료) ----
+    // FTD N일차 = 마지막 종가 기준 · 보유 N일차 = 진입 후 지난 세션 수(오늘 장이 이미 열렸으면 포함: 코스피 09:00 KST · 나스닥 09:30 뉴욕)
+    {const nowP=tz=>{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p;};
+     const q=nowP(o.us?'America/New_York':'Asia/Seoul'),qd=q.year+'-'+q.month+'-'+q.day,hm=(+q.hour)*60+(+q.minute);
+     const opened=(qd>dl&&q.weekday!=='Sat'&&q.weekday!=='Sun'&&hm>=(o.us?570:540))?1:0;
+     const kst=nowP('Asia/Seoul'),kd=Date.UTC(+kst.year,+kst.month-1,+kst.day);
+     const endTxt=k2=>{const t=ntd(dl,k2);const [mm,dd2]=t.split('/').map(Number);let y=+R[last][0].slice(0,4);if(mm<+R[last][0].slice(5,7))y++;let ed=Date.UTC(y,mm-1,dd2)+(o.us?86400000:0);const df=Math.round((ed-kd)/86400000);return (df===0?'오늘':df===1?'내일':t)+' 종가 종료';};
+     const gTxt=strong?'강세형':(hold?'유지형':(kk<15?'-':'약세형'));let pos=null;
+     if(sDay!=null&&!ib&&rj==null&&D>=7&&D<12){const n2=D-7+opened;pos='강세형 '+n2+'일차 ('+endTxt(12-D)+')';}
+     else if(rj!=null&&maOk&&D<10){const E=rj-lf+1,n2=D-E+opened;pos='재시험 '+n2+'일차 ('+endTxt(10-D)+')'+(o.us?' '+M('참고용'):'');}
+     else if(D===2)pos='2~3일차 단타 (3일차 오전 종료)';
+     const parts=['FTD '+D+'일차'];if(pos&&pos.startsWith('강세형')&&gTxt==='강세형')parts.push(pos);else{parts.push(gTxt);if(pos)parts.push(pos);}
+     l0='<b style="color:#f0f6fc;font-size:13px">'+(o.us?'나스닥':'코스피')+' '+parts.join(' / ')+'</b>';}}}
   else if(up200){ph=M('④ 박스 상승')+' → '+Rr('쉼');td.push(Rr('쉼')+' · 주도주 · PT 없으면 매매 안 함');l1='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   else{ph=Rr('① 하락장')+' · '+M('FTD 대기');td.push('<b>FTD 대기</b> · 반등 시도 4일차 이후 전일 대비 +1.25% · 거래량 증가 = FTD → '+(o.us?'':'시가 대비 +1.25% 이상이면 ')+'① 당일 거래범위 0.5~0.7 지점 200% · 2일차 시가 매도');l1=(lf!=null&&fBrk?'최근 FTD '+F(R[lf][0])+' '+Rr('저가 이탈')+' · ':'')+'고점 대비 '+P(dd);l2='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   // 200일선 줄
@@ -397,7 +410,7 @@
     if(!o.us&&gF<=-0.10){if(gF>-0.20&&dur>=200)l3+=' · '+G('A형 후보');else{const lo2=Math.max(S200[last]*0.92,L[loI]+(C[pkI]-L[loI])*0.25),hi2=Math.min(S200[last],L[loI]+(C[pkI]-L[loI])*0.45);l3+=' · '+Y('B형')+' · 반등 종료 구간 '+B(nf(lo2)+'~'+nf(hi2))+' · FTD 후 11~36일';}}
     else if(o.us&&gF>=-0.10&&gF<=0.05&&ddF<=-0.12&&dur<100)l3+=' · '+Y('짧은 조정형')+' · 확인: 20일 후 50선 위 + FTD '+B('+5%');}}
   document.getElementById('mcy-p-'+k).innerHTML=ph;document.getElementById('mcy-d-'+k).textContent=R[last][0].replace(/-/g,'/')+' 종가 '+(C[last]>=1000?Math.round(C[last]).toLocaleString():C[last].toFixed(2));
-  document.getElementById('mcy-t-'+k).innerHTML=[l1,l2,l3].filter(Boolean).join('<br>')+(td.length?'<div style="margin-top:5px;padding:5px 7px;border:1px solid #e3b34155;border-radius:5px;background:#e3b3410d"><b style="color:#e3b341">다음 거래일 할 일</b> <span style="color:#8b949e">('+(()=>{const t=ntd(R[last][0],1);return t;})()+' · 규칙 자동 적용 · 휴장일 미반영)</span><br>'+td.map(x=>'• '+x).join('<br>')+'</div>':'');
+  document.getElementById('mcy-t-'+k).innerHTML=[l0,l1,l2,l3].filter(Boolean).join('<br>')+(td.length?'<div style="margin-top:5px;padding:5px 7px;border:1px solid #e3b34155;border-radius:5px;background:#e3b3410d"><b style="color:#e3b341">다음 거래일 할 일</b> <span style="color:#8b949e">('+(()=>{const t=ntd(R[last][0],1);return t;})()+' · 규칙 자동 적용 · 휴장일 미반영)</span><br>'+td.map(x=>'• '+x).join('<br>')+'</div>':'');
   // 차트 (캔들 + 이평 + PT 배경 + FTD 보유 박스 + FTD 마커)
   const pt=new Array(n).fill(0);PT.forEach(([a,e])=>{const mx=Math.max(...C.slice(a,e+1))/C[a]-1;for(let i=a;i<=e;i++)pt[i]=mx>=0.15?1:2;});const hd=new Array(n).fill(false);HOLD.forEach(([a,e])=>{for(let i=a;i<=e;i++)hd[i]=true;});
   const ch=LightweightCharts.createChart(document.getElementById('mcy-c-'+k),{autoSize:true,layout:{background:{color:'#181818'},textColor:'#8b949e',fontSize:10},grid:{vertLines:{color:'#222'},horzLines:{color:'#262626'}},rightPriceScale:{scaleMargins:{top:0.06,bottom:0.04}},timeScale:{borderVisible:false,rightOffset:3,tickMarkFormatter:t=>{let y,m,dd;if(typeof t==='object'){y=t.year;m=t.month;dd=t.day}else if(typeof t==='string'){[y,m,dd]=t.split('-').map(Number)}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;dd=D.getUTCDate()}return y+'/'+String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')}},localization:{dateFormat:'yyyy/MM/dd'},crosshair:{mode:0}});
