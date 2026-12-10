@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKHY RSI 다이버전스 검증</title>
+<meta name="claude:search" content="바이낸스 SKHYUSDT(SK하이닉스) 1분봉부터 일봉까지 여러 분봉을 두 개 차트로 나란히 띄워 RSI 과열·과매도 기준 봉과 다이버전스 매매 신호를 표시하고, 코스피 FTD 일차 구간별로 확인하며 신호 뒤 수익률을 백테스트하는 분석 페이지. 멀티 타임프레임 캔들 차트, RSI 보조 차트, 통계 표, 신호 목록으로 구성된 트레이딩 지표 검증 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: 관제실 계기판처럼 차분하고 정확하게 — 숫자가 주인공
+   IDEA: 트레이딩 단말기의 멀티 분봉 검증 화면(4분할 차트 + 백테스트 리포트)
+   PICTURE: 같은 시간대를 서로 다른 분봉으로 보여주는 4개 캔들·RSI 패널
+   COLOUR/TYPE: 강철 패널 + 검정 + 경보 빨강, Inter Tight / Inter
+   LAYOUT: 조작줄 → 일차 버튼 → 4분할 차트 → 통계 두 칸 → 신호 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#14171a);--panel:light-dark(#d5dbe0,#1d2226);--card:light-dark(#ffffff,#22282d);--ink:light-dark(#111417,#e8ecef);--mute:light-dark(#5b6670,#8d98a2);--line:light-dark(#b9c2c9,#333b42);--red:#e8251a;--up:#e5342d;--dn:#2f6fe4;--sell:#ff8a00;--buy:#14a44d;--refb:#2f8cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(14px,2.4vw,30px) max(2.4vw,12px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:clamp(24px,3.2vw,38px)}.hd p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);padding:9px 12px;border-radius:10px;margin-bottom:8px}
+.ctl b{font-size:13px;color:var(--mute);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--line);padding:2px;border-radius:8px}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:7px 10px;border-radius:6px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px #0003}
+.ctl label{display:flex;gap:6px;align-items:center;font-size:14px}
+.ctl input[type=number]{width:60px;font:16px Inter;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.ctl input[type=checkbox]{width:18px;height:18px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style>
+<div class="wrap" style="padding-bottom:0">
+  <div class="hd">
+    <div><h1>SKHY 분봉 RSI 다이버전스 신호 검증</h1>
+    <p>바이낸스 SKHYUSDT 무기한 선물 · 2026/07/10 ~ 12/10 · 석한형 차트의 매매 신호 규칙(기준 봉 유지 포함) · 시각은 한국시간 · 코스피 FTD 11/27 = 1일차</p></div>
+    <div id="stat" style="font-size:13px;color:var(--mute)">데이터 준비 중…</div>
+  </div>
+  <div class="ctl" role="group" aria-label="화면">
+    <b>일차</b><div class="seg" id="days"></div>
+  </div>
+  <div class="ctl" role="group" aria-label="규칙">
+    <label>과열 <input type="number" id="th" value="70" min="50" max="95"></label>
+    <label>과매도 <input type="number" id="bth" value="30" min="5" max="50"></label>
+    <label><input type="checkbox" id="keep" checked> 기준 봉 유지</label>
+    <label><input type="checkbox" id="wick" checked> 꼬리 확인(흐린 점 = 미확인)</label>
+    <label>왕복 수수료 <input type="number" id="fee" value="0.1" step="0.05" min="0" max="1">%</label>
+  </div>
+</div>
+
+<style>
+.panes{max-width:1400px;margin:0 auto;padding:0 max(2.4vw,12px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:820px){.panes{grid-template-columns:minmax(0,1fr)}}
+.pane{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#c0c0c0}
+.pc{position:relative;height:min(46vh,400px)}.rc{position:relative;height:110px;border-top:1px solid #8a8a8a}
+.pane.wide{grid-column:1/-1}.pane.wide .pc{height:min(44vh,380px)}.pane.wide .rc{height:100px}
+.ph{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 6px;background:#a9a9a9}.ph b{font-size:13px;color:#222}.ph .seg button{min-height:32px;padding:4px 9px;font-size:13px}
+
+.lg{position:absolute;left:6px;top:4px;z-index:5;font:12px Consolas,"Malgun Gothic",monospace;color:#111;background:#ffffffd6;padding:1px 6px;border-radius:4px;pointer-events:none;max-width:calc(100% - 80px)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#333;font-weight:600;z-index:6;background:#c0c0c0dd}
+.key{max-width:1400px;margin:8px auto 0;padding:0 max(2.4vw,12px);display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+<div class="panes" id="panes"></div>
+<div class="key"><span><i style="background:#c4161c"></i>매도 기준 봉 ↓</span><span><i style="background:#e06000"></i>매도 신호 S1·S2… (갈색 = 꼬리 미확인)</span><span><i style="background:#1a4fd0"></i>매수 기준 봉 ↑</span><span><i style="background:#067a32"></i>매수 신호 B1·B2… (탁한 녹색 = 꼬리 미확인)</span><span><i style="background:#e8251a80"></i>1일차</span><span><i style="background:#e3a21a99"></i>2~3일차</span><span><i style="background:#1f9a4290"></i>4~7일차</span><span><i style="background:#2f6fe480"></i>8~12일차</span><span>차트 맨 아래 띠: <b style="color:#c98a00">아시아 09:00~16:00</b> · <b style="color:#7b2fbf">유럽 16:00~22:30</b> · <b style="color:#0b3fa8">미국 22:30~05:00</b> · <b style="color:#6e6e6e">공백 05:00~09:00</b></span><span>하단 막대 = 거래대금(USDT, 빨강 양봉·파랑 음봉)</span><span>상단 차트는 넓게(최소 400봉) 전체 흐름용 · 세 차트는 확대·이동을 각자 따로 · 크로스헤어(마우스 위치 시각)만 연동 · 각 차트 위 버튼으로 분봉 교체 · 휠 = 이동 · 아래 목록 행 클릭 = 그 신호로 이동</span></div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{font-size:20px;margin-bottom:4px}.card .sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:12.5px}td:first-child,th:first-child{text-align:left}
+.p{color:var(--up)}.m{color:var(--dn)}
+#sig tr[data-t]{cursor:pointer}#sig tr[data-t]:hover{background:var(--panel)}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+<div class="wrap">
+  <div class="ctl" role="group" aria-label="통계"><b>통계 기준 봉</b><div class="seg" id="tfs"></div><b>기간</b><div class="seg" id="ranges"></div><b>시간대</b><div class="seg" id="sess"></div></div>
+  <div class="grid">
+    <div class="card" id="bt-sell"><h2>매도 신호 → 공매도</h2><p class="sub" id="bt-sell-sub"></p><div class="scroll"><table id="t-sell"></table></div></div>
+    <div class="card" id="bt-buy"><h2>매수 신호 → 매수</h2><p class="sub" id="bt-buy-sub"></p><div class="scroll"><table id="t-buy"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:16px" id="list"><h2>신호 목록</h2><p class="sub" id="list-sub"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table id="sig"></table></div></div>
+  <div class="card" style="margin-top:16px" id="rules"><h2>규칙 요약</h2>
+    <p style="margin:6px 0">· <b>매도 기준 봉</b>: RSI(14)가 과열선을 넘어 마감한 봉. 과열이 여러 봉 이어지면 그중 고가가 가장 높은 봉.<br>
+    · <b>매도 신호</b>: 그 뒤 RSI가 과열선 이하인 봉의 고가가 기준 봉 고가(또는 직전 신호 고가)를 넘을 때. 다시 넘으면 S2, S3… 매수는 정반대(과매도 기준 봉 저가를 RSI 과매도선 이상에서 깰 때).<br>
+    · <b>기준 봉 유지</b>: RSI가 다시 과열이어도 고가가 기준 봉을 넘어야 새 기준 봉. 반대쪽 과매도가 한 번 나오면 보호 해제.<br>
+    · <b>꼬리 확인</b>: 매도는 넘었던 가격 아래로, 매수는 깼던 가격 위로 다시 마감한 신호.<br>
+    · <b>FTD 일차</b>: 코스피 FTD 2026/11/27 = 1일차, 한국장 거래일 기준(그날 09:00부터 다음 거래일 09:00 전까지). 데이터는 12/10(10일차) 오전까지.<br>
+    · <b>3분봉</b>: 바이낸스 1분봉 3개씩 묶어 만듦.<br>
+    · <b>백테스트</b>: 신호 봉 종가 진입 → n봉 뒤 종가 청산(또는 반대 기준: 공매도는 RSI가 과매도선 아래, 매수는 과열선 위로 마감한 첫 봉). 수수료 차감, 펀딩비·슬리피지 미반영. 진행 중인 마지막 봉 제외.</p>
+    <p class="note">데이터는 2026/12/10 오전에 바이낸스 공개 시세에서 받은 고정본입니다(자동 갱신 없음). 거래대금은 미국 개장(밤 10~12시)과 한국 개장(오전 9시)에 몰리고, 그 밖의 시간은 얇습니다.</p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const TFS = ['1m','3m','5m','15m','1h','4h','1d'], TFL = {'1m':'1분','3m':'3분','5m':'5분','15m':'15분','1h':'1시간','4h':'4시간','1d':'일'};
+const SETS_UNUSED = [['pull','2~3일차 눌림 (1·3·5·15분)',['1m','3m','5m','15m']],['weak','약세형 (5·15분·1·4시간)',['5m','15m','1h','4h']],['strong','강세형 (1·3·5·15분)',['1m','3m','5m','15m']],['one','한 화면',null]];
+const RANGES = [['ftd','FTD 이후 11/27~','2026-11-27','2026-12-11'],['all','전체 기간',null,null],['pre','바닥 포함 11/24~','2026-11-24','2026-12-11']];
+const SESS = [['all','24시간'],['kr','한국장 09:00~15:30'],['us','미국장 22:30~05:00']];
+const KST = 9*3600, HZ = [1,2,4,8,12];
+const FTD = ['2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14'];
+const FTDT = FTD.map(d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10), 0) / 1000);   // 09:00 KST = 00:00 UTC
+const dayOf = t => { let k = -1; for (let j=0;j<FTDT.length;j++) if (t >= FTDT[j]) k = j; return k < 0 || t >= FTDT[k] + 86400*4 ? 0 : k + 1; };
+const ZC = d => d===1 ? '#e8251a24' : d<=3 ? '#e3a21a2e' : d<=7 ? '#1f9a422a' : d<=12 ? '#2f6fe426' : null;
+const SESN = t => { const m = Math.floor(((t+KST)%86400)/60); return m>=540 && m<960 ? 'asia' : m>=960 && m<1350 ? 'eu' : (m>=1350 || m<300) ? 'us' : 'off'; };
+const SESC = { asia:'#c98a00', eu:'#7b2fbf', us:'#0b3fa8', off:'#6e6e6e' }, SESL = { asia:'아시아', eu:'유럽', us:'미국', off:'공백' };
+const DAYS = [['all','전체',null],['d0','바닥 11/24~26',['2026-11-24T00','2026-11-27T00']],['1','1일차',[0,1]],['23','2~3일차',[1,3]],['2','2일차',[1,2]],['3','3일차',[2,3]],['47','4~7일차',[3,7]],['7','7일차',[6,7]],['810','8~10일차',[7,10]]];
+let st = { top:'1h', a:'5m', b:'15m', day:'23', tf:'5m', range:'ftd', sess:'all' };
+try { Object.assign(st, JSON.parse(localStorage.getItem('skhyrsi2')||'{}')); } catch(e){}
+const save = () => { try { localStorage.setItem('skhyrsi2', JSON.stringify(st)); } catch(e){} };
+const seg = (el, items, key, cb) => { el.innerHTML = items.map(x => `<button data-v="${x[0]}" aria-pressed="${st[key]===x[0]}">${x[1]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.v; save(); seg(el, items, key, cb); cb(); }; };
+
+function rsi(c, n=14){ const o = new Array(c.length).fill(null); if (c.length <= n) return o; let g=0,l=0;
+  for (let i=1;i<=n;i++){ const d=c[i]-c[i-1]; if (d>0) g+=d; else l-=d; } g/=n; l/=n; o[n] = l===0?100:100-100/(1+g/l);
+  for (let i=n+1;i<c.length;i++){ const d=c[i]-c[i-1]; g=(g*(n-1)+Math.max(d,0))/n; l=(l*(n-1)+Math.max(-d,0))/n; o[i]=l===0?100:100-100/(1+g/l); } return o; }
+function mine(h, r, th, keep, opp){ const refs=[], sigs=[]; let ref=-1, level=-Infinity, inRun=false, fresh=true;
+  for (let i=0;i<h.length;i++){ const v=r[i]; if (v==null){ inRun=false; continue; } if (v<opp) fresh=true;
+    if (v>th){ if (inRun){ if (h[i]>h[ref]){ ref=i; refs[refs.length-1]={i,rsi:v}; level=h[i]; } }
+      else if (!keep||ref<0||fresh||h[i]>h[ref]){ ref=i; refs.push({i,rsi:v}); inRun=true; level=h[i]; fresh=false; } }
+    else { inRun=false; if (ref>=0 && h[i]>level){ let n=1; for (let q=sigs.length-1;q>=0 && sigs[q].ref===ref;q--) n++; sigs.push({i,ref,rsi:v,lv:level,n}); level=h[i]; } } }
+  return {refs,sigs}; }
+function buySig(l, r, th, keep, opp){ const res = mine(l.map(v=>-v), r.map(v=>v==null?null:100-v), 100-th, keep, 100-opp);
+  res.refs.forEach(x=>x.rsi=100-x.rsi); res.sigs.forEach(x=>{x.rsi=100-x.rsi; x.lv=-x.lv;}); return res; }
+
+const p2 = v => String(v).padStart(2,'0');
+const fmtT = t => { const d = new Date(t*1000); return d.getUTCFullYear()+'/'+p2(d.getUTCMonth()+1)+'/'+p2(d.getUTCDate())+' '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes()); };
+const raw = {};
+async function getRaw(tf, onProg){
+  if (raw[tf]) return raw[tf];
+  if (tf === '3m'){ const a = await getRaw('1m', onProg), out = []; let cur = null;
+    for (const x of a){ const k = Math.floor(x[0]/180)*180;
+      if (!cur || cur[0] !== k){ if (cur) out.push(cur); cur = [k, x[1], x[2], x[3], x[4], x[5]]; }
+      else { cur[2] = Math.max(cur[2], x[2]); cur[3] = Math.min(cur[3], x[3]); cur[4] = x[4]; cur[5] += x[5]; } }
+    if (cur) out.push(cur); return raw['3m'] = out; }
+  const res = await fetch(`skhy_${tf}.json`); const rd = res.body.getReader(); const parts = []; let got = 0;
+  for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onProg) onProg(got); }
+  return raw[tf] = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+const params = () => ({ th:+$('th').value||70, bth:+$('bth').value||30, keep:$('keep').checked, wick:$('wick').checked, fee:+$('fee').value||0 });
+function analyze(tf){ const P = params(), b = raw[tf].slice(0,-1), h = b.map(x=>x[2]), l = b.map(x=>x[3]), c = b.map(x=>x[4]), r = rsi(c);
+  const S = mine(h, r, P.th, P.keep, P.bth), B = buySig(l, r, P.bth, P.keep, P.th);
+  const ok = (side, s) => side==='sell' ? c[s.i] < s.lv : c[s.i] > s.lv;
+  return { tf, P, b, h, l, c, r, S, B, ok }; }
+
+const base = { autoSize:true, layout:{ background:{color:'#C0C0C0'}, textColor:'#111', fontSize:11 }, grid:{ vertLines:{color:'#B0B0B0'}, horzLines:{color:'#B0B0B0'} },
+  crosshair:{ mode:0, vertLine:{color:'#c00000',labelBackgroundColor:'#c00000'}, horzLine:{color:'#c00000',labelBackgroundColor:'#c00000'} },
+  rightPriceScale:{ borderColor:'#808080', minimumWidth:62 }, timeScale:{ borderColor:'#808080', timeVisible:true, secondsVisible:false, rightOffset:3, tickMarkFormatter: t => fmtT(t).slice(5) },
+  localization:{ locale:'ko-KR', timeFormatter: fmtT }, handleScroll:{ mouseWheel:false, pressedMouseMove:true }, handleScale:{ mouseWheel:true, pinch:true } };
+let panes = [], syncing = false;
+function buildPanes(){
+  panes.forEach(p => { p.dead = true; p.pc.remove(); p.rc.remove(); }); panes = [];
+  const tfs = [st.top, st.a, st.b], NM = ['상단 (전체 흐름)', '왼쪽', '오른쪽'];
+  $('panes').innerHTML = tfs.map((tf,k) => `<div class="pane${k?'':' wide'}"><div class="ph"><b>${NM[k]} 차트</b><div class="seg" id="tfp${k}"></div></div><div class="pc" id="pc${k}"><div class="lg" id="lg${k}">${TFL[tf]}봉</div><div class="load" id="ld${k}">${TFL[tf]}봉 불러오는 중…</div></div><div class="rc" id="rc${k}"><div class="lg">RSI(14)</div></div></div>`).join('');
+  ['top','a','b'].forEach((key,k) => seg($('tfp'+k), TFS.map(t=>[t,TFL[t]]), key, () => { const r = panes[1] && panes[1].pc.timeScale().getVisibleRange(); buildPanes(); drawAll(r); }));
+  tfs.forEach((tf,k) => {
+    const pc = LightweightCharts.createChart($('pc'+k), base);
+    const bg = pc.addHistogramSeries({ priceScaleId:'bg', priceLineVisible:false, lastValueVisible:false }); pc.priceScale('bg').applyOptions({ scaleMargins:{top:0,bottom:0}, visible:false });
+    const vs = pc.addHistogramSeries({ priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, priceFormat:{ type:'volume' } }); pc.priceScale('vol').applyOptions({ scaleMargins:{top:0.72,bottom:0.035}, visible:false });
+    const ss = pc.addHistogramSeries({ priceScaleId:'ss', priceLineVisible:false, lastValueVisible:false }); pc.priceScale('ss').applyOptions({ scaleMargins:{top:0.97,bottom:0}, visible:false });
+    const cs = pc.addCandlestickSeries({ upColor:'#e5342d', downColor:'#2f6fe4', borderUpColor:'#e5342d', borderDownColor:'#2f6fe4', wickUpColor:'#e5342d', wickDownColor:'#2f6fe4', priceLineVisible:false }); cs.priceScale().applyOptions({ scaleMargins:{top:0.05,bottom:0.3} });
+    const rc = LightweightCharts.createChart($('rc'+k), { ...base, rightPriceScale:{ ...base.rightPriceScale, scaleMargins:{top:0.08,bottom:0.08} } });
+    const rs = rc.addLineSeries({ color:'#4a1d96', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
+    const p = { k, tf, pc, rc, cs, rs, bg, vs, ss, lines:[] }; panes.push(p);
+    p.userT = 0; ['pc','rc'].forEach(id => ['pointerdown','pointermove','wheel','touchstart'].forEach(ev => $(id+k).addEventListener(ev, e => { if (ev !== 'pointermove' || e.buttons) p.userT = Date.now(); }, { passive:true })));
+    const follow = src => { if (syncing || !p.A || Date.now() - p.userT > 1500) return; const lr = src.timeScale().getVisibleLogicalRange(); if (!lr) return; syncing = true;
+      try { (src === pc ? rc : pc).timeScale().setVisibleLogicalRange(lr); } catch(e){}
+      syncing = false; };
+
+    pc.timeScale().subscribeVisibleLogicalRangeChange(() => follow(pc)); rc.timeScale().subscribeVisibleLogicalRangeChange(() => follow(rc));
+    pc.subscribeCrosshairMove(e => xhMove(p, pc, e)); rc.subscribeCrosshairMove(e => xhMove(p, rc, e));
+  });
+}
+let xhLock = false;
+const barAt = (A, t) => { const b = A.b; let lo = 0, hi = b.length-1, k = -1; while (lo <= hi){ const m = (lo+hi)>>1; if (b[m][0]+KST <= t){ k = m; lo = m+1; } else hi = m-1; } return k; };
+function xhMove(src, ch, e){
+  if (xhLock) return; const t = e && e.time;
+  legend(src, t); xhLock = true;
+  panes.forEach(q => { if (!q.A) return;
+    if (t == null){ [q.pc, q.rc].forEach(c => { if (c !== ch) try { c.clearCrosshairPosition(); } catch(_){} }); if (q !== src) legend(q, null); return; }
+    const i = barAt(q.A, t); if (i < 0) return; const bt = q.A.b[i][0]+KST, rv = q.A.r[i];
+    try { if (q.pc !== ch) q.pc.setCrosshairPosition(q.A.b[i][4], bt, q.cs); } catch(_){}
+    try { if (q.rc !== ch) { if (rv != null) q.rc.setCrosshairPosition(rv, bt, q.rs); else q.rc.clearCrosshairPosition(); } } catch(_){}
+    if (q !== src) legend(q, bt); });
+  xhLock = false; }
+function legend(p, t){ const A = p.A; if (!A) return; const i = t != null && A.idx[t] != null ? A.idx[t] : A.b.length-1, x = A.b[i]; if (!x) return;
+  const pc = i ? A.b[i-1][4] : x[1], ch = (x[4]/pc-1)*100, d = dayOf(x[0]), sn = SESN(x[0]), v = x[5];
+  $('lg'+p.k).innerHTML = `<b>${TFL[p.tf]}봉</b> ${fmtT(x[0]+KST)}${d?` · ${d}일차`:''} 종 <span style="color:${ch>=0?'#c4161c':'#1d4fc4'}">${x[4]} (${ch>=0?'+':''}${ch.toFixed(2)}%)</span> RSI ${A.r[i]==null?'-':A.r[i].toFixed(1)} · 대금 ${v>=1e6?(v/1e6).toFixed(2)+'M':(v/1e3).toFixed(0)+'K'}${p.tf==='1d'?'':` · <b style="color:${SESC[sn]}">${SESL[sn]}</b>`}`; }
+async function drawPane(p){
+  await getRaw(p.tf, got => { const el = $('ld'+p.k); if (el) el.textContent = `${TFL[p.tf]}봉 불러오는 중… ${(got/1e6).toFixed(1)}MB`; });
+  if (p.dead) return; const el = $('ld'+p.k); if (el) el.style.display = 'none';
+  const A = analyze(p.tf); A.idx = {}; A.b.forEach((x,i) => A.idx[x[0]+KST] = i); p.A = A;
+  p.cs.setData(A.b.map(x => ({ time:x[0]+KST, open:x[1], high:x[2], low:x[3], close:x[4] })));
+  p.bg.setData(A.b.map(x => ({ time:x[0]+KST, value:1, color: ZC(dayOf(x[0])) || 'rgba(0,0,0,0)' })));
+  p.vs.setData(A.b.map(x => ({ time:x[0]+KST, value:x[5], color: x[4]>=x[1] ? '#c4161c' : '#1d4fc4' })));
+  p.ss.setData(p.tf==='1d' ? [] : A.b.map(x => ({ time:x[0]+KST, value:1, color:SESC[SESN(x[0])] })));
+  p.rs.setData(A.b.map((x,i) => A.r[i]==null ? { time:x[0]+KST } : { time:x[0]+KST, value:+A.r[i].toFixed(2) }));
+  p.lines.forEach(q => p.rs.removePriceLine(q)); p.lines = [A.P.th, A.P.bth].map(v => p.rs.createPriceLine({ price:v, color:v===A.P.th?'#c4161c':'#1d4fc4', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:'' }));
+  const mk = [], T = i => A.b[i][0]+KST;
+  A.S.refs.forEach(x => mk.push({ time:T(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'' }));
+  A.B.refs.forEach(x => mk.push({ time:T(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'' }));
+  A.S.sigs.forEach(s => mk.push({ time:T(s.i), position:'aboveBar', color:A.ok('sell',s)?'#e06000':'#8a6a45', shape:'circle', text:'S'+s.n }));
+  A.B.sigs.forEach(s => mk.push({ time:T(s.i), position:'belowBar', color:A.ok('buy',s)?'#067a32':'#3f6b4f', shape:'circle', text:'B'+s.n }));
+  mk.sort((a,z) => a.time - z.time); p.cs.setMarkers(mk);
+  legend(p, null);
+}
+function showDay(){ const D = DAYS.find(x => x[0]===st.day); if (!panes.length) return;
+  let a, z;
+  if (!D || !D[2]){ panes.forEach(p => p.pc.timeScale().fitContent()); return; }
+  if (typeof D[2][0] === 'string'){ a = Date.parse(D[2][0]+':00:00Z')/1000; z = Date.parse(D[2][1]+':00:00Z')/1000; }
+  else { a = FTDT[D[2][0]]; z = FTDT[D[2][1]] || a + 86400; }
+  showSpan(a + KST, z + KST); }
+const MINB = 150;
+function setLR(q, r){ [q.pc, q.rc].forEach(ch => { try { ch.timeScale().setVisibleLogicalRange(r); } catch(e){} }); }
+function showSpan(a, z){ syncing = true;
+  panes.forEach(q => { if (!q.A) return; let i0 = Math.max(0, barAt(q.A, a)), i1 = barAt(q.A, z); if (i1 < 0) return;
+    const pad = Math.max(2, (i1 - i0) * 0.04); let f = i0 - pad;
+    const mb = q.k === 0 ? 400 : MINB; if (i1 - i0 < mb) f = i1 - mb;   // 높은 분봉은 최소 150봉 보이게 (끝 시각 기준으로 왼쪽을 넓힘)
+    setLR(q, { from:f, to:i1 + pad + 2 }); });
+  syncing = false; }
+async function drawAll(keep){ await Promise.all(panes.map(drawPane));
+  if (keep) showSpan(keep.from, keep.to); else showDay(); }
+
+const kh = t => { const d = new Date((t+KST)*1000); return d.getUTCHours()*60 + d.getUTCMinutes(); };
+const inSess = t => { if (st.sess==='all') return true; const m = kh(t); return st.sess==='kr' ? (m>=540 && m<930) : (m>=1350 || m<300); };
+const inRange = t => { const R = RANGES.find(x=>x[0]===st.range); if (!R || !R[2]) return true; const s = fmtT(t+KST).slice(0,10).replace(/\//g,'-'); return s>=R[2] && s<R[3]; };
+async function stats(){
+  await getRaw(st.tf); const A = analyze(st.tf), { b, c, r, P } = A;
+  const trade = (side, s) => { const sell = side==='sell', i = s.i, e = c[i], pn = px => (sell ? (e-px)/e : (px-e)/e)*100 - P.fee, o = { rets:{} };
+    HZ.forEach(k => { if (i+k < c.length) o.rets[k] = pn(c[i+k]); });
+    for (let m=i+1;m<c.length;m++){ const v = r[m]; if (v!=null && (sell ? v < P.bth : v > P.th)){ o.rets.x = pn(c[m]); o.xh = m-i; break; } }
+    return o; };
+  const pick = (side, sigs) => sigs.filter(s => (!P.wick || A.ok(side,s)) && inRange(b[s.i][0]) && inSess(b[s.i][0])).map(s => ({ s, side, ...trade(side, s) }));
+  const TS = pick('sell', A.S.sigs), TB = pick('buy', A.B.sigs);
+  const pc = v => v==null ? '—' : `<span class="${v>=0?'p':'m'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+  const hzn = k => k==='x' ? '반대 기준까지' : `${k}봉 뒤`;
+  const table = T => '<tr><th>청산</th><th>건수</th><th>승률</th><th>평균</th><th>중간값</th><th>최고</th><th>최악</th></tr>' + [...HZ,'x'].map(k => {
+    const v = T.map(t => t.rets[k]).filter(x => x!=null).sort((a,z)=>a-z); if (!v.length) return `<tr><td>${hzn(k)}</td><td>0</td><td colspan="5" style="text-align:left;color:var(--mute)">없음</td></tr>`;
+    const avg = v.reduce((a,z)=>a+z,0)/v.length, med = v.length%2 ? v[(v.length-1)/2] : (v[v.length/2-1]+v[v.length/2])/2;
+    return `<tr><td>${hzn(k)}</td><td>${v.length}</td><td>${(v.filter(x=>x>0).length/v.length*100).toFixed(0)}%</td><td>${pc(avg)}</td><td>${pc(med)}</td><td>${pc(v[v.length-1])}</td><td>${pc(v[0])}</td></tr>`; }).join('');
+  $('t-sell').innerHTML = table(TS); $('t-buy').innerHTML = table(TB);
+  const cond = `${TFL[st.tf]}봉 · ${RANGES.find(x=>x[0]===st.range)[1]} · ${SESS.find(x=>x[0]===st.sess)[1]} · ${P.wick?'꼬리 확인':'모든 신호'} · 수수료 ${P.fee}% 차감`;
+  $('bt-sell-sub').textContent = `${TS.length}건 · ${cond} · 수익률 = 하락 폭`; $('bt-buy-sub').textContent = `${TB.length}건 · ${cond}`;
+  const all = TS.concat(TB).sort((a,z) => z.s.i - a.s.i);
+  $('list-sub').textContent = `${all.length}건 (최근 순, 최대 400개) · ${TFL[st.tf]}봉 · 행 클릭 = 위 2개 차트를 그 시각으로 이동`;
+  $('sig').innerHTML = '<tr><th>시각(KST)</th><th>FTD</th><th>세션</th><th>신호</th><th>RSI</th><th>진입가</th><th>1봉</th><th>4봉</th><th>12봉</th><th>반대 기준</th></tr>' +
+    all.slice(0,400).map(t => { const tt = b[t.s.i][0], d = dayOf(tt); return `<tr data-t="${tt}"><td>${fmtT(tt+KST)}</td><td>${d ? d+'일차' : '-'}</td><td style="color:${SESC[SESN(tt)]};font-weight:600">${SESL[SESN(tt)]}</td><td style="color:${t.side==='sell'?'#d97400':'#12893f'};font-weight:600">${t.side==='sell'?'매도':'매수'}${t.s.n}</td><td>${t.s.rsi.toFixed(0)}</td><td>${c[t.s.i]}</td><td>${pc(t.rets[1])}</td><td>${pc(t.rets[4])}</td><td>${pc(t.rets[12])}</td><td>${pc(t.rets.x)}${t.xh?` <span style="color:var(--mute)">(${t.xh}봉)</span>`:''}</td></tr>`; }).join('');
+  $('stat').textContent = `통계 ${TFL[st.tf]}봉 ${b.length.toLocaleString()}개 · 매도 신호 ${A.S.sigs.length} · 매수 신호 ${A.B.sigs.length}`;
+}
+$('sig').onclick = e => { const tr = e.target.closest('tr[data-t]'); if (!tr) return; const t = +tr.dataset.t + KST, w = { '1m':3600*3, '3m':3600*8, '5m':3600*12, '15m':86400*2, '1h':86400*6, '4h':86400*20, '1d':86400*90 }[st.tf] || 86400;
+  showSpan(t - w*0.7, t + w*0.3); $('panes').scrollIntoView({ block:'start', behavior:'smooth' }); };
+
+if (!window.LightweightCharts){ $('panes').innerHTML = '<div class="card">차트 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.</div>'; }
+else {
+  seg($('days'), DAYS, 'day', showDay);
+  seg($('tfs'), TFS.map(t=>[t,TFL[t]]), 'tf', stats); seg($('ranges'), RANGES, 'range', stats); seg($('sess'), SESS, 'sess', stats);
+  ['th','bth','keep','wick','fee'].forEach(id => $(id).onchange = () => { drawAll(); stats(); });
+  buildPanes(); drawAll().catch(e => { $('stat').textContent = '불러오기 실패: ' + e.message; }); stats().catch(e => { $('stat').textContent = '통계 실패: ' + e.message; });
+}
+}
+</script>
+</body>
+</html>
