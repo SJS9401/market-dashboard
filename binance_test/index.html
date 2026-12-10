@@ -329,8 +329,9 @@ async function newPractice(){
   else { $('plg').textContent = '불러오는 중…'; const a = (await getRaw(PR.src)).slice(0,-1); const st0 = Math.floor(Math.random()*Math.max(1, a.length - N)); bars = a.slice(st0, st0 + N).map(x => x.slice()); }
   const T0 = Date.UTC(2000,0,3)/1000; bars.forEach((x,i) => x[0] = T0 + i*3600);
   PR.D = bars; PR.g = {}; drawPractice();
-  const n = bars.length; [PR.pc, PR.rc].forEach(ch => ch.timeScale().setVisibleLogicalRange({ from:n-220, to:n+3 }));
+  setTimeout(pRange, 60); setTimeout(pRange, 400);
 }
+function pRange(){ if (!PR.D) return; const n = PR.D.length; [PR.pc, PR.rc].forEach(ch => { try { ch.timeScale().setVisibleLogicalRange({ from:n-220, to:n+3 }); } catch(_){} }); }
 function drawPractice(){
   const b = PR.D; if (!b) return; const P = params(), h = b.map(x=>x[2]), l = b.map(x=>x[3]), c = b.map(x=>x[4]), r = rsi(c);
   const S = mine(h, r, P.th, P.keep, P.bth), B = buySig(l, r, P.bth, P.keep, P.th);
@@ -377,7 +378,7 @@ function initPractice(){
 function dayChange(){
   const pr = st.day === 'practice';
   $('prac').style.display = pr ? '' : 'none'; $('panes').style.display = pr ? 'none' : ''; document.querySelector('.key').style.display = pr ? 'none' : '';
-  if (pr){ if (!PR.D) newPractice(); } else showDay();
+  if (pr){ if (!PR.D) newPractice(); else setTimeout(pRange, 60); } else showDay();
 }
 
 $('sig').onclick = e => { const tr = e.target.closest('tr[data-t]'); if (!tr) return; const t = +tr.dataset.t + KST, w = { '1m':3600*3, '3m':3600*8, '5m':3600*12, '15m':86400*2, '1h':86400*6, '4h':86400*20, '1d':86400*90 }[st.tf] || 86400;
