@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .rule h2{font-size:18px;margin-bottom:6px}.rule .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:6px 24px}
 .rule h3{font:700 14px Inter,sans-serif;margin:6px 0 2px;color:var(--red)}.rule ul{margin:0;padding-left:18px}.rule li{margin:2px 0}.rule .m{color:var(--mute);font-size:12.5px}
 </style>
-  <details class="rule" open><summary style="cursor:pointer"><b>규칙 카드 — 바이낸스 SKHY 분봉 RSI 다이버전스 (2026/12/10 정리 · 잠정)</b></summary>
+  <details class="rule"><summary style="cursor:pointer"><b>규칙 카드 — 바이낸스 SKHY 분봉 RSI 다이버전스 (2026/12/10 정리 · 잠정)</b></summary>
   <div class="cols">
    <div><h3>공통</h3><ul>
     <li>신호는 SKHY로 보고, 레버리지를 크게 쓸 땐 KORU로 매매</li>
@@ -99,6 +99,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 </style>
 <div class="panes" id="panes"></div>
+<style>
+#prac{max-width:1400px;margin:0 auto;padding:0 max(2.4vw,12px)}
+#prac .ctl button.tg{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer;min-height:38px}
+#prac .ctl button.tg[aria-pressed=true]{background:#c4161c;color:#fff;border-color:#c4161c}
+#prac .box{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#c0c0c0}
+#ppc{position:relative;height:min(58vh,520px)}#prc{position:relative;height:150px;border-top:1px solid #8a8a8a}
+#pscore{font-weight:600}
+</style>
+<div id="prac" style="display:none">
+  <div class="ctl" role="group" aria-label="시각 연습">
+    <b>차트</b><div class="seg" id="psrc"></div>
+    <button class="tg" id="pnew">새 차트</button>
+    <b>정답</b><button class="tg" id="pref" aria-pressed="false">기준 봉(과매수·과매도)</button><button class="tg" id="psig" aria-pressed="false">매매 신호(B·S)</button>
+    <b>내 표시</b><div class="seg" id="pmode"></div><button class="tg" id="pclr">지우기</button>
+  </div>
+  <div class="ctl" style="font-size:14px"><span>① 정답을 끈 상태에서 차트를 보고 ② <b>내 표시</b>를 고른 뒤 신호라고 생각하는 봉을 클릭(다시 누르면 취소) ③ <b>매매 신호</b>를 켜서 맞춰 보기. 기준 봉만 먼저 켜고 신호 자리를 찾는 연습도 됩니다. 날짜·시각은 가려져 있습니다.</span><span id="pscore"></span></div>
+  <div class="box"><div id="ppc"><div class="lg" id="plg">연습 차트</div></div><div id="prc"><div class="lg">RSI(14) · 과열 70 / 과매도 30</div></div></div>
+</div>
 <div class="key"><span><i style="background:#c4161c"></i>매도 기준 봉 ↓ (과매수)</span><span><i style="background:#e06000"></i>매도 신호 S1·S2… (갈색 = 꼬리 미확인)</span><span><i style="background:#1a4fd0"></i>매수 기준 봉 ↑ (과매도)</span><span><i style="background:#067a32"></i>매수 신호 B1·B2… (탁한 녹색 = 꼬리 미확인)</span><span><i style="background:#e8251a80"></i>1일차</span><span><i style="background:#e3a21a99"></i>2~3일차</span><span><i style="background:#1f9a4290"></i>4~7일차</span><span><i style="background:#2f6fe480"></i>8~12일차</span><span>차트 맨 아래 띠: <b style="color:#c98a00">아시아 09:00~16:00</b> · <b style="color:#7b2fbf">유럽 16:00~22:30</b> · <b style="color:#0b3fa8">미국 22:30~05:00</b> · <b style="color:#6e6e6e">공백 05:00~09:00</b></span><span>하단 막대 = 거래대금(USDT, 빨강 양봉·파랑 음봉)</span><span>상단 차트는 넓게(최소 400봉) 전체 흐름용 · 세 차트는 확대·이동을 각자 따로 · 크로스헤어(마우스 위치 시각)만 연동 · 각 차트 위 버튼으로 분봉 교체 · 휠 = 이동 · 아래 목록 행 클릭 = 그 신호로 이동</span></div>
 
 <style>
@@ -146,7 +164,7 @@ const dayOf = t => { let k = -1; for (let j=0;j<FTDT.length;j++) if (t >= FTDT[j
 const ZC = d => d===1 ? '#e8251a24' : d<=3 ? '#e3a21a2e' : d<=7 ? '#1f9a422a' : d<=12 ? '#2f6fe426' : null;
 const SESN = t => { const m = Math.floor(((t+KST)%86400)/60); return m>=540 && m<960 ? 'asia' : m>=960 && m<1350 ? 'eu' : (m>=1350 || m<300) ? 'us' : 'off'; };
 const SESC = { asia:'#c98a00', eu:'#7b2fbf', us:'#0b3fa8', off:'#6e6e6e' }, SESL = { asia:'아시아', eu:'유럽', us:'미국', off:'공백' };
-const DAYS = [['all','전체',null],['d0','바닥 11/24~26',['2026-11-24T00','2026-11-27T00']],['1','1일차',[0,1]],['23','2~3일차',[1,3]],['2','2일차',[1,2]],['3','3일차',[2,3]],['47','4~7일차',[3,7]],['7','7일차',[6,7]],['810','8~10일차',[7,10]]];
+const DAYS = [['practice','[시각 연습]',null],['all','전체',null],['d0','바닥 11/24~26',['2026-11-24T00','2026-11-27T00']],['1','1일차',[0,1]],['23','2~3일차',[1,3]],['2','2일차',[1,2]],['3','3일차',[2,3]],['47','4~7일차',[3,7]],['7','7일차',[6,7]],['810','8~10일차',[7,10]]];
 let st = { top:'1h', a:'5m', b:'15m', day:'23', tf:'5m', range:'ftd', sess:'all' };
 try { Object.assign(st, JSON.parse(localStorage.getItem('skhyrsi2')||'{}')); } catch(e){}
 const save = () => { try { localStorage.setItem('skhyrsi2', JSON.stringify(st)); } catch(e){} };
@@ -290,14 +308,87 @@ async function stats(){
     all.slice(0,400).map(t => { const tt = b[t.s.i][0], d = dayOf(tt); return `<tr data-t="${tt}"><td>${fmtT(tt+KST)}</td><td>${d ? d+'일차' : '-'}</td><td style="color:${SESC[SESN(tt)]};font-weight:600">${SESL[SESN(tt)]}</td><td style="color:${t.side==='sell'?'#d97400':'#12893f'};font-weight:600">${t.side==='sell'?'매도':'매수'}${t.s.n}</td><td>${t.s.rsi.toFixed(0)}</td><td>${c[t.s.i]}</td><td>${pc(t.rets[1])}</td><td>${pc(t.rets[4])}</td><td>${pc(t.rets[12])}</td><td>${pc(t.rets.x)}${t.xh?` <span style="color:var(--mute)">(${t.xh}봉)</span>`:''}</td></tr>`; }).join('');
   $('stat').textContent = `통계 ${TFL[st.tf]}봉 ${b.length.toLocaleString()}개 · 매도 신호 ${A.S.sigs.length} · 매수 신호 ${A.B.sigs.length}`;
 }
+/* ---------- 시각 연습 ---------- */
+const PR = { src:'15m', mode:'B', ref:false, sig:false, g:{}, pc:null, rc:null, D:null };
+const PSRC = [['15m','SKHY 15분 무작위'],['1h','SKHY 1시간 무작위'],['4h','SKHY 4시간 무작위'],['syn','가상 차트']];
+const gauss = () => { let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+function synth(n){ let p = 80 + Math.random()*120, out = [], left = 0, drift = 0, vol = 0.006;
+  for (let i=0;i<n;i++){
+    if (left-- <= 0){ const k = Math.random(); left = 12 + Math.floor(Math.random()*40);
+      if (k < 0.35){ vol = 0.003 + Math.random()*0.003; drift = (Math.random()-0.5)*0.001; }            // 수렴
+      else if (k < 0.7){ vol = 0.007 + Math.random()*0.005; drift = (Math.random()-0.5)*0.006; }        // 보통 추세
+      else { vol = 0.014 + Math.random()*0.012; drift = (Math.random()<0.5?-1:1)*(0.004+Math.random()*0.006); left = 6 + Math.floor(Math.random()*14); } }  // 발산
+    const o = p; let h = o, l = o, c = o;
+    for (let k=0;k<6;k++){ c *= 1 + drift/6 + vol/Math.sqrt(6)*gauss(); h = Math.max(h,c); l = Math.min(l,c); }
+    h *= 1 + Math.random()*vol*0.4; l *= 1 - Math.random()*vol*0.4;
+    out.push([0, +o.toFixed(2), +h.toFixed(2), +l.toFixed(2), +c.toFixed(2), 0]); p = c; }
+  return out; }
+async function newPractice(){
+  const N = 320; let bars;
+  if (PR.src === 'syn') bars = synth(N);
+  else { $('plg').textContent = '불러오는 중…'; const a = (await getRaw(PR.src)).slice(0,-1); const st0 = Math.floor(Math.random()*Math.max(1, a.length - N)); bars = a.slice(st0, st0 + N).map(x => x.slice()); }
+  const T0 = Date.UTC(2000,0,3)/1000; bars.forEach((x,i) => x[0] = T0 + i*3600);
+  PR.D = bars; PR.g = {}; drawPractice();
+  const n = bars.length; [PR.pc, PR.rc].forEach(ch => ch.timeScale().setVisibleLogicalRange({ from:n-220, to:n+3 }));
+}
+function drawPractice(){
+  const b = PR.D; if (!b) return; const P = params(), h = b.map(x=>x[2]), l = b.map(x=>x[3]), c = b.map(x=>x[4]), r = rsi(c);
+  const S = mine(h, r, P.th, P.keep, P.bth), B = buySig(l, r, P.bth, P.keep, P.th);
+  PR.cs.setData(b.map(x => ({ time:x[0], open:x[1], high:x[2], low:x[3], close:x[4] })));
+  PR.rs.setData(b.map((x,i) => r[i]==null ? { time:x[0] } : { time:x[0], value:+r[i].toFixed(2) }));
+  (PR.lines||[]).forEach(q => PR.rs.removePriceLine(q)); PR.lines = [P.th, P.bth].map(v => PR.rs.createPriceLine({ price:v, color:v===P.th?'#c4161c':'#1d4fc4', lineWidth:1, lineStyle:2, axisLabelVisible:true, title:'' }));
+  const mk = [], t = i => b[i][0];
+  if (PR.ref){ S.refs.forEach(x => mk.push({ time:t(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'과매수' }));
+               B.refs.forEach(x => mk.push({ time:t(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'과매도' })); }
+  if (PR.sig){ S.sigs.forEach(s => mk.push({ time:t(s.i), position:'aboveBar', color:(c[s.i]<s.lv)?'#e06000':'#8a6a45', shape:'circle', text:'S'+s.n }));
+               B.sigs.forEach(s => mk.push({ time:t(s.i), position:'belowBar', color:(c[s.i]>s.lv)?'#067a32':'#3f6b4f', shape:'circle', text:'B'+s.n })); }
+  Object.entries(PR.g).forEach(([i,side]) => mk.push({ time:t(+i), position: side==='B'?'belowBar':'aboveBar', color:'#8e24aa', shape:'square', text:'내 '+side }));
+  mk.sort((a,z) => a.time - z.time); PR.cs.setMarkers(mk);
+  // 채점
+  const gs = Object.entries(PR.g).map(([i,s]) => [+i,s]);
+  if (PR.sig && gs.length){ const near = (arr, i) => arr.some(s => Math.abs(s.i - i) <= 2);
+    let hit = 0; gs.forEach(([i,s]) => { if (near(s==='B'?B.sigs:S.sigs, i)) hit++; });
+    const vis = PR.pc.timeScale().getVisibleLogicalRange(), inV = s => !vis || (s.i >= vis.from && s.i <= vis.to);
+    const tot = B.sigs.filter(inV).length + S.sigs.filter(inV).length;
+    $('pscore').textContent = `내 표시 ${gs.length}개 중 ${hit}개 적중(±2봉) · 오답 ${gs.length-hit}개 · 화면 안 실제 신호 ${tot}개`; }
+  else $('pscore').textContent = gs.length ? `내 표시 ${gs.length}개 — 매매 신호를 켜면 채점` : '';
+  $('plg').textContent = PSRC.find(x=>x[0]===PR.src)[1] + ' · 320봉';
+}
+function initPractice(){
+  const base2 = { ...base, timeScale:{ ...base.timeScale, timeVisible:false, tickMarkFormatter:() => '' }, localization:{ locale:'ko-KR', timeFormatter:() => '' } };
+  PR.pc = LightweightCharts.createChart($('ppc'), base2); PR.rc = LightweightCharts.createChart($('prc'), { ...base2, rightPriceScale:{ ...base.rightPriceScale, scaleMargins:{top:0.08,bottom:0.08} } });
+  PR.cs = PR.pc.addCandlestickSeries({ upColor:'#e5342d', downColor:'#2f6fe4', borderUpColor:'#e5342d', borderDownColor:'#2f6fe4', wickUpColor:'#e5342d', wickDownColor:'#2f6fe4', priceLineVisible:false });
+  PR.rs = PR.rc.addLineSeries({ color:'#4a1d96', lineWidth:2, priceLineVisible:false, lastValueVisible:true });
+  let lock = false; const mir = (a, z) => a.timeScale().subscribeVisibleLogicalRangeChange(r => { if (lock || !r) return; lock = true; z.timeScale().setVisibleLogicalRange(r); lock = false; });
+  mir(PR.pc, PR.rc); mir(PR.rc, PR.pc);
+  PR.pc.subscribeVisibleLogicalRangeChange(() => { if (PR.sig) { clearTimeout(PR.tm); PR.tm = setTimeout(drawPractice, 200); } });
+  PR.pc.subscribeCrosshairMove(e => { if (e && e.time != null) try { PR.rc.setCrosshairPosition(0, e.time, PR.rs); } catch(_){} else try { PR.rc.clearCrosshairPosition(); } catch(_){} });
+  PR.pc.subscribeClick(e => { if (!e || e.time == null || !PR.D) return; const i = PR.D.findIndex(x => x[0] === e.time); if (i < 0) return;
+    if (PR.g[i] === PR.mode) delete PR.g[i]; else PR.g[i] = PR.mode; drawPractice(); });
+  const pseg = (el, items, key, cb) => { el.innerHTML = items.map(x => `<button data-v="${x[0]}" aria-pressed="${PR[key]===x[0]}">${x[1]}</button>`).join('');
+    el.onclick = e => { const bt = e.target.closest('button'); if (!bt) return; PR[key] = bt.dataset.v; pseg(el, items, key, cb); cb(); }; };
+  pseg($('psrc'), PSRC, 'src', () => newPractice());
+  pseg($('pmode'), [['B','매수 B 찍기'],['S','매도 S 찍기']], 'mode', () => {});
+  $('pnew').onclick = () => newPractice();
+  $('pclr').onclick = () => { PR.g = {}; drawPractice(); };
+  [['pref','ref'],['psig','sig']].forEach(([id,k]) => $(id).onclick = () => { PR[k] = !PR[k]; $(id).setAttribute('aria-pressed', PR[k]); drawPractice(); });
+  if (st.day === 'practice') dayChange();
+}
+function dayChange(){
+  const pr = st.day === 'practice';
+  $('prac').style.display = pr ? '' : 'none'; $('panes').style.display = pr ? 'none' : ''; document.querySelector('.key').style.display = pr ? 'none' : '';
+  if (pr){ if (!PR.D) newPractice(); } else showDay();
+}
+
 $('sig').onclick = e => { const tr = e.target.closest('tr[data-t]'); if (!tr) return; const t = +tr.dataset.t + KST, w = { '1m':3600*3, '3m':3600*8, '5m':3600*12, '15m':86400*2, '1h':86400*6, '4h':86400*20, '1d':86400*90 }[st.tf] || 86400;
   showSpan(t - w*0.7, t + w*0.3); $('panes').scrollIntoView({ block:'start', behavior:'smooth' }); };
 
 if (!window.LightweightCharts){ $('panes').innerHTML = '<div class="card">차트 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.</div>'; }
 else {
-  seg($('days'), DAYS, 'day', showDay);
+  seg($('days'), DAYS, 'day', dayChange);
   seg($('tfs'), TFS.map(t=>[t,TFL[t]]), 'tf', stats); seg($('ranges'), RANGES, 'range', stats); seg($('sess'), SESS, 'sess', stats);
   ['th','bth','keep','wick','fee'].forEach(id => $(id).onchange = () => { drawAll(); stats(); });
+  initPractice();
   buildPanes(); drawAll().catch(e => { $('stat').textContent = '불러오기 실패: ' + e.message; }); stats().catch(e => { $('stat').textContent = '통계 실패: ' + e.message; });
 }
 }
