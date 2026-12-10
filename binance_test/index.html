@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 </style>
 <div class="panes" id="panes"></div>
-<div class="key"><span><i style="background:#c4161c"></i>매도 기준 봉 ↓</span><span><i style="background:#e06000"></i>매도 신호 S1·S2… (갈색 = 꼬리 미확인)</span><span><i style="background:#1a4fd0"></i>매수 기준 봉 ↑</span><span><i style="background:#067a32"></i>매수 신호 B1·B2… (탁한 녹색 = 꼬리 미확인)</span><span><i style="background:#e8251a80"></i>1일차</span><span><i style="background:#e3a21a99"></i>2~3일차</span><span><i style="background:#1f9a4290"></i>4~7일차</span><span><i style="background:#2f6fe480"></i>8~12일차</span><span>차트 맨 아래 띠: <b style="color:#c98a00">아시아 09:00~16:00</b> · <b style="color:#7b2fbf">유럽 16:00~22:30</b> · <b style="color:#0b3fa8">미국 22:30~05:00</b> · <b style="color:#6e6e6e">공백 05:00~09:00</b></span><span>하단 막대 = 거래대금(USDT, 빨강 양봉·파랑 음봉)</span><span>상단 차트는 넓게(최소 400봉) 전체 흐름용 · 세 차트는 확대·이동을 각자 따로 · 크로스헤어(마우스 위치 시각)만 연동 · 각 차트 위 버튼으로 분봉 교체 · 휠 = 이동 · 아래 목록 행 클릭 = 그 신호로 이동</span></div>
+<div class="key"><span><i style="background:#c4161c"></i>매도 기준 봉 ↓ (과매수)</span><span><i style="background:#e06000"></i>매도 신호 S1·S2… (갈색 = 꼬리 미확인)</span><span><i style="background:#1a4fd0"></i>매수 기준 봉 ↑ (과매도)</span><span><i style="background:#067a32"></i>매수 신호 B1·B2… (탁한 녹색 = 꼬리 미확인)</span><span><i style="background:#e8251a80"></i>1일차</span><span><i style="background:#e3a21a99"></i>2~3일차</span><span><i style="background:#1f9a4290"></i>4~7일차</span><span><i style="background:#2f6fe480"></i>8~12일차</span><span>차트 맨 아래 띠: <b style="color:#c98a00">아시아 09:00~16:00</b> · <b style="color:#7b2fbf">유럽 16:00~22:30</b> · <b style="color:#0b3fa8">미국 22:30~05:00</b> · <b style="color:#6e6e6e">공백 05:00~09:00</b></span><span>하단 막대 = 거래대금(USDT, 빨강 양봉·파랑 음봉)</span><span>상단 차트는 넓게(최소 400봉) 전체 흐름용 · 세 차트는 확대·이동을 각자 따로 · 크로스헤어(마우스 위치 시각)만 연동 · 각 차트 위 버튼으로 분봉 교체 · 휠 = 이동 · 아래 목록 행 클릭 = 그 신호로 이동</span></div>
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:18px}
@@ -209,8 +209,8 @@ async function drawPane(p){
   p.rs.setData(A.b.map((x,i) => A.r[i]==null ? { time:x[0]+KST } : { time:x[0]+KST, value:+A.r[i].toFixed(2) }));
   p.lines.forEach(q => p.rs.removePriceLine(q)); p.lines = [A.P.th, A.P.bth].map(v => p.rs.createPriceLine({ price:v, color:v===A.P.th?'#c4161c':'#1d4fc4', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:'' }));
   const mk = [], T = i => A.b[i][0]+KST;
-  A.S.refs.forEach(x => mk.push({ time:T(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'' }));
-  A.B.refs.forEach(x => mk.push({ time:T(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'' }));
+  A.S.refs.forEach(x => mk.push({ time:T(x.i), position:'aboveBar', color:'#c4161c', shape:'arrowDown', text:'과매수' }));
+  A.B.refs.forEach(x => mk.push({ time:T(x.i), position:'belowBar', color:'#1a4fd0', shape:'arrowUp', text:'과매도' }));
   A.S.sigs.forEach(s => mk.push({ time:T(s.i), position:'aboveBar', color:A.ok('sell',s)?'#e06000':'#8a6a45', shape:'circle', text:'S'+s.n }));
   A.B.sigs.forEach(s => mk.push({ time:T(s.i), position:'belowBar', color:A.ok('buy',s)?'#067a32':'#3f6b4f', shape:'circle', text:'B'+s.n }));
   mk.sort((a,z) => a.time - z.time); p.cs.setMarkers(mk);
