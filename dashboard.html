@@ -381,7 +381,7 @@
     if(ND===3)td.push('<b>②</b> 2일차 진입분은 '+B('3일차 오전 시가~고가')+' 매도 · 갭 하락이어도 시가에 던지지 않음');
     if(ND>=4&&ND<=7&&rj==null&&maOk)td.push('<b>④ 재시험</b>'+(o.us?' '+M('(나스닥 참고용 · 승률 35%)'):'')+' 장중 '+B(nf(fl*1.01))+' 이하 오면 지정가 매수 · 손절 '+nf(fl)+' 이탈 · 청산 10일차('+ntd(dl,10-D)+') 종가');
     if(ND>=4&&ND<=7&&!o.us&&!maOk&&rj==null)td.push(M('④ 재시험 매수 대상 아님 (FTD 종가 20일선 아래)'));
-    if(ND>=4&&ND<=19&&!A)td.push('<b>⑤ 실패 숏</b> 장중 '+B(nf(fl*0.997))+' 첫 이탈 시 숏 (갭 하락 시작일 제외) · '+'+2% 손절 · '+(o.us?'2일차 시가':'3일차 시가')+' 청산');
+    if(ND>=4&&ND<=19&&!A)td.push('<b>⑤ 실패 숏</b> 장중 '+B(nf(fl*0.997))+' 첫 이탈 시 숏 (갭 하락 시작일 제외) · '+(o.us?'손절 스윙 되돌림 0.3 · 2일차 시가':'+2% 손절 · 3일차 시가')+' 청산');
     if(A)td.push('<b>⑥ 후행 실패 숏</b> 종가가 FTD 저가 '+nf(fl)+' 아래'+(o.us?'':' (단 '+nf(fl*0.99)+' 위에서 마감)')+'면 종가 숏 · +2% 손절 · 다음 날 종가');
     if(ND===7){const g7=C[last]/C[lf]-1;if(sDay!=null&&!ib&&rj==null){if(o.us&&g7>=0.03)td.push('<b>③ 강세</b> '+Rr('패스')+' (나스닥 7일차 FTD 대비 +3% 이상)');else td.push('<b>③ 강세 7일차</b> · 장중 저가 '+nf(fl*1.01)+' 위 유지(재시험 없음) 확인 후 '+B('종가 매수')+' · 비중 '+(o.us?'100%':'종가 '+B(nf(C[lf]*1.03))+' 이상이면 '+Y('50%')+' / 미만 100%')+' · 손절 '+(o.us?'21EMA 종가 이탈':'FTD 고가 '+B(nf(fh))+' 이탈 (진입가 대비 '+P(fh/C[last]-1)+')')+' · 청산 12일차('+ntd(dl,6)+') 종가');}
       else td.push('<b>③ 강세</b> '+M('대상 아님')+(sDay==null?' (7일 안 강세형 없음)':ib?' (장중 이탈 있었음)':' (재시험 있었음 → ④)'));}
@@ -408,8 +408,8 @@
    let A2=false,c3=0;for(let t=lf+1;t<=Math.min(last,lf+9);t++){if(C[t]<fl)break;c3=ab2(t)&&C[t]>C[t-1]?c3+1:0;if(c3>=3){A2=true;break;}}
    const dt=i=>F(R[i][0]),nfx=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(0);let sh=null;
    if(!A2){let t5=-1;for(let t=lf+3;t<=Math.min(last,lf+18);t++){if(C[t-1]<fl)break;if(L[t]<thr){t5=t;break;}}
-    if(t5>=0&&Oo[t5]>=thr){const sH=Math.max(...Hh.slice(lf,t5+1)),sL=L[t5],stop=thr*1.02,xi=t5+(o.us?1:2);
-     sh={nm:'⑤ 실패 숏',d0:t5,ent:thr,xi,xt:o.us?'2일차 시가':'3일차 시가',xp:xi<=last?Oo[xi]:null,stop,stopTxt:'+2% '+nfx(stop)};}}
+    if(t5>=0&&Oo[t5]>=thr){const sH=Math.max(...Hh.slice(lf,t5+1)),sL=L[t5],stop=o.us?sL+0.3*(sH-sL):thr*1.02,xi=t5+(o.us?1:2);
+     sh={nm:'⑤ 실패 숏',d0:t5,ent:thr,xi,xt:o.us?'2일차 시가':'3일차 시가',xp:xi<=last?Oo[xi]:null,stop,stopTxt:o.us?'스윙 되돌림 0.3 ≈ '+nfx(stop):'+2% '+nfx(stop)};}}
    else{let b=-1;for(let t=lf+1;t<=last;t++)if(C[t]<fl){b=t;break;}
     if(b>=0&&(o.us||C[b]>=fl*0.99)){const xi=b+1;sh={nm:'⑥ 후행 실패 숏',d0:b,ent:C[b],xi,xt:'다음 날 종가',xp:xi<=last?C[xi]:null,stop:C[b]*1.02,stopTxt:'+2% '+nfx(C[b]*1.02)};}}
    if(sh&&last-sh.xi<=1){const hd0='<b>'+sh.nm+'</b> '+dt(sh.d0)+' 발동 · 진입 '+B(nfx(sh.ent));
