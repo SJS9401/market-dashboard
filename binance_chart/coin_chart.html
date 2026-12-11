@@ -129,8 +129,8 @@ button,input{font:inherit;color:inherit}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:#3fb950;box-shadow:0 0 6px #3fb950}
 .pmain{flex:1;min-height:40%;position:relative}
-.hscroll{flex:none;height:12px;position:relative;background:var(--panel);border-top:1px solid var(--line);cursor:pointer;touch-action:none}
-.hs-thumb{position:absolute;top:2px;bottom:2px;min-width:18px;border-radius:5px;background:color-mix(in srgb,var(--muted) 55%,transparent);cursor:grab}
+.hscroll{flex:none;height:24px;position:relative;background:var(--panel);border-top:1px solid var(--line);cursor:pointer;touch-action:none}
+.hs-thumb{position:absolute;top:4px;bottom:4px;min-width:24px;border-radius:8px;background:color-mix(in srgb,var(--muted) 55%,transparent);cursor:grab}
 .hs-thumb:hover,.hscroll.drag .hs-thumb{background:var(--accent)}
 .hscroll.drag .hs-thumb{cursor:grabbing}
 .zsel{position:absolute;top:0;bottom:0;background:rgba(88,166,255,.16);border-left:1px solid rgba(88,166,255,.7);border-right:1px solid rgba(88,166,255,.7);pointer-events:none;z-index:6;display:none}
@@ -684,7 +684,7 @@ const paneCount = l => typeof l==='number' ? l : +String(l).replace(/\D/g,'');
 const MAS = [
   {n:50,  color:'#9900CC', kind:'sma',  name:'SMA50'},
   {n:100, color:'#ffffff', kind:'vwma', name:'VWMA100'},
-  {n:200, color:'#ff8c1a', kind:'sma',  name:'SMA200'},
+  {n:200, color:'#6b3410', kind:'sma',  name:'SMA200'},   // 짙은 갈색
 ];
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('cfc_'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
@@ -751,7 +751,7 @@ const saveCfgs = () => store.set('panes', cfgs);
 const colUp = () => krColors ? '#f0485b' : '#26a69a';
 const colDn = () => krColors ? '#3d8bfd' : '#ef5350';
 const maColor = m => m.kind==='vwma' ? (light ? '#1b2430' : '#ffffff') : m.color;
-const maWidth = m => m.kind==='vwma' ? 2 : 1;          // VWMA는 SMA보다 한 단계 굵게
+const maWidth = m => 2;          // 이평선 굵기 모두 통일 (VWMA100과 같게)
 /* 차트 안(회색 바탕) 색: 키움식 회색 화면에서 잘 보이도록 진하게 */
 const candUp = () => light ? colUp() : (krColors ? '#e00000' : '#007a5e');
 const candDn = () => light ? colDn() : (krColors ? '#0028d6' : '#c80000');
@@ -776,6 +776,21 @@ $('themeBtn').addEventListener('click', () => {
 if (!window.LightweightCharts) {
   gErr('차트 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요. 회사망이라면 unpkg.com·jsdelivr.net 접속이 막혀 있을 수 있습니다.');
   throw new Error('LightweightCharts not loaded');
+}
+
+/* ---------- 날짜 표기: 항상 YYYY/MM/DD (BT 규칙) ---------- */
+function p2(n){ return String(n).padStart(2, '0'); }
+function ymd(d){ return `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`; }
+function hm(d){ return `${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+// 차트 축·십자선: 봉 시각은 한국 시각을 UTC처럼 넣어 둔 값이라 UTC로 읽음
+function ymdU(t){ const d = new Date(t * 1000); return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}`; }
+function hmU(t){ const d = new Date(t * 1000); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; }
+function tickFmt(t, type){
+  const d = new Date(t * 1000);
+  if (type === 0) return String(d.getUTCFullYear());
+  if (type === 1) return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}`;
+  if (type === 2) return ymdU(t);
+  return hmU(t);
 }
 
 /* ---------- indicators ---------- */
@@ -828,8 +843,8 @@ function chartBase(){
       vertLine:{ color:'#ff2020', width:1, style:2, labelBackgroundColor:'#d00000' },
       horzLine:{ color:'#ff2020', width:1, style:2, labelBackgroundColor:'#d00000' } },
     rightPriceScale: { borderColor:C('--cline'), minimumWidth: axisWidth() },
-    timeScale: { borderColor:C('--cline'), rightOffset: 8, barSpacing: 7, timeVisible:true, secondsVisible:false },
-    localization: { locale:'ko-KR' },
+    timeScale: { borderColor:C('--cline'), rightOffset: 8, barSpacing: 7, timeVisible:true, secondsVisible:false, tickMarkFormatter: (t, type) => tickFmt(t, type) },
+    localization: { locale:'ko-KR', timeFormatter: t => (typeof t === 'number' && t % 86400 !== 0) ? `${ymdU(t)} ${hmU(t)}` : ymdU(t) },
     handleScroll: { mouseWheel:false, pressedMouseMove:false, horzTouchDrag:true, vertTouchDrag:false },
     handleScale: { mouseWheel:false, pinch:true, axisPressedMouseMove:true, axisDoubleClickReset:true },
   };
@@ -1033,6 +1048,8 @@ class Pane {
     this.volChart = LightweightCharts.createChart(q('.vc'), {...base, timeScale:{...base.timeScale, visible:false}});
     this.rsiChart = LightweightCharts.createChart(q('.rc'), base);
     this.charts = [this.main, this.volChart, this.rsiChart];
+    // 십자선 날짜: 분·시간봉은 YYYY/MM/DD HH:mm, 일봉 이상은 YYYY/MM/DD
+    this.charts.forEach(c => c.applyOptions({ localization:{ locale:'ko-KR', timeFormatter: t => /[mh]$/.test(this.cfg.tf) ? `${ymdU(t)} ${hmU(t)}` : ymdU(t) } }));
     this.candle = this.main.addCandlestickSeries({ borderVisible:false });
     this.vol = this.volChart.addHistogramSeries({ priceFormat:{type:'volume'}, lastValueVisible:true, priceLineVisible:false });
     this.volChart.priceScale('right').applyOptions({ scaleMargins:{top:0.18, bottom:0} });
@@ -1324,7 +1341,7 @@ class Pane {
   updateReplayBar(){
     if (!this.rp || !this.rpBar) return;
     const b = this.rp.full[this.rp.i], d = new Date(b.t), intra = /[mh]$/.test(this.cfg.tf);
-    const ds = `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}` + (intra ? ` ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '');
+    const ds = ymd(d) + (intra ? ` ${hm(d)}` : '');
     const left = this.rp.full.length - 1 - this.rp.i;
     this.rpBar.querySelector('.rpt').textContent = `${ds} · 남은 ${left}봉`;
     const pb = this.rpBar.querySelector('[data-a="play"]'), on = !!this.rp.timer;
@@ -1727,7 +1744,7 @@ class Pane {
     if (!r){ th.style.display = 'none'; return; }
     const n = this.bars.length, lo = Math.max(-2, n - this.winN - 2), hi = n + 6, W = Math.max(1, bar.clientWidth - this.axisW());
     const a = Math.max(lo, r.from), b = Math.min(hi, r.to);
-    const left = (a - lo) / (hi - lo) * W, wid = Math.max(18, (b - a) / (hi - lo) * W);
+    const left = (a - lo) / (hi - lo) * W, wid = Math.max(24, (b - a) / (hi - lo) * W);
     th.style.display = ''; th.style.left = Math.max(0, Math.min(W - wid, left)) + 'px'; th.style.width = Math.min(W, wid) + 'px';
   }
   ptFromEvent(e, an){
@@ -2112,7 +2129,7 @@ class Pane {
       this.q('.pmain').append(band, b);
     }
     const d = new Date(p.t), intra = /[mh]$/.test(p.fromTf);
-    const ds = `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}` + (intra ? ` ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '');
+    const ds = ymd(d) + (intra ? ` ${hm(d)}` : '');
     this.pastBar.querySelector('.pt').textContent = `${ds} ${TF_LABEL[p.fromTf]}봉 → ${TF_LABEL[this.cfg.tf]}봉으로 보는 중`;
     this.pastBar.querySelector('[data-a="back"]').textContent = `${TF_LABEL[p.fromTf]}봉으로`;
     this.pastBar.hidden = false; this.pastBand.hidden = false;
@@ -2871,7 +2888,7 @@ function openDrillMenu(pane, bar, cx, cy){
   if (!opts.length){ toast('펼쳐 보기', '이 봉은 더 작은 봉으로 펼칠 수 없습니다.', true); return; }
   const m = document.createElement('div'); m.className = 'drillmenu'; m.id = 'drillMenu'; m.setAttribute('role', 'menu');
   const d = new Date(bar.t), intra = /[mh]$/.test(from);
-  const ds = `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}` + (intra ? ` ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '');
+  const ds = ymd(d) + (intra ? ` ${hm(d)}` : '');
   m.innerHTML = `<div class="dh">${ds} ${TF_LABEL[from]}봉을 펼쳐 보기</div>` + opts.map(t => `<button type="button" role="menuitem" data-tf="${t}">${TF_LABEL[t]}봉</button>`).join('');
   m.addEventListener('click', e => {
     const b = e.target.closest('[data-tf]'); if (!b) return;
@@ -3027,7 +3044,7 @@ let tickerWs = null, tickerKey = '', tickerTimer = null, audioCtx = null;
 const saveAlerts = () => store.set('alerts', alerts);
 const decOf = sym => (lastPx[sym] && lastPx[sym].dec) || 2;
 const fmtP = (v, sym) => (+v).toLocaleString('en-US', { minimumFractionDigits:decOf(sym), maximumFractionDigits:decOf(sym) });
-const timeStr = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const timeStr = t => { const d = new Date(t); return `${ymd(d)} ${hm(d)}`; };
 
 async function currentPrice(sym){
   if (lastPx[sym]) return lastPx[sym].p;
@@ -3701,7 +3718,7 @@ async function loadFng(){
     const d = (j && j.data) || []; if (!d.length) throw new Error('no data');
     const v = +d[0].value, prev = d[1] ? +d[1].value : null, cls = FNG_KO[d[0].value_classification] || d[0].value_classification;
     el.innerHTML = `공포·탐욕<b style="color:${fngCol(v)}">${v}</b><span style="color:${fngCol(v)}">${cls}</span>` + (prev != null ? `<small>어제 ${prev}</small>` : '');
-    const day = t => { const x = new Date(t * 1000); return `${x.getMonth()+1}/${x.getDate()}`; };
+    const day = t => ymd(new Date(t * 1000));
     el.title = '크립토 공포·탐욕 지수 (0 극단적 공포 ~ 100 극단적 탐욕, alternative.me)\n최근 7일: ' +
       d.slice(0, 7).map(x => `${day(+x.timestamp)} ${x.value}`).join(' · ');
     const left = +d[0].time_until_update;
@@ -3879,7 +3896,7 @@ function hzLabel(k, tf){       // k봉 뒤를 사람이 읽는 기간으로: 주
 }
 const btIntra = tf => /[mh]$/.test(tf);
 function btDate(t, tf){
-  const d = new Date(t), base = `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;
+  const d = new Date(t), base = ymd(d);
   return btIntra(tf) ? `${base} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : base;
 }
 function backtestSymbol(s, bars, o){
@@ -4096,7 +4113,7 @@ function renderScan(){
   const when = new Date(scan.at); const hm = `${String(when.getHours()).padStart(2,'0')}:${String(when.getMinutes()).padStart(2,'0')}`;
   $('scProg').textContent = `${tfL} · ${syms.length}개 종목 중 ${hits.length}개 (${hm} 데이터, 조건을 바꾸면 바로 다시 계산)` + missingNote();
   if (!hits.length){ list.innerHTML = '<li class="empty">조건에 맞는 종목이 없습니다. RSI 기준을 올리거나 최근 N봉을 늘려 보세요.</li>'; return; }
-  const dfmt = t => { const d = new Date(t); return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`; };
+  const dfmt = t => { const d = new Date(t); return ymd(d); };
   hits.forEach(r => {
     const dec = scan.dec.get(r.s) || 2, f = v => (+v).toLocaleString('en-US', { minimumFractionDigits:dec, maximumFractionDigits:dec });
     const li = document.createElement('li');
