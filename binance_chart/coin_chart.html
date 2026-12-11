@@ -279,6 +279,10 @@ button,input{font:inherit;color:inherit}
 .grid.pen .pmain,.grid.pen .prsi{touch-action:none}
 .dedit.is-pen .ro{display:none}
 .dedit:not(.is-pen) .po{display:none}
+.dedit:not(.is-pen) .wo,.dedit.is-text .wo{display:none}
+.dedit .wo{display:inline-flex;align-items:center;gap:4px}
+.dedit .lw{min-width:24px}
+.dedit .lw[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .dedit:not(.is-h) .ho{display:none}
 .dedit:not(.is-text) .to{display:none}
 .dedit:not(.is-lv) .lvx{display:none}
@@ -466,6 +470,7 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
     <span class="cleanSep" style="color:var(--muted);font-size:11px;margin-left:6px">정리</span>
     <button class="chip" id="cleanRecentBtn" aria-pressed="false" title="가장 최근 기준 봉과 그 뒤 신호만 진하게, 이미 끝난 과거 신호는 글씨 없이 흐린 작은 화살표로">최근 신호만</button>
     <button class="chip" id="cleanIctBtn" aria-pressed="false" title="ICT: FVG·OB는 현재가 위아래로 가까운 2개씩만, 채워진·무효화된 것은 숨김. BOS·CHoCH는 최근 4개, BSL·SSL은 가까운 2개씩">ICT 가까운 것만</button>
+    <button class="chip" id="ictSideBtn" aria-pressed="false" title="FVG·OB·유동성 영역을 한쪽 입장만: 전체 → 롱(상승 FVG·OB+ · 아래 SSL) → 숏(하락 FVG·OB− · 위 BSL)">영역: 전체</button>
     <button class="chip" id="colorBtn" aria-pressed="false" title="상승/하락 색상 전환">국내식 색상</button>
     <button class="chip" id="themeBtn" aria-pressed="false" title="밝은/어두운 화면 전환">밝은 화면</button>
   </div>
@@ -727,6 +732,7 @@ const axisWidth = () => Math.round(axisFont * 7.1);
 let showHiLo = false;   // 고저 표시: 2026-12-11 제거 (버튼 없음)
 let showMine = store.get('mine', true) !== false;
 let showBuy = store.get('buy', true) !== false;
+let ictSide = ['all','long','short'].includes(store.get('ictSide','all')) ? store.get('ictSide','all') : 'all';   // 2026-12-11 BT: 롱/숏 한쪽 영역만
 let ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false }, store.get('ict', {}) || {});
 ict.kz = false;   // 세션 세로 음영: 2026-12-11 제거 → 오른쪽 '주요 세션' 칸으로 대체
 // 화면 정리 버튼 4개 (켜고 끄기, 브라우저에 기억)
@@ -2000,7 +2006,7 @@ class Pane {
     const pm = this.q('.pmain'), cv = this.q('.ov');
     this.ovSig = ''; this.lastLabels = {};
     const ed = this.ed = document.createElement('div'); ed.className = 'dedit'; ed.hidden = true;
-    ed.innerHTML = '<span class="grip" title="끌어서 옮기기 · 더블클릭: 원래 자리로" aria-hidden="true">⠿</span><label class="ro">시작가<input class="e1" inputmode="decimal" spellcheck="false"></label><label class="ro">끝가<input class="e2" inputmode="decimal" spellcheck="false"></label><label class="ro">변동<input class="ep pct" inputmode="decimal" spellcheck="false">%</label><label class="ho">가격<input class="eh" inputmode="decimal" spellcheck="false"></label><span class="po">색<span class="pcols"></span></span><span class="to">크기<button class="btn sub tsz" type="button" data-d="-2" aria-label="글자 작게">A−</button><output class="tszv">14</output><button class="btn sub tsz" type="button" data-d="2" aria-label="글자 크게">A+</button><button class="btn sub tre" type="button">글 고치기</button></span><span class="ewn" role="status"></span><button class="btn sub lvx" type="button" aria-pressed="false" title="선을 오른쪽 끝까지 늘리기">오른쪽 연장</button><button class="btn sub ex" type="button">삭제</button>';
+    ed.innerHTML = '<span class="grip" title="끌어서 옮기기 · 더블클릭: 원래 자리로" aria-hidden="true">⠿</span><label class="ro">시작가<input class="e1" inputmode="decimal" spellcheck="false"></label><label class="ro">끝가<input class="e2" inputmode="decimal" spellcheck="false"></label><label class="ro">변동<input class="ep pct" inputmode="decimal" spellcheck="false">%</label><label class="ho">가격<input class="eh" inputmode="decimal" spellcheck="false"></label><span class="po">색<span class="pcols"></span></span><span class="wo">굵기<button class="btn sub lw" type="button" data-w="1">1</button><button class="btn sub lw" type="button" data-w="2">2</button><button class="btn sub lw" type="button" data-w="3">3</button><button class="btn sub lw" type="button" data-w="4">4</button></span><span class="to">크기<button class="btn sub tsz" type="button" data-d="-2" aria-label="글자 작게">A−</button><output class="tszv">14</output><button class="btn sub tsz" type="button" data-d="2" aria-label="글자 크게">A+</button><button class="btn sub tre" type="button">글 고치기</button></span><span class="ewn" role="status"></span><button class="btn sub lvx" type="button" aria-pressed="false" title="선을 오른쪽 끝까지 늘리기">오른쪽 연장</button><button class="btn sub ex" type="button">삭제</button>';
     const pcols = ed.querySelector('.pcols');
     PEN_COLORS.forEach(col => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pc'; b.style.background = col; b.dataset.c = col; b.setAttribute('aria-label', '색 ' + col);
@@ -2026,6 +2032,12 @@ class Pane {
     edit('.e2', (d, v) => { if (v > 0) d.p2 = v; });
     edit('.ep', (d, v) => { if (v > -100) d.p2 = +(d.p1 * (1 + v/100)).toFixed(this.dec); });
     edit('.eh', (d, v) => { if (d.type === 'hline' || d.type === 'hray') d.p = v; });
+    ed.querySelectorAll('.lw').forEach(b => b.onclick = () => {   // 2026-12-11 BT: 선 굵기
+      const d = selDrawObj(); if (!d || d.type === 'text') return;
+      d.w = +b.dataset.w; if (d.type === 'hline' || d.type === 'hray') store.set('hlineW', d.w);
+      saveDrawings(); drawVer++; edKey = ''; syncEditor(true);
+    });
+    pcols.querySelectorAll('.pc').forEach(b => b.addEventListener('click', () => { const d = selDrawObj(); if (d && (d.type === 'hline' || d.type === 'hray')) store.set('hlineColor', d.color); }));
     ed.querySelector('.ex').onclick = () => deleteSelected();
     ed.querySelector('.lvx').onclick = () => {
       const d = selDrawObj(); if (!d || (d.type !== 'fib' && d.type !== 'quarter')) return;
@@ -2352,11 +2364,14 @@ class Pane {
       const kr = isStock(this.cfg.sym) && mktOf(this.cfg.sym) === 'KR';
       this.ictData = ictCompute(b, { stepMs: this.stepMs(), dayOffMs: kr ? KST * 1000 : 0, nyHour });
     }
-    const D = this.ictData, ts = this.main.timeScale(), w = pm.clientWidth, h = pm.clientHeight;
+    const D0 = this.ictData, sd = ictSide === 'long' ? 1 : ictSide === 'short' ? -1 : 0;
+    // 롱: 상승 FVG·OB + 아래 SSL(매수 진입 근거) / 숏: 하락 FVG·OB + 위 BSL
+    const D = sd ? Object.assign({}, D0, { fvg: D0.fvg.filter(f => f.dir === sd), ob: D0.ob.filter(o => o.dir === sd), liq: D0.liq.filter(q => q.dir === -sd) }) : D0;
+    const ts = this.main.timeScale(), w = pm.clientWidth, h = pm.clientHeight;
     const x0 = ts.logicalToCoordinate(0), x1 = ts.logicalToCoordinate(1);
     if (x0 == null || x1 == null) return;
     const sig = [w, h, x0, x1, this.candle.priceToCoordinate(L.close), this.candle.priceToCoordinate(L.close*1.01), key,
-                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, clean.ictNear, krColors, light, axisFont].join('|');
+                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, clean.ictNear, ictSide, krColors, light, axisFont].join('|');
     if (sig === this.ovSigI) return;
     this.ovSigI = sig;
     const dpr = window.devicePixelRatio || 1;
@@ -2407,14 +2422,14 @@ class Pane {
       return inn.concat(ab, be);
     };
     if (clean.ictNear){
-      if (ict.fvg) near(D.fvg.filter(f => f.end == null), 2).forEach(f => box(f.i0, null, f.top, f.bot, f.dir > 0 ? up : dn, .16, 'FVG'));
+      if (ict.fvg) near(D.fvg.filter(f => f.end == null), 2).forEach(f => box(f.i0, null, f.top, f.bot, f.dir > 0 ? up : dn, .30, 'FVG'));
       if (ict.ob) near(D.ob.filter(o => o.end == null), 2).forEach(o => box(o.i0, null, o.top, o.bot, o.dir > 0 ? OBU : OBD, .14, o.dir > 0 ? 'OB+' : 'OB−', .95));
     }
-    // 2) FVG: 안 채워진 것 진하게, 채워진 것은 최근 8개만 흐리게
+    // 2) FVG (2026-12-11 BT: 배경 더 진하게 .16→.30 · 채워진 것 .06→.10): 안 채워진 것 진하게, 채워진 것은 최근 8개만 흐리게
     if (ict.fvg && !clean.ictNear){
       const done = D.fvg.filter(f => f.end != null).slice(-8);
-      done.forEach(f => box(f.i0, f.end, f.top, f.bot, f.dir > 0 ? up : dn, .06, ''));
-      D.fvg.filter(f => f.end == null).forEach(f => box(f.i0, null, f.top, f.bot, f.dir > 0 ? up : dn, .16, 'FVG'));
+      done.forEach(f => box(f.i0, f.end, f.top, f.bot, f.dir > 0 ? up : dn, .10, ''));
+      D.fvg.filter(f => f.end == null).forEach(f => box(f.i0, null, f.top, f.bot, f.dir > 0 ? up : dn, .30, 'FVG'));
     }
     // 3) 오더블락: 살아 있는 것 방향별 최근 4개, 무효화된 것 최근 3개 흐리게
     if (ict.ob && !clean.ictNear){
@@ -2554,7 +2569,7 @@ function setLayout(n){
 }
 /* ---------- 그리기 상태 ---------- */
 let drawings = store.get('drawings', {}); if (!drawings || typeof drawings !== 'object') drawings = {};
-const PEN_COLORS = ['#ff3b30','#ff9500','#ffd60a','#34c759','#32ade6','#0a84ff','#bf5af2','#ffffff'];
+const PEN_COLORS = ['#ff3b30','#ff9500','#ffd60a','#34c759','#32ade6','#0a84ff','#bf5af2','#ffffff','#000000'];   // 2026-12-11 BT: 검정 추가
 const PEN_WIDTHS = [2, 4, 7];
 let penColor = store.get('penColor', '#ff3b30'), penWidth = +store.get('penWidth', 4) || 4, penState = null, undoStack = [];
 let tool = null, pending = null, hoverPt = null, selDraw = null, selPane = null, dragState = null, drawVer = 0, edKey = '';
@@ -2570,7 +2585,7 @@ function placeEditor(p){
 }
 function syncEditor(force, all){
   // 선택한 가격 범위의 숫자 입력창을 그 차트 왼쪽 아래에 표시
-  const d = selDrawObj(), key = d ? `${d.id}|${d.type}|${d.color}|${d.ext}|${d.p1}|${d.p2}|${d.p}|${d.size}|${d.pts && d.type === 'ew' ? d.pts.map(q => q.p).join(',') : ''}|${panes.indexOf(selPane)}` : '';
+  const d = selDrawObj(), key = d ? `${d.id}|${d.type}|${d.color}|${d.w}|${d.ext}|${d.p1}|${d.p2}|${d.p}|${d.size}|${d.pts && d.type === 'ew' ? d.pts.map(q => q.p).join(',') : ''}|${panes.indexOf(selPane)}` : '';
   if (!force && key === edKey) return;
   edKey = key;
   panes.forEach(p => { if (p && p.ed && p !== selPane) p.ed.hidden = true; });
@@ -2589,6 +2604,7 @@ function syncEditor(force, all){
   if (isH){ const i = ed.querySelector('.eh'); if (all || i !== a) i.value = d.area === 'rsi' ? d.p.toFixed(2) : d.p.toFixed(dec); }
   if (styled){
     ed.querySelectorAll('.pcols .pc').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === d.color));
+    ed.querySelectorAll('.lw').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === (d.w || 1)));
     return;
   }
   const set = (cls, v) => { const i = ed.querySelector(cls); if (all || i !== a) i.value = v; };
@@ -2830,7 +2846,7 @@ function drawPen(c, ps, d, sel){
 let hoverAt = null;   // 마지막으로 마우스가 있던 차트·가격 (단축키용)
 const HLINE_COL = '#2962ff';
 function placeH(pane, an, kind, pt){
-  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), type:kind, p:pt.p, color:HLINE_COL, w:1 };
+  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), type:kind, p:pt.p, color:store.get('hlineColor', HLINE_COL) || HLINE_COL, w:+store.get('hlineW', 1) || 1 };   // 마지막에 고른 색·굵기로
   if (kind === 'hray') d.t = Math.round(pt.t);
   if (an === 'rsi') d.area = 'rsi';
   (drawings[pane.cfg.sym] = drawings[pane.cfg.sym] || []).push(d);
@@ -3591,6 +3607,15 @@ $('syncBtn').onclick = () => {
   el.setAttribute('aria-pressed', !!ict[k]);
   el.onclick = () => { ict[k] = !ict[k]; saveOverlay(); el.setAttribute('aria-pressed', ict[k]); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
 });
+
+/* ---------- 롱/숏 영역 버튼 (2026-12-11 BT) ---------- */
+(() => {
+  const el = $('ictSideBtn'); if (!el) return;
+  const lab = { all:'영역: 전체', long:'영역: 롱', short:'영역: 숏' };
+  const sync = () => { el.textContent = lab[ictSide]; el.setAttribute('aria-pressed', ictSide !== 'all'); };
+  sync();
+  el.onclick = () => { ictSide = ictSide === 'all' ? 'long' : ictSide === 'long' ? 'short' : 'all'; store.set('ictSide', ictSide); sync(); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
+})();
 
 /* ---------- 화면 정리 버튼 ---------- */
 [['cleanRecentBtn','recent'], ['cleanIctBtn','ictNear']].forEach(([id, k]) => {
