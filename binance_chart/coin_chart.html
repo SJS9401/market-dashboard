@@ -1353,6 +1353,8 @@ class Pane {
     if (this.rp) this.stopReplayState();
     const seq = ++this.seq, { sym, tf } = this.cfg;
     if (sym + '|' + tf !== this.winKey){ this.winKey = sym + '|' + tf; this.winN = 500; }   // 종목·봉 주기를 바꾸면 다시 500봉
+    else this.winN = Math.min(this.winN, 1500);   // 다시 불러오면 1,500봉부터
+    this.olderDone = false;
     this.closeWs(); this.setLive(false,'불러오는 중'); this.showErr(''); this.renderHead();
     this.retryAt = 0; this.hoverIdx = null;
     // 이전 종목 데이터를 비워서, 불러오기에 실패해도 다른 종목 가격이 섞이지 않게 함
@@ -1736,6 +1738,31 @@ class Pane {
       }
     };
     window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+  }
+  /* 과거 봉 더 불러오기: 지금 가진 첫 봉 이전 1,500봉을 바이낸스에서 받아 앞에 붙임 (Space로 1,500봉 넘게 늘릴 때만) */
+  async loadOlder(){
+    const { sym, tf } = this.cfg;
+    if (isStock(sym) || tf === '1Y' || this.past || this.rp || !this.bars.length) return -1;   // 주식·연봉·과거 보기·리플레이는 미지원
+    if (this.olderDone) return 0;
+    if (this.loadingOlder) return this.loadingOlder;
+    const seq = this.seq, first = this.bars[0].t;
+    this.loadingOlder = (async () => {
+      const r = await fetch(`${API}/fapi/v1/klines?symbol=${sym}&interval=${this.apiTf()}&limit=1500&endTime=${first - 1}`);
+      if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.msg || ('HTTP ' + r.status)); }
+      const rows = await r.json();
+      if (seq !== this.seq || !this.bars.length || this.bars[0].t !== first) return 0;   // 그새 종목이 바뀜
+      if (rows.length < 1500) this.olderDone = true;                                       // 상장 첫 봉까지 다 받음
+      const more = rows.map(k => toBar(k[0],k[1],k[2],k[3],k[4],k[5])).filter(b => b.t < first);
+      if (!more.length) return 0;
+      const ts = this.main.timeScale(), vr = ts.getVisibleLogicalRange(), add = more.length;
+      this.bars = more.concat(this.bars);
+      this.idx = new Map(this.bars.map((b, i) => [b.time, i]));
+      this.setAll();
+      if (vr) ts.setVisibleLogicalRange({ from: vr.from + add, to: vr.to + add });
+      this.hiloKey = ''; this.mineKey = '-'; this.updateMine(); this.ovSigI = '-'; this.ovSig = '-'; this.renderLegend(null);
+      return add;
+    })();
+    try { return await this.loadingOlder; } finally { this.loadingOlder = null; }
   }
   axisW(){ try { return this.main.priceScale('right').width() || 0; } catch(e){ return 0; } }
   updateScroll(){
@@ -3798,23 +3825,47 @@ $('toolReplay').onclick = () => {
   toast('리플레이', '차트에서 시작할 봉을 클릭하세요. 그 봉까지만 보이고, 그 뒤로 한 봉씩 진행할 수 있습니다.', true);
 };
 document.addEventListener('keydown', e => {
-  // Space: 볼 수 있는 범위 500 → 1000 → 1500봉 (다시 누르면 500으로). 리플레이 중에는 재생/멈춤
+  // Space: 볼 수 있는 범위 500 → 1,500 → (과거 불러오기) 3,000 → 4,500 … 리플레이 중에는 재생/멈춤
   if (!(e.key === ' ' || e.code === 'Space') || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
   const ap = panes[active]; if (!ap || ap.rp) return;
   e.preventDefault();
-  const next = Math.min(1500, ap.winN + 500);   // 최대 1,500봉에서 멈춤
-  panes.forEach(p => {
-    if (!p) return; p.winN = next;
-    const n = p.bars.length; if (!n) return;
-    p.main.timeScale().setVisibleLogicalRange({ from: Math.max(-2, n - next - 2), to: n + 6 });
-    p.updateScroll();
-  });
-  const have = ap.bars.length;
-  document.querySelectorAll('#toasts .toast.winToast').forEach(t => t.remove());   // 이전 범위 안내는 지우고 하나만
-  toast(`볼 수 있는 범위: 최근 ${next.toLocaleString()}봉`, have && have < next ? `이 종목은 받아온 봉이 ${have.toLocaleString()}개라 그만큼만 보입니다` : (next >= 1500 ? '최대 범위입니다 (종목·봉 주기를 바꾸면 다시 500봉)' : `Space를 다시 누르면 ${(next + 500).toLocaleString()}봉으로 늘어납니다`), true);
-  const tt = document.querySelector('#toasts .toast'); if (tt) tt.classList.add('winToast');
+  spaceExpand(ap);
 });
+const MAX_WIN = 15000;   // 과거로 최대 1만5천봉까지 (1,500봉씩 9번 추가)
+let spaceBusy = false;
+function winToast(title, body){
+  document.querySelectorAll('#toasts .toast.winToast').forEach(t => t.remove());   // 범위 안내는 하나만
+  toast(title, body, true);
+  const tt = document.querySelector('#toasts .toast'); if (tt) tt.classList.add('winToast');
+}
+async function spaceExpand(ap){
+  // 처음 500봉 → Space: 1,500봉(이미 받아 둔 것) → 다시 Space: 과거 1,500봉씩 더 받아서 3,000 · 4,500 …
+  if (spaceBusy) return;
+  const cur = ap.winN, next = cur < 1500 ? 1500 : Math.min(MAX_WIN, cur + 1500);
+  if (next === cur){ winToast(`볼 수 있는 범위: 최근 ${cur.toLocaleString()}봉`, '더 늘릴 수 없는 최대 범위입니다'); return; }
+  spaceBusy = true;
+  try {
+    const list = panes.filter(p => p && p.bars.length);
+    if (next > 1500) winToast('과거 봉 불러오는 중…', `차트마다 1,500봉씩 더 받습니다`);
+    let note = '';
+    for (const p of list){
+      if (next > p.bars.length){
+        try {
+          const got = await p.loadOlder();
+          if (got === -1 && p === ap) note = isStock(p.cfg.sym) ? '주식은 1,500봉까지만 볼 수 있습니다' : '이 화면에서는 더 불러올 수 없습니다';
+          else if (p.olderDone && p === ap) note = `상장 첫 봉까지 모두 불러왔습니다 (총 ${p.bars.length.toLocaleString()}봉)`;
+        } catch(e){ if (p === ap) note = '과거 봉을 불러오지 못했습니다 (' + e.message + ')'; }
+      }
+      p.winN = next;
+      const n = p.bars.length;
+      p.main.timeScale().setVisibleLogicalRange({ from: Math.max(-2, n - next - 2), to: n + 6 });
+      p.updateScroll();
+    }
+    const have = ap.bars.length, shown = Math.min(next, have);
+    winToast(`볼 수 있는 범위: 최근 ${shown.toLocaleString()}봉`, note || (next >= MAX_WIN ? '최대 범위입니다' : `Space를 다시 누르면 과거 1,500봉을 더 불러옵니다`));
+  } finally { spaceBusy = false; }
+}
 document.addEventListener('keydown', e => {
   // 리플레이 중인 차트: → 한 봉 앞으로, ← 한 봉 뒤로, Space 재생/멈춤
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
