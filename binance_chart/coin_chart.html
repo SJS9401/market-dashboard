@@ -734,6 +734,28 @@ let cursorMode = store.get('cursor', 'cross'); if (cursorMode!=='arrow') cursorM
 let light = store.get('light', false);
 const maVisible = store.get('maVis', {});
 let layout = store.get('layout', 1); if (!LAYOUTS.includes(layout)) layout = 1;
+/* 표시 설정(매도·매수 신호, ICT, 정리)은 '1개 화면'과 '나눈 화면'이 따로 기억
+   - 1개 화면: RSI 다이버전스 + ICT를 같이 보는 상세 차트
+   - 나눈 화면: 흐름만 보는 기본 차트 (처음엔 모두 꺼짐)
+   봉 주기·크로스헤어·이평선·화면 색은 둘이 같이 씀 */
+const ovModeOf = l => l === 1 ? 's' : 'm';
+let ovMode = ovModeOf(layout);
+function loadOverlay(mode){
+  const legacy = { mine: showMine, buy: showBuy, ict: { ...ict }, clean: { ...clean } };
+  const def = mode === 's' ? legacy : { mine:false, buy:false, ict:{ fvg:false, ob:false, ms:false, liq:false }, clean:{ recent:false, ictNear:false } };
+  const o = store.get('ov_' + mode, null) || def;
+  showMine = o.mine !== false && !!o.mine; showBuy = o.buy !== false && !!o.buy;
+  ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false }, o.ict || {}); ict.kz = false;
+  clean = Object.assign({ recent:false, ictNear:false }, o.clean || {}); clean.group = false; clean.noref = false;
+}
+function saveOverlay(){ store.set('ov_' + ovMode, { mine:showMine, buy:showBuy, ict:{ fvg:ict.fvg, ob:ict.ob, ms:ict.ms, liq:ict.liq }, clean:{ recent:clean.recent, ictNear:clean.ictNear } }); }
+function syncOverlayButtons(){
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', !!v); };
+  set('mineBtn', showMine); set('buyBtn', showBuy);
+  set('ictFvgBtn', ict.fvg); set('ictObBtn', ict.ob); set('ictMsBtn', ict.ms); set('ictLiqBtn', ict.liq);
+  set('cleanRecentBtn', clean.recent); set('cleanIctBtn', clean.ictNear);
+}
+loadOverlay(ovMode);
 let active = store.get('active', 0);
 let cfgs = store.get('panes', null);
 if (!Array.isArray(cfgs) || cfgs.length < 4 || cfgs.some(c => !c || typeof c.sym !== 'string')) {
@@ -2487,6 +2509,11 @@ class Pane {
 /* ---------- layout & top bar ---------- */
 function setLayout(n){
   layout = n; store.set('layout', n);
+  const nm = ovModeOf(n);
+  if (nm !== ovMode){
+    saveOverlay(); ovMode = nm; loadOverlay(nm); syncOverlayButtons();
+    panes.forEach(p => { if (p){ p.mineKey = '-'; p.updateMine(); p.ovSigI = '-'; } });
+  }
   loadSubH(n);
   const cnt = paneCount(n);
   $('grid').dataset.n = n;
@@ -3521,7 +3548,7 @@ $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('f
 [['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq']].forEach(([id, k]) => {
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!ict[k]);
-  el.onclick = () => { ict[k] = !ict[k]; store.set('ict', ict); el.setAttribute('aria-pressed', ict[k]); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
+  el.onclick = () => { ict[k] = !ict[k]; saveOverlay(); el.setAttribute('aria-pressed', ict[k]); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
 });
 
 /* ---------- 화면 정리 버튼 ---------- */
@@ -3529,7 +3556,7 @@ $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('f
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!clean[k]);
   el.onclick = () => {
-    clean[k] = !clean[k]; store.set('clean', clean); el.setAttribute('aria-pressed', clean[k]);
+    clean[k] = !clean[k]; saveOverlay(); el.setAttribute('aria-pressed', clean[k]);
     panes.forEach(p => { if (p){ p.mineKey = '-'; p.updateMine(); p.ovSigI = '-'; } });
   };
 });
@@ -3537,12 +3564,12 @@ $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('f
 /* ---------- 고저 표시 ---------- */
 $('mineBtn').setAttribute('aria-pressed', showMine);
 $('mineBtn').onclick = () => {
-  showMine = !showMine; store.set('mine', showMine); $('mineBtn').setAttribute('aria-pressed', showMine);
+  showMine = !showMine; saveOverlay(); $('mineBtn').setAttribute('aria-pressed', showMine);
   panes.forEach(p => { if (p){ p.mineKey = '-'; p.updateMine(); } });
 };
 $('buyBtn').setAttribute('aria-pressed', showBuy);
 $('buyBtn').onclick = () => {
-  showBuy = !showBuy; store.set('buy', showBuy); $('buyBtn').setAttribute('aria-pressed', showBuy);
+  showBuy = !showBuy; saveOverlay(); $('buyBtn').setAttribute('aria-pressed', showBuy);
   panes.forEach(p => { if (p){ p.mineKey = '-'; p.updateMine(); } });
 };
 
