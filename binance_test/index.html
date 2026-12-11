@@ -44,6 +44,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
     <div id="stat" style="font-size:13px;color:var(--mute)">데이터 준비 중…</div>
   </div>
 <style>
+.pr-only .rule,.pr-only .ctl[aria-label="화면"],.pr-only #panes,.pr-only .key,.pr-only .wrap:has(#rules),.pr-only #stat{display:none!important}
 .rule{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:12px 16px;margin-bottom:10px;font-size:14px}
 .rule h2{font-size:18px;margin-bottom:6px}.rule .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:6px 24px}
 .rule h3{font:700 14px Inter,sans-serif;margin:6px 0 2px;color:var(--red)}.rule ul{margin:0;padding-left:18px}.rule li{margin:2px 0}.rule .m{color:var(--mute);font-size:12.5px}
@@ -174,6 +175,11 @@ const SESC = { asia:'#c98a00', eu:'#7b2fbf', us:'#0b3fa8', off:'#6e6e6e' }, SESL
 const DAYS = [['practice','[시각 연습]',null],['all','전체',null],['d0','바닥 11/24~26',['2026-11-24T00','2026-11-27T00']],['1','1일차',[0,1]],['23','2~3일차',[1,3]],['2','2일차',[1,2]],['3','3일차',[2,3]],['47','4~7일차',[3,7]],['7','7일차',[6,7]],['810','8~10일차',[7,10]]];
 let st = { top:'1h', a:'5m', b:'15m', day:'23', tf:'5m', range:'ftd', sess:'all' };
 try { Object.assign(st, JSON.parse(localStorage.getItem('skhyrsi2')||'{}')); } catch(e){}
+// 2026-12-11 BT: 시각 연습은 상위 탭 'RSI 시각 연습'(index.html?only=practice)으로 분리
+const ONLY_PR = /[?&]only=practice/.test(location.search);
+if (ONLY_PR){ st.day = 'practice'; document.body.classList.add('pr-only'); document.title = 'RSI 시각 연습'; const h1 = document.querySelector('.hd h1'); if (h1) h1.textContent = 'RSI 시각 연습 — SKHY'; const hp = document.querySelector('.hd p'); if (hp) hp.textContent = '바이낸스 SKHYUSDT 분봉에서 RSI 과열·과매도 기준 봉과 다이버전스 매매 신호(B·S)를 눈으로 찾는 연습 · 시각은 한국시간'; }
+else if (st.day === 'practice') st.day = '23';
+const DAYS_SHOW = ONLY_PR ? DAYS : DAYS.filter(d => d[0] !== 'practice');
 const save = () => { try { localStorage.setItem('skhyrsi2', JSON.stringify(st)); } catch(e){} };
 const seg = (el, items, key, cb) => { el.innerHTML = items.map(x => `<button data-v="${x[0]}" aria-pressed="${st[key]===x[0]}">${x[1]}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.v; save(); seg(el, items, key, cb); cb(); }; };
@@ -393,7 +399,7 @@ $('sig').onclick = e => { const tr = e.target.closest('tr[data-t]'); if (!tr) re
 
 if (!window.LightweightCharts){ $('panes').innerHTML = '<div class="card">차트 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.</div>'; }
 else {
-  seg($('days'), DAYS, 'day', dayChange);
+  seg($('days'), DAYS_SHOW, 'day', dayChange);
   seg($('tfs'), TFS.map(t=>[t,TFL[t]]), 'tf', stats); seg($('ranges'), RANGES, 'range', stats); seg($('sess'), SESS, 'sess', stats);
   ['th','bth','keep','wick','fee'].forEach(id => $(id).onchange = () => { drawAll(); stats(); });
   initPractice();

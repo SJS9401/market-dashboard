@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
     <h2>분석 절차 (SKHY와 동일)</h2>
     <ol>
       <li><b>데이터</b>: 바이낸스 선물(USDT-M) 1분 · 5분 · 15분 · 1시간 · 4시간 · 일봉 전체 기간 (3분봉은 1분봉에서 합성)</li>
-      <li><b>화면</b>: 상단 전체 흐름 차트 + 아래 두 분봉 차트 · RSI(14) · 거래대금 · 세션 띠(아시아 / 유럽 / 미국) · 크로스헤어 연동 · [시각 연습]</li>
+      <li><b>화면</b>: 상단 전체 흐름 차트 + 아래 두 분봉 차트 · RSI(14) · 거래대금 · 세션 띠(아시아 / 유럽 / 미국) · 크로스헤어 연동 · (RSI 시각 연습 탭)</li>
       <li><b>신호</b>: RSI 과열 70 / 과매도 30 기준 봉 + 다이버전스 매매 신호(B · S) · 기준 봉 유지 · 꼬리 확인 — 석한형 원본과 같은 계산</li>
       <li><b>구간</b>: 그 시점의 코스피(또는 해당 지수) FTD 일차 음영 — FTD가 없으면 일봉 구간을 BT가 지정</li>
       <li><b>점검 항목</b> (SKHY에서 정한 순서)
@@ -55,6 +55,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 /* 종목 탭 목록 — 새 종목은 여기에 한 줄 추가 */
 const SYMS = [
   { id:'SKHY', label:'SKHY (SK하이닉스)', src:'index.html' },
+  { id:'RSI', label:'RSI 시각 연습', src:'index.html?only=practice' },
+  { id:'ICT', label:'ICT 시각 연습', src:'ict_practice.html' },
 ];
 const QUEUE = [];   // 예: { name:'삼성전자', sym:'SSNLFUSDT', date:'2026-12-xx', state:'대기' }
 const TABS = SYMS.map(s => [s.id, s.label]).concat([['PLAN','예정']]);
@@ -67,7 +69,7 @@ function show(id){
   cur = id; try { localStorage.setItem('bnc_tab', id); } catch(e){}
   $('stab').innerHTML = TABS.map(t => `<button role="tab" data-v="${t[0]}" class="${t[0]===id?'on':''}" aria-selected="${t[0]===id}">${t[1]}</button>`).join('');
   const s = SYMS.find(x => x.id === id), f = $('frame');
-  if (s){ f.style.display = ''; $('plan').style.display = 'none'; if (f.dataset.src !== s.src){ f.dataset.src = s.src; f.src = s.src + '?v=' + Date.now(); } }
+  if (s){ f.style.display = ''; $('plan').style.display = 'none'; if (f.dataset.src !== s.src){ f.dataset.src = s.src; f.src = s.src + (s.src.includes('?') ? '&' : '?') + 'v=' + Date.now(); } }
   else { f.style.display = 'none'; $('plan').style.display = 'block'; }
   fit();
 }
