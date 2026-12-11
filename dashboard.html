@@ -403,6 +403,19 @@
      l0='<b style="color:#f0f6fc;font-size:13px">'+(o.us?'나스닥':'코스피')+' '+parts.join(' / ')+'</b>';}}}
   else if(up200){ph=M('④ 박스 상승')+' → '+Rr('쉼');td.push(Rr('쉼')+' · 주도주 · PT 없으면 매매 안 함');l1='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
   else{ph=Rr('① 하락장')+' · '+M('FTD 대기');td.push('<b>FTD 대기</b> · 반등 시도 4일차 이후 전일 대비 +1.25% · 거래량 증가 = FTD → '+(o.us?'':'시가 대비 +1.25% 이상이면 ')+'① 당일 거래범위 0.5~0.7 지점 200% · 2일차 시가 매도');l1=(lf!=null&&fBrk?'최근 FTD '+F(R[lf][0])+' '+Rr('저가 이탈')+' · ':'')+'고점 대비 '+P(dd);l2='PT 조건 21EMA 위 '+CL[last]+'/10 · 21&gt;50 '+CX[last]+'/5';}
+  // ---- FTD 이탈 직후 숏 안내 (2026-12-11 BT): 저가가 깨져 하락장으로 바뀐 뒤에도 ⑤/⑥ 숏 진입·청산을 1~2일 더 보여준다 ----
+  if(lf!=null&&fBrk&&last-lf<=30){try{const fl=L[lf],Oo=R.map(x=>x[1]),Hh=R.map(x=>x[2]),thr=fl*0.997,ab2=t=>SIG[t]!=null&&L[t]>SIG[t];
+   let A2=false,c3=0;for(let t=lf+1;t<=Math.min(last,lf+9);t++){if(C[t]<fl)break;c3=ab2(t)&&C[t]>C[t-1]?c3+1:0;if(c3>=3){A2=true;break;}}
+   const dt=i=>F(R[i][0]),nfx=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(0);let sh=null;
+   if(!A2){let t5=-1;for(let t=lf+3;t<=Math.min(last,lf+18);t++){if(C[t-1]<fl)break;if(L[t]<thr){t5=t;break;}}
+    if(t5>=0&&Oo[t5]>=thr){const sH=Math.max(...Hh.slice(lf,t5+1)),sL=L[t5],stop=o.us?sL+0.3*(sH-sL):thr*1.02,xi=t5+(o.us?1:2);
+     sh={nm:'⑤ 실패 숏',d0:t5,ent:thr,xi,xt:o.us?'2일차 시가':'3일차 시가',xp:xi<=last?Oo[xi]:null,stop,stopTxt:o.us?'스윙 되돌림 0.3 ≈ '+nfx(stop):'+2% '+nfx(stop)};}}
+   else{let b=-1;for(let t=lf+1;t<=last;t++)if(C[t]<fl){b=t;break;}
+    if(b>=0&&(o.us||C[b]>=fl*0.99)){const xi=b+1;sh={nm:'⑥ 후행 실패 숏',d0:b,ent:C[b],xi,xt:'다음 날 종가',xp:xi<=last?C[xi]:null,stop:C[b]*1.02,stopTxt:'+2% '+nfx(C[b]*1.02)};}}
+   if(sh&&last-sh.xi<=1){const hd0='<b>'+sh.nm+'</b> '+dt(sh.d0)+' 발동 · 진입 '+B(nfx(sh.ent));
+    if(sh.xp==null){td.unshift(hd0+' · 청산 '+B(sh.xt+' ('+ntd(R[last][0],sh.xi-last)+')')+' · 손절 '+sh.stopTxt);l1=Rr(sh.nm+' 보유 중')+' · '+l1;}
+    else{const pr=sh.ent/sh.xp-1;td.unshift(hd0+' → '+dt(sh.xi)+' '+sh.xt+' '+nfx(sh.xp)+' 청산 '+(pr>=0?G(P(pr)):Rr(P(pr)))+M(' (손절 미반영)'));}}
+  }catch(e){console.error('mcy short',k,e);}}
   // 200일선 줄
   {const g200=C[last]/S200[last]-1;l3='200일선 '+nf(S200[last])+' ('+(g200<0?Rr(P(g200)):G(P(g200)))+')';
    if(fOn&&S200[lf]){const pkI=(()=>{let b2=Math.max(0,lf-300);for(let t=b2;t<=lf;t++)if(C[t]>C[b2])b2=t;return b2;})();let loI=pkI;for(let t=pkI;t<=last;t++)if(L[t]<L[loI])loI=t;
