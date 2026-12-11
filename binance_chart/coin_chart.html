@@ -447,6 +447,7 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
   </div>
   <div class="group" id="tfGroup" aria-label="봉 주기"></div>
   <div class="group" id="layGroup" aria-label="화면 분할"></div>
+  <button class="chip" id="syncBtn" aria-pressed="true" title="나눈 화면 동기화: 켜면 봉 주기를 한 번에 바꾸고, 한 칸의 십자선 시각이 다른 칸에도 같이 표시됨">차트 동기화</button>
   <div class="group">
     <span class="chip fng" id="fngChip" role="status" title="크립토 공포·탐욕 지수 (alternative.me, 하루 1번 갱신)">공포·탐욕 —</span>
     <button class="chip" id="wlBtn" aria-pressed="false" title="관심 종목 목록 (오른쪽)"><svg viewBox="0 0 14 14" aria-hidden="true" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px"><path d="M2 3.5h10M2 7h10M2 10.5h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>관심 종목</button>
@@ -756,6 +757,30 @@ function syncOverlayButtons(){
   set('cleanRecentBtn', clean.recent); set('cleanIctBtn', clean.ictNear);
 }
 loadOverlay(ovMode);
+/* 나눈 화면 동기화 (켜면: 봉 주기 한꺼번에 변경 + 십자선 시각 공유) */
+let syncOn = store.get('sync', true) !== false;
+const syncActive = () => syncOn && paneCount(layout) > 1;
+function barIdxAtOrBefore(bars, t){   // t 이하 마지막 봉 (봉 주기가 달라도 같은 시각을 찾음)
+  let lo = 0, hi = bars.length - 1, ans = -1;
+  while (lo <= hi){ const m = (lo + hi) >> 1; if (bars[m].time <= t){ ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans;
+}
+function crossBroadcast(src, t){
+  if (!syncActive()) return;
+  panes.forEach(q => {
+    if (!q || q === src || !q.bars.length || !q.areas) return;
+    try {
+      if (t == null){ q.charts.forEach(c => c.clearCrosshairPosition()); q.hoverIdx = null; q.renderLegend(null); return; }
+      const i = barIdxAtOrBefore(q.bars, t);
+      if (i < 0 || t - q.bars[i].time > 86400 * 40){ q.charts.forEach(c => c.clearCrosshairPosition()); return; }
+      const bt = q.bars[i].time;
+      q.main.setCrosshairPosition(q.bars[i].close, bt, q.candle);
+      q.volChart.setCrosshairPosition(q.bars[i].volume, bt, q.vol);
+      if (q.rsiArr[i] != null) q.rsiChart.setCrosshairPosition(q.rsiArr[i], bt, q.rsiS); else q.rsiChart.clearCrosshairPosition();
+      q.hoverIdx = i; q.renderLegend(i);
+    } catch(e){}
+  });
+}
 let active = store.get('active', 0);
 let cfgs = store.get('panes', null);
 if (!Array.isArray(cfgs) || cfgs.length < 4 || cfgs.some(c => !c || typeof c.sym !== 'string')) {
@@ -1147,6 +1172,7 @@ class Pane {
       this.hoverIdx = null;
       Object.values(areas).forEach(a => { a.vx.hidden = true; try { a.chart.clearCrosshairPosition(); } catch(e){} });
       this.renderLegend(null);
+      crossBroadcast(this, null);
     };
     Object.entries(areas).forEach(([name, a]) => {
       a.el.addEventListener('pointerenter', () => { this.hoverArea = name; });
@@ -1159,7 +1185,9 @@ class Pane {
             this.hoverIdx = null;
             Object.entries(areas).forEach(([n2, b]) => { if (n2 !== name){ b.vx.hidden = true; try { b.chart.clearCrosshairPosition(); } catch(e){} } });
             this.renderLegend(null);
+            crossBroadcast(this, null);
           } else {
+            crossBroadcast(this, p.time);
             const i = this.idx.get(p.time);
             this.hoverIdx = i == null ? null : i;
             Object.entries(areas).forEach(([n2, b]) => {
@@ -2963,7 +2991,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrillMe
 function changeActive(patch, signal){
   if (patch.sym){ selDraw = null; pending = null; hoverPt = null; drawVer++; if (panes[active]) panes[active].past = null; }
   if (panes[active]) panes[active].signal = signal || (patch.sym ? null : panes[active].signal);
-  Object.assign(cfgs[active], patch); saveCfgs();
+  Object.assign(cfgs[active], patch);
+  if (patch.tf && syncActive()){   // 동기화: 봉 주기는 모든 칸에 같이
+    panes.forEach((p, i) => { if (p && i !== active && cfgs[i] && cfgs[i].tf !== patch.tf){ cfgs[i].tf = patch.tf; p.past = null; p.load(); } });
+  }
+  saveCfgs();
   buildControls(); if (panes[active]) panes[active].load();
 }
 async function setSym(s){
@@ -3543,6 +3575,15 @@ function setFont(n){
 $('fsDown').onclick = () => setFont(axisFont - 1);
 $('fsUp').onclick = () => setFont(axisFont + 1);
 $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('fsUp').disabled = axisFont>=FS_MAX;
+
+/* ---------- 차트 동기화 버튼 ---------- */
+$('syncBtn').setAttribute('aria-pressed', syncOn);
+$('syncBtn').onclick = () => {
+  syncOn = !syncOn; store.set('sync', syncOn); $('syncBtn').setAttribute('aria-pressed', syncOn);
+  if (syncOn && paneCount(layout) > 1 && cfgs[active]) changeActive({ tf: cfgs[active].tf });   // 켤 때 지금 칸의 봉 주기로 맞춤
+  else panes.forEach(q => { if (q) try { q.charts.forEach(c => c.clearCrosshairPosition()); } catch(e){} });
+  toast(syncOn ? '차트 동기화 켜짐' : '차트 동기화 꺼짐', syncOn ? '봉 주기와 십자선 시각을 모든 칸이 같이 씁니다' : '칸마다 봉 주기를 따로 정할 수 있습니다', true);
+};
 
 /* ---------- ICT 오버레이 버튼 ---------- */
 [['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq']].forEach(([id, k]) => {
