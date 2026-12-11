@@ -979,6 +979,7 @@ class Pane {
   constructor(i){
     this.i = i; this.bars = []; this.idx = new Map(); this.monthBars = [];
     this.maArr = {}; this.rsiArr = []; this.dec = 2; this.seq = 0; this.ws = null; this.timer = null;
+    this.winN = 500; this.winKey = '';   // 볼 수 있는 범위: 평소 최근 500봉, Space로 1000 → 1500
     const el = this.el = document.createElement('section');
     el.className = 'pane';
     el.innerHTML = `
@@ -1307,6 +1308,7 @@ class Pane {
   async load(){
     if (this.rp) this.stopReplayState();
     const seq = ++this.seq, { sym, tf } = this.cfg;
+    if (sym + '|' + tf !== this.winKey){ this.winKey = sym + '|' + tf; this.winN = 500; }   // 종목·봉 주기를 바꾸면 다시 500봉
     this.closeWs(); this.setLive(false,'불러오는 중'); this.showErr(''); this.renderHead();
     this.retryAt = 0; this.hoverIdx = null;
     // 이전 종목 데이터를 비워서, 불러오기에 실패해도 다른 종목 가격이 섞이지 않게 함
@@ -1685,7 +1687,7 @@ class Pane {
         ts.setVisibleLogicalRange({ from: a, to: b });
         if (!this._autoOn) this.setAuto(true);                            // 세로축도 그 구간에 맞춤
       } else if (dx < -5){
-        ts.setVisibleLogicalRange({ from: -2, to: n + 6 });                 // 받아온 봉 전체
+        ts.setVisibleLogicalRange({ from: Math.max(-2, n - this.winN - 2), to: n + 6 });   // 볼 수 있는 범위 전체 (500/1000/1500봉)
         if (!this._autoOn) this.setAuto(true);
       }
     };
@@ -2052,7 +2054,8 @@ class Pane {
       const step = d < 0 ? 1 : -1, w = r.to - r.from;
       let from = r.from + step, to = r.to + step;
       if (to > this.bars.length + 30){ to = this.bars.length + 30; from = to - w; }
-      if (from < -30){ from = -30; to = from + w; }
+      const lo = Math.max(-30, this.bars.length - this.winN - 5);           // 볼 수 있는 범위 밖(더 과거)으로는 안 넘어감
+      if (from < lo){ from = lo; to = from + w; }
       ts.setVisibleLogicalRange({ from, to });
     }, { passive:false }));
   }
@@ -3738,6 +3741,21 @@ $('toolReplay').onclick = () => {
   setTool('replay');
   toast('리플레이', '차트에서 시작할 봉을 클릭하세요. 그 봉까지만 보이고, 그 뒤로 한 봉씩 진행할 수 있습니다.', true);
 };
+document.addEventListener('keydown', e => {
+  // Space: 볼 수 있는 범위 500 → 1000 → 1500봉 (다시 누르면 500으로). 리플레이 중에는 재생/멈춤
+  if (!(e.key === ' ' || e.code === 'Space') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+  const ap = panes[active]; if (!ap || ap.rp) return;
+  e.preventDefault();
+  const next = ap.winN >= 1500 ? 500 : ap.winN + 500;
+  panes.forEach(p => {
+    if (!p) return; p.winN = next;
+    const n = p.bars.length; if (!n) return;
+    p.main.timeScale().setVisibleLogicalRange({ from: Math.max(-2, n - next - 2), to: n + 6 });
+  });
+  const have = ap.bars.length;
+  toast(`볼 수 있는 범위: 최근 ${next.toLocaleString()}봉`, have && have < next ? `이 종목은 받아온 봉이 ${have.toLocaleString()}개라 그만큼만 보입니다` : 'Space를 다시 누르면 ' + (next >= 1500 ? '500봉으로 돌아갑니다' : `${(next + 500).toLocaleString()}봉으로 늘어납니다`), true);
+});
 document.addEventListener('keydown', e => {
   // 리플레이 중인 차트: → 한 봉 앞으로, ← 한 봉 뒤로, Space 재생/멈춤
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
