@@ -14,8 +14,10 @@
 <style>
 /* 레이아웃: 상단 컨트롤 바(선택된 차트를 조작) → 차트 격자(1·2·4분할). 각 칸 = 상태줄 + 캔들·이평·거래량 + RSI. */
 :root{
-  --bg:#0d1117; --panel:#131a24; --line:#1f2a38; --fg:#d7dee8; --muted:#7d8a9c;
-  --accent:#e8b84a; --up:#f0485b; --down:#3d8bfd; --grid:#161e2a;
+  --bg:#0f0f0f; --panel:#181818; --line:#3a3a3a; --fg:#e6e6e6; --muted:#9a9a9a;
+  --accent:#e8b84a; --up:#f0485b; --down:#3d8bfd; --grid:#2a2a2a;
+  /* 차트 칸 안쪽 (키움식 회색 바탕, 마켓 대시보드와 같은 값) */
+  --cbg:#8c8c8c; --cgrid:#6d6d6d; --cfg:#101214; --cmuted:#1f2328; --cline:#5c5c5c;
   --ui:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
   --num:"Inter","IBM Plex Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;   /* 0 가운데 점이 없는 숫자 글꼴 */
   color-scheme:dark;
@@ -23,6 +25,7 @@
 :root[data-theme="light"]{
   --bg:#ffffff; --panel:#f4f6f9; --line:#dde3ea; --fg:#1b2430; --muted:#5f6b7a;
   --accent:#c98a0b; --grid:#eef1f5; color-scheme:light;
+  --cbg:#ffffff; --cgrid:#eef1f5; --cfg:#1b2430; --cmuted:#5f6b7a; --cline:#dde3ea;
 }
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -141,6 +144,9 @@ button,input{font:inherit;color:inherit}
 .psplit:hover::before,.psplit.on::before{border-top:2px solid var(--accent);top:1px}
 .legend{position:absolute;left:12px;top:8px;right:90px;z-index:3;font-family:var(--num);font-size:11.5px;font-variant-numeric:tabular-nums;pointer-events:none;display:flex;flex-direction:column;gap:4px}
 .legend .row{display:flex;flex-wrap:wrap;gap:3px 12px}
+.pmain .legend,.pvol .legend,.prsi .legend{--fg:var(--cfg);--muted:var(--cmuted);color:var(--cfg);font-weight:500}
+.pmain,.pvol,.prsi{background:var(--cbg)}
+:root:not([data-theme="light"]) .pmain .ma{font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.6)}
 .ma{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;font-family:var(--num);font-size:11.5px}
 .ma[aria-pressed="false"]{opacity:.35;text-decoration:line-through}
 .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent)}
@@ -434,15 +440,13 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
     </span>
     <button class="chip" id="mineBtn" aria-pressed="true" title="내 매도 신호: RSI 70 초과 기준 봉의 고가를 RSI 70 이하로 넘는 봉">매도 신호</button>
     <button class="chip" id="buyBtn" aria-pressed="true" title="내 매수 신호: RSI 30 미만 기준 봉의 저가를 RSI 30 이상으로 깨는 봉">매수 신호</button>
-    <button class="chip" id="hiloBtn" aria-pressed="true" title="화면에 보이는 구간의 최고가·최저가와 가로선 표시">고저 표시</button>
     <button class="chip" id="ictFvgBtn" aria-pressed="false" title="ICT FVG: 3봉 갭(1번 봉과 3번 봉 사이 빈 구간). 안 채워진 갭은 진하게, 채워진 갭은 흐리게">FVG</button>
     <button class="chip" id="ictObBtn" aria-pressed="false" title="ICT 오더블락: 구조를 깬 움직임 직전의 마지막 반대색 봉 구간 (파랑=상승, 주황=하락). 종가로 반대편을 넘으면 흐리게">OB</button>
     <button class="chip" id="ictMsBtn" aria-pressed="false" title="ICT 구조: 종가가 직전 스윙 고점·저점을 넘으면 BOS(추세 지속), 반대 방향이면 CHoCH(추세 전환)">BOS·CHoCH</button>
-    <button class="chip" id="ictLiqBtn" aria-pressed="false" title="ICT 유동성·킬존: 안 쓸린 스윙 고점(BSL)·저점(SSL), 전일 고가·저가(PDH/PDL), 1시간봉 이하에서 아시아·런던·뉴욕 킬존 음영 (뉴욕 시각 20–24 · 02–05 · 07–10)">유동성·킬존</button>
+    <button class="chip" id="ictLiqBtn" aria-pressed="false" title="ICT 유동성: 안 쓸린 스윙 고점(BSL)·저점(SSL), 전일 고가·저가(PDH/PDL, 쓸리면 '쓸림')">유동성</button>
+    <button class="chip" id="ictKzBtn" aria-pressed="false" title="세션 표시: 1시간봉 이하에서 아시아·런던·뉴욕 주요 세션(킬존) 시간대를 세로 음영으로 (뉴욕 시각 20–24 · 02–05 · 07–10, 한국 겨울 기준 10–14 · 16–19 · 21–24시)">세션 표시</button>
     <span class="cleanSep" style="color:var(--muted);font-size:11px;margin-left:6px">정리</span>
     <button class="chip" id="cleanRecentBtn" aria-pressed="false" title="가장 최근 기준 봉과 그 뒤 신호만 진하게, 이미 끝난 과거 신호는 글씨 없이 흐린 작은 화살표로">최근 신호만</button>
-    <button class="chip" id="cleanGroupBtn" aria-pressed="false" title="같은 기준 봉에서 연달아 나온 매도·매도2·매도3을 첫 신호 하나로 묶고 횟수(×3)만 표시">연속 신호 묶기</button>
-    <button class="chip" id="cleanRefBtn" aria-pressed="false" title="'기준' 글씨를 숨김 (기준 봉 화살표와 기준 가격 점선은 그대로)">기준 글씨 숨김</button>
     <button class="chip" id="cleanIctBtn" aria-pressed="false" title="ICT: FVG·OB는 현재가 위아래로 가까운 2개씩만, 채워진·무효화된 것은 숨김. BOS·CHoCH는 최근 4개, BSL·SSL은 가까운 2개씩">ICT 가까운 것만</button>
     <button class="chip" id="colorBtn" aria-pressed="false" title="상승/하락 색상 전환">국내식 색상</button>
     <button class="chip" id="themeBtn" aria-pressed="false" title="밝은/어두운 화면 전환">밝은 화면</button>
@@ -656,12 +660,9 @@ const MAX_PANES = 8;
 const LAY_NAME = {1:'1개 화면', 2:'가로 2분할', 3:'가로 3분할', H4:'가로 4분할', '3L':'큰 화면 + 2분할', 4:'4분할 (2×2)', 6:'6분할 (가로 3 × 세로 2)', '6R':'6분할 (가로 2 × 세로 3)', 8:'8분할 (가로 4 × 세로 2)', '8R':'8분할 (가로 2 × 세로 4)', V2:'세로 2분할', V3:'세로 3분할', V4:'세로 4분할'};
 const paneCount = l => typeof l==='number' ? l : +String(l).replace(/\D/g,'');
 const MAS = [
-  {n:5,   color:'#f5d04a'},
-  {n:20,  color:'#ff5fa2'},
-  {n:60,  color:'#3fd17a'},
-  {n:120, color:'#4fb3ff'},
-  {n:240, color:'#b38cff'},
-  {n:480, color:'#e6e6e6'},
+  {n:50,  color:'#9900CC', kind:'sma',  name:'SMA50'},
+  {n:100, color:'#ffffff', kind:'vwma', name:'VWMA100'},
+  {n:200, color:'#ff8c1a', kind:'sma',  name:'SMA200'},
 ];
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('cfc_'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
@@ -700,12 +701,13 @@ let krColors = store.get('kr', true);
 const FS_MIN = 9, FS_MAX = 20;
 let axisFont = +store.get('axisFont', 11); if (!(axisFont>=FS_MIN && axisFont<=FS_MAX)) axisFont = 11;
 const axisWidth = () => Math.round(axisFont * 7.1);
-let showHiLo = store.get('hilo', true) !== false;
+let showHiLo = false;   // 고저 표시: 2026-12-11 제거 (버튼 없음)
 let showMine = store.get('mine', true) !== false;
 let showBuy = store.get('buy', true) !== false;
 let ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false }, store.get('ict', {}) || {});
+if (ict.kz == null) ict.kz = !!ict.liq;   // 세션 표시(킬존)는 유동성에서 분리된 버튼
 // 화면 정리 버튼 4개 (켜고 끄기, 브라우저에 기억)
-let clean = Object.assign({ recent:false, group:false, noref:false, ictNear:false }, store.get('clean', {}) || {});
+let clean = Object.assign({ recent:false, ictNear:false }, store.get('clean', {}) || {}); clean.group = false; clean.noref = false;   // 묶기·기준 글씨 숨김은 2026-12-11 제거
 let cursorMode = store.get('cursor', 'cross'); if (cursorMode!=='arrow') cursorMode = 'cross';
 let light = store.get('light', false);
 const maVisible = store.get('maVis', {});
@@ -726,8 +728,14 @@ const saveCfgs = () => store.set('panes', cfgs);
 
 const colUp = () => krColors ? '#f0485b' : '#26a69a';
 const colDn = () => krColors ? '#3d8bfd' : '#ef5350';
-const ma480Color = () => light ? '#3a4350' : '#e6e6e6';
-const maColor = m => m.n===480 ? ma480Color() : m.color;
+const maColor = m => m.kind==='vwma' ? (light ? '#1b2430' : '#ffffff') : m.color;
+const maWidth = m => m.kind==='vwma' ? 2 : 1;          // VWMA는 SMA보다 한 단계 굵게
+/* 차트 안(회색 바탕) 색: 키움식 회색 화면에서 잘 보이도록 진하게 */
+const candUp = () => light ? colUp() : (krColors ? '#e00000' : '#007a5e');
+const candDn = () => light ? colDn() : (krColors ? '#0028d6' : '#c80000');
+const rsiCol = () => light ? '#c98a0b' : '#1d2a44';
+const chSig = () => light ? { ref:SIG_RED, sell:SELL_COL, bref:BUYREF_COL, buy:BUY_COL }
+                          : { ref:'#b00020', sell:'#b84600', bref:'#0030c0', buy:'#006b2b' };
 
 function gErr(msg){ const e=$('gerr'); e.hidden=!msg; e.textContent=msg||''; }
 window.addEventListener('error', ev => gErr('오류: ' + (ev.message || '알 수 없는 오류') + ' — 이 문구를 알려주시면 고쳐드리겠습니다.'));
@@ -752,6 +760,16 @@ if (!window.LightweightCharts) {
 function sma(c, n){
   const out = new Array(c.length).fill(null); let s = 0;
   for (let i=0;i<c.length;i++){ s += c[i]; if (i>=n) s -= c[i-n]; if (i>=n-1) out[i] = s/n; }
+  return out;
+}
+function vwma(c, v, n){
+  // 거래량 가중 이동평균: 최근 n봉의 (종가×거래량) 합 ÷ 거래량 합
+  const out = new Array(c.length).fill(null); let pv = 0, vs = 0;
+  for (let i=0;i<c.length;i++){
+    const w = +v[i] || 0; pv += c[i]*w; vs += w;
+    if (i>=n){ const w0 = +v[i-n] || 0; pv -= c[i-n]*w0; vs -= w0; }
+    if (i>=n-1) out[i] = vs > 0 ? pv/vs : null;
+  }
   return out;
 }
 function rsi(c, n=14){
@@ -782,11 +800,11 @@ const fmtVol = v => v>=1e6 ? (v/1e6).toFixed(2)+'M' : v>=1e3 ? (v/1e3).toFixed(1
 function chartBase(){
   return {
     autoSize: true,
-    layout: { background:{type:'solid', color:C('--bg')}, textColor:C('--muted'), fontFamily:'Inter, "IBM Plex Sans KR", system-ui, sans-serif', fontSize:axisFont },
-    grid: { vertLines:{color:C('--grid')}, horzLines:{color:C('--grid')} },
+    layout: { background:{type:'solid', color:C('--cbg')}, textColor:C('--cmuted'), fontFamily:'Inter, "IBM Plex Sans KR", system-ui, sans-serif', fontSize:axisFont },
+    grid: { vertLines:{color:C('--cgrid')}, horzLines:{color:C('--cgrid')} },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor:C('--line'), minimumWidth: axisWidth() },
-    timeScale: { borderColor:C('--line'), rightOffset: 8, barSpacing: 7, timeVisible:true, secondsVisible:false },
+    rightPriceScale: { borderColor:C('--cline'), minimumWidth: axisWidth() },
+    timeScale: { borderColor:C('--cline'), rightOffset: 8, barSpacing: 7, timeVisible:true, secondsVisible:false },
     localization: { locale:'ko-KR' },
     handleScroll: { mouseWheel:false, pressedMouseMove:false, horzTouchDrag:true, vertTouchDrag:false },
     handleScale: { mouseWheel:false, pinch:true, axisPressedMouseMove:true, axisDoubleClickReset:true },
@@ -995,9 +1013,9 @@ class Pane {
     this.candle.priceScale().applyOptions({ scaleMargins:{top:0.12, bottom:0.08} });
     this.maSeries = {};
     MAS.forEach(m => {
-      this.maSeries[m.n] = this.main.addLineSeries({ color:maColor(m), lineWidth: m.n>=240?2:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, visible: maVisible[m.n] !== false });
+      this.maSeries[m.n] = this.main.addLineSeries({ color:maColor(m), lineWidth: maWidth(m), priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, visible: maVisible[m.n] !== false });
     });
-    this.rsiS = this.rsiChart.addLineSeries({ color:'#e8b84a', lineWidth:1.5, priceLineVisible:false });
+    this.rsiS = this.rsiChart.addLineSeries({ color:rsiCol(), lineWidth:1.5, priceLineVisible:false });
     // RSI 기준선 70·30: 흰색
     this.rsi70 = this.rsiS.createPriceLine({ price:70, color:rsiLvlCol(), lineStyle:2, lineWidth:1, axisLabelVisible:true, title:'' });
     this.rsi30 = this.rsiS.createPriceLine({ price:30, color:rsiLvlCol(), lineStyle:2, lineWidth:1, axisLabelVisible:true, title:'' });
@@ -1086,7 +1104,7 @@ class Pane {
     MAS.forEach(m => {
       const b = document.createElement('button'); b.className='ma'; b.dataset.n = m.n; b.style.color = maColor(m);
       b.setAttribute('aria-pressed', maVisible[m.n]!==false); b.title='클릭해서 켜기/끄기 (모든 차트에 적용)';
-      b.textContent = `MA${m.n}`;
+      b.textContent = m.name;
       b.onclick = () => { maVisible[m.n] = maVisible[m.n]===false; store.set('maVis', maVisible); panes.forEach(p => p && p.applyMaVis()); };
       row.appendChild(b);
     });
@@ -1110,24 +1128,26 @@ class Pane {
     this.charts.forEach(c => c.applyOptions(o));
   }
   applyTheme(){
-    const o = { layout:{ background:{type:'solid', color:C('--bg')}, textColor:C('--muted') },
-      grid:{ vertLines:{color:C('--grid')}, horzLines:{color:C('--grid')} },
-      rightPriceScale:{ borderColor:C('--line') }, timeScale:{ borderColor:C('--line') } };
+    const o = { layout:{ background:{type:'solid', color:C('--cbg')}, textColor:C('--cmuted') },
+      grid:{ vertLines:{color:C('--cgrid')}, horzLines:{color:C('--cgrid')} },
+      rightPriceScale:{ borderColor:C('--cline') }, timeScale:{ borderColor:C('--cline') } };
     this.charts.forEach(c => c.applyOptions(o));
     if (this.rsi70){ this.rsi70.applyOptions({ color:rsiLvlCol() }); this.rsi30.applyOptions({ color:rsiLvlCol() }); }
-    this.maSeries[480].applyOptions({ color: ma480Color() });
-    const b = this.q('.ma[data-n="480"]'); if (b) b.style.color = ma480Color();
+    MAS.forEach(m => { this.maSeries[m.n].applyOptions({ color: maColor(m) }); const b = this.q(`.ma[data-n="${m.n}"]`); if (b) b.style.color = maColor(m); });
+    this.rsiS.applyOptions({ color: rsiCol() });
+    if (this.bars.length){ this.candle.applyOptions({ upColor:candUp(), downColor:candDn(), wickUpColor:candUp(), wickDownColor:candDn() }); this.vol.setData(this.bars.map((_,i)=>this.volPt(i))); this.mineKey = '-'; this.updateMine(); this.ovSigI = '-'; }
   }
   compute(){
     const c = this.bars.map(b=>b.close);
-    MAS.forEach(m => this.maArr[m.n] = sma(c, m.n));
+    const vv = this.bars.map(b=>b.volume);
+    MAS.forEach(m => this.maArr[m.n] = m.kind==='vwma' ? vwma(c, vv, m.n) : sma(c, m.n));
     this.rsiArr = rsi(c, 14);
   }
   pt(i, v){ return v==null ? {time:this.bars[i].time} : {time:this.bars[i].time, value:v}; }
-  volPt(i){ const b = this.bars[i]; return { time:b.time, value:b.volume, color:(b.close>=b.open?colUp():colDn())+'66' }; }
+  volPt(i){ const b = this.bars[i]; return { time:b.time, value:b.volume, color:(b.close>=b.open?candUp():candDn())+(light?'66':'99') }; }
   setAll(){
     this.compute();
-    this.candle.applyOptions({ upColor:colUp(), downColor:colDn(), wickUpColor:colUp(), wickDownColor:colDn(),
+    this.candle.applyOptions({ upColor:candUp(), downColor:candDn(), wickUpColor:candUp(), wickDownColor:candDn(),
       priceFormat:{type:'price', precision:this.dec, minMove:1/10**this.dec} });
     this.candle.setData(this.bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));
     this.vol.setData(this.bars.map((_,i)=>this.volPt(i)));
@@ -1146,18 +1166,18 @@ class Pane {
     if (!this.bars.length) return;
     // 마우스가 캔들 위에 있으면 실시간 갱신이 와도 그 캔들 정보를 유지
     if (i==null) i = (this.hoverIdx != null && this.bars[this.hoverIdx]) ? this.hoverIdx : this.bars.length-1;
-    const b = this.bars[i], col = b.close>=b.open ? colUp() : colDn(), f = v => this.fmt(v);
+    const b = this.bars[i], col = b.close>=b.open ? candUp() : candDn(), f = v => this.fmt(v);
     this.q('.ohlc').innerHTML =
       `<span style="color:var(--muted)">시</span><span style="color:${col}">${f(b.open)}</span>`+
       `<span style="color:var(--muted)">고</span><span style="color:${col}">${f(b.high)}</span>`+
       `<span style="color:var(--muted)">저</span><span style="color:${col}">${f(b.low)}</span>`+
       `<span style="color:var(--muted)">종</span><span style="color:${col}">${f(b.close)}</span>`+
       (() => { // 전봉 종가 대비 변화 (트레이딩뷰와 같음)
-        const prev = i > 0 ? this.bars[i-1].close : b.open, d = b.close - prev, pc = prev ? d / prev * 100 : 0, cc = d >= 0 ? colUp() : colDn();
+        const prev = i > 0 ? this.bars[i-1].close : b.open, d = b.close - prev, pc = prev ? d / prev * 100 : 0, cc = d >= 0 ? candUp() : candDn();
         return `<span style="color:${cc}">${d >= 0 ? '+' : '−'}${f(Math.abs(d))} (${d >= 0 ? '+' : '−'}${Math.abs(pc).toFixed(2)}%)</span>`;
       })();
     const r = this.rsiArr[i];
-    this.q('.rl').innerHTML = `<span style="color:#e8b84a">RSI 14 &nbsp;${r==null?'—':r.toFixed(2)}</span>`;
+    this.q('.rl').innerHTML = `<span style="color:${rsiCol()}">RSI 14 &nbsp;${r==null?'—':r.toFixed(2)}</span>`;
     this.q('.vl').innerHTML = `<span style="color:var(--muted)">거래량</span><span style="color:${col}">${fmtVolL(b.volume)}</span>`;
   }
   renderHead(){
@@ -1490,11 +1510,11 @@ class Pane {
         return line;
       };
       if (showMine) lineS = side(mineSignals(this.bars.map(b => b.high), this.rsiArr, MINE_RSI),
-        { refCol:SIG_RED, sigCol:SELL_COL, word:'매도', pos:'aboveBar', shape:'arrowDown', price:b => b.high });
+        { refCol:chSig().ref, sigCol:chSig().sell, word:'매도', pos:'aboveBar', shape:'arrowDown', price:b => b.high });
       key += '#';
       if (showBuy) lineB = side(buySignals(this.bars.map(b => b.low), this.rsiArr, BUY_RSI),
-        { refCol:BUYREF_COL, sigCol:BUY_COL, word:'매수', pos:'belowBar', shape:'arrowUp', price:b => b.low });
-      key += n + '|' + liveBar + '|' + clean.recent + clean.group + clean.noref;
+        { refCol:chSig().bref, sigCol:chSig().buy, word:'매수', pos:'belowBar', shape:'arrowUp', price:b => b.low });
+      key += n + '|' + liveBar + '|' + clean.recent + light + krColors;
     }
     if (key === this.mineKey) return;
     this.mineKey = key; this.mineMarkers = mk; this.mineLabels = labels;
@@ -2115,7 +2135,7 @@ class Pane {
       }
       it.cy = null;                 // 너무 빽빽하면 글씨는 생략(화살표는 그대로)
     });
-    const bg = C('--bg');
+    const bg = C('--cbg');
     items.forEach(it => {
       if (it.cy == null) return;
       if (it.lv > 0){             // 쌓아 올린 글씨는 화살표 끝까지 가는 점선으로 연결
@@ -2166,7 +2186,7 @@ class Pane {
   renderIct(){
     /* ICT 오버레이: FVG · 오더블락 · BOS/CHoCH · 유동성(BSL/SSL, 전일 고저) · 킬존 */
     const cv = this.q('.ovi'), pm = this.q('.pmain');
-    const on = ict.fvg || ict.ob || ict.ms || ict.liq;
+    const on = ict.fvg || ict.ob || ict.ms || ict.liq || ict.kz;
     if (!on || !this.bars.length){
       if (this.ovSigI !== 'empty'){ const c = cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); this.ovSigI = 'empty'; }
       return;
@@ -2182,7 +2202,7 @@ class Pane {
     const x0 = ts.logicalToCoordinate(0), x1 = ts.logicalToCoordinate(1);
     if (x0 == null || x1 == null) return;
     const sig = [w, h, x0, x1, this.candle.priceToCoordinate(L.close), this.candle.priceToCoordinate(L.close*1.01), key,
-                 ict.fvg, ict.ob, ict.ms, ict.liq, clean.ictNear, krColors, light, axisFont].join('|');
+                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, clean.ictNear, krColors, light, axisFont].join('|');
     if (sig === this.ovSigI) return;
     this.ovSigI = sig;
     const dpr = window.devicePixelRatio || 1;
@@ -2194,7 +2214,7 @@ class Pane {
     const X = i => ts.logicalToCoordinate(i), Y = p => this.candle.priceToCoordinate(p), bw = Math.max(1, x1 - x0);
     const fs = Math.max(9, axisFont - 1);
     c.font = `600 ${fs}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`; c.textBaseline = 'middle';
-    const up = colUp(), dn = colDn(), OBU = '#2f8cff', OBD = '#ff9500', LIQ = light ? '#6b7280' : '#c9d1d9';
+    const up = candUp(), dn = candDn(), OBU = light ? '#2f8cff' : '#0047d6', OBD = light ? '#ff9500' : '#c45a00', LIQ = light ? '#6b7280' : '#1b1f24';
     const tag = (txt, x, y, col) => { c.fillStyle = col; c.fillText(txt, Math.max(2, Math.min(plotW - c.measureText(txt).width - 2, x)), y); };
     const box = (i0, i1, top, bot, col, a, lbl) => {
       const xa = X(i0), ya = Y(top), yb = Y(bot);
@@ -2213,8 +2233,8 @@ class Pane {
       if (lbl) tag(lbl, r - c.measureText(lbl).width - 4, y - fs * 0.7, col);
     };
     // 1) 킬존 음영 (뒤쪽)
-    if (ict.liq && D.kz.length){
-      const KZ = { A:['#a371f7','아시아'], L:['#2f8cff','런던'], N:['#ff9500','뉴욕'] };
+    if (ict.kz && D.kz.length){
+      const KZ = light ? { A:['#a371f7','아시아'], L:['#2f8cff','런던'], N:['#ff9500','뉴욕'] } : { A:['#5b2a9e','아시아'], L:['#0b3f99','런던'], N:['#8a3d00','뉴욕'] };
       D.kz.forEach(z => {
         const xa = X(z.i0), xb = X(z.i1); if (xa == null || xb == null) return;
         const l = xa - bw/2, r = xb + bw/2; if (r < 0 || l > plotW) return;
@@ -2345,7 +2365,7 @@ class Pane {
       if (!pend) this.lastLabels[d.id] = { x:bx, y:by, w:bw, h:bh };
       if (sel || pend){ axisTags.push([d.p1, col], [d.p2, col]); }
       if (sel){
-        c.fillStyle = C('--bg'); c.strokeStyle = col; c.lineWidth = 1.5;
+        c.fillStyle = C('--cbg'); c.strokeStyle = col; c.lineWidth = 1.5;
         [[sc.x1, sc.y1], [sc.x2, sc.y2]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 5, 0, Math.PI*2); c.fill(); c.stroke(); });
       }
     });
@@ -2423,7 +2443,7 @@ function drawH(c, H, d, sel){
   c.strokeStyle = d.color; c.lineWidth = d.w || 1; c.stroke();
   if (sel || d.type === 'hray'){   // 수평 레이 시작점 / 선택 손잡이
     const hx = d.type === 'hray' ? H.x0 : (H.x0 + H.x1) / 2;
-    c.beginPath(); c.arc(hx, H.y, sel ? 4.5 : 2.5, 0, Math.PI*2); c.fillStyle = sel ? C('--bg') : d.color; c.fill(); c.strokeStyle = d.color; c.lineWidth = 1.5; c.stroke();
+    c.beginPath(); c.arc(hx, H.y, sel ? 4.5 : 2.5, 0, Math.PI*2); c.fillStyle = sel ? C('--cbg') : d.color; c.fill(); c.strokeStyle = d.color; c.lineWidth = 1.5; c.stroke();
   }
 }
 /* ---------- 자석 ---------- */
@@ -2469,15 +2489,15 @@ function drawEw(c, ps, d, sel, pend, plotW, h){
     const up = prev ? q.y < prev.y : next ? q.y < next.y : true;   // 화면 y가 작을수록 위
     const txt = j === 0 ? names[0] : `(${names[j]})`, isBad = bad.has(j);
     const tw = c.measureText(txt).width, ty = up ? q.y - fs * .9 - 4 : q.y + fs * .9 + 4;
-    c.lineWidth = 3; c.strokeStyle = C('--bg'); c.strokeText(txt, q.x, ty);
-    c.fillStyle = isBad ? '#f23645' : j === 0 ? C('--muted') : col; c.fillText(txt, q.x, ty);
+    c.lineWidth = 3; c.strokeStyle = C('--cbg'); c.strokeText(txt, q.x, ty);
+    c.fillStyle = isBad ? '#f23645' : j === 0 ? C('--cmuted') : col; c.fillText(txt, q.x, ty);
     rects.push({ x:q.x - tw/2 - 2, y:ty - fs/2 - 2, w:tw + 4, h:fs + 4 });
-    if (sel || pend){ c.beginPath(); c.arc(q.x, q.y, sel ? 4.5 : 3, 0, Math.PI*2); c.fillStyle = C('--bg'); c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); }
+    if (sel || pend){ c.beginPath(); c.arc(q.x, q.y, sel ? 4.5 : 3, 0, Math.PI*2); c.fillStyle = C('--cbg'); c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); }
   });
   if (pend){
     const left = (EW_N[d.kind] || 6) - ps.length;
     const nx = names[ps.length] || '';
-    if (left >= 0 && nx){ const q = ps[ps.length-1]; c.font = `500 ${Math.max(10, axisFont)}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`; c.textAlign = 'left'; c.fillStyle = C('--muted'); c.fillText(`다음: ${nx}`, Math.min(plotW - 60, q.x + 10), Math.max(10, Math.min(h - 10, q.y + 16))); }
+    if (left >= 0 && nx){ const q = ps[ps.length-1]; c.font = `500 ${Math.max(10, axisFont)}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`; c.textAlign = 'left'; c.fillStyle = C('--cmuted'); c.fillText(`다음: ${nx}`, Math.min(plotW - 60, q.x + 10), Math.max(10, Math.min(h - 10, q.y + 16))); }
   }
   c.restore();
   return rects;
@@ -2517,13 +2537,13 @@ function drawLevels(c, sc, d, sel, pend, plotW, h, fmt, toY){
     const txt = `${name} (${fmt(r.p)})`, tw = c.measureText(txt).width;
     let tx = xl - tw - 6, ty = r.y;
     if (tx < 4){ tx = xl + 4; ty = r.y - fs / 2 - 2; }   // 왼쪽에 자리가 없으면 선 위 안쪽에
-    c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = C('--bg'); c.strokeText(txt, tx, ty);
-    c.fillStyle = r.col === LV_EDGE ? C('--fg') : r.col; c.fillText(txt, tx, ty);
+    c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = C('--cbg'); c.strokeText(txt, tx, ty);
+    c.fillStyle = r.col === LV_EDGE ? C('--cfg') : r.col; c.fillText(txt, tx, ty);
     rects.push({ x: tx - 2, y: ty - fs/2 - 2, w: tw + 4, h: fs + 4 });
   });
   c.globalAlpha = 1;
   if (sel || pend){
-    c.fillStyle = C('--bg'); c.strokeStyle = LV_EDGE; c.lineWidth = 1.5;
+    c.fillStyle = C('--cbg'); c.strokeStyle = LV_EDGE; c.lineWidth = 1.5;
     [[sc.x1, sc.y1], [sc.x2, sc.y2]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, sel ? 5 : 4, 0, Math.PI*2); c.fill(); c.stroke(); });
   }
   c.restore();
@@ -2562,7 +2582,7 @@ function drawText(c, b, d, sel){
   if (sel){ c.strokeStyle = hexA(/^#[0-9a-f]{6}$/i.test(C('--accent')) ? C('--accent') : '#e8b84a', .8); c.lineWidth = 1; c.setLineDash([4, 3]); c.strokeRect(b.x - 4.5, b.y - 3.5, b.w + 9, b.h + 7); c.setLineDash([]); }
   b.lines.forEach((ln, k) => {
     const y = b.y + k * b.lh + (b.lh - b.fs) / 2;
-    c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = C('--bg'); c.strokeText(ln, b.x, y);
+    c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = C('--cbg'); c.strokeText(ln, b.x, y);
     c.fillStyle = d.color; c.fillText(ln, b.x, y);
   });
   c.restore();
@@ -2623,7 +2643,7 @@ function drawLine(c, L, d, sel, pend){
   c.beginPath(); c.moveTo(L.ax, L.ay); c.lineTo(L.bx, L.by);
   c.strokeStyle = d.color; c.lineWidth = d.w || 2; c.globalAlpha = pend ? .7 : 1; c.stroke(); c.globalAlpha = 1;
   if (sel || pend){
-    c.fillStyle = C('--bg'); c.strokeStyle = d.color; c.lineWidth = 1.5;
+    c.fillStyle = C('--cbg'); c.strokeStyle = d.color; c.lineWidth = 1.5;
     [[L.x1, L.y1], [L.x2, L.y2]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 4.5, 0, Math.PI*2); c.fill(); c.stroke(); });
   }
 }
@@ -2634,7 +2654,7 @@ function drawAxisTags(c, tags, toY, fmt, plotW, w, h){
   tags.forEach(([v, col, now]) => {
     const y = toY(v); if (y == null) return;
     const ty = Math.max(0, Math.min(h - th, y - th/2));
-    if (now){ c.fillStyle = C('--bg'); c.fillRect(plotW, ty, w - plotW, th); c.strokeStyle = col; c.lineWidth = 1.5; c.strokeRect(plotW + .75, ty + .75, w - plotW - 1.5, th - 1.5); c.fillStyle = col; }
+    if (now){ c.fillStyle = C('--cbg'); c.fillRect(plotW, ty, w - plotW, th); c.strokeStyle = col; c.lineWidth = 1.5; c.strokeRect(plotW + .75, ty + .75, w - plotW - 1.5, th - 1.5); c.fillStyle = col; }
     else { c.fillStyle = col; c.fillRect(plotW, ty, w - plotW, th); c.fillStyle = '#fff'; }
     c.fillText(fmt(v), plotW + 6, ty + th/2 + .5);
   });
@@ -3392,14 +3412,14 @@ $('fsUp').onclick = () => setFont(axisFont + 1);
 $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('fsUp').disabled = axisFont>=FS_MAX;
 
 /* ---------- ICT 오버레이 버튼 ---------- */
-[['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq']].forEach(([id, k]) => {
+[['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq'], ['ictKzBtn','kz']].forEach(([id, k]) => {
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!ict[k]);
   el.onclick = () => { ict[k] = !ict[k]; store.set('ict', ict); el.setAttribute('aria-pressed', ict[k]); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
 });
 
 /* ---------- 화면 정리 버튼 ---------- */
-[['cleanRecentBtn','recent'], ['cleanGroupBtn','group'], ['cleanRefBtn','noref'], ['cleanIctBtn','ictNear']].forEach(([id, k]) => {
+[['cleanRecentBtn','recent'], ['cleanIctBtn','ictNear']].forEach(([id, k]) => {
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!clean[k]);
   el.onclick = () => {
@@ -3409,7 +3429,6 @@ $('fsVal').textContent = axisFont; $('fsDown').disabled = axisFont<=FS_MIN; $('f
 });
 
 /* ---------- 고저 표시 ---------- */
-$('hiloBtn').setAttribute('aria-pressed', showHiLo);
 $('mineBtn').setAttribute('aria-pressed', showMine);
 $('mineBtn').onclick = () => {
   showMine = !showMine; store.set('mine', showMine); $('mineBtn').setAttribute('aria-pressed', showMine);
@@ -3419,10 +3438,6 @@ $('buyBtn').setAttribute('aria-pressed', showBuy);
 $('buyBtn').onclick = () => {
   showBuy = !showBuy; store.set('buy', showBuy); $('buyBtn').setAttribute('aria-pressed', showBuy);
   panes.forEach(p => { if (p){ p.mineKey = '-'; p.updateMine(); } });
-};
-$('hiloBtn').onclick = () => {
-  showHiLo = !showHiLo; store.set('hilo', showHiLo); $('hiloBtn').setAttribute('aria-pressed', showHiLo);
-  panes.forEach(p => { if (p){ p.hiloKey = ''; p.updateHiLo(); } });
 };
 
 /* ---------- 통합 종목 검색 (코인 선물 · 미국 주식 · 한국 주식) ---------- */
