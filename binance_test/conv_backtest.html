@@ -20,6 +20,44 @@ tr.sel td{background:#ffe9a8}tbody tr{cursor:pointer}tbody tr:hover td{backgroun
 </style></head><body>
 <header><h1>SKHY 수렴(박스) 구간 백테스트</h1><div style="background:#fff3cd;border:1px solid #e0a800;padding:6px 10px;margin:4px 0 6px;font-size:12.5px;border-radius:4px"><b>정정 (2026-12-12)</b> · 처음 결과(16건 중 14건 목표, +1.6R)는 구조를 깬 봉이 마감되기 전에 그 봉의 고점·저점을 미리 써서 진입한 코드 오류였습니다. 지금 표는 <b>MSS(구조 돌파)가 종가로 확정된 다음 봉부터만 진입</b>하도록 고친 결과이며, 이 규칙의 엣지는 확인되지 않습니다. 다른 ICT 모델(2022·실버 불릿·터틀 수프·유니콘)은 1분봉 재검증에서 같은 문제가 없었습니다.</div>
 <div class="sub">규칙: 아시아(09:00~15:30)가 방향을 내고 런던(15:30~미국 개장)이 같은 방향으로 이어간 날, 미국 개장 후 첫 30분 안에 아시아·런던 반대 방향 OTE(직전 다리 62~79% 되돌림, 70.5% 지정가 · 구조 돌파 봉 종가 확정 후) 진입 · 손절 = 다리 시작점 바깥 · 목표 = 다리 끝. 노란 박스 = BT 지정 수렴 구간 · 초록 = 코스피 FTD 보유 구간. 표의 행을 누르면 아래 차트가 그날로 이동합니다.</div></header>
+<style>#concl{margin:4px 12px 8px;background:#f7f7f2;border:1px solid #8a8a7a;border-radius:4px;font-size:12.8px;line-height:1.7}
+#concl summary{cursor:pointer;padding:7px 12px;font-weight:bold;font-size:14px;background:#e9e7d8}
+#concl .in{padding:6px 14px 10px}#concl h3{font-size:13.5px;margin:12px 0 4px}#concl table{width:auto;margin:4px 0}
+#concl td,#concl th{text-align:left;white-space:normal;padding:3px 8px;vertical-align:top}#concl .key{background:#fff3cd;border-left:4px solid #e0a800;padding:6px 10px;margin:6px 0}</style>
+<details id="concl" open><summary>최종 결론 · 검증 과정 (2026-12-13)</summary><div class="in">
+<div class="key"><b>결론</b> · SKHY(SK하이닉스 선물)에서 <b>세션 기반 ICT 반전 전략의 반복 가능한 엣지는 찾지 못했다.</b> 조건을 좁힐수록 좋아 보였지만 마지막엔 칸마다 1~6건만 남았고, 원주 선물로 바꾸면 결과가 흔들렸다. 검증된 엣지는 기존 <b>모멘텀 트레이딩</b>(FTD 구간 매매 · PT/주도주 관성 매매)뿐이다. ICT는 시계열이 길고 24시간 유동성이 두꺼운 <b>나스닥 선물·BTC</b>에서 전수 스캔으로 다시 검증하기로 함.</div>
+
+<h3>1. 국면별 정리</h3>
+<table><tr><th>국면</th><th>롱</th><th>숏</th><th>ICT 반전 단타</th></tr>
+<tr><td>FTD 1파 (연속 상승이 이어지는 동안)</td><td>추세 추종 (기존 ①②)</td><td>안 함</td><td>안 함 — 1파 중 첫 "전일 고점 스윕 후 아래 마감"이 꼭지인 비율 코스피 29%·나스닥 20% (2000년~, 평균 손익 마이너스)</td></tr>
+<tr><td>1파 종료 ~ PT 전</td><td>15분 다이버전스 반등 (12/11 복기)</td><td>안 함</td><td>표본 부족</td></tr>
+<tr><td>FTD 훼손</td><td>하락 추세일 다음날 반등 매수 피함 (43%)</td><td>기존 ⑤ FTD 실패 숏 · ⑥ 후행 실패 숏</td><td>박스 안에서만 반등 롱 3건 중 2건</td></tr>
+<tr><td>PT 구간</td><td>하락 추세일 다음날 반등 매수 (BT 판단 · 미검증)</td><td>—</td><td>주도주 관성 매매 우선</td></tr></table>
+
+<h3>2. 검증 과정 요약</h3>
+<table>
+<tr><td>① 세션 패턴(아시아·런던·뉴욕)</td><td>박스 안에서 세션 방향은 동전 던지기. ICT 모델(2022·실버불릿·터틀수프·유니콘·OTE) 기계적 적용 엣지 없음. OTE 초기 +1.6R은 MSS 종가 확정 전 진입 코드 오류 → 정정 후 −0.07R. 420개 조합 스캔도 유의미한 엣지 없음.</td></tr>
+<tr><td>② 추세일 다음날 상위 PD 반전</td><td>박스 안 8건 6승(2R)으로 출발. 스윕 위치를 "새벽엔 큰 자리만, 08:00 이후 전날 뉴욕 고·저점" 기준·킬존 진입·2R 또는 13:00 청산으로 다듬음 → ADR 5일 +0.84R, 원주 선물 9일 +0.24R로 약해짐.</td></tr>
+<tr><td>③ 시간 패턴</td><td>다음날 09:30 극단(A)을 10:00~10:30에 못 넘기면 반전: 박스 안 73%(ADR), 원주 75~85%. 가장 튼튼했지만 독립 전략이 아니라 실행 참고용.</td></tr>
+<tr><td>④ 손익비</td><td>10:30 진입·넓은 손절 ≈ +0.55R, 5분 FVG·1.2R ≈ +0.57R, 내부 유동성 익절 0.6:1 → 제외. 박스장은 13:00 이전 정리가 BT 실전 감각과 일치.</td></tr>
+<tr><td>⑤ 원주 vs ADR</td><td>SKHYNIXUSDT(원주)·SKHYUSDT(ADR) 방향은 같음. 한국장 시간 SKHY는 원주 움직임의 약 76%만 반영 → SKHY 실행 시 수익 약 70%, 손실은 거의 1:1.</td></tr>
+<tr><td>⑥ 뉴욕 세션 매매</td><td>아시아·런던 고저점 스윕 → 뉴욕 킬존 반전: 두 상품 모두 엣지 없음(−0.2~+0.2R). 박스장 뉴욕 = 다음날 자리 표시 시간, 추세장만 장 전 미장 모멘텀.</td></tr>
+<tr><td>⑦ 이슈 세션 구분</td><td>이슈 직후 세션은 이어감(아시아→런던 반전 20%). 아시아 이슈는 한 바퀴 뒤 아시아에서 반전 80%(박스 5건). 뉴욕 이슈 갭은 다음날 완전 메움 9% → 되돌림 대상 아님. 런던 이슈는 결과 나쁨.</td></tr>
+<tr><td>⑧ FTD 결합</td><td>아시아 이슈 추세일 반전은 FTD 1파 이후 유효 구간·FTD 훼손 후 박스에서만 통함. 1파 밖 방향별 표본: 롱 7건(박스 안만 통함) · 숏 1건 → 양방향 엣지 판단 불가.</td></tr>
+<tr><td>⑨ 1파 종료 패턴</td><td>1파 꼭지 75%에 스윕 흔적이 있으나 스윕만으로 꼭지 판정 불가. 연속 상승 후 갭 상승→하락으로 끊긴 날이 꼭지인 비율 코스피 23%·나스닥 15%(2026 하반기 코스피는 5건 모두 해당). 1파 종료는 재량 판단 유지.</td></tr>
+</table>
+
+<h3>3. 12/1~2 매매 복기</h3>
+<div>12/1(FTD 3일차): 뉴욕 이슈 추세일 다음날 · 1파 한가운데 → 숏 자리 아님(진입가가 그날 저점, 이후 −6%). 12/2(4일차): 10:00~10:30 A 스윕 후 복귀 패턴은 맞음 — 13시 정리 시 +1.3%, 1파 종료로 판단해 오버나잇 → 12/3 5일차 추세일로 −1.7%. 직전 고점(136.58) 위 유동성이 남아 있으면 1파가 덜 끝난 것으로 봄. 실제 종료는 6일차 12/4(12/3 고점 스윕 후 급락).</div>
+
+<h3>4. 남겨둘 관찰 (모멘텀 매매의 실행 참고)</h3>
+<div>· 10:00~10:30 오전 극단 재돌파 실패 → 그날 방향 전환 경향 · 뉴욕 이슈 갭은 한국장에서 잘 안 메워짐 · 박스장 단타는 13:00 전후 정리</div>
+
+<h3>5. 다음 과제</h3>
+<div>· ICT를 나스닥 선물·BTC에서 전수 스캔으로 재검증 (데이터는 BT 요청 시 수집) · 다음 PT 구간에서 하락 추세일 다음날 반등 매수 확인 · 이번 FTD 구간 종료 시 매매 피드백·룰셋 반영</div>
+<div style="font-size:11.5px;color:#666;margin-top:6px">아래 표·차트는 검증 과정의 원자료(OTE 정정 결과 · 추세일 다음날 PD 반전 사례)입니다.</div>
+</div></details>
+
 <div class="bar"><b>보기</b><button class="btn on" data-mode="ote">OTE 신호 (정정)</button><button class="btn" data-mode="pd">추세일 다음날 상위 PD 반전</button><span id="tfbox"><b style="margin-left:10px">봉</b><button class="btn on" data-t="both">5분+15분</button><button class="btn" data-t="5m">5분</button><button class="btn" data-t="15m">15분</button></span></div>
 <div class="bar"><b>신호 범위</b><button class="btn on" data-f="conv">수렴(박스) 구간만</button><button class="btn" data-f="all">모든 날</button><span class="stat" id="stat"></span></div>
 <div id="pdnote" class="sub" style="display:none;padding:2px 14px 6px">규칙: 추세일(종가가 하루 범위 상·하위 30% · 범위가 평소 0.8배 이상) 다음 날 <b>06:00~11:00</b>에 가격이 아직 안 닿은 4H·1H PD 어레이(FVG·OB·스윙 유동성)에 닿은 뒤, <b>15분봉 종가가 어레이 바깥으로 되돌아오면</b> 추세일 반대 방향 진입 · 손절 = 닿은 뒤 극단 +0.1% · 목표 1R / 2R. 차트의 주황 실선 = PD 레벨.</div>
