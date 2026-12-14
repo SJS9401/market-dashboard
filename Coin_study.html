@@ -35,9 +35,9 @@ body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sa
 <div class="wrap">
   <div class="pills" id="main">
     <button data-m="wonyotti" class="on">워뇨띠</button>
-    <button data-m="tradingnote">트레이딩 노트</button>
     <button data-m="streettv">스트릿TV</button>
     <button data-m="daegucoin">대구코인</button>
+    <button data-m="tradingnote">트레이딩 노트</button>
   </div>
   <div class="pills" id="sub"></div>
   <div class="desc" id="desc"></div>
@@ -47,12 +47,14 @@ body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sa
 <script>
 const TABS = {
   wonyotti: [
+    { k: 'insight', t: 'BT 인사이트', u: 'coin_study/wonyotti/insight.html', d: 'BT가 정리한 워뇨띠 인사이트 8가지 · 매매 로직 3구분(건수 · 손익 · 보유 시간 · 진입 크기) · 검증하면서 고친 것' },
     { k: 'analysis', t: '매매 분석', u: 'coin_study/wonyotti/analysis.html', d: '자산 곡선 · 월별 손익 · 매매 지문 · 익스포저 · 진입 맥락별 성적 · 전략 추론과 강점·약점' },
     { k: 'bs', t: 'B/S 차트', u: 'coin_study/wonyotti/bs/index.html', d: '체결 타점 · 계좌 순포지션 · 운용 잔고 · 계좌 MDD · 매매 구간별 MDD와 평가손익률 (월~1분봉)' },
     { k: 'deep', t: '거래내역 심층 분석', u: 'coin_study/wonyotti/deep.html', d: '매매 구간 766개 통계 · 손실 대응 · 연승과 진입 크기 · 세션 / 가격대 / 수렴·발산 / 박스 / 발산 길이 검증' },
     { k: 'whitepaper', t: '디시인사이드 백서', u: 'coin_study/wonyotti/whitepaper.html', d: '글 176편 · 본인 댓글 약 450개로 본 시장 관점 · 진입과 청산 · 손절·배율 · 말과 실제 내역의 대조' }
   ],
   streettv: [
+    { k: 'insight', t: 'BT 인사이트', u: 'coin_study/streettv/insight.html', d: 'BT가 본 스트릿TV의 인상적인 점 · BT 주도주 매매와의 비교 · BT 주도주 매매의 진입과 종료 구조' },
     { k: 'summary', t: '종합 정리', u: 'coin_study/streettv/summary.html', d: '유튜브 @trader_seoks 공개 영상 28개 · 시장을 보는 틀 · 관점 변화 · 매매 방법 · 본인이 밝힌 매매 · 말과 행동의 차이' },
     { k: 'members', t: '회원 전용 라이브', u: 'coin_study/streettv/members.html', d: '회원 전용 영상 209개(2026-01-02 ~ 12-07) · 구간별 관점 변화 · 본인이 밝힌 포지션 · 레버리지와 손절 · 말 바꿈 · 발언 방향과 이후 가격' },
     { k: 'calls', t: '발언과 가격 차트', u: 'coin_study/streettv/calls.html', d: '공개 영상과 회원 영상에서 한 시장 발언 1,133건을 BTC · 나스닥 · QQQ · ETH · 코스피 가격 차트 위에 표시 · 발언 뒤 7일 · 30일 등락' }
@@ -65,7 +67,7 @@ const TABS = {
     { k: 'index', t: '매매 루틴 · 방법론', u: 'coin_study/tradingnote/index.html', d: '유튜브 @tradingnote_kr 영상 30편 정리 · 하루 루틴 · ICT 방법론 · 검증 메모' }
   ]
 };
-let M = 'wonyotti', S = 'analysis';
+let M = 'wonyotti', S = 'insight';
 const frame = document.getElementById('frame');
 function fit() { try { const h = frame.contentDocument.documentElement.scrollHeight; if (h > 200) frame.style.height = (h + 20) + 'px'; } catch (e) {} }
 frame.onload = () => { fit(); setTimeout(fit, 1500); setTimeout(fit, 4000); };

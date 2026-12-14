@@ -14,6 +14,7 @@ button{font:inherit;color:var(--tx);background:transparent;border:0;border-radiu
 button.on{background:var(--tx);color:var(--sf)}button:hover:not(.on){background:var(--gr)}
 input[type=date]{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ax);border-radius:6px;padding:3px 6px}
 label{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:4px}
+.pnl{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;padding-left:12px;border-left:1px solid #b5b5b5}.pnl b{font-weight:600;font-size:12px;color:#474747}
 #wrap{position:relative;background:#cdcdcd;border-radius:12px;overflow:hidden}
 canvas{display:block;width:100%;height:1180px;touch-action:none;cursor:crosshair}
 #tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--sf);font-size:12px;line-height:1.55;padding:7px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
@@ -35,10 +36,13 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}
 <label><input type="checkbox" id="ma" checked> 이평선 (SMA 50·200, VWMA 100)</label>
 <label><input type="checkbox" id="lg"> 로그 눈금</label>
 <label><input type="checkbox" id="sh" checked> 방향 음영</label>
+<label><input type="checkbox" id="rg"> 장세 음영 (횡보 · 발산)</label>
+<span class="pnl"><b>구간만 보기</b><label><input type="checkbox" id="f1"> 횡보만</label><label><input type="checkbox" id="f2"> 발산만</label></span>
+<span class="pnl" id="pn"><b>하단 패널</b><label><input type="checkbox" data-p="pos" checked> 포지션</label><label><input type="checkbox" data-p="acc" checked> 계좌 잔고</label><label><input type="checkbox" data-p="dd1" checked> 계좌 MDD</label><label><input type="checkbox" data-p="dd2" checked> 매매 구간별 MDD</label><label><input type="checkbox" data-p="ret" checked> 매매 구간별 평가손익률</label></span>
 <label id="hdl" style="display:none"><input type="checkbox" id="hd"> 무포지션 구간 숨기기</label>
 </div>
 <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div><div id="tip"></div></div>
-<div class="lg"><span><b style="color:var(--buy)">▲</b> 매수 체결 (그 봉의 평균 체결가 위치)</span><span><b style="color:var(--sell)">▼</b> 매도 체결</span><span>화살표 크기 = 그 봉에서 체결한 금액 ÷ 당시 자산</span><span>검은 테두리의 큰 화살표 = 무포지션에서 매매 <b>시작</b>(진한 색) / 무포지션으로 <b>종료</b>(옅은 색)</span><span>아래 패널 = BTC·ETH 탭: 그 종목 선물 포지션 ÷ 자산 / 합산 탭: 전 종목 선물 순포지션 ÷ 자산. 둘 다 0 = 담보만(달러 기준 롱 100%), −100% = 달러 중립, 그 아래 = 달러 기준 순숏</span><span>배경 음영 = 선물 포지션 방향: <b style="color:var(--buy)">붉은색</b> 롱 / <b style="color:var(--sell)">푸른색</b> 숏 / 진한 회색 무포지션(담보만)</span><span>"무포지션 구간 숨기기"를 켜면 담보만 든 구간의 봉이 지워져 빈칸으로 남습니다(이평선은 유지). 빈칸의 폭이 쉰 기간입니다</span><span>합산 탭 하단의 빈 세모 = BTC 무기한 외 종목(ETH·만기선물·알트) 체결</span><span id="mal"></span></div>
+<div class="lg"><span><b style="color:var(--buy)">▲</b> 매수 체결 (그 봉의 평균 체결가 위치)</span><span><b style="color:var(--sell)">▼</b> 매도 체결</span><span>화살표 크기 = 그 봉에서 체결한 금액 ÷ 당시 자산</span><span>검은 테두리의 큰 화살표 = 무포지션에서 매매 <b>시작</b>(진한 색) / 무포지션으로 <b>종료</b>(옅은 색)</span><span>아래 패널 = BTC·ETH 탭: 그 종목 선물 포지션 ÷ 자산 / 합산 탭: 전 종목 선물 순포지션 ÷ 자산. 둘 다 0 = 담보만(달러 기준 롱 100%), −100% = 달러 중립, 그 아래 = 달러 기준 순숏</span><span>배경 음영 = 선물 포지션 방향: <b style="color:var(--buy)">붉은색</b> 롱 / <b style="color:var(--sell)">푸른색</b> 숏 / 진한 회색 무포지션(담보만)</span><span>"무포지션 구간 숨기기"를 켜면 담보만 든 구간의 봉이 지워져 빈칸으로 남습니다(이평선은 유지). 빈칸의 폭이 쉰 기간입니다</span><span>합산 탭 하단의 빈 세모 = BTC 무기한 외 종목(ETH·만기선물·알트) 체결</span><span>장세 음영(가격 패널) = 비트코인 직전 72시간 등락률 기준: <b style="color:#0f8a6a">초록</b> 횡보(±5% 이내) / <b style="color:#e8590c">주황</b> 발산(±5%를 벗어난 구간). 켜면 방향 음영은 꺼지며, 다시 켜서 겹쳐 볼 수 있습니다. ETH 탭에서도 비트코인 기준입니다</span><span>구간만 보기 = "횡보만" 또는 "발산만"을 켜면 반대 구간의 봉이 지워지고 남은 봉끼리 붙습니다(가로축이 이어지지 않으므로 날짜 눈금은 띄엄띄엄 찍힙니다). 아래 패널도 남은 구간의 값만 보여 줍니다. 4시간봉 이상에서는 한 봉 안에 두 구간이 섞이면 봉 폭이 남은 시간만큼 좁아지므로, 정확히 보려면 1시간봉을 쓰세요</span><span id="mal"></span></div>
 <div class="two">
 <div class="card"><h3>큰 수익 매매 20</h3><table><thead><tr><th>기간</th><th>방향</th><th>평단 → 청산</th><th>최대 배수</th><th>손익(BTC)</th></tr></thead><tbody id="tw"></tbody></table></div>
 <div class="card"><h3>큰 손실 매매 20</h3><table><thead><tr><th>기간</th><th>방향</th><th>평단 → 청산</th><th>최대 배수</th><th>손익(BTC)</th></tr></thead><tbody id="tl"></tbody></table></div>
@@ -54,7 +58,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}
 <script>
 const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d'), tip=$('tip'), msg=$('msg');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const S={shade:true,hide:false,view:'XBTUSD',sym:'XBTUSD',tf:'240',ta:0,tb:0,sel:null,ma:true,log:false,mx:-1,my:-1};
+const S={rf:0,pn:{pos:true,acc:true,dd1:true,dd2:true,ret:true},regime:false,shade:true,hide:false,view:'XBTUSD',sym:'XBTUSD',tf:'240',ta:0,tb:0,sel:null,ma:true,log:false,mx:-1,my:-1};
 const DB={}, M1={}, CACHE={};
 const TFSEC={M:2629800,W:604800,D:86400,'240':14400,'60':3600,'15':900,'5':300,'1':60};
 const KST=32400;
@@ -85,8 +89,10 @@ async function loadM1(sym,key){const id=sym+key;if(M1[id]!==undefined)return M1[
 let lowKey='',lowB=null,loading=false;
 let MP=null;function buildMap(){const d=DB.XBTUSD,n=d.n,K=new Uint8Array(n);for(let i=0;i<n;i++)K[i]=(ALLD.L[i]<=110&&ALLD.S[i]<=10)?0:1;for(const r of d.tr){const h=Math.floor(r[0]/60);if(h>=0&&h<n)K[h]=1}for(const r of ALLD.otr){const h=Math.floor(r[0]/60);if(h>=0&&h<n)K[h]=1}
  const CK=new Int32Array(n+1),KH=[];for(let i=0;i<n;i++){CK[i+1]=CK[i]+K[i];if(K[i])KH.push(i)}MP={K,CK,KH,n,t0:d.t0}}
-function toV(t){return t}
-function toT(v){return v}
+let WM=null;
+function toV(t){if(!WM)return t;const m=WM,u=(t-m.t0)/3600;if(u<=0)return t;if(u>=m.n)return m.t0+(m.CK[m.n]+(u-m.n))*3600;const h=Math.floor(u);return m.t0+(m.CK[h]+(m.K[h]?u-h:0))*3600}
+function toT(v){if(!WM)return v;const m=WM,u=(v-m.t0)/3600;if(u<=0)return v;const N=m.KH.length;if(u>=N)return m.t0+(m.n+(u-N))*3600;const j=Math.floor(u);return m.t0+(m.KH[j]+(u-j))*3600}
+async function setFilter(mode){await loadSym('XBTUSD');const tc=toT((S.ta+S.tb)/2),h=(S.tb-S.ta)/2;S.rf=mode;$('f1').checked=mode===1;$('f2').checked=mode===2;if(!mode)WM=null;else{const R=regimeArr(),d=DB.XBTUSD,n=d.n,K=new Uint8Array(n),CK=new Int32Array(n+1),KH=[];for(let i=0;i<n;i++){K[i]=mode===1?(R[i]===1?1:0):(R[i]>=2?1:0);CK[i+1]=CK[i]+K[i];if(K[i])KH.push(i)}WM={K,CK,KH,n,t0:d.t0}}const vc=toV(tc);S.ta=vc-h;S.tb=vc+h;clampView();refresh()}
 function keptBar(t,t2){if(!S.hide||!MP)return true;const m=MP;let h1=Math.floor((t-m.t0)/3600),h2=Math.ceil((t2-m.t0)/3600);h1=Math.max(0,Math.min(m.n,h1));h2=Math.max(h1,Math.min(m.n,h2));return m.CK[h2]-m.CK[h1]>0}
 async function barsLow(sym,tf){const d=DB[sym];const pad=(S.tb-S.ta)*0.6+130*TFSEC[tf];const a=Math.max(d.t0,toT(S.ta-pad)),b=Math.min(d.t0+d.n*3600-1,toT(S.tb+pad));const keys=[];let t=bucket(a,'M');while(t<=b){keys.push(ym(t));t=nextBucket(t,'M')}
  const key=sym+tf+keys.join(',');if(key===lowKey&&lowB)return lowB;loading=true;msg.textContent='1분 시세 불러오는 중…';const parts=await Promise.all(keys.map(k=>loadM1(sym,k)));loading=false;msg.textContent='';
@@ -98,7 +104,7 @@ async function refresh(){const d=await loadSym(S.sym);const lim=d.t0+d.n*3600;if
  if(+S.tf<60){const maxSpan=4000*TFSEC[S.tf];if(S.tb-S.ta>maxSpan){const c=(S.ta+S.tb)/2;S.ta=c-maxSpan/2;S.tb=c+maxSpan/2}BARS=await barsLow(S.sym,S.tf)}else BARS=barsHigh(S.sym,S.tf);draw()}
 function size(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);return r}
 let G={};
-function draw(){if(!BARS)return;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22,posH=Math.round(Hh*0.13),accH=Math.round(Hh*0.14),ddH=Math.round(Hh*0.09),retH=Math.round(Hh*0.11),gap=10,priceH=Hh-PB-posH-accH-2*ddH-retH-5*gap;const d=DB[S.sym],B=BARS;
+function draw(){if(!BARS)return;const BH=matchMedia('(max-width:900px)').matches?900:1180,V0=S.pn,g0=10,off=(V0.pos?0:Math.round(BH*0.13)+g0)+(V0.acc?0:Math.round(BH*0.14)+g0)+(V0.dd1?0:Math.round(BH*0.09)+g0)+(V0.dd2?0:Math.round(BH*0.09)+g0)+(V0.ret?0:Math.round(BH*0.11)+g0),ch=(BH-off)+'px';if(cv.style.height!==ch)cv.style.height=ch;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22,V=S.pn,gap=10,posH=V.pos?Math.round(BH*0.13):0,accH=V.acc?Math.round(BH*0.14):0,ddH=Math.round(BH*0.09),retH=V.ret?Math.round(BH*0.11):0,pg=h=>h?h+gap:0,priceH=Hh-PB-pg(posH)-pg(accH)-pg(V.dd1?ddH:0)-pg(V.dd2?ddH:0)-pg(retH),yPos=priceH+gap,yAcc=yPos+pg(posH),yD1=yAcc+pg(accH),yD2=yD1+pg(V.dd1?ddH:0),yRet=yD2+pg(V.dd2?ddH:0);const d=DB[S.sym],B=BARS;
  const c={tx:'#1a1a1a',t2:'#474747',gr:'#bdbdbd',ax:'#8a8a8a',up:'#ffffff',dn:'#2e2e2e',buy:'#d92b2b',sell:'#1561d6',sf:'#cdcdcd',m:['#6a3fd6','#e8590c','#ffffff']};
  ctx.clearRect(0,0,W,Hh);ctx.fillStyle=c.sf;ctx.fillRect(0,0,W,Hh);const pw=W-PR,X=t=>(toV(t)-S.ta)/(S.tb-S.ta)*pw;
  let i0=Math.max(0,lowerB(B.T,toT(S.ta))-1),i1=Math.min(B.T.length,lowerB(B.T,toT(S.tb))+1);
@@ -108,15 +114,16 @@ function draw(){if(!BARS)return;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22
  ctx.font='11px sans-serif';ctx.textBaseline='middle';const inv=S.log?Math.exp:(v=>v);const rawStep=(hi-lo)/6;const mag=Math.pow(10,Math.floor(Math.log10(rawStep)));const step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=rawStep)||mag;
  ctx.strokeStyle=c.gr;ctx.fillStyle=c.t2;ctx.lineWidth=1;ctx.textAlign='left';for(let p=Math.ceil(inv(fl)/step)*step;p<inv(fh);p+=step){const y=Math.round(Y(p))+.5;if(y<4||y>priceH)continue;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.fillText(nf(p,step<1?2:step<10?1:0),pw+6,y)}
  // time grid
- const span=S.tb-S.ta;const tsteps=[3600,3*3600,6*3600,12*3600,86400,2*86400,7*86400,14*86400,30.4375*86400,91.3125*86400,365.25*86400];const ts=tsteps.find(s=>span/s<=9)||tsteps[tsteps.length-1];
- ctx.textAlign='center';for(let t=Math.ceil((S.ta+KST)/ts)*ts-KST;t<S.tb;t+=ts){const x=Math.round(X(t))+.5;ctx.strokeStyle=c.gr;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hh-PB);ctx.stroke();ctx.fillStyle=c.t2;const s=fmtT(t);ctx.fillText(ts<86400?s.slice(5):ts<30*86400?s.slice(0,10):s.slice(0,7),x,Hh-PB/2)}
- if(S.shade){const P=shadeArr(),n=d.n;for(let x=0;x<pw;x++){let h0=Math.floor((S.ta+x/pw*span-d.t0)/3600),h1=Math.ceil((S.ta+(x+1)/pw*span-d.t0)/3600);if(h1<=0||h0>=n)continue;h0=Math.max(0,Math.min(n-1,h0));h1=Math.max(h0+1,Math.min(n,h1));const w=h1-h0,fl=(P.L[h1]-P.L[h0])/w,fs=(P.S[h1]-P.S[h0])/w,ff=1-fl-fs;
+ const span=S.tb-S.ta;const tsteps=[3600,3*3600,6*3600,12*3600,86400,2*86400,7*86400,14*86400,30.4375*86400,91.3125*86400,365.25*86400];let ts=tsteps.find(s=>span/s<=9)||tsteps[tsteps.length-1];
+ ctx.textAlign='center';const ra=toT(S.ta),rb=toT(S.tb),ts0=ts;if(WM){ts=tsteps.find(q=>(rb-ra)/q<=14)||tsteps[tsteps.length-1]}let lx=-1e9;for(let t=Math.ceil((ra+KST)/ts)*ts-KST;t<rb;t+=ts){const x=Math.round(X(t))+.5;if(WM){if(x-lx<74)continue;lx=x}ctx.strokeStyle=c.gr;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hh-PB);ctx.stroke();ctx.fillStyle=c.t2;const s=fmtT(t);ctx.fillText(ts<86400?s.slice(5):ts<30*86400?s.slice(0,10):s.slice(0,7),x,Hh-PB/2)}
+ if(S.regime){const R=regimeArr(),bt=DB.XBTUSD.t0,rn=R.length,RC=[null,'#0f8a6a','#e8590c','#e8590c','#e8590c'],RA=[0,.22,.34,.34,.34];let pk=0,xs=0;for(let x=0;x<=pw;x++){let k=0;if(x<pw){const h=Math.floor((toT(S.ta+(x+.5)/pw*span)-bt)/3600);k=h>=0&&h<rn?Math.min(R[h],2):0}if(k!==pk){if(pk){ctx.fillStyle=RC[pk];ctx.globalAlpha=RA[pk];ctx.fillRect(xs,0,x-xs,priceH+4)}pk=k;xs=x}}ctx.globalAlpha=1}
+ if(S.shade){const P=shadeArr(),n=d.n;for(let x=0;x<pw;x++){let h0=Math.floor((toT(S.ta+x/pw*span)-d.t0)/3600),h1=WM?h0+1:Math.ceil((S.ta+(x+1)/pw*span-d.t0)/3600);if(h1<=0||h0>=n)continue;h0=Math.max(0,Math.min(n-1,h0));h1=Math.max(h0+1,Math.min(n,h1));const w=h1-h0,fl=(P.L[h1]-P.L[h0])/w,fs=(P.S[h1]-P.S[h0])/w,ff=1-fl-fs;
    if(fl>0){ctx.fillStyle=c.buy;ctx.globalAlpha=.2*fl;ctx.fillRect(x,0,1,Hh-PB)}if(fs>0){ctx.fillStyle=c.sell;ctx.globalAlpha=.2*fs;ctx.fillRect(x,0,1,Hh-PB)}if(ff>0.001&&!S.hide){ctx.fillStyle='#000';ctx.globalAlpha=.16*ff;ctx.fillRect(x,0,1,Hh-PB)}}ctx.globalAlpha=1}
  // selected episode shade
  const sel=S.sel;if(sel){const xa=X(d.t0+sel[0]*3600),xb=X(d.t0+(sel[1]+1)*3600);ctx.fillStyle=sel[2]>0?c.buy:c.sell;ctx.globalAlpha=.07;ctx.fillRect(xa,0,xb-xa,Hh-PB);ctx.globalAlpha=1}
  // candles
  ctx.save();ctx.beginPath();ctx.rect(0,0,pw,priceH+8);ctx.clip();
- let cut=false;for(let i=i0;i<i1;i++){const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);const xa=X(t),xb=X(t2);if(!keptBar(t,t2))continue;const bw=Math.max(1,(xb-xa)*0.72),xc=(xa+xb)/2;const up=B.C[i]>=B.O[i];ctx.strokeStyle=ctx.fillStyle=up?c.up:c.dn;ctx.beginPath();ctx.moveTo(Math.round(xc)+.5,Y(B.H[i]));ctx.lineTo(Math.round(xc)+.5,Y(B.L[i]));ctx.stroke();const ya=Y(Math.max(B.O[i],B.C[i])),yb=Y(Math.min(B.O[i],B.C[i]));ctx.fillRect(xc-bw/2,ya,bw,Math.max(1,yb-ya))}
+ let cut=false;for(let i=i0;i<i1;i++){const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);const xa=X(t),xb=X(t2);if(!keptBar(t,t2))continue;if(WM&&xb-xa<.05)continue;const bw=Math.max(1,(xb-xa)*0.72),xc=(xa+xb)/2;const up=B.C[i]>=B.O[i];ctx.strokeStyle=ctx.fillStyle=up?c.up:c.dn;ctx.beginPath();ctx.moveTo(Math.round(xc)+.5,Y(B.H[i]));ctx.lineTo(Math.round(xc)+.5,Y(B.L[i]));ctx.stroke();const ya=Y(Math.max(B.O[i],B.C[i])),yb=Y(Math.min(B.O[i],B.C[i]));ctx.fillRect(xc-bw/2,ya,bw,Math.max(1,yb-ya))}
  // MA
  if(S.ma)for(let k=0;k<3;k++){ctx.strokeStyle=c.m[k];ctx.lineWidth=k===2?2.2:1.3;ctx.beginPath();let st=false;for(let i=i0;i<i1;i++){const v=B.m[k][i];if(!(v>0)){st=false;continue}const t2=i+1<B.T.length?B.T[i+1]:nextBucket(B.T[i],S.tf);const x=(X(B.T[i])+X(t2))/2,y=Y(v);if(st)ctx.lineTo(x,y);else{ctx.moveTo(x,y);st=true}}ctx.stroke()}
  // episode avg line
@@ -124,32 +131,32 @@ function draw(){if(!BARS)return;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22
  // markers
  const eqAt=t=>{const h=Math.min(d.n-1,Math.max(0,Math.floor((t-d.t0)/3600)));return Math.max(0.05,EQ[h])};
  const tri=(x,y,s,up,col)=>{ctx.beginPath();if(up){ctx.moveTo(x,y-s*.2);ctx.lineTo(x-s,y+s*1.5);ctx.lineTo(x+s,y+s*1.5)}else{ctx.moveTo(x,y+s*.2);ctx.lineTo(x-s,y-s*1.5);ctx.lineTo(x+s,y-s*1.5)}ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=c.sf;ctx.lineWidth=1.5;ctx.stroke()};
- for(let i=i0;i<i1;i++){if(!(B.BN[i]>0||B.SN[i]>0))continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);const xc=(X(t)+X(t2))/2,e=eqAt(t);
+ for(let i=i0;i<i1;i++){if(!(B.BN[i]>0||B.SN[i]>0))continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);if(WM&&X(t2)-X(t)<.05)continue;const xc=(X(t)+X(t2))/2,e=eqAt(t);
   if(B.BN[i]>0){const s=Math.min(8,2.5+Math.sqrt(B.BN[i]/e)*7);tri(xc,Y(B.BV[i]/B.BN[i]),s,true,c.buy)}
   if(B.SN[i]>0){const s=Math.min(8,2.5+Math.sqrt(B.SN[i]/e)*7);tri(xc,Y(B.SV[i]/B.SN[i]),s,false,c.sell)}}
  {const ev=events(),ta=toT(S.ta),tb=toT(S.tb);let a=lowerB(ev.T,ta),b2=lowerB(ev.T,tb);const few=b2-a<=40;ctx.font='11px sans-serif';ctx.textAlign='center';
-  if(b2-a<=150)for(let k=a;k<b2;k++){const e=ev.E[k],i=lowerB(B.T,e.t+1e-6)-1;if(i<0||i>=B.T.length)continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);const xc=(X(t)+X(t2))/2,up=e.side==='B';
+  if(b2-a<=150)for(let k=a;k<b2;k++){const e=ev.E[k],i=lowerB(B.T,e.t+1e-6)-1;if(i<0||i>=B.T.length)continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);if(WM&&X(t2)-X(t)<.05)continue;const xc=(X(t)+X(t2))/2,up=e.side==='B';
    let y;if(e.src==='x'&&(up?B.BN[i]>0:B.SN[i]>0))y=Y(up?B.BV[i]/B.BN[i]:B.SV[i]/B.SN[i]);else y=up?priceH-13:priceH-15;
    const s2=9;ctx.beginPath();if(up){ctx.moveTo(xc,y-s2*.2);ctx.lineTo(xc-s2,y+s2*1.5);ctx.lineTo(xc+s2,y+s2*1.5)}else{ctx.moveTo(xc,y+s2*.2);ctx.lineTo(xc-s2,y-s2*1.5);ctx.lineTo(xc+s2,y-s2*1.5)}ctx.closePath();
    ctx.fillStyle=up?c.buy:c.sell;ctx.globalAlpha=e.in?1:.25;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=c.tx;ctx.lineWidth=2;ctx.stroke();
    if(few){ctx.fillStyle=c.tx;ctx.fillText(e.in?'시작':'종료',xc,up?y+s2*1.5+12:y-s2*1.5-6)}}}
  ctx.restore();
  // position panel
- const py0=priceH+gap+4,ph=posH-8;const levAt=t=>{const h=Math.floor((t-d.t0)/3600);return h<0||h>=d.n?0:d.lev[h]/100};
+ const py0=yPos+4,ph=posH-8;const levAt=t=>{const h=Math.floor((t-d.t0)/3600);return h<0||h>=d.n?0:d.lev[h]/100};
  const isAll=S.view==='ALL'&&ALLD;const netAt=t=>{const h=Math.floor((t-d.t0)/3600);return h<0||h>=d.n?0:ALLD.L[h]-ALLD.S[h]-100};
- if(isAll){let lo2=-200,hi2=100;for(let x=0;x<pw;x+=2){const v=netAt(toT(S.ta+x/pw*span));if(v<lo2)lo2=v;if(v>hi2)hi2=v}lo2=Math.floor(lo2/100)*100;hi2=Math.ceil(hi2/100)*100;
+ if(!posH){}else if(isAll){let lo2=-200,hi2=100;for(let x=0;x<pw;x+=2){const v=netAt(toT(S.ta+x/pw*span));if(v<lo2)lo2=v;if(v>hi2)hi2=v}lo2=Math.floor(lo2/100)*100;hi2=Math.ceil(hi2/100)*100;
   const PY=v=>py0+ph*(1-(v-lo2)/(hi2-lo2));ctx.lineWidth=1;ctx.strokeStyle=c.ax;ctx.beginPath();ctx.moveTo(0,Math.round(PY(0))+.5);ctx.lineTo(pw,Math.round(PY(0))+.5);ctx.stroke();
   for(let x=0;x<pw;x++){const v=netAt(toT(S.ta+(x+.5)/pw*span));if(!v)continue;ctx.fillStyle=v>0?c.buy:c.sell;ctx.globalAlpha=.55;const y=PY(v),y0=PY(0);ctx.fillRect(x,Math.min(y,y0),1,Math.abs(y-y0))}ctx.globalAlpha=1;
   ctx.setLineDash([6,4]);ctx.strokeStyle=c.t2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,PY(-100));ctx.lineTo(pw,PY(-100));ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle=c.t2;ctx.textAlign='left';ctx.font='11px sans-serif';ctx.fillText('+'+hi2+'%',pw+6,PY(hi2)+6);ctx.fillText('0 담보만',pw+6,PY(0));ctx.fillText('−100 중립',pw+2,PY(-100));if(lo2<-100)ctx.fillText('−'+(-lo2)+'%',pw+6,PY(lo2)-6);ctx.fillText('계좌 전체 선물 순포지션 (전 종목 합산 · 0 = 담보만 · 점선 −100% = 달러 중립)',6,py0+8);
- }else{let mxl=1;for(let x=0;x<pw;x+=2){const v=Math.abs(levAt(S.ta+x/pw*span));if(v>mxl)mxl=v}mxl=Math.min(9,Math.ceil(mxl));
+ }else{let mxl=1;for(let x=0;x<pw;x+=2){const v=Math.abs(levAt(toT(S.ta+x/pw*span)));if(v>mxl)mxl=v}mxl=Math.min(9,Math.ceil(mxl));
  const PY=v=>py0+ph/2-v/mxl*ph/2;ctx.strokeStyle=c.ax;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,Math.round(PY(0))+.5);ctx.lineTo(pw,Math.round(PY(0))+.5);ctx.stroke();
- for(let x=0;x<pw;x++){const v=levAt(S.ta+(x+.5)/pw*span);if(!v)continue;ctx.fillStyle=v>0?c.buy:c.sell;ctx.globalAlpha=.55;const y=PY(v),y0=PY(0);ctx.fillRect(x,Math.min(y,y0),1,Math.abs(y-y0))}ctx.globalAlpha=1;
+ for(let x=0;x<pw;x++){const v=levAt(toT(S.ta+(x+.5)/pw*span));if(!v)continue;ctx.fillStyle=v>0?c.buy:c.sell;ctx.globalAlpha=.55;const y=PY(v),y0=PY(0);ctx.fillRect(x,Math.min(y,y0),1,Math.abs(y-y0))}ctx.globalAlpha=1;
  ctx.fillStyle=c.t2;ctx.textAlign='left';ctx.font='11px sans-serif';ctx.fillText('+'+mxl+'배',pw+6,PY(mxl)+6);ctx.fillText('0',pw+6,PY(0));ctx.fillText('−'+mxl+'배',pw+6,PY(-mxl)-6);ctx.fillText('이 종목 선물 포지션 ÷ 자산 (담보 제외)',6,py0+8);}
- if(isAll){if(!B.ON)addOther(B);for(let i=i0;i<i1;i++){if(!(B.ON[i]>0||B.OS[i]>0))continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);const xc=(X(t)+X(t2))/2;ctx.lineWidth=1.3;
+ if(isAll){if(!B.ON)addOther(B);for(let i=i0;i<i1;i++){if(!(B.ON[i]>0||B.OS[i]>0))continue;const t=B.T[i],t2=i+1<B.T.length?B.T[i+1]:nextBucket(t,S.tf);if(WM&&X(t2)-X(t)<.05)continue;const xc=(X(t)+X(t2))/2;ctx.lineWidth=1.3;
    if(B.ON[i]>0){ctx.strokeStyle=c.buy;ctx.beginPath();ctx.moveTo(xc,priceH-12);ctx.lineTo(xc-4,priceH-4);ctx.lineTo(xc+4,priceH-4);ctx.closePath();ctx.stroke()}
    if(B.OS[i]>0){ctx.strokeStyle=c.sell;ctx.beginPath();ctx.moveTo(xc,priceH-16);ctx.lineTo(xc-4,priceH-24);ctx.lineTo(xc+4,priceH-24);ctx.closePath();ctx.stroke()}}}
- {const ay0=priceH+gap+posH+gap+14,ah=accH-22,n=d.n;let lo3=Infinity,hi3=-Infinity;const hAt=x=>Math.max(0,Math.min(n-1,Math.floor((S.ta+(x+.5)/pw*span-d.t0)/3600)));
+ if(accH){const ay0=yAcc+14,ah=accH-22,n=d.n;let lo3=Infinity,hi3=-Infinity;const hAt=x=>Math.max(0,Math.min(n-1,Math.floor((toT(S.ta+(x+.5)/pw*span)-d.t0)/3600)));
   for(let x=0;x<pw;x+=2){const h=hAt(x),a=EQ[h],b=TOT.length?TOT[h]:a;if(a<lo3)lo3=a;if(b<lo3)lo3=b;if(a>hi3)hi3=a;if(b>hi3)hi3=b}if(!(hi3>lo3)){hi3=lo3+1}const pd2=(hi3-lo3)*.08;lo3=Math.max(0,lo3-pd2);hi3+=pd2;
   const AY=v=>ay0+ah*(1-(v-lo3)/(hi3-lo3));ctx.strokeStyle=c.ax;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,ay0-12.5);ctx.lineTo(pw,ay0-12.5);ctx.stroke();
   const ln=(arr,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineJoin='round';ctx.beginPath();for(let x=0;x<pw;x++){const y=AY(arr[hAt(x)]);if(x)ctx.lineTo(x+.5,y);else ctx.moveTo(.5,y)}ctx.stroke()};
@@ -158,12 +165,12 @@ function draw(){if(!BARS)return;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22
   const hl=hAt(pw-1);ctx.fillStyle='#111111';ctx.fillText(nf(EQ[hl],0),pw+6,Math.max(AY(hi3)+18,Math.min(AY(lo3)-16,AY(EQ[hl]))));if(TOT.length){ctx.fillStyle='#00695c';const yy=AY(TOT[hl]);if(Math.abs(yy-AY(EQ[hl]))>12)ctx.fillText(nf(TOT[hl],0),pw+6,Math.max(AY(hi3)+18,Math.min(AY(lo3)-16,yy)))}
   ctx.fillStyle=c.t2;ctx.fillText('계좌 (BTC)',6,ay0-2);ctx.fillStyle='#111111';ctx.fillText('━ 운용 잔고',70,ay0-2);ctx.fillStyle='#00695c';ctx.fillText('━ 운용 잔고 + 누적 출금',146,ay0-2);}
  if(!DDE.length&&TOT.length&&ALLD)mkDD();
- if(DDE.length){const n=d.n;const hAt=x=>Math.max(0,Math.min(n-1,Math.floor((S.ta+(x+.5)/pw*span-d.t0)/3600)));const hEnd=x=>Math.max(0,Math.min(n-1,Math.floor((S.ta+(x+1.5)/pw*span-d.t0)/3600)));
-  const pan=(arr,top,lab)=>{const dy0=top+14,dh=ddH-22;const col=new Float32Array(pw);let lo4=-1;for(let x=0;x<pw;x++){let a=hAt(x),b=Math.max(a,hEnd(x)-1),m=0;if(b-a>400)b=a+400;for(let i=a;i<=b;i++)if(arr[i]<m)m=arr[i];col[x]=m;if(m<lo4)lo4=m}lo4*=1.08;const DY=v=>dy0+dh*(v/lo4);
+ if(DDE.length){const n=d.n;const hAt=x=>Math.max(0,Math.min(n-1,Math.floor((toT(S.ta+(x+.5)/pw*span)-d.t0)/3600)));const hEnd=x=>Math.max(0,Math.min(n-1,Math.floor((toT(S.ta+(x+1.5)/pw*span)-d.t0)/3600)));const ko=WM?Math.round((d.t0-WM.t0)/3600):0,kp=i=>!WM||WM.K[i+ko]===1;
+  const pan=(arr,top,lab)=>{const dy0=top+14,dh=ddH-22;const col=new Float32Array(pw);let lo4=-1;for(let x=0;x<pw;x++){let a=hAt(x),b=Math.max(a,hEnd(x)-1),m=0;if(b-a>400)b=a+400;for(let i=a;i<=b;i++)if(kp(i)&&arr[i]<m)m=arr[i];col[x]=m;if(m<lo4)lo4=m}lo4*=1.08;const DY=v=>dy0+dh*(v/lo4);
    ctx.strokeStyle=c.ax;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,dy0-12.5);ctx.lineTo(pw,dy0-12.5);ctx.stroke();ctx.fillStyle='#5a1414';ctx.globalAlpha=.65;for(let x=0;x<pw;x++){if(col[x]<0)ctx.fillRect(x,dy0,1,DY(col[x])-dy0)}ctx.globalAlpha=1;
    ctx.textAlign='left';ctx.font='11px sans-serif';const bot=lo4/1.08,pxs=dh*10/-lo4,ls=pxs>=13?10:pxs>=6.5?20:50;ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#1a1a1a';ctx.globalAlpha=.55;ctx.lineWidth=1;for(let g=-10;g>lo4;g-=10){const y=Math.round(DY(g))+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke()}ctx.restore();ctx.fillStyle=c.t2;for(let g=-ls;g>lo4;g-=ls){if(DY(bot)-DY(g)>11)ctx.fillText(g+'%',pw+6,DY(g)+4)}ctx.strokeStyle=c.ax;ctx.beginPath();ctx.moveTo(0,dy0+.5);ctx.lineTo(pw,dy0+.5);ctx.stroke();ctx.fillText('0',pw+6,dy0+4);ctx.fillText(nf(lo4/1.08,1)+'%',pw+6,DY(lo4/1.08)+4);ctx.fillText(lab,6,dy0-2)};
-  const t1=priceH+gap+posH+gap+accH+gap;pan(DDE,t1,'계좌 MDD: 운용 잔고 기준 고점 대비 손실률 (%, 출금 제외, 2019년부터)');pan(DDX,t1+ddH+gap,'매매 구간별 MDD: 무포지션에서 시작하거나 롱↔숏 방향이 바뀔 때마다 0에서 다시 집계 (%)');
-  {const top=t1+2*(ddH+gap),y0=top+14,hh=retH-20,mn=new Float32Array(pw),mx=new Float32Array(pw);let lo=-2,hi=2;for(let x=0;x<pw;x++){let a=hAt(x),b=Math.max(a,hEnd(x)-1),u=0,v=0;if(b-a>400)b=a+400;for(let i=a;i<=b;i++){const r=DDR[i];if(r<u)u=r;if(r>v)v=r}mn[x]=u;mx[x]=v;if(u<lo)lo=u;if(v>hi)hi=v}
+  if(V.dd1)pan(DDE,yD1,'계좌 MDD: 운용 잔고 기준 고점 대비 손실률 (%, 출금 제외, 2019년부터)');if(V.dd2)pan(DDX,yD2,'매매 구간별 MDD: 무포지션에서 시작하거나 롱↔숏 방향이 바뀔 때마다 0에서 다시 집계 (%)');
+  if(retH){const top=yRet,y0=top+14,hh=retH-20,mn=new Float32Array(pw),mx=new Float32Array(pw);let lo=-2,hi=2;for(let x=0;x<pw;x++){let a=hAt(x),b=Math.max(a,hEnd(x)-1),u=0,v=0;if(b-a>400)b=a+400;for(let i=a;i<=b;i++){if(!kp(i))continue;const r=DDR[i];if(r<u)u=r;if(r>v)v=r}mn[x]=u;mx[x]=v;if(u<lo)lo=u;if(v>hi)hi=v}
    const rng=(hi-lo)*1.06,RY=v=>y0+hh*((hi*1.03-v)/rng),z=RY(0);ctx.strokeStyle=c.ax;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top+1.5);ctx.lineTo(pw,top+1.5);ctx.stroke();
    ctx.globalAlpha=.7;for(let x=0;x<pw;x++){if(mx[x]>0){ctx.fillStyle='#0f6b4f';ctx.fillRect(x,RY(mx[x]),1,z-RY(mx[x]))}if(mn[x]<0){ctx.fillStyle='#5a1414';ctx.fillRect(x,z,1,RY(mn[x])-z)}}ctx.globalAlpha=1;
    let stp=10;for(const q of [10,20,50,100,200,500,1000]){stp=q;if(hh*q/rng>=13)break}ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#1a1a1a';ctx.globalAlpha=.55;ctx.textAlign='left';ctx.font='11px sans-serif';for(let g=Math.ceil(lo/stp)*stp;g<=hi;g+=stp){if(g===0)continue;const y=Math.round(RY(g))+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke()}ctx.restore();
@@ -177,6 +184,7 @@ function draw(){if(!BARS)return;const r=size(),W=r.width,Hh=r.height,PR=64,PB=22
  $('mal').innerHTML=S.ma?'<b style="color:#6a3fd6">━</b> SMA 50 · <b style="color:#e8590c">━</b> SMA 200 · 흰색 굵은 선 VWMA 100':''}
 let EQ=[],TOT=[],DD=[],DDP=[],DDT=[],DDE=[],DDX=[],DDXS=[],DDR=[];
 function mkDD(){const n=TOT.length,t0=DB.XBTUSD.t0,s19=Math.max(1,Math.round((Date.UTC(2019,0,1)/1000-t0)/3600));DDE=new Float64Array(n);DDX=new Float64Array(n);DDXS=new Int32Array(n).fill(-1);DDR=new Float64Array(n);let idx=1,pk=1,pkx=1,i0x=1,inT=false,st=-1,cd=0;for(let i=s19;i<n;i++){const r=Math.max(-0.99,(TOT[i]-TOT[i-1])/Math.max(0.05,EQ[i-1]));const fl=ALLD.L[i]<=110&&ALLD.S[i]<=10;const dr=fl?0:(ALLD.L[i]-100-ALLD.S[i]>0?1:-1);if(!fl&&(!inT||dr!==cd)){inT=true;pkx=idx;i0x=idx;st=i;cd=dr}idx*=1+r;if(idx>pk)pk=idx;DDE[i]=(idx/pk-1)*100;if(inT){if(idx>pkx)pkx=idx;DDX[i]=(idx/pkx-1)*100;DDR[i]=(idx/i0x-1)*100;DDXS[i]=st;if(fl)inT=false}}}const EVC={},SHC={};
+let RGC=null;function regimeArr(){if(RGC)return RGC;const d=DB.XBTUSD,n=d.n,C=d.C,R=new Uint8Array(n);let age=0;for(let h=0;h<n;h++){if(h<73||!(C[h-1]>0)||!(C[h-73]>0)){R[h]=0;age=0;continue}const r=Math.abs(C[h-1]/C[h-73]-1)*100;if(r<5){R[h]=1;age=0}else{age++;R[h]=age<=12?2:age<=48?3:4}}return RGC=R}
 function shadeArr(){const v=S.view;if(SHC[v])return SHC[v];const d=DB[S.sym],n=d.n,all=v==='ALL'&&ALLD,L=new Int32Array(n+1),Sx=new Int32Array(n+1);for(let h=0;h<n;h++){const fl=all?(ALLD.L[h]<=110&&ALLD.S[h]<=10):Math.abs(d.lev[h])<10,g=all?ALLD.L[h]-100-ALLD.S[h]:d.lev[h];L[h+1]=L[h]+(!fl&&g>0?1:0);Sx[h+1]=Sx[h]+(!fl&&g<=0?1:0)}return SHC[v]={L,S:Sx}}
 function events(){const v=S.view;if(EVC[v])return EVC[v];const d=DB[S.sym],n=d.n,all=v==='ALL'&&ALLD;
  const flat=h=>all?(ALLD.L[h]<=110&&ALLD.S[h]<=10):Math.abs(d.lev[h])<10,sg=h=>all?ALLD.L[h]-100-ALLD.S[h]:d.lev[h];
@@ -209,7 +217,7 @@ document.querySelectorAll('#gt button').forEach(b=>b.onclick=()=>setTF(b.dataset
 let ALLD=null;function addOther(B){const n=B.T.length;B.ON=new Float64Array(n);B.OS=new Float64Array(n);if(!n)return;const d=DB.XBTUSD,o=ALLD.otr,t0=B.T[0],t1=nextBucket(B.T[n-1],S.tf);let lo=0,hi=o.length;const m0=(t0-d.t0)/60;while(lo<hi){const m=(lo+hi)>>1;if(o[m][0]<m0)lo=m+1;else hi=m}let k=0;for(let i=lo;i<o.length;i++){const t=d.t0+o[i][0]*60;if(t>=t1)break;while(k<n-1&&B.T[k+1]<=t)k++;if(B.T[k]>t)continue;B.ON[k]+=o[i][1];B.OS[k]+=o[i][2]}}
 async function setSym(v){if(S.hide&&v!=='ALL')setHide(false);$('hdl').style.display=v==='ALL'?'flex':'none';S.view=v;const s=v==='ALL'?'XBTUSD':v;S.sym=s;S.sel=null;document.querySelectorAll('#gs button').forEach(b=>b.classList.toggle('on',b.dataset.s===v));await loadSym(s);if(v==='ALL'&&!ALLD){msg.textContent='계좌 전체 데이터 불러오는 중…';ALLD=await (await fetch('d/ALL.json')).json();msg.textContent=''}lists();refresh()}
 document.querySelectorAll('#gs button').forEach(b=>b.onclick=()=>setSym(b.dataset.s));
-$('hd').onchange=e=>{if(e.target.checked&&!MP)buildMap();setHide(e.target.checked);draw()};$('sh').onchange=e=>{S.shade=e.target.checked;draw()};$('ma').onchange=e=>{S.ma=e.target.checked;draw()};$('lg').onchange=e=>{S.log=e.target.checked;draw()};
+$('hd').onchange=e=>{if(e.target.checked&&!MP)buildMap();setHide(e.target.checked);draw()};$('sh').onchange=e=>{S.shade=e.target.checked;draw()};$('f1').onchange=e=>setFilter(e.target.checked?1:0);$('f2').onchange=e=>setFilter(e.target.checked?2:0);$('pn').onchange=e=>{const k=e.target.dataset.p;if(!k)return;S.pn[k]=e.target.checked;draw()};$('rg').onchange=async e=>{S.regime=e.target.checked;if(S.regime){await loadSym('XBTUSD');if(S.shade){S.shade=false;$('sh').checked=false}}draw()};$('ma').onchange=e=>{S.ma=e.target.checked;draw()};$('lg').onchange=e=>{S.log=e.target.checked;draw()};
 $('dt').onchange=e=>{const t=Date.parse(e.target.value+'T00:00:00Z')/1000-KST;if(!t)return;const h=(S.tb-S.ta)/2;const vc=toV(t+43200);S.ta=vc-h;S.tb=vc+h;clampView();refresh()};
 function go(ep){const d=DB[S.sym];S.sel=ep;const a=d.t0+ep[0]*3600,b=d.t0+(ep[1]+1)*3600,len=b-a,pad=Math.max(len*.6,6*3600);S.ta=toV(a)-pad;S.tb=toV(b)+pad;const span=S.tb-S.ta;const order=['1','5','15','60','240','D','W'];let tf='W';for(const k of order){if(span/TFSEC[k]<=320){tf=k;break}}setTF(tf,true);window.scrollTo({top:0,behavior:'smooth'})}
 function lists(){const d=DB[S.sym];const row=ep=>{const tr=document.createElement('tr');const a=fmtT(d.t0+ep[0]*3600,true),b=fmtT(d.t0+ep[1]*3600,true);tr.innerHTML='<td>'+a.slice(2)+(a===b?'':' ~ '+b.slice(5))+'</td><td>'+(ep[2]>0?'롱':'숏')+'</td><td>'+nf(ep[4],0)+' → '+nf(ep[5],0)+'</td><td>'+nf(ep[6],2)+'</td><td>'+(ep[3]>0?'+':'')+nf(ep[3])+'</td>';tr.onclick=()=>go(ep);return tr};
