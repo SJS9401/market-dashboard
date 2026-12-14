@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>프레임워크 — 워뇨띠</title><meta name="description" content="워뇨띠의 장세 판단 · 장세에 따른 매매 · 맞거나 틀릴 때 대응"><style>*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#d6d6d6;font-family:-apple-system,'Pretendard',"Segoe UI","Malgun Gothic",sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 26px 60px}
+h1{font-size:22px;color:#fff;margin:4px 0 6px}h2{font-size:17px;color:#f0f6fc;margin:30px 0 8px;padding-top:14px;border-top:1px solid #2e2e2e}h3{font-size:15px;color:#e6e6e6;margin:20px 0 6px}
+.meta{color:#8b949e;font-size:12px;margin-bottom:14px}p{margin:8px 0}strong,b{color:#fff}
+a{color:#58a6ff}ul,ol{padding-left:22px;margin:6px 0}li{margin:3px 0}
+table{border-collapse:collapse;margin:10px 0 12px;font-size:12.5px;width:auto;max-width:100%;display:block;overflow-x:auto}
+th,td{border:1px solid #3a3a3a;padding:5px 9px;text-align:left;vertical-align:top}th{background:#232323;color:#f0f6fc;white-space:nowrap}td{background:#181818}
+tr:hover td{background:#1f1f1f}code{background:#232323;padding:1px 5px;border-radius:4px}
+.toc{background:#181818;border:1px solid #414141;border-radius:8px;padding:10px 16px;margin:12px 0}.toc a{display:inline-block;margin:2px 14px 2px 0;font-size:12.5px}
+.part{margin-top:34px;padding:10px 14px;background:#232323;border-left:3px solid #1f6feb;border-radius:4px;color:#fff;font-weight:700;font-size:16px}
+.note{color:#8b949e;font-size:12px}</style></head><body><div class="wrap"><h1>프레임워크 — 워뇨띠</h1>
+<p class="meta">디시인사이드 글 176편(본인이 말한 것)과 비트멕스 거래내역 매매 구간 766개(2019~2021년, 실제로 한 것)를 세 가지 기준으로 정리 · 장세를 판단하는 근거 및 로직 → 장세에 따른 매매 근거 및 로직 → 매매가 맞거나 틀릴 때 대응 로직 · 개별 타점은 「B/S 차트」 탭에서 확인</p>
+
+<h2>1. 장세를 판단하는 근거 및 로직</h2>
+<p>규칙이 아니라 경험으로 익힌 그림으로 읽습니다. 본인도 설명하기 어렵다고 여러 번 말했고, 바둑 기사가 많이 둬 보며 "이 그림에서 이 판단이 승률이 좋았다"를 익히는 것에 빗댔습니다.</p>
+<table>
+<thead>
+<tr>
+<th>보는 것</th>
+<th>판단 로직</th>
+<th>사례 · 거래내역</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>과거 닮은꼴</td>
+<td>지금 차트 · 뉴스 흐름 · 사람들 심리가 과거 어느 구간과 비슷한지로 장세를 정함</td>
+<td>2020년 1월 6,500달러 매수의 근거 세 가지가 역헤드앤숄더, 두 개의 지지선, 과거 구간과의 닮은꼴</td>
+</tr>
+<tr>
+<td>캔들과 거래량</td>
+<td>분석의 중심. 호가창은 가끔 참고만 하고, 호가창에 기댄 매매는 승률이 나빴다고 함</td>
+<td>보조지표를 기준으로 쓴다는 말이 없고, 거래내역에서도 이평선 위아래에 따른 방향 차이가 없음</td>
+</tr>
+<tr>
+<td>이 장세라면 안 나왔을 움직임</td>
+<td>전환 신호로 씀. 낯선 패턴이 나오면 쉼</td>
+<td>2020년 6월 매도만 고수하다가 전형적인 하락장 패턴과 다른 봉이 나오자 9천 달러에서 중립으로 전환</td>
+</tr>
+<tr>
+<td>변동성</td>
+<td>변동성이 죽은 일봉 수렴은 방향 확률이 반반이라 피함. 변동성이 살아 있으면 박스권도 단타 치기 좋은 자리</td>
+<td>거래량이 줄어도 변동성이 커지면 가장 활발히 매매했고 성적도 같았음(승률 70%, 기대값 +1.17%)</td>
+</tr>
+<tr>
+<td>커뮤니티 분위기</td>
+<td>오르는데 불안해하면 추세 유지, 오르는데 환희면 고점. 경향일 뿐 의존하지 않음</td>
+<td></td>
+</tr>
+<tr>
+<td>나와 맞는 장인가</td>
+<td>안 맞는 달은 승률 10~20%, 잘 맞는 달은 90%. 판단 기준은 아직 정하지 못했다고 함</td>
+<td>슬럼프 시작이 나스닥 동조가 심해진 시점과 겹친다고 말함</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>본인이 말한 장세 구분은 네 가지입니다.</strong> 일봉 수렴(쉼), 변동성 있는 박스(단타), 추세장, 낯선 패턴(쉼)입니다.</li>
+<li><strong>거래내역 검증에 쓴 구분은 두 가지입니다.</strong> 횡보는 비트코인 직전 72시간 등락률이 ±5% 이내, 발산은 그 밖입니다. 2019~2021년 전체 시간은 횡보 17,080시간, 발산 9,225시간이었습니다. 발산은 이어진 시간으로 초기(12시간 이내), 중기(12~48시간), 후기(48시간 초과)로 나눴습니다.</li>
+<li><strong>쓰지 않는 것:</strong> 시간대(세션), 이동평균선 같은 보조지표입니다. 글에도 없고 거래내역에서도 흔적이 없습니다.</li>
+</ul>
+<h2>2. 장세에 따른 매매 근거 및 로직</h2>
+<table>
+<thead>
+<tr>
+<th>장세</th>
+<th>본인이 말한 방식</th>
+<th>거래내역</th>
+<th>건수 비중</th>
+<th>손익 비중</th>
+<th>보유(중앙)</th>
+<th>진입 크기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>횡보 구간 단타</td>
+<td>일봉 수렴은 피함. 박스 매매도 선호하지 않음</td>
+<td>건수는 많지만 수익원이 아님</td>
+<td>33% (254건)</td>
+<td>9% (+309 BTC)</td>
+<td>5~7시간</td>
+<td>1.05~1.1배</td>
+</tr>
+<tr>
+<td>횡보에서 잡은 뒤 발산</td>
+<td>좋은 자리를 오래 기다림</td>
+<td>같은 쪽 발산으로 이어진 매매가 건수 8%로 손익 26%</td>
+<td>18% (141건)</td>
+<td>30% (+977 BTC)</td>
+<td>20~33시간</td>
+<td>같은 쪽 1.4배 / 반대쪽에 물림 2.0배</td>
+</tr>
+<tr>
+<td>발산 구간 신규 진입</td>
+<td>추세 방향 단기 매매는 하루 안, 길어도 3일 안에 끝냄</td>
+<td>수익의 대부분. 초기 · 중기가 손익의 54%</td>
+<td>48% (371건)</td>
+<td>61% (+2,026 BTC)</td>
+<td>5~10시간</td>
+<td>1.1~1.3배</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>수익의 80%는 두 곳에서 나왔습니다.</strong> 횡보에서 잡아 둔 포지션이 같은 방향 발산으로 이어진 매매(26%)와, 발산 초기 · 중기의 단타(54%)입니다.</li>
+<li><strong>발산 후기(48시간 초과)는 거의 벌지 못했습니다.</strong> 추세 편승은 +16 BTC, 역추세는 +210 BTC입니다.</li>
+<li><strong>과열 뒤 역방향이 추격보다 나았습니다.</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>진입 위치</th>
+<th>건수</th>
+<th>승률</th>
+<th>평균 수익률</th>
+<th>손익 합계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>과열 구간에서 역방향</td>
+<td>159</td>
+<td>70%</td>
+<td>+1.28%</td>
+<td>+877 BTC</td>
+</tr>
+<tr>
+<td>과열이 아닌 구간</td>
+<td>446</td>
+<td>67%</td>
+<td>+1.05%</td>
+<td>+2,342 BTC</td>
+</tr>
+<tr>
+<td>과열 구간에서 추격</td>
+<td>161</td>
+<td>63%</td>
+<td>+0.81%</td>
+<td>+94 BTC</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>과열 구간 진입은 평소의 1.5배로 잦았지만(전체 시간의 27%인데 진입의 42%), 역방향과 추격이 반반이었고 수익의 71%는 과열이 아닌 구간에서 나왔습니다.</li>
+<li><strong>진입 기준:</strong> 손익비를 복잡하게 계산하지 않고 승률을 중시합니다. 본인 매매를 "쌀 때 사서 비쌀 때 파는 전략"이라고 부릅니다. 타점에 닿은 뒤 캔들을 확인하고 들어갑니다.</li>
+<li><strong>추세장에 대한 본인의 답:</strong> 추세가 확실히 끝날 때까지 0.5~1배로 들고 가거나, 2~3배로 추세 방향 단기 매매만 합니다.</li>
+<li><strong>롱은 업비트 현물로 잡는다고 했습니다.</strong> 비트멕스 구간이 숏 455개, 롱 311개로 숏에 치우친 이유의 일부입니다.</li>
+</ul>
+<h2>3. 매매가 맞거나 틀릴 때 대응 로직</h2>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>본인이 말한 원칙</th>
+<th>거래내역</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>맞아 갈 때</td>
+<td>빨리 오르면 바로 익절. 목표에 생각보다 빨리 닿으면 정리</td>
+<td>이익 구간의 절반 이상이 0~+2%, 보유 시간 중앙값 4시간</td>
+</tr>
+<tr>
+<td>맞아 가다 되돌 때</td>
+<td>지지선이 다시 깨지면 익절하고 관망할 계획을 미리 세움</td>
+<td>6,500달러 매수는 지지선이 지켜져 8,400달러까지 보유</td>
+</tr>
+<tr>
+<td>반대로 갈 때</td>
+<td>휩쏘인지 방향이 틀린 것인지부터 판단. 바로 팔지 않음</td>
+<td>2시간 안에 3% 역행을 맞은 110건 중 81%가 유지 또는 추가</td>
+</tr>
+<tr>
+<td>손절</td>
+<td>대체로 -3~5%</td>
+<td>손실 구간 넷 중 셋이 -5% 안에서 끝남</td>
+</tr>
+<tr>
+<td>횡보 역추세 중 손실 방향으로 발산</td>
+<td>추세가 나온 것으로 판단되면 비중 25%부터 시작해 최대 100% 정도까지만 추세에 편승. 손실을 조금 만회하는 정도</td>
+<td></td>
+</tr>
+<tr>
+<td>손실 중 추가</td>
+<td>계획된 분할은 하지만 즉흥 물타기는 막음</td>
+<td>손실 중 추가로 크기가 자산의 2배를 넘긴 구간은 승률 20~36%</td>
+</tr>
+<tr>
+<td>연패 뒤</td>
+<td>복구 매매는 평소보다 더 짧게. 가장 자신 있는 단타로 돌아감</td>
+<td></td>
+</tr>
+<tr>
+<td>잠잘 때</td>
+<td>포지션을 절반쯤 줄임</td>
+<td>2019년 4월 2일 숏을 걸고 잔 사이 하루에 74 BTC 손실</td>
+</tr>
+<tr>
+<td>수익이 났을 때</td>
+<td>최소 절반을 인출. 계좌를 키울 장세가 아니면 계속 출금</td>
+<td></td>
+</tr>
+<tr>
+<td>배율</td>
+<td>평소 1.5~2배, 상한 3.5배. 2배를 넘으면 수익률이 떨어짐</td>
+<td>진입 크기 중앙값은 장세별 1.05~1.4배</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>반대로 간 매매의 결과는 되돌림이 있었느냐로 갈렸습니다.</strong> 진입 뒤 48시간 안에 3% 이상 반대로 간 405건을 되돌림 크기로 넷으로 나눈 결과입니다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>되돌림 크기</th>
+<th>건수</th>
+<th>승률</th>
+<th>평균 수익률</th>
+<th>손익 합계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가장 작음</td>
+<td>102</td>
+<td>45%</td>
+<td>-0.82%</td>
+<td>-110 BTC</td>
+</tr>
+<tr>
+<td>작음</td>
+<td>101</td>
+<td>52%</td>
+<td>-0.25%</td>
+<td>-146 BTC</td>
+</tr>
+<tr>
+<td>큼</td>
+<td>101</td>
+<td>63%</td>
+<td>+1.87%</td>
+<td>+764 BTC</td>
+</tr>
+<tr>
+<td>가장 큼</td>
+<td>101</td>
+<td>73%</td>
+<td>+2.36%</td>
+<td>+975 BTC</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>되돌림 없이 한쪽으로만 간 34건은 승률 47%, 평균 -1.03%, 합계 -233 BTC였습니다. 기준을 18가지로 바꿔 봐도 이 구간의 손익 합계는 모두 손실이었습니다.</li>
+<li><strong>말과 가장 어긋난 곳은 손절 한도입니다.</strong> 열 번에 한 번꼴로 한도를 넘겨 끌고 갔습니다. -20%를 넘긴 14개 구간 중 살아난 것은 1개뿐이고, -10% 이하로 끝난 20개 구간(2.6%)이 전체 손실의 절반 이상입니다. 본인도 "물린 포지션을 오래 드는 버릇"을 약점으로 꼽았습니다.</li>
+<li><strong>"전체 시드 대비 리스크 노출 약 30%"와도 어긋납니다.</strong> 구간 손실 -30% 이하가 6번, 계좌 고점 대비 최대 낙폭은 -66%였습니다. 다만 비트멕스 계좌 하나만 본 수치이고, 업비트 현물과 바이낸스를 함께 썼으므로 전체 자산 기준 낙폭은 더 얕았을 수 있습니다.</li>
+<li><strong>보유 시간이 길수록 성적이 나빴습니다.</strong> 6시간 이내 구간은 승률 70~73%, 7일 이상 구간은 승률 47%에 평균 -1.8%였습니다. 본인 말로도 "보유 시간도 리스크"입니다.</li>
+</ul></div></body></html>
