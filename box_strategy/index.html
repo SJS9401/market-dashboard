@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비모멘텀 · 박스장 전략 — 미국 원웨이 CMX 역방향 베팅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141414;color:#d8d8d8;font-family:-apple-system,'Pretendard','Malgun Gothic','Segoe UI',sans-serif;font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:16px 18px 40px}
+h1{font-size:19px;margin:0 0 4px;color:#fff}
+.sub{color:#9a9a9a;font-size:12px;line-height:1.6;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1c1c1c;border:1px solid #2c2c2c;border-radius:8px;padding:8px 12px;margin:8px 0}
+.bar label{color:#aaa;font-size:12px}
+.seg{display:inline-flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.seg button{background:#1a1a1a;color:#bbb;border:0;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;border-right:1px solid #3a3a3a}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#2f5fb3;color:#fff}
+input[type=number]{width:62px;background:#111;color:#eee;border:1px solid #3a3a3a;border-radius:5px;padding:4px 6px;font:inherit}
+.panel{background:#1b1b1b;border:1px solid #2a2a2a;border-radius:8px;padding:8px 10px;margin:10px 0}
+.ptitle{font-size:13px;color:#fff;font-weight:700;margin:2px 0 6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ptitle span.note{font-weight:400;color:#888;font-size:11.5px}
+canvas{display:block;width:100%;cursor:crosshair}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid #2a2a2a;padding:4px 6px;text-align:right;white-space:nowrap}
+th{color:#bbb;font-weight:600;background:#202020;position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+tr.row{cursor:pointer} tr.row:hover td{background:#232323} tr.sel td{background:#2a3550}
+.pos{color:#e5534b}.neg{color:#4a8ff0}
+.up{color:#e5534b}.dn{color:#4a8ff0}
+.stop{color:#d9a400}
+.tbl{max-height:640px;overflow:auto}
+tr.gh td{background:#262b36;color:#fff;font-weight:700;cursor:pointer;text-align:left;border-top:2px solid #3a4560}
+tr.gh td .gs{font-weight:400;color:#c8c8c8;margin-left:14px}
+tr.gh td .gs b{font-weight:700}
+.sumtbl td,.sumtbl th{text-align:right}.sumtbl td:first-child{text-align:left}
+.legend{font-size:11.5px;color:#999;line-height:1.7}
+.legend b{color:#ddd;font-weight:600}
+.tip{position:fixed;pointer-events:none;background:rgba(20,20,20,.95);border:1px solid #444;border-radius:5px;padding:5px 8px;font-size:11.5px;color:#eee;display:none;z-index:9;white-space:pre}
+.info{font-size:12px;color:#ccc;line-height:1.7}
+.info b{color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>비모멘텀 · 박스장 전략 — 미국 원웨이 CMX 역방향 베팅</h1>
+<div class="sub">
+2026-06-12 ~ 12-11 미국 정규장 126일 · 원웨이 = 오전(09:30→11:30 ET) 방향과 오후(11:30→16:00) 방향이 같고 오후 등락이 6개월 중 상·하위 1/3인 날 ·
+베팅 = 원웨이 반대 방향으로 미국 종가에 진입, 다음 날 한국 10:30 · 15:30 · 런던 개장(08:00 런던) · 뉴욕 개장 1시간 전 · 뉴욕 개장(09:30 뉴욕) 중 선택해 청산 · 박스 = 직전 50거래일 나스닥 종합 고가~저가 · 시각은 모두 한국 시각 ·
+가격 = 바이낸스 QQQ · 하이닉스 토큰 5분봉, 나스닥 종합 일봉 · 비용 전 · 차트: 오른쪽으로 드래그하면 확대, 왼쪽으로 드래그하면 전체 보기
+</div>
+
+<div class="panel" style="border-color:#3a4560">
+  <div class="ptitle">전략 요약 · 비모멘텀(박스장) — 미국 원웨이 CMX 역방향 베팅 <span class="note">2026-12-15 정리 · 관찰 단계(6개월 · 원웨이 38일) · 숫자는 하이닉스 토큰, 미국 종가 진입 기준</span></div>
+  <div class="info">
+  <b>논리</b> — 박스장 안에서 고점·저점으로 추정되는 구간까지 미국장이 원웨이(오전·오후 같은 방향)로 밀어붙였다는 것 자체가 그 박스 속 반등 · 하락 파동의 <b>CMX</b>로 본다. 원웨이 반대 방향으로 미국 종가에 들어가 아시아 장에서 정리한다. 모멘텀 장세(PT · 주도주 관성)와는 별개인 박스장 전용 전략.<br>
+  <b>매매하는 세 칸</b><br>
+  ① <b>박스 상단 · 원웨이 상승 → 숏</b> — 9일 · 15:30 청산 89% 맞음 · +2.33%(손절 없이) · 진입 뒤 역행 중앙 −0.97%<br>
+  ② <b>박스 하단 · 원웨이 하락 → 롱</b> — 13일 · 15:30 청산 69% · +2.04% · 뉴욕 개장까지 들면 +3.84%<br>
+  ③ <b>박스 상단 · 원웨이 하락 → 롱</b> — 4일 · 3/4 맞음 · 상단에서는 한 번에 무너지기보다 파동을 그리며 내려오므로 하락 다리 끝을 받는 짧은 반등 매매<br>
+  <b>반등 = 숏 기회</b> — 주식은 매수하는 상품이라 상승 후 하락할 때 직전 상승 구간의 매물대 때문에 반등이 나오고, 그 반등은 숏 베팅의 기회가 된다(③ 이후의 다음 자리).<br>
+  <b>하지 않는 자리</b> — 박스 중단(하락 원웨이 롱 0/3, 상승 원웨이 숏은 7/10 하루가 평균을 만듦) · 박스 하단에서 위로 튄 원웨이 상승에 숏(3일 모두 손실 — 반등의 시작) · 일봉 수렴이 끝나고 한쪽으로 발산이 시작되는 구간(박스가 끝나는 날은 CMX가 아니라 새 추세의 첫날).<br>
+  <b>실행 시점</b> — 진입 미국 종가(겨울 06:00 · 서머타임 05:00, 한국 시각). 한국장 안의 진입 시각(08:00 · 09:00 · 긴 캔들 · 전날 저점 회복)은 같은 날 아무 시각과 비슷했고, 미국 종가 진입이 평균 0.5~0.6%p 나았음 — 차이를 만든 것은 진입 신호가 아니라 날 고르기. 청산은 아래 버튼으로 한국 10:30 · 15:30 · 런던 개장 · 뉴욕 개장 1시간 전 · 뉴욕 개장 비교.<br>
+  <b>손절 점검</b> — 하이닉스 진입 뒤 15:30까지 역행 중앙 −1.37%(세 칸 26일). 3% 손절이면 26일 중 8일이 닿음 · 하락 원웨이 롱은 한국장 초반에 깊게 흔든 뒤 오르는 경우가 많아 오래 들수록 손절에 더 걸림.<br>
+  <b>한계</b> — 6개월 · 칸마다 4~13일 · 하이닉스 평균은 몇몇 날의 큰 움직임(±5~14%)에 좌우 · 이 그림을 처음 본 것도 같은 데이터 · 사후 판정이 아닌 실시간 박스 위치 판단은 재량. 1~2개월 실전 관찰로 다시 확인.
+  </div>
+</div>
+<div class="bar">
+  <label>보기</label><div class="seg" id="fShow"><button data-v="ow" class="on">원웨이 날만</button><button data-v="all">전체 날짜</button></div>
+  <label>종류</label><div class="seg" id="fTyp"><button data-v="any" class="on">전체</button><button data-v="up">원웨이 상승 → 숏</button><button data-v="dn">원웨이 하락 → 롱</button></div>
+  <label>박스 위치</label><div class="seg" id="fPos"><button data-v="any" class="on">전체</button><button data-v="top">상단</button><button data-v="mid">중단</button><button data-v="bot">하단</button></div>
+</div>
+<div class="bar">
+  <label>청산</label><div class="seg" id="fExit"><button data-v="k1030">한국 10:30</button><button data-v="k1530" class="on">한국 15:30</button><button data-v="kL">런던 개장</button><button data-v="kN1">뉴욕 개장 1시간 전</button><button data-v="kN">뉴욕 개장</button></div>
+  <label>하이닉스 손절 %</label><input type="number" id="stS" value="3" step="0.5" min="0">
+  <label>QQQ 손절 %</label><input type="number" id="stQ" value="1" step="0.25" min="0">
+  <span class="legend">0 = 손절 없음 · 손절은 진입가 대비 역행폭이 손절 % 이상이면 그 값으로 손실 확정(같은 봉 안의 순서는 손절 먼저로 가정)</span>
+</div>
+
+<div class="panel">
+  <div class="ptitle"><span>요약 · 청산 <span id="exLab"></span></span> <span class="note">필터와 손절 설정이 적용된 결과 · 역행 = 진입부터 청산까지 반대로 밀린 최대 폭</span></div>
+  <table class="sumtbl" id="sum"></table>
+</div>
+
+<div class="panel">
+  <div class="ptitle">나스닥 종합 일봉 · 50일 박스 · 원웨이 날 <span class="note">▲ 원웨이 상승(숏 베팅) ▼ 원웨이 하락(롱 베팅) · 색 = 하이닉스 결과(손절 반영) 빨강 이익 / 파랑 손실 · 배경 = 100일 돌파 · 50일 이탈 장세(옅은 빨강 상승 추세, 옅은 파랑 하락 추세) · 표시를 누르면 아래 상세가 바뀝니다</span></div>
+  <canvas id="cOver" height="300"></canvas>
+</div>
+
+<div class="panel">
+  <div class="ptitle"><span>날짜 목록 <div class="seg" id="fGrp" style="margin-left:8px"><button data-v="grp" class="on">위치 × 방향으로 묶기</button><button data-v="date">날짜순</button></div></span> <span class="note">행을 누르면 상세 차트 · 묶음 제목을 누르면 접고 펼침 · 결과 열은 위 청산·손절 설정 반영</span></div>
+  <div class="tbl"><table id="list"></table></div>
+</div>
+
+<div class="panel">
+  <div class="ptitle" id="dTitle">상세</div>
+  <div class="info" id="dInfo"></div>
+</div>
+<div class="grid">
+  <div class="panel"><div class="ptitle">① 나스닥 종합 일봉 · 앞뒤 60일 <span class="note">점선 = 직전 50일 박스</span></div><canvas id="cD" height="300"></canvas></div>
+  <div class="panel"><div class="ptitle">② QQQ 토큰 5분봉 · 미국 장 → 다음 날 뉴욕 개장 <span class="note">회색 = 미국 정규장 · 짙은 회색 = 오전 2시간 · 노란 실선 = 진입가 · 노란 점선 = 손절</span></div><canvas id="cQ" height="300"></canvas></div>
+</div>
+<div class="panel"><div class="ptitle">③ 하이닉스 토큰 5분봉 · 전날 한국장 → 미국 장 → 다음 한국장 → 다음 뉴욕 개장 <span class="note">파란 배경 = 한국 정규장 · 회색 = 미국 정규장 · 흰 점선 = 전날 한국 15:30 종가 · 노란 실선 = 진입가(미국 종가) · 노란 점선 = 손절</span></div><canvas id="cS" height="340"></canvas></div>
+<div class="legend">세로선: 미국 09:30 개장 · 11:30 · 16:00 종가(진입) · 한국 08:00 · 09:00 · 10:30 · 15:30 · 런던 개장 · 다음 뉴욕 개장 1시간 전 · 개장. 런던·뉴욕 시각은 각 지역 서머타임을 따릅니다. 금요일 미국 마감은 월요일 한국장까지 이어 봅니다. 6개월 · 원웨이 38일 표본이라 관찰용입니다.</div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const RED='#e5534b',BLUE='#4a8ff0',YEL='#d9a400';
+let DATA=null, sel=null;
+const st={show:'ow',typ:'any',pos:'any',exit:'k1530',grp:'grp'};const closed={};
+const EXL={k1030:'한국 10:30',k1530:'한국 15:30',kL:'런던 개장',kN1:'뉴욕 개장 1시간 전',kN:'뉴욕 개장'};
+const fmtK=t=>{const d=new Date(t*1000+9*3600e3);const p=n=>String(n).padStart(2,'0');return `${p(d.getUTCMonth()+1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
+const sgn=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2)+'%';
+const cls=v=>v==null?'':(v>0?'pos':(v<0?'neg':''));
+const posLab=p=>p<1/3?'bot':(p>2/3?'top':'mid');
+const posKo={bot:'하단',mid:'중단',top:'상단'};
+const regKo={1:'상승 추세',0:'횡보','-1':'하락 추세'};
+
+function bars(series){const out=[];series.b.forEach((b,i)=>{if(b)out.push({t:series.t0+i*300,o:b[0],h:b[1],l:b[2],c:b[3]})});return out}
+// 손절 반영 결과
+function calc(it,asset){
+  const side=it.typ==='dn'?1:(it.typ==='up'?-1:0); if(!side) return null;
+  const B=bars(it[asset]); const ent=B.find(b=>b.t===it.marks.uc-300); if(!ent) return null;
+  const e=ent.c; const tx=it.marks[st.exit];
+  const stop=parseFloat(document.getElementById(asset==='S'?'stS':'stQ').value)||0;
+  let mae=0,mfe=0,hit=null,last=null;
+  for(const b of B){ if(b.t<it.marks.uc) continue; if(b.t>=tx) break;
+    const adv=side===1?(b.l/e-1)*100:-(b.h/e-1)*100; const fav=side===1?(b.h/e-1)*100:-(b.l/e-1)*100;
+    if(stop>0&&hit==null&&adv<=-stop){hit=b.t;}
+    if(hit==null){mae=Math.min(mae,adv);mfe=Math.max(mfe,fav);} else break;
+    last=b;}
+  const xb=B.filter(b=>b.t<tx).pop(); if(!xb) return null;
+  const raw=side*(xb.c/e-1)*100;
+  const res=hit!=null?-stop:raw;
+  return {e,res,raw,mae:hit!=null?-stop:mae,mfe,hit,stop,side};
+}
+function filtered(){
+  return DATA.items.filter(it=>{
+    if(st.show==='ow'&&!it.typ) return false;
+    if(st.typ!=='any'&&it.typ!==st.typ) return false;
+    if(st.pos!=='any'&&posLab(it.pos)!==st.pos) return false;
+    return true;});
+}
+function summary(){
+  const rows=[];
+  const groups=[['선택된 원웨이 날',x=>x.typ]];
+  const L=filtered().filter(x=>x.typ);
+  const mk=(lab,arr)=>{
+    const cell=a=>{const R=arr.map(x=>calc(x,a)).filter(Boolean);if(!R.length)return '<td colspan=6>—</td>';
+      const r=R.map(x=>x.res),m=R.map(x=>x.mae).sort((a,b)=>a-b),h=R.filter(x=>x.hit!=null).length;
+      const avg=r.reduce((a,b)=>a+b,0)/r.length;const win=r.filter(v=>v>0).length;
+      const raw=R.map(x=>x.raw).reduce((a,b)=>a+b,0)/R.length;
+      return `<td>${R.length}</td><td>${Math.round(win/R.length*100)}%</td><td class="${cls(avg)}">${sgn(avg)}</td><td class="${cls(raw)}">${sgn(raw)}</td><td class="stop">${h}</td><td>${sgn(m[Math.floor(m.length/2)])}</td>`};
+    return `<tr><td>${lab}</td>${cell('S')}${cell('Q')}</tr>`};
+  let h=`<tr><th></th><th colspan=6>하이닉스 토큰</th><th colspan=6>QQQ 토큰</th></tr><tr><th>구분</th>`+['일수','맞음','평균(손절 반영)','평균(손절 없이)','손절 닿음','역행 중앙'].map(x=>`<th>${x}</th>`).join('').repeat(2)+'</tr>';
+  h+=mk('선택한 원웨이 날 전체',L);
+  h+=mk('　원웨이 상승 → 숏',L.filter(x=>x.typ==='up'));
+  h+=mk('　원웨이 하락 → 롱',L.filter(x=>x.typ==='dn'));
+  for(const p of ['top','mid','bot']){const s=L.filter(x=>posLab(x.pos)===p);if(s.length)h+=mk('　박스 '+posKo[p],s);}
+  document.getElementById('sum').innerHTML=h;document.getElementById('exLab').textContent=EXL[st.exit];
+}
+function rowHtml(it){
+  const s=calc(it,'S'),q=calc(it,'Q');
+  const ty=it.typ==='up'?'<span class="up">▲ 상승 → 숏</span>':(it.typ==='dn'?'<span class="dn">▼ 하락 → 롱</span>':'—');
+  const rc=r=>r?`<td class="${cls(r.res)}">${sgn(r.res)}${r.hit!=null?' <span class="stop">손절</span>':''}</td><td>${sgn(r.mae)}</td>`:'<td>—</td><td>—</td>';
+  return `<tr class="row${sel===it?' sel':''}" data-d="${it.d}"><td>${it.d}</td><td>${ty}</td><td>${regKo[it.reg]??''}</td><td>${posKo[posLab(it.pos)]} (${it.pos.toFixed(2)})</td><td class="${cls(it.am)}">${sgn(it.am)}</td><td class="${cls(it.pm)}">${sgn(it.pm)}</td><td class="${cls(it.day)}">${sgn(it.day)}</td>${rc(s)}${rc(q)}</tr>`;
+}
+function grpStat(arr,a){const R=arr.map(x=>calc(x,a)).filter(Boolean);if(!R.length)return '—';
+  const avg=R.reduce((s,x)=>s+x.res,0)/R.length,win=R.filter(x=>x.res>0).length,h=R.filter(x=>x.hit!=null).length;
+  return `맞음 ${win}/${R.length} · 평균 <b class="${cls(avg)}">${sgn(avg)}</b> · 손절 ${h}`}
+function list(){
+  const L=filtered();
+  let h='<tr><th>미국 날짜</th><th>원웨이</th><th>장세</th><th>박스 위치</th><th>오전</th><th>오후</th><th>하루</th><th>하이닉스 결과</th><th>하이닉스 역행</th><th>QQQ 결과</th><th>QQQ 역행</th></tr>';
+  if(st.grp==='date'){L.forEach(it=>h+=rowHtml(it));}
+  else{
+    const G=[];
+    for(const p of ['top','mid','bot'])for(const t of ['up','dn'])G.push({k:p+t,lab:`박스 ${posKo[p]} · ${t==='up'?'▲ 원웨이 상승 → 숏':'▼ 원웨이 하락 → 롱'}`,f:x=>x.typ===t&&posLab(x.pos)===p});
+    G.push({k:'none',lab:'원웨이 아님',f:x=>!x.typ});
+    for(const g of G){const arr=L.filter(g.f);if(!arr.length)continue;
+      const stat=g.k==='none'?'':`<span class="gs">하이닉스 ${grpStat(arr,'S')}</span><span class="gs">QQQ ${grpStat(arr,'Q')}</span>`;
+      h+=`<tr class="gh" data-g="${g.k}"><td colspan="11">${closed[g.k]?'▸':'▾'} ${g.lab} · ${arr.length}일 ${stat}</td></tr>`;
+      if(!closed[g.k])arr.forEach(it=>h+=rowHtml(it));}
+  }
+  const t=document.getElementById('list');t.innerHTML=h;
+  t.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{select(DATA.items.find(x=>x.d===r.dataset.d))});
+  t.querySelectorAll('tr.gh').forEach(r=>r.onclick=()=>{closed[r.dataset.g]=!closed[r.dataset.g];list()});
+}
+
+/* ---------- 캔버스 차트 ---------- */
+const charts={};
+function makeChart(id,getModel){
+  const cv=document.getElementById(id);const ch={cv,getModel,view:null,drag:null,hover:null};charts[id]=ch;
+  cv.addEventListener('mousedown',e=>{ch.drag={x0:e.offsetX,x1:e.offsetX}});
+  cv.addEventListener('mousemove',e=>{ch.hover={x:e.offsetX,y:e.offsetY,cx:e.clientX,cy:e.clientY};if(ch.drag)ch.drag.x1=e.offsetX;draw(ch)});
+  cv.addEventListener('mouseleave',()=>{ch.hover=null;document.getElementById('tip').style.display='none';draw(ch)});
+  window.addEventListener('mouseup',e=>{if(!ch.drag)return;const d=ch.drag;ch.drag=null;
+    if(Math.abs(d.x1-d.x0)<6){ if(ch.onClick) ch.onClick(d.x0); draw(ch); return;}
+    if(d.x1<d.x0){ch.view=null;draw(ch);return;}
+    const m=ch.lay;if(!m)return;const i0=Math.max(0,Math.floor(m.idx(d.x0))),i1=Math.min(m.n-1,Math.ceil(m.idx(d.x1)));
+    if(i1-i0>=3){ch.view=[m.off+i0,m.off+i1];} draw(ch);});
+  return ch;
+}
+function draw(ch){
+  const M=ch.getModel(); const cv=ch.cv; const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth,Hh=cv.height/ (cv._dpr||1); if(!cv._h)cv._h=cv.height; const Hc=cv._h;
+  cv.width=W*dpr;cv.height=Hc*dpr;cv.style.height=Hc+'px';cv._dpr=dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hc);
+  if(!M||!M.bars.length){g.fillStyle='#777';g.fillText('날짜를 선택하세요',12,20);return}
+  let off=0,B=M.bars; if(ch.view){off=ch.view[0];B=M.bars.slice(ch.view[0],ch.view[1]+1);}
+  const padL=8,padR=62,padT=10,padB=22,w=W-padL-padR,h=Hc-padT-padB;
+  let lo=Infinity,hi=-Infinity;B.forEach(b=>{lo=Math.min(lo,b.l);hi=Math.max(hi,b.h)});
+  (M.hlines||[]).forEach(l=>{if(l.fit){lo=Math.min(lo,l.y);hi=Math.max(hi,l.y)}});
+  (M.lines||[]).forEach(L=>L.v.slice(off,off+B.length).forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
+  const pr=(hi-lo)*0.06||1;lo-=pr;hi+=pr;
+  const n=B.length,bw=w/n; const X=i=>padL+(i+0.5)*bw; const Y=v=>padT+(hi-v)/(hi-lo)*h;
+  ch.lay={n,off,idx:x=>(x-padL)/bw-0.5};
+  // 배경 구간
+  (M.shades||[]).forEach(s=>{const i0=B.findIndex(b=>b.t>=s.t0);let i1=-1;for(let i=n-1;i>=0;i--){if(B[i].t<s.t1){i1=i;break}} if(i0<0||i1<i0)return;
+    g.fillStyle=s.c;g.fillRect(X(i0)-bw/2,padT,(i1-i0+1)*bw,h)});
+  (M.bgIdx||[]).forEach(s=>{const i0=Math.max(0,s.i0-off),i1=Math.min(n-1,s.i1-off);if(i1<i0)return;g.fillStyle=s.c;g.fillRect(X(i0)-bw/2,padT,(i1-i0+1)*bw,h)});
+  // 격자·축
+  g.strokeStyle='#262626';g.lineWidth=1;g.fillStyle='#8a8a8a';g.font='11px sans-serif';
+  for(let k=0;k<=5;k++){const v=lo+(hi-lo)*k/5,y=Y(v);g.beginPath();g.moveTo(padL,y);g.lineTo(padL+w,y);g.stroke();g.fillText(v.toFixed(v>1000?0:2),padL+w+4,y+4)}
+  // 세로선
+  (M.vlines||[]).forEach(L=>{let i=B.findIndex(b=>b.t>=L.t);if(i<0)return;const x=X(i)-bw/2;g.strokeStyle=L.c||'#555';g.setLineDash(L.dash||[]);g.beginPath();g.moveTo(x,padT);g.lineTo(x,padT+h);g.stroke();g.setLineDash([]);g.fillStyle=L.c||'#888';g.fillText(L.lab,x+2,padT+10+(L.row||0)*12)});
+  // 선
+  (M.lines||[]).forEach(L=>{g.strokeStyle=L.c;g.setLineDash(L.dash||[]);g.lineWidth=L.w||1;g.beginPath();let on=false;L.v.slice(off,off+n).forEach((v,i)=>{if(v==null){on=false;return}if(!on){g.moveTo(X(i),Y(v));on=true}else g.lineTo(X(i),Y(v))});g.stroke();g.setLineDash([]);g.lineWidth=1});
+  // 캔들
+  B.forEach((b,i)=>{const up=b.c>=b.o;g.strokeStyle=g.fillStyle=up?RED:BLUE;const x=X(i);g.beginPath();g.moveTo(x,Y(b.h));g.lineTo(x,Y(b.l));g.stroke();
+    const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));const bw2=Math.max(1,bw*0.7);g.fillRect(x-bw2/2,y1,bw2,Math.max(1,y2-y1));
+    if(M.hiIdx!=null&&i+off===M.hiIdx){g.strokeStyle='#fff';g.strokeRect(x-bw/2,padT,bw,h)}});
+  // 가로선
+  (M.hlines||[]).forEach(l=>{const y=Y(l.y);let i0=0;if(l.t0){i0=B.findIndex(b=>b.t>=l.t0);if(i0<0)return}let i1=n-1;if(l.t1){const j=B.findIndex(b=>b.t>=l.t1);if(j>=0)i1=j}
+    g.strokeStyle=l.c;g.setLineDash(l.dash||[]);g.beginPath();g.moveTo(X(i0)-bw/2,y);g.lineTo(X(i1),y);g.stroke();g.setLineDash([]);if(l.lab){g.fillStyle=l.c;g.fillText(l.lab,X(i1)-g.measureText(l.lab).width-2,y-3)}});
+  // 마커
+  (M.marks||[]).forEach(m=>{const i=m.i-off;if(i<0||i>=n)return;const x=X(i);g.fillStyle=m.c;g.beginPath();
+    if(m.up){const y=Y(B[i].h)-6;g.moveTo(x,y-9);g.lineTo(x-5,y);g.lineTo(x+5,y)}else{const y=Y(B[i].l)+6;g.moveTo(x,y+9);g.lineTo(x-5,y);g.lineTo(x+5,y)}g.fill();
+    if(m.sel){g.strokeStyle='#fff';g.stroke()}});
+  // 시간 축
+  g.fillStyle='#8a8a8a';const step=Math.max(1,Math.ceil(n/8));for(let i=0;i<n;i+=step){g.fillText(M.xlab(B[i]),X(i)-14,Hc-6)}
+  // 드래그
+  if(ch.drag){const d=ch.drag;g.fillStyle=d.x1>=d.x0?'rgba(80,140,255,.15)':'rgba(255,120,80,.12)';g.fillRect(Math.min(d.x0,d.x1),padT,Math.abs(d.x1-d.x0),h)}
+  // 크로스헤어
+  const tip=document.getElementById('tip');
+  if(ch.hover&&!ch.drag){const i=Math.round(ch.lay.idx(ch.hover.x));if(i>=0&&i<n){const b=B[i],x=X(i);g.strokeStyle='#666';g.setLineDash([3,3]);g.beginPath();g.moveTo(x,padT);g.lineTo(x,padT+h);g.moveTo(padL,ch.hover.y);g.lineTo(padL+w,ch.hover.y);g.stroke();g.setLineDash([]);
+      const v=hi-(ch.hover.y-padT)/h*(hi-lo);let txt=`${M.tlab(b)}\n시 ${b.o}  고 ${b.h}\n저 ${b.l}  종 ${b.c}\n커서 ${v.toFixed(2)}`;if(M.extra)txt+=M.extra(b);
+      tip.textContent=txt;tip.style.display='block';tip.style.left=(ch.hover.cx+14)+'px';tip.style.top=(ch.hover.cy+10)+'px'}}
+  ch.B=B;
+}
+
+/* ---------- 모델 ---------- */
+function overModel(){
+  const D=DATA.daily.filter(r=>r[0]>='2026-04-01');
+  const bars=D.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4],r}));
+  const marks=[];const L=filtered();
+  bars.forEach((b,i)=>{const it=L.find(x=>x.d===b.t&&x.typ);if(!it)return;const s=calc(it,'S');marks.push({i,up:it.typ==='up',c:s?(s.res>0?RED:BLUE):'#999',sel:sel===it,it})});
+  const bg=[];let cur=null;bars.forEach((b,i)=>{const r=b.r[7];if(!cur||cur.r!==r){cur={r,i0:i,i1:i};bg.push(cur)}else cur.i1=i});
+  return {bars,marks,
+    bgIdx:bg.filter(s=>s.r!==0).map(s=>({i0:s.i0,i1:s.i1,c:s.r===1?'rgba(229,83,75,.06)':'rgba(74,143,240,.08)'})),
+    lines:[{v:D.map(r=>r[5]),c:'#9a9a9a',dash:[4,3]},{v:D.map(r=>r[6]),c:'#9a9a9a',dash:[4,3]}],
+    xlab:b=>b.t.slice(5),tlab:b=>b.t+' '+(regKo[b.r[7]]??''),extra:b=>`\n박스 ${b.r[6]} ~ ${b.r[5]}`};
+}
+function dailyModel(){
+  if(!sel)return null;const D=DATA.daily;const k=D.findIndex(r=>r[0]===sel.d);const s=D.slice(Math.max(0,k-60),k+20);
+  const bars=s.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4],r}));
+  return {bars,hiIdx:bars.findIndex(b=>b.t===sel.d),lines:[{v:s.map(r=>r[5]),c:'#9a9a9a',dash:[4,3]},{v:s.map(r=>r[6]),c:'#9a9a9a',dash:[4,3]}],
+    xlab:b=>b.t.slice(5),tlab:b=>b.t,extra:b=>`\n박스 ${b.r[6]} ~ ${b.r[5]}`};
+}
+function intraModel(asset){
+  if(!sel)return null;const m=sel.marks;const B=bars(sel[asset]);const r=calc(sel,asset);
+  const krSess=[[m.pk9,m.pk1530],[m.k9,m.k1530]];
+  const shades=[{t0:m.uo,t1:m.uc,c:'rgba(255,255,255,.05)'},{t0:m.uo,t1:m.u1130,c:'rgba(255,255,255,.06)'}];
+  if(asset==='S') krSess.forEach(s=>shades.push({t0:s[0],t1:s[1],c:'rgba(74,143,240,.08)'}));
+  const v=[{t:m.uo,lab:'미 개장'},{t:m.u1130,lab:'11:30ET',dash:[2,3]},{t:m.uc,lab:'미 종가 진입',c:YEL},{t:m.k8,lab:'08:00',dash:[2,3],row:1},{t:m.k9,lab:'09:00',row:1},{t:m.k1030,lab:'10:30',c:st.exit==='k1030'?YEL:'#555',row:1},{t:m.k1530,lab:'15:30',c:st.exit==='k1530'?YEL:'#555',row:1},{t:m.kL,lab:'런던',c:st.exit==='kL'?YEL:'#555',row:2},{t:m.kN1,lab:'뉴욕-1h',c:st.exit==='kN1'?YEL:'#555',row:2},{t:m.kN,lab:'뉴욕 개장',c:st.exit==='kN'?YEL:'#555',row:3}];
+  const hl=[];
+  if(r){hl.push({y:r.e,c:YEL,t0:m.uc,lab:'진입 '+r.e});const sp=parseFloat(document.getElementById(asset==='S'?'stS':'stQ').value)||0;
+    if(sp>0)hl.push({y:r.e*(1-r.side*sp/100),c:YEL,dash:[5,4],t0:m.uc,lab:'손절 '+sp+'%',fit:true});}
+  if(asset==='S'&&sel.pkc)hl.push({y:sel.pkc,c:'#ddd',dash:[2,3],lab:'전날 한국 종가'});
+  return {bars:B,shades,vlines:v,hlines:hl,xlab:b=>fmtK(b.t).slice(6),tlab:b=>fmtK(b.t)+' (한국)',
+    extra:b=>r?`\n진입 대비 ${sgn(r.side*(b.c/r.e-1)*100)}`:''};
+}
+function info(){
+  if(!sel){document.getElementById('dTitle').textContent='상세 — 날짜를 선택하세요';document.getElementById('dInfo').innerHTML='';return}
+  const s=calc(sel,'S'),q=calc(sel,'Q');
+  const ty=sel.typ==='up'?'<span class="up">원웨이 상승 → 숏 베팅</span>':(sel.typ==='dn'?'<span class="dn">원웨이 하락 → 롱 베팅</span>':'원웨이 아님');
+  document.getElementById('dTitle').innerHTML=`상세 · 미국 ${sel.d} → 한국 ${sel.kd} <span class="note">${ty}</span>`;
+  const rr=(lab,r)=>r?`<b>${lab}</b> 진입 ${r.e} · 결과 <span class="${cls(r.res)}">${sgn(r.res)}</span>${r.hit!=null?` <span class="stop">(손절 ${fmtK(r.hit)})</span>`:''} · 손절 없이 <span class="${cls(r.raw)}">${sgn(r.raw)}</span> · 최대 역행 ${sgn(r.mae)} · 최대 순행 ${sgn(r.mfe)}`:`<b>${lab}</b> —`;
+  document.getElementById('dInfo').innerHTML=`장세 ${regKo[sel.reg]??'-'} · 박스 위치 ${posKo[posLab(sel.pos)]} (${sel.pos.toFixed(2)}, 0=하단 1=상단) · 오전 ${sgn(sel.am)} · 오후 ${sgn(sel.pm)} · 하루 ${sgn(sel.day)} (QQQ 토큰)<br>${rr('하이닉스',s)}<br>${rr('QQQ',q)}`;
+}
+function select(it){sel=it;Object.values(charts).forEach(c=>{if(c.cv.id!=='cOver')c.view=null});refresh()}
+function refresh(){summary();list();info();Object.values(charts).forEach(draw)}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');st[key]=b.dataset.v;refresh()})}
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  seg('fShow','show');seg('fGrp','grp');seg('fTyp','typ');seg('fPos','pos');seg('fExit','exit');
+  ['stS','stQ'].forEach(id=>document.getElementById(id).oninput=refresh);
+  const ov=makeChart('cOver',overModel);
+  ov.onClick=x=>{const M=overModel();const i=Math.round(ov.lay.idx(x))+ov.lay.off;let best=null,bd=1e9;M.marks.forEach(m=>{const dd=Math.abs(m.i-i);if(dd<bd){bd=dd;best=m}});if(best&&bd<=2)select(best.it)};
+  makeChart('cD',dailyModel);makeChart('cQ',()=>intraModel('Q'));makeChart('cS',()=>intraModel('S'));
+  sel=DATA.items.filter(x=>x.typ).slice(-1)[0];
+  refresh();window.addEventListener('resize',()=>Object.values(charts).forEach(draw));
+});
+</script>
+</body>
+</html>
