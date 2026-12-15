@@ -41,6 +41,8 @@ tr.gh td .gs b{font-weight:700}
 .tip{position:fixed;pointer-events:none;background:rgba(20,20,20,.95);border:1px solid #444;border-radius:5px;padding:5px 8px;font-size:11.5px;color:#eee;display:none;z-index:9;white-space:pre}
 .info{font-size:12px;color:#ccc;line-height:1.7}
 .info b{color:#fff}
+.mt{font:inherit;font-weight:700;padding:6px 18px;border:1px solid #30363d;background:#1a1a1a;color:#bbb;border-radius:16px;cursor:pointer}.mt.on{background:#2f5fb3;color:#fff;border-color:#2f5fb3}
+td .note{font-size:11px}
 </style>
 </head>
 <body>
@@ -52,21 +54,32 @@ tr.gh td .gs b{font-weight:700}
 가격 = 바이낸스 QQQ · 하이닉스 토큰 5분봉, 나스닥 종합 일봉 · 비용 전 · 차트: 오른쪽으로 드래그하면 확대, 왼쪽으로 드래그하면 전체 보기
 </div>
 
+<div class="pills" id="mtab" style="display:flex;gap:6px;margin:6px 0 12px">
+<button data-t="sum" class="mt on">핵심 전략 요약</button><button data-t="det" class="mt">핵심 전략 디테일</button><button data-t="ana" class="mt">전략 분석</button></div>
+<div id="tSum">
 <div class="panel" style="border-color:#3a4560">
-  <div class="ptitle">전략 요약 · 비모멘텀(박스장) — 미국 원웨이 CMX 역방향 베팅 <span class="note">2026-12-15 정리 · 관찰 단계(6개월 · 원웨이 38일) · 숫자는 하이닉스 토큰, 미국 종가 진입 기준</span></div>
-  <div class="info">
-  <b>논리</b> — 박스장 안에서 고점·저점으로 추정되는 구간까지 미국장이 원웨이(오전·오후 같은 방향)로 밀어붙였다는 것 자체가 그 박스 속 반등 · 하락 파동의 <b>CMX</b>로 본다. 원웨이 반대 방향으로 미국 종가에 들어가 아시아 장에서 정리한다. 모멘텀 장세(PT · 주도주 관성)와는 별개인 박스장 전용 전략.<br>
-  <b>매매하는 세 칸</b><br>
-  ① <b>박스 상단 · 원웨이 상승 → 숏</b> — 9일 · 15:30 청산 89% 맞음 · +2.33%(손절 없이) · 진입 뒤 역행 중앙 −0.97%<br>
-  ② <b>박스 하단 · 원웨이 하락 → 롱</b> — 13일 · 15:30 청산 69% · +2.04% · 뉴욕 개장까지 들면 +3.84%<br>
-  ③ <b>박스 상단 · 원웨이 하락 → 롱</b> — 4일 · 3/4 맞음 · 상단에서는 한 번에 무너지기보다 파동을 그리며 내려오므로 하락 다리 끝을 받는 짧은 반등 매매<br>
-  <b>반등 = 숏 기회</b> — 주식은 매수하는 상품이라 상승 후 하락할 때 직전 상승 구간의 매물대 때문에 반등이 나오고, 그 반등은 숏 베팅의 기회가 된다(③ 이후의 다음 자리).<br>
-  <b>하지 않는 자리</b> — 박스 중단(하락 원웨이 롱 0/3, 상승 원웨이 숏은 7/10 하루가 평균을 만듦) · 박스 하단에서 위로 튄 원웨이 상승에 숏(3일 모두 손실 — 반등의 시작) · 일봉 수렴이 끝나고 한쪽으로 발산이 시작되는 구간(박스가 끝나는 날은 CMX가 아니라 새 추세의 첫날).<br>
-  <b>실행 시점</b> — 진입은 정확히 미국 종가(겨울 06:00 · 서머타임 05:00, 한국 시각). 청산은 상단 칸 한국 15:30, 하단 롱은 뉴욕 개장 후보(아래 「6개월 최적화 점검」). 한국장 안의 진입 시각은 같은 날 아무 시각과 비슷했음 — 차이를 만든 것은 진입 신호가 아니라 날 고르기.<br>
-  <b>손절</b> — 3%보다 5%가 무난(손절 닿은 날 26일 중 8일 → 4일). 박스 하단 상승 원웨이 숏 실패 3일은 모두 FTD 직전 랠리 시도 1~3일차.<br>
-  <b>한계</b> — 6개월 · 칸마다 4~13일 · 하이닉스 평균은 몇몇 날의 큰 움직임(±5~14%)에 좌우 · 이 그림을 처음 본 것도 같은 데이터 · 사후 판정이 아닌 실시간 박스 위치 판단은 재량. 1~2개월 실전 관찰로 다시 확인.
-  </div>
+ <div class="ptitle">핵심 전략 요약 · 비모멘텀(박스장) — 미국 원웨이 CMX 역방향 베팅 <span class="note">2026-12-15 확정(관찰 단계) · 근거 6개월 · 세 칸 26일 · 하이닉스 토큰 기준</span></div>
+ <div class="info">
+ <b>논리</b> — 박스장 안에서 고점·저점으로 추정되는 구간까지 미국장이 원웨이(오전 09:30~11:30 · 오후 11:30~16:00 같은 방향, 오후 등락이 6개월 상·하위 1/3)로 밀어붙였다는 것 자체가 그 박스 속 반등 · 하락 파동의 <b>CMX</b>. 원웨이 반대 방향으로 미국 종가에 들어가 아시아 · 다음 뉴욕 장에서 정리. 주식은 매수하는 상품이라 상승 후 하락할 때 직전 상승 구간의 매물대 때문에 반등이 나오고, 그 반등은 숏 기회가 됨. 모멘텀 장세(PT · 주도주 관성)와 별개인 박스장 전용 전략.
+ </div>
+ <table class="sumtbl" style="margin:10px 0"><tr><th>칸</th><th>언제</th><th>진입</th><th>청산</th><th>6개월 근거</th></tr>
+ <tr><td><b class="dn">하단 롱</b></td><td>박스 하단 부근에서 미국 원웨이 하락</td><td>미국 종가</td><td><b>다음 날 뉴욕 개장</b></td><td>13일 · 77% · +3.84% (5% 손절 +2.39%) · 한국장이 포지션 방향으로 마감한 날 특히 좋음</td></tr>
+ <tr><td><b class="up">상단 숏</b></td><td>박스 상단 부근에서 미국 원웨이 상승</td><td>미국 종가</td><td><b>아시아 종가(한국 15:30)</b> · 후보: 다음 날 뉴욕 종가</td><td>9일 · 89% · +2.33% / 뉴욕 종가까지 89% · +3.97%</td></tr>
+ <tr><td><b class="dn">상단 롱</b></td><td>박스 상단 부근에서 미국 원웨이 하락 (파동형 하락의 다리 끝)</td><td>미국 종가</td><td><b>아시아 종가(한국 15:30)</b></td><td>4일 · 75% · +3.54% · 15:30 이후 반납</td></tr>
+ </table>
+ <div class="info">
+ <b>공통</b> — 진입은 정확히 미국 종가(겨울 06:00 · 서머타임 05:00, 한국 시각) · 나눠야 하면 마감 30분 안에서 · 손절 5% 후보(3%보다 무난) · 비중은 계좌 1회 −3.3% 한도에 맞춰 약 66% 이하.<br>
+ <b>하지 않는 자리</b> — 박스 하단에서 위로 튄 원웨이 상승에 숏(6개월 3일 모두 손실 · 전부 FTD 직전 랠리 시도 1~3일차) · 박스 중단 · 일봉 수렴이 끝나고 한쪽으로 발산이 시작되는 구간(박스가 끝나는 날은 CMX가 아니라 새 추세의 첫날).<br>
+ <b>관찰할 것</b> — 상단 숏 뉴욕 종가 청산 · 하단 롱 뉴욕 개장 청산(11/20 금→월 +11% 하루의 영향 큼) · 손절 5% · 상단 롱(4일). 26일 표본이라 1~2개월 실전 관찰로 확인.<br>
+ <b>숫자 읽는 법</b> — 하이닉스 토큰 5분봉 · 비용 전 · 박스 = 직전 50거래일 나스닥 종합 고가~저가, 1/3씩 하단 · 중단 · 상단 · 세부 통계와 맥락 차트는 「전략 분석」, 날짜별 뉴스와 아시아 흐름은 「핵심 전략 디테일」.
+ </div>
 </div>
+</div>
+<div id="tDet" style="display:none">
+<div class="panel"><div class="ptitle">핵심 전략 디테일 · 세 칸 26일 개별 케이스 <span class="note">아시아 = 미국 원웨이 당일(같은 날짜) 한국장 · 결과 = 칸별 청산 규칙(하단 롱 뉴욕 개장 · 상단 15:30), 손절 없음 · 뉴스는 조사 진행 중</span></div>
+<div class="tbl" style="max-height:none"><table id="dlist"></table></div></div>
+</div>
+<div id="tAna" style="display:none">
 <div class="panel">
   <div class="ptitle">6개월 최적화 점검 (2026-12-15) <span class="note">세 칸 26일(상단 숏 9 · 하단 롱 13 · 상단 롱 4) · 하이닉스 토큰 · 비용 전 · 표본이 작아 "가장 좋은 값"이 아니라 "무난한 쪽"으로 읽을 것 · 괄호 = 가장 좋았던 2건을 뺀 평균</span></div>
   <div class="info">
@@ -121,6 +134,7 @@ tr.gh td .gs b{font-weight:700}
 </div>
 <div class="panel"><div class="ptitle">③ 하이닉스 토큰 5분봉 · 전날 한국장 → 미국 장 → 다음 한국장 → 다음 뉴욕 종가 <span class="note">파란 배경 = 한국 정규장 · 회색 = 미국 정규장 · 흰 점선 = 전날 한국 15:30 종가 · 노란 실선 = 진입가(미국 종가) · 노란 점선 = 손절</span></div><canvas id="cS" height="340"></canvas></div>
 <div class="legend">세로선: 미국 09:30 개장 · 11:30 · 16:00 종가(진입) · 한국 08:00 · 09:00 · 10:30 · 15:30 · 런던 개장 · 다음 뉴욕 개장 1시간 전 · 개장. 런던·뉴욕 시각은 각 지역 서머타임을 따릅니다. 금요일 미국 마감은 월요일 한국장까지 이어 봅니다. 6개월 · 원웨이 38일 표본이라 관찰용입니다.</div>
+</div>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -312,6 +326,7 @@ function info(){
 }
 function select(it){sel=it;Object.values(charts).forEach(c=>{if(c.cv.id!=='cOver')c.view=null});refresh()}
 function refresh(){summary();list();info();Object.values(charts).forEach(draw)}
+window.refreshAll=()=>refresh();
 function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');st[key]=b.dataset.v;refresh()})}
 
 fetch('data.json').then(r=>r.json()).then(d=>{
@@ -324,6 +339,22 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   sel=DATA.items.filter(x=>x.typ).slice(-1)[0];
   refresh();window.addEventListener('resize',()=>Object.values(charts).forEach(draw));
 });
+</script>
+<script>
+const CASES=[{"cell": "상단롱", "d": "2026-06-16", "wd": "Tue", "kospi": 2.11, "skhy_kr": -0.71, "qqq_asia": null, "am": -0.93, "pm": -0.75, "day": -1.67, "pos": 0.85, "reg": 1, "exit": "k1530", "res": 9.62, "res5": 9.62, "kd": "2026-06-17", "us_news": "", "asia_news": ""}, {"cell": "상단롱", "d": "2026-06-17", "wd": "Wed", "kospi": 1.58, "skhy_kr": 7.48, "qqq_asia": null, "am": -0.34, "pm": -1.37, "day": -1.7, "pos": 0.79, "reg": 1, "exit": "k1530", "res": 5.5, "res5": 5.5, "kd": "2026-06-18", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-06-30", "wd": "Tue", "kospi": 0.97, "skhy_kr": 0.45, "qqq_asia": null, "am": 1.22, "pm": 0.34, "day": 1.56, "pos": 0.67, "reg": 1, "exit": "k1530", "res": 5.58, "res5": 5.58, "kd": "2026-07-01", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-07-20", "wd": "Mon", "kospi": -4.46, "skhy_kr": 1.57, "qqq_asia": null, "am": -0.1, "pm": -0.78, "day": -0.88, "pos": 0.24, "reg": 1, "exit": "kN", "res": 6.76, "res5": 6.76, "kd": "2026-07-21", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-07-24", "wd": "Fri", "kospi": -5.72, "skhy_kr": -5.93, "qqq_asia": null, "am": -0.15, "pm": -0.7, "day": -0.85, "pos": 0.01, "reg": 1, "exit": "kN", "res": 4.07, "res5": 4.07, "kd": "2026-07-27", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-07-29", "wd": "Wed", "kospi": -5.98, "skhy_kr": -9.55, "qqq_asia": null, "am": -1.25, "pm": -0.77, "day": -2.0, "pos": -0.05, "reg": 0, "exit": "kN", "res": 2.58, "res5": -5, "kd": "2026-07-30", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-08-04", "wd": "Tue", "kospi": 1.62, "skhy_kr": -1.92, "qqq_asia": null, "am": 1.37, "pm": 0.79, "day": 2.17, "pos": 0.78, "reg": 0, "exit": "k1530", "res": -0.31, "res5": -0.31, "kd": "2026-08-05", "us_news": "", "asia_news": ""}, {"cell": "상단롱", "d": "2026-08-05", "wd": "Wed", "kospi": 3.76, "skhy_kr": -0.48, "qqq_asia": null, "am": -0.55, "pm": -0.64, "day": -1.19, "pos": 0.7, "reg": 0, "exit": "k1530", "res": -7.45, "res5": -5, "kd": "2026-08-06", "us_news": "", "asia_news": ""}, {"cell": "상단롱", "d": "2026-08-19", "wd": "Wed", "kospi": -5.8, "skhy_kr": -2.06, "qqq_asia": null, "am": -0.33, "pm": -0.35, "day": -0.68, "pos": 0.78, "reg": 0, "exit": "k1530", "res": 6.5, "res5": 6.5, "kd": "2026-08-20", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-08-27", "wd": "Thu", "kospi": 1.53, "skhy_kr": -2.41, "qqq_asia": null, "am": 0.15, "pm": 0.4, "day": 0.55, "pos": 0.86, "reg": 0, "exit": "k1530", "res": 2.43, "res5": 2.43, "kd": "2026-08-28", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-09-14", "wd": "Mon", "kospi": -3.26, "skhy_kr": -0.91, "qqq_asia": null, "am": 0.55, "pm": 0.23, "day": 0.79, "pos": 0.72, "reg": 0, "exit": "k1530", "res": 0.13, "res5": 0.13, "kd": "2026-09-15", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-09-21", "wd": "Mon", "kospi": 1.65, "skhy_kr": 0.17, "qqq_asia": null, "am": 1.2, "pm": 0.63, "day": 1.83, "pos": 1.1, "reg": 0, "exit": "k1530", "res": 1.32, "res5": 1.32, "kd": "2026-09-22", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-09-22", "wd": "Tue", "kospi": 0.15, "skhy_kr": -2.44, "qqq_asia": null, "am": 0.54, "pm": 0.32, "day": 0.86, "pos": 1.02, "reg": 1, "exit": "k1530", "res": 2.78, "res5": 2.78, "kd": "2026-09-23", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-10-05", "wd": "Mon", "kospi": null, "skhy_kr": -0.36, "qqq_asia": null, "am": 0.51, "pm": 0.34, "day": 0.86, "pos": 1.04, "reg": 1, "exit": "k1530", "res": 3.6, "res5": 3.6, "kd": "2026-10-06", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-10-07", "wd": "Wed", "kospi": -1.98, "skhy_kr": -0.21, "qqq_asia": null, "am": 0.17, "pm": 0.37, "day": 0.53, "pos": 0.94, "reg": 1, "exit": "k1530", "res": 1.31, "res5": 1.31, "kd": "2026-10-08", "us_news": "", "asia_news": ""}, {"cell": "상단숏", "d": "2026-10-13", "wd": "Tue", "kospi": -5.46, "skhy_kr": -6.81, "qqq_asia": null, "am": 0.11, "pm": 0.43, "day": 0.54, "pos": 0.77, "reg": 1, "exit": "k1530", "res": 4.11, "res5": 4.11, "kd": "2026-10-14", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-10-16", "wd": "Fri", "kospi": 2.05, "skhy_kr": -1.42, "qqq_asia": null, "am": -1.15, "pm": -1.02, "day": -2.16, "pos": 0.18, "reg": 1, "exit": "kN", "res": 6.4, "res5": -5, "kd": "2026-10-19", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-10-22", "wd": "Thu", "kospi": -3.52, "skhy_kr": -3.23, "qqq_asia": null, "am": -0.76, "pm": -0.47, "day": -1.23, "pos": 0.11, "reg": 1, "exit": "kN", "res": 4.94, "res5": 4.94, "kd": "2026-10-23", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-10-30", "wd": "Fri", "kospi": -3.48, "skhy_kr": -1.44, "qqq_asia": null, "am": -0.31, "pm": -0.56, "day": -0.87, "pos": -0.19, "reg": 0, "exit": "kN", "res": 5.48, "res5": 5.48, "kd": "2026-11-02", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-11-02", "wd": "Mon", "kospi": 2.24, "skhy_kr": 4.04, "qqq_asia": null, "am": -0.25, "pm": -1.76, "day": -2.01, "pos": -0.01, "reg": 0, "exit": "kN", "res": 3.24, "res5": 3.24, "kd": "2026-11-03", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-11-05", "wd": "Thu", "kospi": -5.28, "skhy_kr": -4.27, "qqq_asia": null, "am": -3.12, "pm": -2.04, "day": -5.09, "pos": -0.32, "reg": -1, "exit": "kN", "res": 2.66, "res5": 2.66, "kd": "2026-11-06", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-11-16", "wd": "Mon", "kospi": -3.59, "skhy_kr": -7.05, "qqq_asia": null, "am": -0.27, "pm": -1.11, "day": -1.37, "pos": 0.07, "reg": -1, "exit": "kN", "res": 1.57, "res5": 1.57, "kd": "2026-11-17", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-11-19", "wd": "Thu", "kospi": 1.39, "skhy_kr": 3.68, "qqq_asia": null, "am": -1.23, "pm": -2.68, "day": -3.88, "pos": -0.03, "reg": -1, "exit": "kN", "res": -0.97, "res5": -0.97, "kd": "2026-11-20", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-11-20", "wd": "Fri", "kospi": -5.21, "skhy_kr": 0.22, "qqq_asia": null, "am": -2.03, "pm": -2.48, "day": -4.46, "pos": -0.33, "reg": -1, "exit": "kN", "res": 20.36, "res5": 20.36, "kd": "2026-11-23", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-12-04", "wd": "Fri", "kospi": -5.01, "skhy_kr": -9.9, "qqq_asia": null, "am": -0.37, "pm": -0.52, "day": -0.89, "pos": 0.32, "reg": -1, "exit": "kN", "res": -5.13, "res5": -5, "kd": "2026-12-07", "us_news": "", "asia_news": ""}, {"cell": "하단롱", "d": "2026-12-10", "wd": "Thu", "kospi": 1.71, "skhy_kr": -2.74, "qqq_asia": null, "am": -0.66, "pm": -1.55, "day": -2.21, "pos": 0.16, "reg": -1, "exit": "kN", "res": -2.07, "res5": -2.07, "kd": "2026-12-11", "us_news": "", "asia_news": ""}];
+(function(){
+ const cls=v=>v==null?'':(v>0?'pos':(v<0?'neg':''));const sg=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2)+'%';
+ const ex={kN:'뉴욕 개장',k1530:'한국 15:30'};
+ let h='<tr><th>미국 날짜</th><th>요일</th><th>박스 위치</th><th>아시아: 코스피</th><th>아시아: 하이닉스 한국장</th><th>아시아 세션 뉴스</th><th>미국 오전</th><th>미국 오후</th><th>미국 원웨이 뉴스</th><th>결과(청산)</th></tr>';
+ for(const [c,lab] of [['하단롱','<span class="dn">하단 롱</span> · 박스 하단 원웨이 하락 → 롱'],['상단숏','<span class="up">상단 숏</span> · 박스 상단 원웨이 상승 → 숏'],['상단롱','<span class="dn">상단 롱</span> · 박스 상단 원웨이 하락 → 롱']]){
+  const g=CASES.filter(x=>x.cell===c);h+=`<tr class="gh"><td colspan="10">${lab} · ${g.length}일</td></tr>`;
+  for(const x of g)h+=`<tr><td>${x.d}</td><td>${x.wd}</td><td>${x.pos.toFixed(2)}</td><td class="${cls(x.kospi)}">${x.kospi==null?'휴장':sg(x.kospi)}</td><td class="${cls(x.skhy_kr)}">${sg(x.skhy_kr)}</td><td style="text-align:left;white-space:normal;min-width:220px">${x.asia_news||'<span class="note">조사 중</span>'}</td><td class="${cls(x.am)}">${sg(x.am)}</td><td class="${cls(x.pm)}">${sg(x.pm)}</td><td style="text-align:left;white-space:normal;min-width:220px">${x.us_news||'<span class="note">조사 중</span>'}</td><td class="${cls(x.res)}">${sg(x.res)}<br><span class="note">${ex[x.exit]}</span></td></tr>`;
+ }
+ document.getElementById('dlist').innerHTML=h;
+ document.querySelectorAll('#mtab button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mtab button').forEach(x=>x.classList.toggle('on',x===b));
+   for(const [t,id] of [['sum','tSum'],['det','tDet'],['ana','tAna']])document.getElementById(id).style.display=b.dataset.t===t?'':'none';
+   if(b.dataset.t==='ana'&&window.refreshAll)setTimeout(window.refreshAll,30);});
+})();
 </script>
 </body>
 </html>
