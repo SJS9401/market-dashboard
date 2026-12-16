@@ -29,6 +29,7 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:#26292f}
 .sec2{font-weight:700;color:#e0b060;margin:12px 0 4px}.sec2:first-of-type{margin-top:2px}
 .chip{background:#222;border:1px solid #333;border-radius:12px;color:#aaa;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}.chip.b{color:#ff8080}.chip.s{color:#7fb0ff}.chip.on{background:#f2cc60;color:#111;border-color:#f2cc60;font-weight:700}
 .wt{color:#e0b060;white-space:nowrap}
+tr.our td{background:#24221a}
 .lg span{display:inline-block;margin-right:12px;font-size:11px;color:#aaa}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 </style></head><body><div class="wrap">
@@ -52,37 +53,40 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:#26292f}
 </div>
 </div>
 
-<div class="panel"><div class="ptitle">마켓 스쿨 신호 정리 — 매수 B1~B10 · 매도 S1~S14 <span class="note">조건 = 이 페이지 구현 기준 · 오른쪽 = 우리 로직에서 같은 자리</span></div>
+<div class="panel"><div class="ptitle">마켓 스쿨 신호 정리 — 매수 B1~B10 · 매도 S1~S14 <span class="note">이름·조건·비중 = IBD 마켓 스쿨 원래 개념 · 오른쪽 = 우리가 더한 로직 · 노란 줄(.5) = 마켓 스쿨에 없는 우리 단계</span></div>
 <div class="sec2">매수 신호</div>
-<table><tr><th style="width:5%">신호</th><th style="width:14%">이름</th><th style="width:38%">조건</th><th style="width:13%">비중</th><th>뜻 · 우리 로직</th></tr>
-<tr><td class="b">B1</td><td>FTD</td><td>랠리 4일차 이후 +1.25% 이상, 거래량 전일보다 증가(반일장 면제)</td><td class="wt">0 → 30%</td><td>첫 비중(1단계) · 우리 FTD ①과 같음</td></tr>
-<tr><td class="b">B2</td><td>추가 FTD (후속 FTD)</td><td>랠리 시작 25일 안의 다음 FTD, 종가가 첫 FTD 저가 위</td><td class="wt">+1단계</td><td>한 단계 추가 · Follow On 후보 · 우리 ② 2~3일차</td></tr>
-<tr><td class="b">B3</td><td>저가 21EMA 위</td><td>상승·보합 마감일 장중 저가 ≥ 21EMA</td><td class="wt">+1단계</td><td>21EMA 위로 첫 안착 · S5가 나오기 전까지 다시 안 나옴</td></tr>
-<tr><td class="b">B4</td><td>21EMA 위 추세 유지</td><td>저가가 5일 연속 21EMA 위 + 상승 마감</td><td class="wt">+1단계 · 55% 제한 해제</td><td><b>억제 규칙 해제</b>(최대 2단계 제한 풀림) · 우리 ③ 7일차 강세 진입과 같은 자리</td></tr>
-<tr><td class="b">B5</td><td>21EMA 위 안착</td><td>21EMA 위 15일째부터 5일마다</td><td class="wt">+1단계</td><td>추세 지속 확인 · PT 진입 무렵과 겹침</td></tr>
-<tr><td class="b">B6</td><td>저가 50일선 위</td><td>상승·보합 마감일 저가 ≥ 50SMA</td><td class="wt">+1단계</td><td>하락 추세 반전 단계(50일선이 21EMA 위에 있을 때 의미)</td></tr>
-<tr><td class="b">B7</td><td>매집일</td><td>+0.2% 이상, 거래량 증가, 범위 상위 25% 마감</td><td class="wt">변화 없음(참고)</td><td>기관 매수 흔적 · 자주 나와 기본은 숨김</td></tr>
-<tr><td class="b">B8</td><td>베이스 돌파</td><td>베이스 피벗(베이스가 시작된 고점)을 처음 넘는 고가 — 베이스 돌파</td><td class="wt">+1단계</td><td>우리 'PT 중 신고가 → 박스 전략 재중지'와 같은 자리</td></tr>
-<tr><td class="b">B9</td><td>하방 반전 후 재매수</td><td>하방 반전일(S11) 뒤 2일 안에 그날 고가 위 마감</td><td class="wt">+1단계</td><td>흔들기 뒤 복귀</td></tr>
-<tr><td class="b">B10</td><td>분산일 소멸</td><td>분산일이 만료(25일 경과 또는 종가 +6%)로 줄어듦</td><td class="wt">변화 없음(참고)</td><td>매도 압력 감소 · 자주 나와 기본은 숨김</td></tr>
+<table><tr><th style="width:5%">신호</th><th style="width:17%">이름 (IBD 원어)</th><th style="width:30%">조건</th><th style="width:12%">비중</th><th>우리 로직</th></tr>
+<tr><td class="b">B1</td><td>FTD<br><span class="g">Follow-Through Day</span></td><td>랠리 4일차 이후 +1.25% 이상, 거래량 전일보다 증가(반일장 면제)</td><td class="wt">0 → 30%</td><td>FTD 1일차 진입(우리 ①)</td></tr>
+<tr><td class="b">B2</td><td>추가 FTD<br><span class="g">Additional Follow-Through</span></td><td>랠리 시작 25일 안의 다음 FTD, 종가가 첫 FTD 저가 위</td><td class="wt">+1단계</td><td><b>팔로우 온(Follow On)</b> · FTD 1파 구간(대체로 2~3일차, 길면 4~5일차, 우리 ②)</td></tr>
+<tr class="our"><td class="b">B2.5</td><td><b>약세형 7일차 단기 스윙</b><br><span class="g">우리 추가</span></td><td colspan="2" class="g">마켓 스쿨에 없음</td><td>1파 조정이 깊은데 FTD 저가는 지킨 경우 — 4~7일차 재시험 뒤 단기 스윙</td></tr>
+<tr><td class="b">B3</td><td>저가 21EMA 위<br><span class="g">Low Above 21-Day MA</span></td><td>상승·보합 마감일 장중 저가 ≥ 21EMA (S5 뒤에만 다시 나옴)</td><td class="wt">+1단계</td><td>20/21일선 안착일 · 1파의 B1·B2·B3는 그림상 비슷 · <b>S5 뒤 FTD 훼손 없이 다시 안착하면 롱 재진입 고려</b></td></tr>
+<tr class="our"><td class="b">B3.5</td><td><b>강세형 7일차 단기 스윙</b><br><span class="g">우리 추가</span></td><td colspan="2" class="g">마켓 스쿨에 없음</td><td>1파 조정이 얕고 횡보성이 강한 경우 — 7일차 강세형 진입(우리 ③)</td></tr>
+<tr><td class="b">B4</td><td>21EMA 위 추세 유지<br><span class="g">Trending Above 21-Day MA</span></td><td>저가가 5일 연속 21EMA 위 + 상승 마감</td><td class="wt">+1단계 · 55% 제한 해제</td><td>공식 5일 · 당일 시황 따라 3일차부터 재량 진입 가능 (데이터: 3일·5일 모두 PT를 전부 잡고, 5일이 실패를 더 걸러 냄)</td></tr>
+<tr class="our"><td class="b">B4.5</td><td><b>PT 진입</b><br><span class="g">우리 추가</span></td><td colspan="2" class="g">마켓 스쿨에 없음</td><td>파워트렌드 시작 — 모멘텀 장세, 박스 전략 중지</td></tr>
+<tr><td class="b">B5</td><td>21EMA 위 안착<br><span class="g">Living Above 21-Day MA</span></td><td>21EMA 위 15일째부터 5일마다</td><td class="wt">+1단계</td><td>비중 확대 트리거 · PT 진입 무렵과 겹침</td></tr>
+<tr><td class="b">B6</td><td>저가 50일선 위<br><span class="g">Low Above 50-Day MA</span></td><td>상승·보합 마감일 저가 ≥ 50SMA</td><td class="wt">+1단계</td><td><span class=g>—</span></td></tr>
+<tr><td class="b">B7</td><td>매집일<br><span class="g">Accumulation Day</span></td><td>+0.2% 이상, 거래량 증가, 범위 상위 25% 마감</td><td class="wt">변화 없음(참고)</td><td>미사용</td></tr>
+<tr><td class="b">B8</td><td>베이스 돌파<br><span class="g">Higher High</span></td><td>베이스 피벗(베이스가 시작된 고점)을 처음 넘는 고가</td><td class="wt">+1단계</td><td>PT를 강화하는 신호 · 신고가 = 매물대 없는 영역 진입</td></tr>
+<tr><td class="b">B9</td><td>하방 반전 후 재매수<br><span class="g">Downside Reversal Buyback</span></td><td>하방 반전일(S11) 뒤 2일 안에 그날 고가 위 마감</td><td class="wt">+1단계</td><td>PT 중 신고가 재탈환</td></tr>
+<tr><td class="b">B10</td><td>분산일 소멸<br><span class="g">Distribution Day Fall Off</span></td><td>분산일이 만료(25일 경과 또는 종가 +6%)로 줄어듦</td><td class="wt">변화 없음(참고)</td><td>미사용 (연속 상승 중 자연스러운 현상)</td></tr>
 </table>
 <div class="sec2">매도 신호</div>
-<table><tr><th style="width:5%">신호</th><th style="width:14%">이름</th><th style="width:38%">조건</th><th style="width:13%">비중</th><th>뜻 · 우리 로직</th></tr>
-<tr><td class="s">S1</td><td>FTD 훼손</td><td>종가가 FTD 저가 아래</td><td class="wt">→ 0%</td><td>청산 · 우리 FTD 저가 종가 이탈 청산과 같음 · ⑤⑥ 숏의 출발점</td></tr>
-<tr><td class="s">S2</td><td>랠리 실패</td><td>랠리 시도 저점 훼손</td><td class="wt">→ 0%</td><td>비중 0, 매수 스위치 꺼짐</td></tr>
-<tr><td class="s">S3</td><td>분산일 만재 −1</td><td>분산일 5개 (만재 6개 가정)</td><td class="wt">−1단계</td><td>매도 압력 누적 경고</td></tr>
-<tr><td class="s">S4</td><td>분산일 만재</td><td>분산일 6개</td><td class="wt">−1단계</td><td>조정 가능성 높음</td></tr>
-<tr><td class="s">S5</td><td>21EMA 이탈</td><td>종가가 21EMA보다 0.2% 이상 아래</td><td class="wt">−1단계</td><td>우리 'PT 중 21EMA 종가 이탈 → 박스 전략 재가동'과 같은 자리 · B3 초기화</td></tr>
-<tr><td class="s">S6</td><td>늦은 21EMA 이탈</td><td>B3 뒤 30일 넘게 S5 없이 가다가 이탈</td><td class="wt">−1단계</td><td>오래 버틴 추세의 첫 이탈</td></tr>
-<tr><td class="s">S7</td><td>21EMA 아래 추세</td><td>S5 뒤 고가가 5일 연속 21EMA 아래 + 하락 마감</td><td class="wt">−1단계</td><td>21EMA 회복 실패</td></tr>
-<tr><td class="s">S8</td><td>21EMA 아래 안착</td><td>S5 뒤 고가가 10일 연속 21EMA 아래, 이후 5일마다</td><td class="wt">−1단계</td><td>하락 추세 정착</td></tr>
-<tr><td class="s">S9</td><td>50일선 이탈</td><td>종가 50SMA 아래 (B6가 먼저 나온 뒤에만)</td><td class="wt">−1단계</td><td>중기 추세 훼손</td></tr>
-<tr><td class="s">S10</td><td>나쁜 이탈</td><td>−2.25% 이상 하락, 범위 하위 25% 마감, 50일선 아래이거나 고가가 21EMA 아래</td><td class="wt">−1단계</td><td>투매성 하락</td></tr>
-<tr><td class="s">S11</td><td>하방 반전일</td><td>13주 신고가를 낸 날 하락 전환, 하위 25% 마감, 고저 폭 1.75% 이상</td><td class="wt">−1단계</td><td>고점 매도 · 박스 상단 숏과 같은 성격</td></tr>
-<tr><td class="s">S12</td><td>베이스 저점 이탈</td><td>마지막으로 완성된 베이스의 저점 아래 마감</td><td class="wt">−1단계</td><td>저점이 낮아짐</td></tr>
-<tr><td class="s">S13</td><td>분산일 밀집</td><td>최근 8일 안 분산일 4개 이상</td><td class="wt">−1단계</td><td>짧은 기간에 매도 집중 · 박스 상단 숏 근거</td></tr>
-<tr><td class="s">S14</td><td>베이스 돌파 실패</td><td>B8로 넘은 고점 아래로 다시 마감</td><td class="wt">−1단계</td><td>돌파 실패 · 우리 상단 숏 '계단식 신고가 되밀림'과 비슷</td></tr>
-<tr><td class="s">CB</td><td>서킷 브레이커</td><td>FTD 후 고점 −10% & 장중 50일선 −5%</td><td class="wt">→ 0%</td><td>비중 0 · 우리 재추적(고점 −8%)보다 느림</td></tr>
+<table><tr><th style="width:5%">신호</th><th style="width:17%">이름 (IBD 원어)</th><th style="width:30%">조건</th><th style="width:12%">비중</th><th>우리 로직</th></tr>
+<tr><td class="s">S1</td><td>FTD 훼손<br><span class="g">Follow-Through Day Undercut</span></td><td>종가가 FTD 저가 아래</td><td class="wt">→ 0%</td><td>청산 + <b>숏 베팅 고려</b>(우리 ⑤·⑥)</td></tr>
+<tr><td class="s">S2</td><td>랠리 실패<br><span class="g">Failed Rally Attempt</span></td><td>랠리 시도 저점 훼손</td><td class="wt">→ 0%</td><td>기계적 숏 우위는 못 찾음 → 관망</td></tr>
+<tr><td class="s">S3</td><td>분산일 만재 −1<br><span class="g">Full Distribution Minus One</span></td><td>분산일 5개 (만재 6개 가정)</td><td class="wt">−1단계</td><td><span class=g>—</span></td></tr>
+<tr><td class="s">S4</td><td>분산일 만재<br><span class="g">Full Distribution</span></td><td>분산일 6개</td><td class="wt">−1단계</td><td><span class=g>—</span></td></tr>
+<tr><td class="s">S5</td><td>21EMA 이탈<br><span class="g">Break Below 21-Day MA</span></td><td>종가가 21EMA보다 0.2% 이상 아래 (갭 이탈도 종가로 판정)</td><td class="wt">−1단계</td><td><b>1파 뒤 이탈 → 모델 비중 0, 관망</b> · PT 중이면 박스 전략 재가동 (데이터: 8일차까지 S5 나온 FTD는 PT 진입 18%, 없으면 74~84%)</td></tr>
+<tr><td class="s">S6</td><td>늦은 21EMA 이탈<br><span class="g">Overdue Break Below 21-Day MA</span></td><td>B3 뒤 30일 넘게 S5 없이 가다가 이탈</td><td class="wt">−1단계</td><td>PT 이후 첫 20/21일선 이탈</td></tr>
+<tr><td class="s">S7</td><td>21EMA 아래 추세<br><span class="g">Trending Below 21-Day MA</span></td><td>S5 뒤 고가가 5일 연속 21EMA 아래 + 하락 마감</td><td class="wt">−1단계</td><td><span class=g>—</span></td></tr>
+<tr><td class="s">S8</td><td>21EMA 아래 안착<br><span class="g">Living Below 21-Day MA</span></td><td>S5 뒤 고가가 10일 연속 21EMA 아래, 이후 5일마다</td><td class="wt">−1단계</td><td><span class=g>—</span></td></tr>
+<tr><td class="s">S9</td><td>50일선 이탈<br><span class="g">Break Below 50-Day MA</span></td><td>종가 50SMA 아래 (B6가 먼저 나온 뒤에만)</td><td class="wt">−1단계</td><td>PT 중 첫 50일선 종가 이탈 (2026년엔 PT 종료 12~13일 전)</td></tr>
+<tr><td class="s">S10</td><td>나쁜 이탈<br><span class="g">Bad Break</span></td><td>−2.25% 이상 하락, 범위 하위 25% 마감, 50일선 아래이거나 고가가 21EMA 아래</td><td class="wt">−1단계</td><td>투매성 하락</td></tr>
+<tr><td class="s">S11</td><td>하방 반전일<br><span class="g">Downside Reversal Day</span></td><td>13주 신고가를 낸 날 하락 전환, 하위 25% 마감, 고저 폭 1.75% 이상</td><td class="wt">−1단계</td><td>신고가 랠리 중 하방 반전 시도 · 박스 상단 숏과 같은 성격</td></tr>
+<tr><td class="s">S12</td><td>베이스 저점 이탈<br><span class="g">Lower Low</span></td><td>마지막으로 완성된 베이스의 저점 아래 마감</td><td class="wt">−1단계</td><td>베이스 번호(1st~4th)와 함께 사이클 단계 판단</td></tr>
+<tr><td class="s">S13</td><td>분산일 밀집<br><span class="g">Distribution Cluster</span></td><td>최근 8일 안 분산일 4개 이상</td><td class="wt">−1단계</td><td>박스 상단 숏 근거</td></tr>
+<tr><td class="s">S14</td><td>베이스 돌파 실패<br><span class="g">Break Below Higher High</span></td><td>B8로 넘은 고점 아래로 다시 마감</td><td class="wt">−1단계</td><td>상단 숏 '계단식 신고가 되밀림'과 비슷 (예: 2026-09-22 돌파 → 09-23)</td></tr>
+<tr><td class="s">CB</td><td>서킷 브레이커<br><span class="g">Circuit Breaker</span></td><td>FTD 후 고점 −10% & 장중 50일선 −5%</td><td class="wt">→ 0%</td><td>우리 재추적(고점 −8%)이 더 빠름</td></tr>
 </table>
 <div class="sec2">비중 관리</div>
 <table><tr><th style="width:20%">규칙</th><th>내용</th></tr>
