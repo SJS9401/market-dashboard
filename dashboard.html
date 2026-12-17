@@ -4874,7 +4874,8 @@ function drawUSCnnFG() {
     MAC.forEach(m => {
       const s = st[m.id]; if (!s || !s.bars.length) return;
       let i = s.bars.findIndex(b => b.time >= from); if (i < 0) i = 0;
-      try { s.chart.timeScale().setVisibleLogicalRange({ from: i - 0.5, to: s.bars.length + 0.5 });  // 2026-12-16 마지막 봉 오른쪽에 1봉 공백 (가격 라벨에 가려지지 않게) } catch (_) {}
+      // 2026-12-16 마지막 봉 오른쪽에 1봉 공백 (가격 라벨에 가려지지 않게)
+      try { s.chart.timeScale().setVisibleLogicalRange({ from: i - 0.5, to: s.bars.length + 0.5 }); } catch (_) {}
       requestAnimationFrame(() => badge(m));
     });
     const inp = document.getElementById('mac-bars'); if (inp && document.activeElement !== inp) inp.value = nBars;
