@@ -2458,11 +2458,11 @@ class Pane {
             c.fillStyle = hexA(col, fut ? .22 : .38); c.fillRect(l, yy, r - l, rh);
             c.fillStyle = col; c.fillRect(l, yy, Math.min(2, r - l), rh);   // 시작 눈금
             if (l >= 0 && l <= plotW){   // 세션 시작 검정 세로선 (차트 위에서 띠까지, 미래는 점선)
-              const xl = Math.round(l) + .5; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 1; c.setLineDash(fut ? [4, 3] : []);
+              const xl = Math.round(l); c.strokeStyle = 'rgba(0,0,0,.9)'; c.lineWidth = 3;   /* 2026-12-18 BT: 격자선과 구분되게 굵게 */ c.setLineDash(fut ? [8, 5] : []);
               c.beginPath(); c.moveTo(xl, 0); c.lineTo(xl, yy); c.stroke(); c.setLineDash([]);
             }
             if (si !== 1 && r >= 0 && r <= plotW){   // 아시아·뉴욕 마감 검정 세로선 (런던은 뉴욕이 이어받아 생략) → 시간외와 분리
-              const xr = Math.round(r) + .5, fe = tb > L.t; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 1; c.setLineDash(fe ? [4, 3] : []);
+              const xr = Math.round(r), fe = tb > L.t; c.strokeStyle = 'rgba(0,0,0,.9)'; c.lineWidth = 3;   /* 2026-12-18 BT: 격자선과 구분되게 굵게 */ c.setLineDash(fe ? [8, 5] : []);
               c.beginPath(); c.moveTo(xr, 0); c.lineTo(xr, yy + rh); c.stroke(); c.setLineDash([]);
             }
             if (fut){ c.strokeStyle = hexA(col, .7); c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(l + .5, yy + .5, r - l - 1, rh - 1); c.setLineDash([]); }
