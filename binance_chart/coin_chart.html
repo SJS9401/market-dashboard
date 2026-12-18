@@ -2425,11 +2425,11 @@ class Pane {
         const tFrom = b[Math.min(n - 1, lf)].t - 2 * 864e5;
         const tTo = Math.max(L.t, L.t + (lt - (n - 1) + 1) * step) + 2 * 864e5;
         const SC = ['#1D9E75', '#7F77DD', '#D85A30'], ROW = [0, 1, 0], NM = ['아시아', '런던', '뉴욕'];
-        const rh = Math.max(10, fs + 2), gap = 2, yb = h - 2;
+        const rh = Math.max(18, fs + 9), gap = 2, yb = h - 2;   // 2026-12-18 BT: 띠 두께·글자 키움
         const rowY = r => yb - (2 - r) * (rh + gap) + gap;   // r=0 위 줄, r=1 아래 줄
         const xNow = lx(tl(Date.now() + (typeof clockOffset === 'number' ? clockOffset : 0)));
         c.save();
-        c.font = `600 ${Math.max(9, fs - 1)}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`;
+        c.font = `700 ${fs + 2}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`;
         SS.forEach((S, si) => {
           const d0 = new Date(tFrom), days = Math.ceil((tTo - tFrom) / 864e5) + 1;
           for (let k = 0; k < days; k++){
@@ -2442,6 +2442,10 @@ class Pane {
             const yy = rowY(ROW[si]), col = SC[si], fut = ta > L.t;
             c.fillStyle = hexA(col, fut ? .22 : .38); c.fillRect(l, yy, r - l, rh);
             c.fillStyle = col; c.fillRect(l, yy, Math.min(2, r - l), rh);   // 시작 눈금
+            if (l >= 0 && l <= plotW){   // 세션 시작 검정 세로선 (차트 위에서 띠까지, 미래는 점선)
+              const xl = Math.round(l) + .5; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 1; c.setLineDash(fut ? [4, 3] : []);
+              c.beginPath(); c.moveTo(xl, 0); c.lineTo(xl, yy); c.stroke(); c.setLineDash([]);
+            }
             if (fut){ c.strokeStyle = hexA(col, .7); c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(l + .5, yy + .5, r - l - 1, rh - 1); c.setLineDash([]); }
             const full = `${NM[si]} ${kst(ta)}`, w1 = c.measureText(full).width, w2 = c.measureText(NM[si]).width;
             const txt = r - l > w1 + 8 ? full : r - l > w2 + 8 ? NM[si] : '';
