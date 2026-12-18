@@ -377,6 +377,9 @@ button,input{font:inherit;color:inherit}
 .al-item.done{opacity:.6}
 .empty{font-size:12px;color:var(--muted);padding:6px 0}
 .bar .hideBtn{margin-left:auto}
+.bar .brk{flex-basis:100%;height:0;margin:-4px 0}
+.bar .group.row{gap:6px}
+.bar .rowLbl{color:var(--muted);font-size:11px;font-weight:600;min-width:92px}
 body.bar-hidden .bar{display:none}
 #showBar{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:45;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:1px 14px 3px;font-size:11px;cursor:pointer;opacity:.55;transition:opacity .15s}
 #showBar:hover,#showBar:focus-visible{opacity:1;color:var(--fg)}
@@ -416,6 +419,7 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
   .bar .group{flex:none;flex-wrap:nowrap}
   .bar .hideBtn{margin-left:0;flex:none}
   #hideBar,#wakeBtn{flex:none}
+  .bar .brk{display:none}
   #symInput{width:130px}
   .sdrop{position:fixed;left:8px;right:8px;width:auto}
   .pane{overflow:hidden}
@@ -457,27 +461,34 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
     <button class="chip" id="wlBtn" aria-pressed="false" title="관심 종목 목록 (오른쪽)"><svg viewBox="0 0 14 14" aria-hidden="true" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px"><path d="M2 3.5h10M2 7h10M2 10.5h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>관심 종목</button>
     <button class="chip bell" id="bellBtn" aria-pressed="false" title="가격 알림"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.2c-2.3 0-3.9 1.8-3.9 4v2.6L1.8 10h10.4l-1.3-2.2V5.2c0-2.2-1.6-4-3.9-4zM5.3 11.2a1.7 1.7 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>알림<span class="badge" id="bellBadge" hidden>0</span></button>
   </div>
-  <div class="group">
+  <div class="brk"></div>
+  <div class="group row"><span class="rowLbl">공통</span>
     <span class="fs" title="가격축·시간축 숫자 크기">축 글자
       <button class="chip" id="fsDown" aria-label="축 글자 작게">A−</button><output id="fsVal">11</output><button class="chip" id="fsUp" aria-label="축 글자 크게">A+</button>
     </span>
+    <button class="chip" id="colorBtn" aria-pressed="false" title="상승/하락 색상 전환">국내식 색상</button>
+    <button class="chip" id="themeBtn" aria-pressed="false" title="밝은/어두운 화면 전환">밝은 화면</button>
+    <button class="chip" id="wakeBtn" aria-pressed="false" title="차트를 보는 동안 화면이 꺼지지 않게">☀ 화면 켜짐</button>
+    <button class="chip hideBtn" id="fullBtn" title="전체화면 (단축키 F)" aria-pressed="false">⛶ 전체화면</button>
+    <button class="chip" id="hideBar" title="메뉴 숨기기 (단축키 M)">▴ 숨기기</button>
+  </div>
+  <div class="brk"></div>
+  <div class="group row"><span class="rowLbl">RSI 다이버전스</span>
     <button class="chip" id="mineBtn" aria-pressed="true" title="내 매도 신호: RSI 70 초과 기준 봉의 고가를 RSI 70 이하로 넘는 봉">매도 신호</button>
     <button class="chip" id="buyBtn" aria-pressed="true" title="내 매수 신호: RSI 30 미만 기준 봉의 저가를 RSI 30 이상으로 깨는 봉">매수 신호</button>
+    <button class="chip" id="cleanRecentBtn" aria-pressed="false" title="가장 최근 기준 봉과 그 뒤 신호만 진하게, 이미 끝난 과거 신호는 글씨 없이 흐린 작은 화살표로">최근 신호만</button>
+  </div>
+  <div class="brk"></div>
+  <div class="group row"><span class="rowLbl">ICT</span>
     <button class="chip" id="ictFvgBtn" aria-pressed="false" title="ICT FVG: 3봉 갭(1번 봉과 3번 봉 사이 빈 구간). 안 채워진 갭은 진하게, 채워진 갭은 흐리게">FVG</button>
     <button class="chip" id="ictObBtn" aria-pressed="false" title="ICT 오더블락: 구조를 깬 움직임 직전의 마지막 반대색 봉 구간 (파랑=상승, 주황=하락). 종가로 반대편을 넘으면 흐리게">OB</button>
     <button class="chip" id="ictMsBtn" aria-pressed="false" title="ICT 구조: 종가가 직전 스윙 고점·저점을 넘으면 BOS(추세 지속), 반대 방향이면 CHoCH(추세 전환)">BOS·CHoCH</button>
     <button class="chip" id="ictLiqBtn" aria-pressed="false" title="ICT 유동성: 안 쓸린 스윙 고점(BSL)·저점(SSL), 전일 고가·저가(PDH/PDL, 쓸리면 '쓸림')">유동성</button>
-    <button class="chip" id="ictSessBtn" aria-pressed="false" title="정규 세션 띠 (차트 맨 아래): 아시아 09:00–15:30 · 런던 08:00–16:30 · 뉴욕 09:30–16:00 (현지 시각, 한국 시각으로 자동 환산·서머타임 반영). 봉이 아니라 시각 기준이라 오른쪽 빈 공간(앞으로 올 시간)까지 그려짐">세션</button>
-    <span class="cleanSep" style="color:var(--muted);font-size:11px;margin-left:6px">정리</span>
-    <button class="chip" id="cleanRecentBtn" aria-pressed="false" title="가장 최근 기준 봉과 그 뒤 신호만 진하게, 이미 끝난 과거 신호는 글씨 없이 흐린 작은 화살표로">최근 신호만</button>
-    <button class="chip" id="cleanIctBtn" aria-pressed="false" title="ICT: FVG·OB는 현재가 위아래로 가까운 2개씩만, 채워진·무효화된 것은 숨김. BOS·CHoCH는 최근 4개, BSL·SSL은 가까운 2개씩">ICT 가까운 것만</button>
     <button class="chip" id="ictSideBtn" aria-pressed="false" title="FVG·OB·유동성 영역을 한쪽 입장만: 전체 → 롱(상승 FVG·OB+ · 아래 SSL) → 숏(하락 FVG·OB− · 위 BSL)">영역: 전체</button>
-    <button class="chip" id="colorBtn" aria-pressed="false" title="상승/하락 색상 전환">국내식 색상</button>
-    <button class="chip" id="themeBtn" aria-pressed="false" title="밝은/어두운 화면 전환">밝은 화면</button>
+    <button class="chip" id="cleanFreshBtn" aria-pressed="true" title="FVG·OB 중 생긴 뒤 가격이 한 번도 닿지 않은 것만 표시 (한 번이라도 터치하면 사라짐)">소화되지 않은 영역만</button>
+    <button class="chip" id="cleanIctBtn" aria-pressed="false" title="ICT: FVG·OB는 현재가 위아래로 가까운 2개씩만, 채워진·무효화된 것은 숨김. BOS·CHoCH는 최근 4개, BSL·SSL은 가까운 2개씩">ICT 가까운 것만</button>
+    <button class="chip" id="ictSessBtn" aria-pressed="false" title="정규 세션 띠 (차트 맨 아래): 아시아 09:00–15:30 · 런던 08:00–16:30 · 뉴욕 09:30–16:00 (현지 시각, 한국 시각으로 자동 환산·서머타임 반영). 봉이 아니라 시각 기준이라 오른쪽 빈 공간(앞으로 올 시간)까지 그려짐">세션</button>
   </div>
-  <button class="chip" id="wakeBtn" aria-pressed="false" title="차트를 보는 동안 화면이 꺼지지 않게">☀ 화면 켜짐</button>
-  <button class="chip hideBtn" id="fullBtn" title="전체화면 (단축키 F)" aria-pressed="false">⛶ 전체화면</button>
-  <button class="chip" id="hideBar" title="메뉴 숨기기 (단축키 M)">▴ 숨기기</button>
 </div>
 <button id="showBar" hidden title="메뉴 보이기 (단축키 M)" aria-label="메뉴 보이기">▾ 메뉴</button>
 <div id="gerr" hidden></div>
@@ -737,7 +748,7 @@ let ictSide = ['all','long','short'].includes(store.get('ictSide','all')) ? stor
 let ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false, sess:false }, store.get('ict', {}) || {});
 ict.kz = false;   // 세션 세로 음영: 2026-12-11 제거 → 오른쪽 '주요 세션' 칸으로 대체
 // 화면 정리 버튼 4개 (켜고 끄기, 브라우저에 기억)
-let clean = Object.assign({ recent:false, ictNear:false }, store.get('clean', {}) || {}); clean.group = false; clean.noref = false;   // 묶기·기준 글씨 숨김은 2026-12-11 제거
+let clean = Object.assign({ recent:false, ictNear:false, fresh:true }, store.get('clean', {}) || {}); clean.group = false; clean.noref = false;   // 묶기·기준 글씨 숨김은 2026-12-11 제거
 let cursorMode = store.get('cursor', 'cross'); if (cursorMode!=='arrow') cursorMode = 'cross';
 let light = store.get('light', false);
 const maVisible = store.get('maVis', {});
@@ -750,18 +761,18 @@ const ovModeOf = l => l === 1 ? 's' : 'm';
 let ovMode = ovModeOf(layout);
 function loadOverlay(mode){
   const legacy = { mine: showMine, buy: showBuy, ict: { ...ict }, clean: { ...clean } };
-  const def = mode === 's' ? legacy : { mine:false, buy:false, ict:{ fvg:false, ob:false, ms:false, liq:false, sess:false }, clean:{ recent:false, ictNear:false } };
+  const def = mode === 's' ? legacy : { mine:false, buy:false, ict:{ fvg:false, ob:false, ms:false, liq:false, sess:false }, clean:{ recent:false, ictNear:false, fresh:true } };
   const o = store.get('ov_' + mode, null) || def;
   showMine = o.mine !== false && !!o.mine; showBuy = o.buy !== false && !!o.buy;
   ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false, sess:false }, o.ict || {}); ict.kz = false;
-  clean = Object.assign({ recent:false, ictNear:false }, o.clean || {}); clean.group = false; clean.noref = false;
+  clean = Object.assign({ recent:false, ictNear:false, fresh:true }, o.clean || {}); clean.group = false; clean.noref = false;
 }
-function saveOverlay(){ store.set('ov_' + ovMode, { mine:showMine, buy:showBuy, ict:{ fvg:ict.fvg, ob:ict.ob, ms:ict.ms, liq:ict.liq, sess:ict.sess }, clean:{ recent:clean.recent, ictNear:clean.ictNear } }); }
+function saveOverlay(){ store.set('ov_' + ovMode, { mine:showMine, buy:showBuy, ict:{ fvg:ict.fvg, ob:ict.ob, ms:ict.ms, liq:ict.liq, sess:ict.sess }, clean:{ recent:clean.recent, ictNear:clean.ictNear, fresh:clean.fresh } }); }
 function syncOverlayButtons(){
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', !!v); };
   set('mineBtn', showMine); set('buyBtn', showBuy);
   set('ictFvgBtn', ict.fvg); set('ictObBtn', ict.ob); set('ictMsBtn', ict.ms); set('ictLiqBtn', ict.liq); set('ictSessBtn', ict.sess);
-  set('cleanRecentBtn', clean.recent); set('cleanIctBtn', clean.ictNear);
+  set('cleanRecentBtn', clean.recent); set('cleanIctBtn', clean.ictNear); set('cleanFreshBtn', clean.fresh);
 }
 loadOverlay(ovMode);
 /* 나눈 화면 동기화 (켜면: 봉 주기 한꺼번에 변경 + 십자선 시각 공유) */
@@ -964,6 +975,8 @@ function ictCompute(b, o){
     if (b[i].high < b[i-2].low && b[i-2].low - b[i].high >= m) out.fvg.push({ dir:-1, i0:i-2, i2:i, top:b[i-2].low, bot:b[i].high, end:null });
   }
   out.fvg.forEach(f => { for (let j = f.i2 + 1; j < n; j++){ if (f.dir > 0 ? b[j].low <= f.bot : b[j].high >= f.top){ f.end = j; break; } } });
+  // 터치(한 번이라도 영역에 닿음): 상승 FVG는 저가가 갭 윗변 이하, 하락 FVG는 고가가 갭 아랫변 이상
+  out.fvg.forEach(f => { f.touch = null; for (let j = f.i2 + 1; j < n; j++){ if (f.dir > 0 ? b[j].low <= f.top : b[j].high >= f.bot){ f.touch = j; break; } } });
   // 스윙 고점·저점 (좌우 L봉)
   const sh = [], sl = [];
   for (let i = Math.max(L, s0); i < n - L; i++){
@@ -999,6 +1012,7 @@ function ictCompute(b, o){
   }
   // 오더블락 무효화: 종가가 블록 반대편을 넘으면 종료
   out.ob.forEach(ob => { for (let j = ob.brk + 1; j < n; j++){ if (ob.dir > 0 ? b[j].close < ob.bot : b[j].close > ob.top){ ob.end = j; break; } } });
+  out.ob.forEach(ob => { ob.touch = null; for (let j = ob.brk + 1; j < n; j++){ if (ob.dir > 0 ? b[j].low <= ob.top : b[j].high >= ob.bot){ ob.touch = j; break; } } });
   // 유동성: 아직 안 쓸린 스윙 고점(BSL)·저점(SSL) — 가장 가까운 3개씩
   const swept = (i, p, up) => { for (let j = i + 1; j < n; j++) if (up ? b[j].high > p : b[j].low < p) return j; return null; };
   sh.slice(-12).forEach(i => out.liq.push({ dir:1, i0:i, p:b[i].high, end:swept(i, b[i].high, true) }));
@@ -2367,12 +2381,13 @@ class Pane {
     }
     const D0 = this.ictData, sd = ictSide === 'long' ? 1 : ictSide === 'short' ? -1 : 0;
     // 롱: 상승 FVG·OB + 아래 SSL(매수 진입 근거) / 숏: 하락 FVG·OB + 위 BSL
-    const D = sd ? Object.assign({}, D0, { fvg: D0.fvg.filter(f => f.dir === sd), ob: D0.ob.filter(o => o.dir === sd), liq: D0.liq.filter(q => q.dir === -sd) }) : D0;
+    let D = sd ? Object.assign({}, D0, { fvg: D0.fvg.filter(f => f.dir === sd), ob: D0.ob.filter(o => o.dir === sd), liq: D0.liq.filter(q => q.dir === -sd) }) : D0;
+    if (clean.fresh) D = Object.assign({}, D, { fvg: D.fvg.filter(f => f.touch == null), ob: D.ob.filter(o => o.touch == null) });   // 2026-12-18 BT: 한 번이라도 닿으면 숨김
     const ts = this.main.timeScale(), w = pm.clientWidth, h = pm.clientHeight;
     const x0 = ts.logicalToCoordinate(0), x1 = ts.logicalToCoordinate(1);
     if (x0 == null || x1 == null) return;
     const sig = [w, h, x0, x1, this.candle.priceToCoordinate(L.close), this.candle.priceToCoordinate(L.close*1.01), key,
-                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, ict.sess, clean.ictNear, ictSide, krColors, light, axisFont].join('|');
+                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, ict.sess, clean.ictNear, clean.fresh, ictSide, krColors, light, axisFont].join('|');
     if (sig === this.ovSigI) return;
     this.ovSigI = sig;
     const dpr = window.devicePixelRatio || 1;
@@ -3672,7 +3687,7 @@ $('syncBtn').onclick = () => {
 })();
 
 /* ---------- 화면 정리 버튼 ---------- */
-[['cleanRecentBtn','recent'], ['cleanIctBtn','ictNear']].forEach(([id, k]) => {
+[['cleanRecentBtn','recent'], ['cleanIctBtn','ictNear'], ['cleanFreshBtn','fresh']].forEach(([id, k]) => {
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!clean[k]);
   el.onclick = () => {
