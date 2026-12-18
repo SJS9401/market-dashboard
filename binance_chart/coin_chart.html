@@ -2461,6 +2461,10 @@ class Pane {
               const xl = Math.round(l) + .5; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 1; c.setLineDash(fut ? [4, 3] : []);
               c.beginPath(); c.moveTo(xl, 0); c.lineTo(xl, yy); c.stroke(); c.setLineDash([]);
             }
+            if (si !== 1 && r >= 0 && r <= plotW){   // 아시아·뉴욕 마감 검정 세로선 (런던은 뉴욕이 이어받아 생략) → 시간외와 분리
+              const xr = Math.round(r) + .5, fe = tb > L.t; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 1; c.setLineDash(fe ? [4, 3] : []);
+              c.beginPath(); c.moveTo(xr, 0); c.lineTo(xr, yy + rh); c.stroke(); c.setLineDash([]);
+            }
             if (fut){ c.strokeStyle = hexA(col, .7); c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(l + .5, yy + .5, r - l - 1, rh - 1); c.setLineDash([]); }
             const full = `${NM[si]} ${kst(ta)}`, w1 = c.measureText(full).width, w2 = c.measureText(NM[si]).width;
             const txt = r - l > w1 + 8 ? full : r - l > w2 + 8 ? NM[si] : '';
