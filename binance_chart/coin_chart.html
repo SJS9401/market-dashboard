@@ -467,6 +467,7 @@ body.bar-hidden #toasts{top:calc(28px + env(safe-area-inset-top,0px))}
     <button class="chip" id="ictObBtn" aria-pressed="false" title="ICT 오더블락: 구조를 깬 움직임 직전의 마지막 반대색 봉 구간 (파랑=상승, 주황=하락). 종가로 반대편을 넘으면 흐리게">OB</button>
     <button class="chip" id="ictMsBtn" aria-pressed="false" title="ICT 구조: 종가가 직전 스윙 고점·저점을 넘으면 BOS(추세 지속), 반대 방향이면 CHoCH(추세 전환)">BOS·CHoCH</button>
     <button class="chip" id="ictLiqBtn" aria-pressed="false" title="ICT 유동성: 안 쓸린 스윙 고점(BSL)·저점(SSL), 전일 고가·저가(PDH/PDL, 쓸리면 '쓸림')">유동성</button>
+    <button class="chip" id="ictSessBtn" aria-pressed="false" title="정규 세션 띠 (차트 맨 아래): 아시아 09:00–15:30 · 런던 08:00–16:30 · 뉴욕 09:30–16:00 (현지 시각, 한국 시각으로 자동 환산·서머타임 반영). 봉이 아니라 시각 기준이라 오른쪽 빈 공간(앞으로 올 시간)까지 그려짐">세션</button>
     <span class="cleanSep" style="color:var(--muted);font-size:11px;margin-left:6px">정리</span>
     <button class="chip" id="cleanRecentBtn" aria-pressed="false" title="가장 최근 기준 봉과 그 뒤 신호만 진하게, 이미 끝난 과거 신호는 글씨 없이 흐린 작은 화살표로">최근 신호만</button>
     <button class="chip" id="cleanIctBtn" aria-pressed="false" title="ICT: FVG·OB는 현재가 위아래로 가까운 2개씩만, 채워진·무효화된 것은 숨김. BOS·CHoCH는 최근 4개, BSL·SSL은 가까운 2개씩">ICT 가까운 것만</button>
@@ -733,7 +734,7 @@ let showHiLo = false;   // 고저 표시: 2026-12-11 제거 (버튼 없음)
 let showMine = store.get('mine', true) !== false;
 let showBuy = store.get('buy', true) !== false;
 let ictSide = ['all','long','short'].includes(store.get('ictSide','all')) ? store.get('ictSide','all') : 'all';   // 2026-12-11 BT: 롱/숏 한쪽 영역만
-let ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false }, store.get('ict', {}) || {});
+let ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false, sess:false }, store.get('ict', {}) || {});
 ict.kz = false;   // 세션 세로 음영: 2026-12-11 제거 → 오른쪽 '주요 세션' 칸으로 대체
 // 화면 정리 버튼 4개 (켜고 끄기, 브라우저에 기억)
 let clean = Object.assign({ recent:false, ictNear:false }, store.get('clean', {}) || {}); clean.group = false; clean.noref = false;   // 묶기·기준 글씨 숨김은 2026-12-11 제거
@@ -749,17 +750,17 @@ const ovModeOf = l => l === 1 ? 's' : 'm';
 let ovMode = ovModeOf(layout);
 function loadOverlay(mode){
   const legacy = { mine: showMine, buy: showBuy, ict: { ...ict }, clean: { ...clean } };
-  const def = mode === 's' ? legacy : { mine:false, buy:false, ict:{ fvg:false, ob:false, ms:false, liq:false }, clean:{ recent:false, ictNear:false } };
+  const def = mode === 's' ? legacy : { mine:false, buy:false, ict:{ fvg:false, ob:false, ms:false, liq:false, sess:false }, clean:{ recent:false, ictNear:false } };
   const o = store.get('ov_' + mode, null) || def;
   showMine = o.mine !== false && !!o.mine; showBuy = o.buy !== false && !!o.buy;
-  ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false }, o.ict || {}); ict.kz = false;
+  ict = Object.assign({ fvg:false, ob:false, ms:false, liq:false, sess:false }, o.ict || {}); ict.kz = false;
   clean = Object.assign({ recent:false, ictNear:false }, o.clean || {}); clean.group = false; clean.noref = false;
 }
-function saveOverlay(){ store.set('ov_' + ovMode, { mine:showMine, buy:showBuy, ict:{ fvg:ict.fvg, ob:ict.ob, ms:ict.ms, liq:ict.liq }, clean:{ recent:clean.recent, ictNear:clean.ictNear } }); }
+function saveOverlay(){ store.set('ov_' + ovMode, { mine:showMine, buy:showBuy, ict:{ fvg:ict.fvg, ob:ict.ob, ms:ict.ms, liq:ict.liq, sess:ict.sess }, clean:{ recent:clean.recent, ictNear:clean.ictNear } }); }
 function syncOverlayButtons(){
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', !!v); };
   set('mineBtn', showMine); set('buyBtn', showBuy);
-  set('ictFvgBtn', ict.fvg); set('ictObBtn', ict.ob); set('ictMsBtn', ict.ms); set('ictLiqBtn', ict.liq);
+  set('ictFvgBtn', ict.fvg); set('ictObBtn', ict.ob); set('ictMsBtn', ict.ms); set('ictLiqBtn', ict.liq); set('ictSessBtn', ict.sess);
   set('cleanRecentBtn', clean.recent); set('cleanIctBtn', clean.ictNear);
 }
 loadOverlay(ovMode);
@@ -2352,7 +2353,7 @@ class Pane {
   renderIct(){
     /* ICT 오버레이: FVG · 오더블락 · BOS/CHoCH · 유동성(BSL/SSL, 전일 고저) · 킬존 */
     const cv = this.q('.ovi'), pm = this.q('.pmain');
-    const on = ict.fvg || ict.ob || ict.ms || ict.liq || ict.kz;
+    const on = ict.fvg || ict.ob || ict.ms || ict.liq || ict.kz || ict.sess;
     if (!on || !this.bars.length){
       if (this.ovSigI !== 'empty'){ const c = cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); this.ovSigI = 'empty'; }
       return;
@@ -2371,7 +2372,7 @@ class Pane {
     const x0 = ts.logicalToCoordinate(0), x1 = ts.logicalToCoordinate(1);
     if (x0 == null || x1 == null) return;
     const sig = [w, h, x0, x1, this.candle.priceToCoordinate(L.close), this.candle.priceToCoordinate(L.close*1.01), key,
-                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, clean.ictNear, ictSide, krColors, light, axisFont].join('|');
+                 ict.fvg, ict.ob, ict.ms, ict.liq, ict.kz, ict.sess, clean.ictNear, ictSide, krColors, light, axisFont].join('|');
     if (sig === this.ovSigI) return;
     this.ovSigI = sig;
     const dpr = window.devicePixelRatio || 1;
@@ -2403,6 +2404,55 @@ class Pane {
       c.beginPath(); c.moveTo(xa, Math.round(y) + .5); c.lineTo(r, Math.round(y) + .5); c.stroke(); c.setLineDash([]);
       if (lbl) tag(lbl, r - c.measureText(lbl).width - 4, y - fs * 0.7, col);
     };
+    // 0) 정규 세션 띠 (2026-12-18 BT): 차트 맨 아래 2줄 — 위 줄 아시아·뉴욕, 아래 줄 런던 (런던·뉴욕 겹침 구분)
+    //    봉이 아니라 시각 기준 → 마지막 봉 오른쪽 빈 공간(앞으로 올 시간)까지 그림. 현지 시각 → 한국 시각, 서머타임 자동
+    let SS = null; try { SS = SESS; tzTime; kst; } catch(e){ SS = null; }   // 아래쪽에 정의된 세션 표가 아직 준비 전이면 건너뜀
+    if (ict.sess && SS){
+      const step = this.stepMs();
+      if (step && step <= 4 * 36e5){
+        const stock = isStock(this.cfg.sym), bwx = x1 - x0;
+        const lx = l => x0 + l * bwx;
+        // 시각 t → 논리 좌표 (봉 i 칸 = [i-0.5, i+0.5])
+        const tl = t => {
+          if (t >= L.t) return stock ? n - 0.5 : (n - 1.5) + (t - L.t) / step;
+          if (t <= b[0].t) return -0.5 - (b[0].t - t) / step;
+          let lo = 0, hi = n - 1;
+          while (lo < hi){ const m = (lo + hi + 1) >> 1; if (b[m].t <= t) lo = m; else hi = m - 1; }
+          return lo - 0.5 + Math.min(1, (t - b[lo].t) / step);
+        };
+        const vr = ts.getVisibleLogicalRange && ts.getVisibleLogicalRange();
+        const lf = vr ? Math.max(0, Math.floor(vr.from)) : 0, lt = vr ? vr.to : n - 1;
+        const tFrom = b[Math.min(n - 1, lf)].t - 2 * 864e5;
+        const tTo = Math.max(L.t, L.t + (lt - (n - 1) + 1) * step) + 2 * 864e5;
+        const SC = ['#1D9E75', '#7F77DD', '#D85A30'], ROW = [0, 1, 0], NM = ['아시아', '런던', '뉴욕'];
+        const rh = Math.max(10, fs + 2), gap = 2, yb = h - 2;
+        const rowY = r => yb - (2 - r) * (rh + gap) + gap;   // r=0 위 줄, r=1 아래 줄
+        const xNow = lx(tl(Date.now() + (typeof clockOffset === 'number' ? clockOffset : 0)));
+        c.save();
+        c.font = `600 ${Math.max(9, fs - 1)}px Inter, "IBM Plex Sans KR", system-ui, sans-serif`;
+        SS.forEach((S, si) => {
+          const d0 = new Date(tFrom), days = Math.ceil((tTo - tFrom) / 864e5) + 1;
+          for (let k = 0; k < days; k++){
+            const base = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() + k));
+            const wd = base.getUTCDay(); if (wd === 0 || wd === 6) continue;   // 평일만
+            const y = base.getUTCFullYear(), m = base.getUTCMonth() + 1, d = base.getUTCDate();
+            const ta = tzTime(y, m, d, S.o[0], S.o[1], S.tz), tb = tzTime(y, m, d, S.c[0], S.c[1], S.tz);
+            const l = lx(tl(ta)), r = lx(tl(tb));
+            if (r < 0 || l > plotW || r - l < 1) continue;
+            const yy = rowY(ROW[si]), col = SC[si], fut = ta > L.t;
+            c.fillStyle = hexA(col, fut ? .22 : .38); c.fillRect(l, yy, r - l, rh);
+            c.fillStyle = col; c.fillRect(l, yy, Math.min(2, r - l), rh);   // 시작 눈금
+            if (fut){ c.strokeStyle = hexA(col, .7); c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(l + .5, yy + .5, r - l - 1, rh - 1); c.setLineDash([]); }
+            const full = `${NM[si]} ${kst(ta)}`, w1 = c.measureText(full).width, w2 = c.measureText(NM[si]).width;
+            const txt = r - l > w1 + 8 ? full : r - l > w2 + 8 ? NM[si] : '';
+            if (txt){ c.fillStyle = light ? '#111111' : '#f2f2f2'; c.fillText(txt, Math.max(l + 4, Math.min(r - c.measureText(txt).width - 3, 4)), yy + rh / 2 + .5); }
+          }
+        });
+        // 지금 시각 표시 (띠 위 짧은 세로선)
+        if (xNow > 0 && xNow < plotW){ c.strokeStyle = light ? '#111111' : '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Math.round(xNow) + .5, rowY(0) - 3); c.lineTo(Math.round(xNow) + .5, yb); c.stroke(); }
+        c.restore();
+      }
+    }
     // 1) 킬존 음영 (뒤쪽)
     if (ict.kz && D.kz.length){
       const KZ = light ? { A:['#a371f7','아시아'], L:['#2f8cff','런던'], N:['#ff9500','뉴욕'] } : { A:['#5b2a9e','아시아'], L:['#0b3f99','런던'], N:['#8a3d00','뉴욕'] };
@@ -3602,7 +3652,7 @@ $('syncBtn').onclick = () => {
 };
 
 /* ---------- ICT 오버레이 버튼 ---------- */
-[['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq']].forEach(([id, k]) => {
+[['ictFvgBtn','fvg'], ['ictObBtn','ob'], ['ictMsBtn','ms'], ['ictLiqBtn','liq'], ['ictSessBtn','sess']].forEach(([id, k]) => {
   const el = $(id); if (!el) return;
   el.setAttribute('aria-pressed', !!ict[k]);
   el.onclick = () => { ict[k] = !ict[k]; saveOverlay(); el.setAttribute('aria-pressed', ict[k]); panes.forEach(p => { if (p) p.ovSigI = '-'; }); };
