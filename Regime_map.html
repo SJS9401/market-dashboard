@@ -50,7 +50,7 @@ const MK = [['KS11', '코스피'], ['IXIC', '나스닥']];
 const RG = {
   bear: { c: 'rgba(60,60,60,0.22)', t: '하락장', k: '쉼 · FTD 대기', s: '롱 쉼 · FTD 대기 · 근거 있으면 숏 (H&S · FTD 실패 숏)', tr: '—' },
   ftd1: { c: 'rgba(0,150,0,0.26)', t: 'FTD 1파', k: '추세', s: '① FTD 당일 · ② 2~3일차 — 1파가 이어지면 1~3일차 매매 연장', tr: '추세' },
-  ftd2: { c: 'rgba(0,190,0,0.12)', t: '1파 이후 ~ PT 전', k: '비추세', s: '③ 강세 · ④ 재시험 · 15분 다이버전스 반등 단타만 · ⑤⑥ 실패 숏', tr: '비추세' },
+  ftd2: { c: 'rgba(150,80,230,0.20)', t: '1파 이후 ~ PT 전', k: '비추세', s: '③ 강세 · ④ 재시험 · 15분 다이버전스 반등 단타만 · ⑤⑥ 실패 숏', tr: '비추세' },
   pt:   { c: 'rgba(31,111,235,0.20)', t: 'PT · 주도주 관성', k: '추세', s: '주도주 관성 매매 · 5일선 위에서만 · 비중 100~200%', tr: '추세' },
   ptbox:{ c: 'rgba(255,120,0,0.24)', t: 'PT 중 박스', k: '비추세', s: '박스 극단 역방향 (하단 롱 · 상단 숏) · 신고가 재갱신 시 PT 관성 복귀', tr: '비추세' },
   box:  { c: 'rgba(255,190,80,0.16)', t: '박스 · 조정', k: '비추세', s: '박스 극단에서만 역방향 (미국 원웨이 CMX) · 중단은 쉼', tr: '비추세' },
@@ -128,7 +128,8 @@ function regimes(R, key) {
   return { g, segs, S5, S20, S60, S120, S200, E21: res.E21, S50: res.S50 };
 }
 
-let DATA = null, TBK = 'KS11';
+let DATA = null, TBK = 'KS11', SIG = null, SIGM = 'core';
+const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
 const ST = {};   // 시장별 { R, X, chart }
 function drawMarket(key, host) {
   const R = DATA[key].filter(r => r[0] >= '2000-01-01'), n = R.length, X = regimes(R, key), nm = MK.find(m => m[0] === key)[1];
@@ -136,7 +137,10 @@ function drawMarket(key, host) {
   host.innerHTML = '<div class="now"><b>' + nm + ' · 지금 (' + fmt(R[n - 1][0]) + ') — ' + L.t + '</b> · ' + L.tr + ' · ' + fmt(R[last.a][0]) + '부터 ' + (last.b - last.a + 1) +
     '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>쓸 전략: ' + L.s + '</div>' +
     '<div class="chart"><div class="bars">' + [[250, '1년'], [500, '2년'], [1250, '5년'], [0, '전체']].map(([v, t]) => '<button data-v="' + v + '"' + (v === 500 ? ' class="on"' : '') + '>' + t + '</button>').join('') +
-    '<button data-m="-250">◀ 1년</button><button data-m="250">1년 ▶</button><button data-m="end">현재</button></div></div>';
+    '<button data-m="-250">◀ 1년</button><button data-m="250">1년 ▶</button><button data-m="end">현재</button>' +
+    (key === 'IXIC' && SIG ? '<span style="width:8px"></span>' + [['core', 'IBD 핵심'], ['all', 'IBD 전체'], ['off', 'IBD 끄기']].map(([v, t]) => '<button data-s="' + v + '"' + (v === SIGM ? ' class="on"' : '') + '>' + t + '</button>').join('') : '') + '</div></div>' +
+    (key === 'IXIC' && SIG ? '<details style="margin-top:6px;color:#8b949e;font-size:12px"><summary style="cursor:pointer">IBD 마켓 스쿨 신호 설명 (나스닥 · ' + SIG.gen + ' 생성 · 빨강 위 화살표 = 매수 신호, 파랑 아래 화살표 = 매도 신호 · 핵심 = B1~B5 · S1 · S2 · S5 · S9 · CB)</summary><div style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7">' +
+      SIG.defs.map(([c, nmx, ds]) => '<div><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + c + '</b> ' + nmx + ' <span style="color:#6e7681">— ' + ds + '</span></div>').join('') + '</div></details>' : '');
   const box = host.querySelector('.chart');
   const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: '#C0C0C0' }, textColor: '#111111', fontSize: 12 },
     grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } }, rightPriceScale: { borderColor: '#808080', scaleMargins: { top: 0.06, bottom: 0.06 } },
@@ -165,10 +169,17 @@ function drawMarket(key, host) {
     s.setData(R.map((r, i) => arr[i] == null ? { time: r[0] } : { time: r[0], value: arr[i] })); });
   const cs = chart.addCandlestickSeries({ upColor: '#d61022', downColor: '#1750e0', borderUpColor: '#d61022', borderDownColor: '#1750e0', wickUpColor: '#d61022', wickDownColor: '#1750e0', priceLineVisible: false });
   cs.setData(R.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] })));
+  const setSig = () => { if (key !== 'IXIC' || !SIG) return; if (SIGM === 'off') { cs.setMarkers([]); return; }
+    const m = {}; SIG.sig.forEach(([d, c]) => { if (SIGM === 'core' && !CORE.has(c)) return; if (SIGM === 'all' && (c === 'RD' || c === 'RT')) return;
+      const side = c[0] === 'B' ? 'buy' : 'sell', k = d + side; (m[k] = m[k] || { d, side, cs: [] }).cs.push(c); });
+    cs.setMarkers(Object.values(m).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).map(x => ({ time: x.d, position: x.side === 'buy' ? 'belowBar' : 'aboveBar',
+      color: x.side === 'buy' ? '#c00000' : '#0033cc', shape: x.side === 'buy' ? 'arrowUp' : 'arrowDown', text: x.cs.join('·') }))); };
+  setSig();
   const ts = chart.timeScale();
   const setBars = v => { if (v === 0) ts.fitContent(); else ts.setVisibleLogicalRange({ from: n - v, to: n + 4 }); };
   setBars(500);
   host.querySelectorAll('.bars button').forEach(b => b.onclick = () => {
+    if (b.dataset.s != null) { SIGM = b.dataset.s; host.querySelectorAll('.bars button[data-s]').forEach(x => x.classList.toggle('on', x === b)); setSig(); return; }
     if (b.dataset.v != null) { host.querySelectorAll('.bars button[data-v]').forEach(x => x.classList.toggle('on', x === b)); setBars(+b.dataset.v); return; }
     const vr = ts.getVisibleLogicalRange(); if (!vr) return; const w = vr.to - vr.from;
     if (b.dataset.m === 'end') { ts.setVisibleLogicalRange({ from: n + 4 - w, to: n + 4 }); return; }
@@ -199,7 +210,8 @@ function draw() {
   MK.forEach(([k]) => drawMarket(k, document.getElementById('m-' + k)));
   drawTable();
 }
-fetch('data/market_timing_ohlc.json', { cache: 'no-store' }).then(r => r.json()).then(j => { DATA = j.data; draw(); })
+Promise.all([fetch('data/market_timing_ohlc.json', { cache: 'no-store' }).then(r => r.json()), fetch('data/ibd_signals.json', { cache: 'no-store' }).then(r => r.json()).catch(() => null)])
+  .then(([j, sg]) => { DATA = j.data; SIG = sg; draw(); })
   .catch(e => { document.getElementById('mkts').textContent = '데이터를 불러오지 못했습니다: ' + e; });
 </script>
 </body>
