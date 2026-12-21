@@ -17,9 +17,11 @@ body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sa
 .lg { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0 8px; font-size: 12px; }
 .lg span { display: inline-flex; align-items: center; gap: 6px; }
 .lg i { display: inline-block; width: 16px; height: 12px; border-radius: 2px; border: 1px solid #555; }
-#chart { position: relative; height: 560px; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
-.bars { position: absolute; top: 6px; left: 8px; z-index: 5; display: flex; gap: 4px; }
-.bars button { font: inherit; font-size: 11.5px; padding: 2px 8px; border: 1px solid #808080; background: #d4d4d4; color: #111; border-radius: 4px; cursor: pointer; }
+.mkt { margin-bottom: 16px; }
+.chart { position: relative; height: 520px; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; touch-action: pan-y; }
+@media (max-width: 900px) { .chart { height: 440px; } }
+.bars { position: absolute; top: 6px; left: 8px; z-index: 5; display: flex; gap: 5px; flex-wrap: wrap; }
+.bars button { font: inherit; font-size: 12.5px; padding: 5px 11px; border: 1px solid #808080; background: #d4d4d4; color: #111; border-radius: 4px; cursor: pointer; }
 .bars button.on { background: #111; color: #fff; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
 th, td { padding: 5px 8px; border-bottom: 1px solid #21262d; text-align: right; white-space: nowrap; }
@@ -31,10 +33,9 @@ tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; } tr.
 </style>
 </head>
 <body>
-<div class="top" id="mk"></div>
-<div class="now" id="now">불러오는 중…</div>
 <div class="lg" id="lg"></div>
-<div id="chart"></div>
+<div id="mkts"></div>
+<div class="top" id="tbk" style="margin-top:14px"></div>
 <table id="tb"></table>
 <div class="note">
 판정 규칙 (마켓 타이밍 룰셋과 같은 기준) · 하락장 = 60/120 역배열 + 200일선 3일 연속 하회 → 60/120 정배열 + 200일선 3일 연속 상회로 종료 ·
@@ -47,12 +48,12 @@ PT 중 박스 = PT 안에서 종가가 기준선(코스피 20SMA · 나스닥 21
 <script>
 const MK = [['KS11', '코스피'], ['IXIC', '나스닥']];
 const RG = {
-  bear: { c: 'rgba(70,70,70,0.30)', t: '하락장', k: '쉼 · FTD 대기', s: '롱 쉼 · FTD 대기 · 근거 있으면 숏 (H&S · FTD 실패 숏)', tr: '—' },
-  ftd1: { c: 'rgba(0,140,0,0.34)', t: 'FTD 1파', k: '추세', s: '① FTD 당일 · ② 2~3일차 — 1파가 이어지면 1~3일차 매매 연장', tr: '추세' },
-  ftd2: { c: 'rgba(0,190,0,0.14)', t: '1파 이후 ~ PT 전', k: '비추세', s: '③ 강세 · ④ 재시험 · 15분 다이버전스 반등 단타만 · ⑤⑥ 실패 숏', tr: '비추세' },
-  pt:   { c: 'rgba(31,111,235,0.26)', t: 'PT · 주도주 관성', k: '추세', s: '주도주 관성 매매 · 5일선 위에서만 · 비중 100~200%', tr: '추세' },
-  ptbox:{ c: 'rgba(255,140,0,0.30)', t: 'PT 중 박스', k: '비추세', s: '박스 극단 역방향 (하단 롱 · 상단 숏) · 신고가 재갱신 시 PT 관성 복귀', tr: '비추세' },
-  box:  { c: 'rgba(255,170,60,0.16)', t: '박스 · 조정', k: '비추세', s: '박스 극단에서만 역방향 (미국 원웨이 CMX) · 중단은 쉼', tr: '비추세' },
+  bear: { c: 'rgba(60,60,60,0.22)', t: '하락장', k: '쉼 · FTD 대기', s: '롱 쉼 · FTD 대기 · 근거 있으면 숏 (H&S · FTD 실패 숏)', tr: '—' },
+  ftd1: { c: 'rgba(0,150,0,0.26)', t: 'FTD 1파', k: '추세', s: '① FTD 당일 · ② 2~3일차 — 1파가 이어지면 1~3일차 매매 연장', tr: '추세' },
+  ftd2: { c: 'rgba(0,190,0,0.12)', t: '1파 이후 ~ PT 전', k: '비추세', s: '③ 강세 · ④ 재시험 · 15분 다이버전스 반등 단타만 · ⑤⑥ 실패 숏', tr: '비추세' },
+  pt:   { c: 'rgba(31,111,235,0.20)', t: 'PT · 주도주 관성', k: '추세', s: '주도주 관성 매매 · 5일선 위에서만 · 비중 100~200%', tr: '추세' },
+  ptbox:{ c: 'rgba(255,120,0,0.24)', t: 'PT 중 박스', k: '비추세', s: '박스 극단 역방향 (하단 롱 · 상단 숏) · 신고가 재갱신 시 PT 관성 복귀', tr: '비추세' },
+  box:  { c: 'rgba(255,190,80,0.16)', t: '박스 · 조정', k: '비추세', s: '박스 극단에서만 역방향 (미국 원웨이 CMX) · 중단은 쉼', tr: '비추세' },
 };
 const ORDER = ['ftd1', 'ftd2', 'pt', 'ptbox', 'box', 'bear'];
 function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; a.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); o.push(i >= n - 1 ? e : null); }); return o; }
@@ -127,39 +128,58 @@ function regimes(R, key) {
   return { g, segs, S5, S20, S60, S120, S200, E21: res.E21, S50: res.S50 };
 }
 
-let DATA = null, KEY = 'KS11', CH = null, BARS = 500, CUR = null;
-function draw() {
-  const R = DATA[KEY].filter(r => r[0] >= '2000-01-01'), n = R.length, X = regimes(R, KEY);
-  CUR = { R, X };
-  document.getElementById('mk').innerHTML = MK.map(([k, t]) => '<button data-k="' + k + '"' + (k === KEY ? ' class="on"' : '') + '>' + t + '</button>').join('') +
-    '<span style="color:#6e7681;font-size:11.5px;margin-left:6px">일봉 · 2000년~ · 음영 = 그날 쓸 전략</span>';
-  document.querySelectorAll('#mk button').forEach(b => b.onclick = () => { KEY = b.dataset.k; draw(); });
-  const last = X.segs[X.segs.length - 1], L = RG[last.r];
-  const ret = R[n - 1][4] / R[last.a][4] - 1;
-  document.getElementById('now').innerHTML = '<b>지금 (' + fmt(R[n - 1][0]) + ') — ' + MK.find(m => m[0] === KEY)[1] + ' ' + L.t + '</b> · ' + L.tr + ' · ' +
-    fmt(R[last.a][0]) + '부터 ' + (last.b - last.a + 1) + '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>쓸 전략: ' + L.s;
-  document.getElementById('lg').innerHTML = ORDER.map(k => '<span><i style="background:' + RG[k].c + '"></i>' + RG[k].t + ' <span style="color:#6e7681">(' + RG[k].tr + ')</span></span>').join('');
-
-  const box = document.getElementById('chart'); if (CH) { CH.remove(); CH = null; }
-  box.innerHTML = '<div class="bars" id="bc">' + [[250, '1년'], [500, '2년'], [1250, '5년'], [0, '전체']].map(([v, t]) => '<button data-v="' + v + '"' + (v === BARS ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
+let DATA = null, TBK = 'KS11';
+const ST = {};   // 시장별 { R, X, chart }
+function drawMarket(key, host) {
+  const R = DATA[key].filter(r => r[0] >= '2000-01-01'), n = R.length, X = regimes(R, key), nm = MK.find(m => m[0] === key)[1];
+  const last = X.segs[X.segs.length - 1], L = RG[last.r], ret = R[n - 1][4] / R[last.a][4] - 1;
+  host.innerHTML = '<div class="now"><b>' + nm + ' · 지금 (' + fmt(R[n - 1][0]) + ') — ' + L.t + '</b> · ' + L.tr + ' · ' + fmt(R[last.a][0]) + '부터 ' + (last.b - last.a + 1) +
+    '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>쓸 전략: ' + L.s + '</div>' +
+    '<div class="chart"><div class="bars">' + [[250, '1년'], [500, '2년'], [1250, '5년'], [0, '전체']].map(([v, t]) => '<button data-v="' + v + '"' + (v === 500 ? ' class="on"' : '') + '>' + t + '</button>').join('') +
+    '<button data-m="-250">◀ 1년</button><button data-m="250">1년 ▶</button><button data-m="end">현재</button></div></div>';
+  const box = host.querySelector('.chart');
   const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: '#C0C0C0' }, textColor: '#111111', fontSize: 12 },
     grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } }, rightPriceScale: { borderColor: '#808080', scaleMargins: { top: 0.06, bottom: 0.06 } },
-    timeScale: { borderColor: '#808080', rightOffset: 4 }, crosshair: { mode: 0 },
+    timeScale: { borderColor: '#808080', rightOffset: 4, minBarSpacing: 0.2 }, crosshair: { mode: 0 },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
     localization: { locale: 'ko-KR', priceFormatter: p => nf(p, 0), timeFormatter: t => fmt(t) } });
-  CH = chart;
-  const band = chart.addHistogramSeries({ priceScaleId: 'bd', priceLineVisible: false, lastValueVisible: false });
-  chart.priceScale('bd').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
-  band.setData(R.map((r, i) => ({ time: r[0], value: 1, color: X.g[i] ? RG[X.g[i]].c : 'rgba(0,0,0,0)' })));
-  const MAL = KEY === 'KS11' ? [['20SMA', X.S20, '#B8A000', 1], ['60SMA', X.S60, '#9900CC', 1], ['120SMA', X.S120, '#008000', 1], ['200SMA', X.S200, '#FF0000', 2]]
+  ST[key] = { R, X, chart };
+  // 구간 음영: 차트 위 캔버스에 구간 단위 사각형 (봉 사이 틈 없이)
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2'; box.appendChild(cv);
+  const shade = () => { const ts = chart.timeScale(), W = box.clientWidth, H = box.clientHeight, dpr = window.devicePixelRatio || 1;
+    const pw = chart.priceScale('right').width() || 60, th = ts.height() || 28;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const vr = ts.getVisibleLogicalRange(); if (!vr) return;
+    c.save(); c.beginPath(); c.rect(0, 0, W - pw, H - th); c.clip();
+    const lo = Math.max(0, Math.floor(vr.from) - 1), hi = Math.min(n - 1, Math.ceil(vr.to) + 1), bs = ts.logicalToCoordinate(lo + 1) - ts.logicalToCoordinate(lo);
+    X.segs.forEach(s => { if (s.b < lo || s.a > hi) return; const x0 = ts.logicalToCoordinate(Math.max(s.a, lo)) - bs / 2, x1 = ts.logicalToCoordinate(Math.min(s.b, hi)) + bs / 2;
+      if (!isFinite(x0) || !isFinite(x1)) return; c.fillStyle = RG[s.r].c; c.fillRect(x0, 0, Math.max(1, x1 - x0), H - th); });
+    c.restore(); };
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(shade));
+  new ResizeObserver(() => requestAnimationFrame(shade)).observe(box);
+  const MAL = key === 'KS11' ? [['20SMA', X.S20, '#B8A000', 1], ['60SMA', X.S60, '#9900CC', 1], ['120SMA', X.S120, '#008000', 1], ['200SMA', X.S200, '#FF0000', 2]]
     : [['21EMA', X.E21, '#B8A000', 1], ['50SMA', X.S50, '#9900CC', 1], ['200SMA', X.S200, '#FF0000', 2]];
-  MAL.forEach(([nm, arr, col, w]) => { const s = chart.addLineSeries({ color: col, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  MAL.forEach(([, arr, col, w]) => { const s = chart.addLineSeries({ color: col, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     s.setData(R.map((r, i) => arr[i] == null ? { time: r[0] } : { time: r[0], value: arr[i] })); });
   const cs = chart.addCandlestickSeries({ upColor: '#d61022', downColor: '#1750e0', borderUpColor: '#d61022', borderDownColor: '#1750e0', wickUpColor: '#d61022', wickDownColor: '#1750e0', priceLineVisible: false });
   cs.setData(R.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] })));
-  const setBars = () => { const t = chart.timeScale(); if (BARS === 0) t.fitContent(); else t.setVisibleLogicalRange({ from: n - BARS, to: n + 4 }); };
-  setBars();
-  document.querySelectorAll('#bc button').forEach(b => b.onclick = () => { BARS = +b.dataset.v; document.querySelectorAll('#bc button').forEach(x => x.classList.toggle('on', x === b)); setBars(); });
-
+  const ts = chart.timeScale();
+  const setBars = v => { if (v === 0) ts.fitContent(); else ts.setVisibleLogicalRange({ from: n - v, to: n + 4 }); };
+  setBars(500);
+  host.querySelectorAll('.bars button').forEach(b => b.onclick = () => {
+    if (b.dataset.v != null) { host.querySelectorAll('.bars button[data-v]').forEach(x => x.classList.toggle('on', x === b)); setBars(+b.dataset.v); return; }
+    const vr = ts.getVisibleLogicalRange(); if (!vr) return; const w = vr.to - vr.from;
+    if (b.dataset.m === 'end') { ts.setVisibleLogicalRange({ from: n + 4 - w, to: n + 4 }); return; }
+    let f = vr.from + (+b.dataset.m); f = Math.max(-5, Math.min(n + 4 - w, f)); ts.setVisibleLogicalRange({ from: f, to: f + w });
+  });
+}
+function drawTable() {
+  document.getElementById('tbk').innerHTML = MK.map(([k, t]) => '<button data-k="' + k + '"' + (k === TBK ? ' class="on"' : '') + '>' + t + ' 구간 표</button>').join('') +
+    '<span style="color:#6e7681;font-size:11.5px;margin-left:6px">행을 누르면 위 차트가 그 구간으로 이동 · 3거래일 미만 구간은 생략</span>';
+  document.querySelectorAll('#tbk button').forEach(b => b.onclick = () => { TBK = b.dataset.k; drawTable(); });
+  const { R, X, chart } = ST[TBK], n = R.length, last = X.segs[X.segs.length - 1];
   const rows = X.segs.slice().reverse().filter(s => s.b - s.a >= 2 || s === last);
   document.getElementById('tb').innerHTML = '<tr><th class="l">구간</th><th class="l">전략</th><th>시작</th><th>끝</th><th>거래일</th><th>지수 등락</th></tr>' +
     rows.map(s => { const r = R[s.b][4] / R[s.a][4] - 1, T = RG[s.r];
@@ -167,11 +187,20 @@ function draw() {
   document.querySelectorAll('#tb tr[data-a]').forEach(tr => tr.onclick = () => {
     document.querySelectorAll('#tb tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel');
     const a = +tr.dataset.a, b = +tr.dataset.b, w = Math.max(120, b - a + 40), pad = (w - (b - a)) / 2;
-    chart.timeScale().setVisibleLogicalRange({ from: a - pad, to: Math.min(b + pad, n + 4) }); window.scrollTo({ top: 0, behavior: 'smooth' });
+    chart.timeScale().setVisibleLogicalRange({ from: a - pad, to: Math.min(b + pad, n + 4) });
+    document.getElementById('m-' + TBK).scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
+function draw() {
+  document.getElementById('lg').innerHTML = ORDER.map(k => '<span><i style="background:' + RG[k].c + '"></i>' + RG[k].t + ' <span style="color:#6e7681">(' + RG[k].tr + ')</span></span>').join('') +
+    '<span style="color:#6e7681">· 손가락으로 좌우 끌기 · 두 손가락으로 확대/축소</span>';
+  const host = document.getElementById('mkts');
+  host.innerHTML = MK.map(([k]) => '<div class="mkt" id="m-' + k + '"></div>').join('');
+  MK.forEach(([k]) => drawMarket(k, document.getElementById('m-' + k)));
+  drawTable();
+}
 fetch('data/market_timing_ohlc.json', { cache: 'no-store' }).then(r => r.json()).then(j => { DATA = j.data; draw(); })
-  .catch(e => { document.getElementById('now').textContent = '데이터를 불러오지 못했습니다: ' + e; });
+  .catch(e => { document.getElementById('mkts').textContent = '데이터를 불러오지 못했습니다: ' + e; });
 </script>
 </body>
 </html>
