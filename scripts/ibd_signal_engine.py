@@ -33,7 +33,7 @@ def signals(R, kr=False):
     b3_done = False; s5_on = False; s5_day = -1; above1 = 0; below1h = 0; b3_day = -1; last_s5 = -1
     b6_done = False; b6_on = False
     dds = []  # (idx, close)
-    cb_on = False
+    cb_on = False; last_s2 = -1; pend_rlow = None
     s11 = []  # 하방 반전일 idx
     base = None; b8_piv = None; b8_day = -1; last_base_low = None
     for i in range(1, n):
@@ -57,18 +57,25 @@ def signals(R, kr=False):
         b7 = ch >= 0.002 and volup and rng(i) >= 0.75
         # ---- 랠리 · FTD (B1 · B2 · S1 · S2 · RD · RT · CB)
         if st != 'corr':
+            if not ftd.get('s2') and c < ftd['rlow']:
+                add(i, 'S2', '랠리 실패 — 종가가 랠리 저점 아래'); ftd['s2'] = True; last_s2 = i
             if c < ftd['low']:
-                add(i, 'S1', 'FTD 저가 아래 마감 → 청산'); st = 'corr'; bot = i; rd = -1; ftd = None; cb_on = False
+                add(i, 'S1', 'FTD 저가 아래 마감 → 청산'); st = 'corr'; bot = i; rd = -1
+                pend_rlow = None if ftd.get('s2') else ftd['rlow']; ftd = None; cb_on = False
             else:
                 peak = max(peak, c)
                 if st == 'long' and c / peak - 1 <= -0.08:
                     add(i, 'RT', '고점 −8% 재추적'); st = 'longw'; bot = i; rd = -1
                 if not cb_on and M2[i] and c / peak - 1 <= -0.10 and L[i] < M2[i] * 0.95:
                     add(i, 'CB', '서킷 브레이커'); cb_on = True
+        if st == 'corr' and pend_rlow is not None and c < pend_rlow and last_s2 != i:
+            add(i, 'S2', '랠리 실패 — 종가가 랠리 저점 아래'); last_s2 = i; pend_rlow = None
         if st != 'long':
-            if L[i] < L[bot]:
-                if rd >= 0: add(i, 'S2', '랠리 실패 — 랠리 시도 저점 훼손')
+            if rd >= 0 and c < L[bot]:
+                if last_s2 != i: add(i, 'S2', '랠리 실패 — 종가가 랠리 저점 아래'); last_s2 = i
                 bot = i; rd = -1
+            elif rd < 0 and L[i] < L[bot]:
+                bot = i
                 if c > pc: rd = i; add(i, 'RD', '랠리 시도 1일차')
             elif rd < 0:
                 if c > pc: rd = i; add(i, 'RD', '랠리 시도 1일차')
@@ -79,7 +86,7 @@ def signals(R, kr=False):
                         add(i, 'B2', f'추가 FTD +{ch*100:.2f}%')
                     else:
                         add(i, 'B1', f'FTD — 랠리 {day}일차 +{ch*100:.2f}%')
-                    ftd = {'i': i, 'low': L[i], 'rd': rd}; st = 'long'; peak = c; cb_on = False
+                    ftd = {'i': i, 'low': L[i], 'rd': rd, 'rlow': (ftd['rlow'] if ftd and st in ('long', 'longw') and c > ftd['low'] else L[bot])}; st = 'long'; peak = c; cb_on = False; pend_rlow = None
         elif ftd and i - ftd['rd'] <= 25 and i > ftd['i']:
             day = i - ftd['rd'] + 1
             if ch >= 0.0125 and volup and c > ftd['low']: add(i, 'B2', f'추가 FTD +{ch*100:.2f}%')
