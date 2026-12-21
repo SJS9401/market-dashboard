@@ -138,8 +138,8 @@ function drawMarket(key, host) {
     '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>쓸 전략: ' + L.s + '</div>' +
     '<div class="chart"><div class="bars">' + [[250, '1년'], [500, '2년'], [1250, '5년'], [0, '전체']].map(([v, t]) => '<button data-v="' + v + '"' + (v === 500 ? ' class="on"' : '') + '>' + t + '</button>').join('') +
     '<button data-m="-250">◀ 1년</button><button data-m="250">1년 ▶</button><button data-m="end">현재</button>' +
-    (key === 'IXIC' && SIG ? '<span style="width:8px"></span>' + [['core', 'IBD 핵심'], ['all', 'IBD 전체'], ['off', 'IBD 끄기']].map(([v, t]) => '<button data-s="' + v + '"' + (v === SIGM ? ' class="on"' : '') + '>' + t + '</button>').join('') : '') + '</div></div>' +
-    (key === 'IXIC' && SIG ? '<details style="margin-top:6px;color:#8b949e;font-size:12px"><summary style="cursor:pointer">IBD 마켓 스쿨 신호 설명 (나스닥 · ' + SIG.gen + ' 생성 · 빨강 위 화살표 = 매수 신호, 파랑 아래 화살표 = 매도 신호 · 핵심 = B1~B5 · S1 · S2 · S5 · S9 · CB)</summary><div style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7">' +
+    (SIG && SIG[key] ? '<span style="width:8px"></span>' + [['core', 'IBD 핵심'], ['all', 'IBD 전체'], ['off', 'IBD 끄기']].map(([v, t]) => '<button data-s="' + v + '"' + (v === SIGM ? ' class="on"' : '') + '>' + t + '</button>').join('') : '') + '</div></div>' +
+    (SIG && SIG[key] ? '<details style="margin-top:6px;color:#8b949e;font-size:12px"><summary style="cursor:pointer">IBD 마켓 스쿨 신호 설명 (' + nm + ' · ' + SIG[key].basis + ' · ' + SIG[key].gen + ' 기준 · 빨강 위 화살표 = 매수 신호, 파랑 아래 화살표 = 매도 신호 · 핵심 = B1~B5 · S1 · S2 · S5 · S9 · CB)</summary><div style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7">' +
       SIG.defs.map(([c, nmx, ds]) => '<div><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + c + '</b> ' + nmx + ' <span style="color:#6e7681">— ' + ds + '</span></div>').join('') + '</div></details>' : '');
   const box = host.querySelector('.chart');
   const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: '#C0C0C0' }, textColor: '#111111', fontSize: 12 },
@@ -169,8 +169,9 @@ function drawMarket(key, host) {
     s.setData(R.map((r, i) => arr[i] == null ? { time: r[0] } : { time: r[0], value: arr[i] })); });
   const cs = chart.addCandlestickSeries({ upColor: '#d61022', downColor: '#1750e0', borderUpColor: '#d61022', borderDownColor: '#1750e0', wickUpColor: '#d61022', wickDownColor: '#1750e0', priceLineVisible: false });
   cs.setData(R.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] })));
-  const setSig = () => { if (key !== 'IXIC' || !SIG) return; if (SIGM === 'off') { cs.setMarkers([]); return; }
-    const m = {}; SIG.sig.forEach(([d, c]) => { if (SIGM === 'core' && !CORE.has(c)) return; if (SIGM === 'all' && (c === 'RD' || c === 'RT')) return;
+  const SG = SIG && SIG[key] ? SIG[key].sig : null;
+  const setSig = () => { if (!SG) return; if (SIGM === 'off') { cs.setMarkers([]); return; }
+    const m = {}; SG.forEach(([d, c]) => { if (SIGM === 'core' && !CORE.has(c)) return; if (SIGM === 'all' && (c === 'RD' || c === 'RT')) return;
       const side = c[0] === 'B' ? 'buy' : 'sell', k = d + side; (m[k] = m[k] || { d, side, cs: [] }).cs.push(c); });
     cs.setMarkers(Object.values(m).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).map(x => ({ time: x.d, position: x.side === 'buy' ? 'belowBar' : 'aboveBar',
       color: x.side === 'buy' ? '#c00000' : '#0033cc', shape: x.side === 'buy' ? 'arrowUp' : 'arrowDown', text: x.cs.join('·') }))); };

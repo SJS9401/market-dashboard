@@ -82,7 +82,7 @@ function render() {
   document.getElementById('list').innerHTML = L.map((x, i) => '<div class="doc' + (x === CUR ? ' on' : '') + '" data-i="' + i + '"><div class="t">' + x.t + '</div><div class="d">' + x.d + '</div><div class="m"><span class="tag ' + x.k + '">' + x.k.toUpperCase() + '</span>업데이트 ' + x.u + '</div></div>').join('');
   document.querySelectorAll('.doc').forEach(el => el.onclick = () => { CUR = L[+el.dataset.i]; render(); });
   document.getElementById('vt').textContent = CUR.t;
-  const src = CUR.f + (CUR.k === 'html' ? (CUR.f.includes('?') ? '&' : '?') + 'embed=1' : '');
+  const src = CUR.f + (CUR.k === 'html' ? (CUR.f.includes('?') ? '&' : '?') + 'embed=1&v=' + (window.__TFV || (window.__TFV = Date.now())) : '');
   const vf = document.getElementById('vf'); if (vf.getAttribute('src') !== src) vf.setAttribute('src', src);
   document.getElementById('vo').href = CUR.f;
   const vd = document.getElementById('vd'); vd.style.display = CUR.k === 'pdf' ? '' : 'none'; vd.href = CUR.f;
