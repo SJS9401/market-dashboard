@@ -142,15 +142,16 @@ function drawMarket(key, host) {
     (SIG && SIG[key] ? '<details style="margin-top:6px;color:#8b949e;font-size:12px"><summary style="cursor:pointer">IBD 마켓 스쿨 신호 설명 (' + nm + ' · ' + SIG[key].basis + ' · ' + SIG[key].gen + ' 기준 · 빨강 위 화살표 = 매수 신호, 파랑 아래 화살표 = 매도 신호 · 핵심 = B1~B5 · S1 · S2 · S5 · S9 · CB)</summary><div style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7">' +
       SIG.defs.map(([c, nmx, ds]) => '<div><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + c + '</b> ' + nmx + ' <span style="color:#6e7681">— ' + ds + '</span></div>').join('') + '</div></details>' : '');
   const box = host.querySelector('.chart');
-  const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: '#C0C0C0' }, textColor: '#111111', fontSize: 12 },
+  const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: '#111111', fontSize: 12 },
     grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } }, rightPriceScale: { borderColor: '#808080', scaleMargins: { top: 0.06, bottom: 0.06 } },
-    timeScale: { borderColor: '#808080', rightOffset: 4, minBarSpacing: 0.2 }, crosshair: { mode: 0 },
+    timeScale: { borderColor: '#808080', rightOffset: 4, minBarSpacing: 0.2 }, crosshair: { mode: 0, vertLine: { color: '#e00000', width: 1, style: 0, labelBackgroundColor: '#e00000' }, horzLine: { color: '#e00000', width: 1, style: 0, labelBackgroundColor: '#e00000' } },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
     localization: { locale: 'ko-KR', priceFormatter: p => nf(p, 0), timeFormatter: t => fmt(t) } });
   ST[key] = { R, X, chart };
   // 구간 음영: 차트 위 캔버스에 구간 단위 사각형 (봉 사이 틈 없이)
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2'; box.appendChild(cv);
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0'; box.style.background = '#C0C0C0'; box.insertBefore(cv, box.firstChild);
+  { const ce = chart.chartElement(); ce.style.position = 'relative'; ce.style.zIndex = '1'; }
   const shade = () => { const ts = chart.timeScale(), W = box.clientWidth, H = box.clientHeight, dpr = window.devicePixelRatio || 1;
     const pw = chart.priceScale('right').width() || 60, th = ts.height() || 28;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
