@@ -67,7 +67,7 @@ def signals(R, kr=False):
                     add(i, 'CB', '서킷 브레이커'); cb_on = True
         if st != 'long':
             if L[i] < L[bot]:
-                pass
+                if rd >= 0: add(i, 'S2', '랠리 실패 — 랠리 시도 저점 훼손')
                 bot = i; rd = -1
                 if c > pc: rd = i; add(i, 'RD', '랠리 시도 1일차')
             elif rd < 0:
