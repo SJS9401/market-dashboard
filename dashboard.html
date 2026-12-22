@@ -239,6 +239,32 @@
   .ag-item .nt b { color:#c9d1d9; }
   .ag-item.cont .tx { font-size:13.5px; color:#c9d1d9; }
   .ag-empty { padding:28px 16px; color:#6e7681; font-size:13px; text-align:center; }
+  /* ── 연간 지도 (2026-12-22 BT) — 상·하반기 3x2, 매크로/마이크로/섹터 ── */
+  .amap { padding:16px 18px 18px; }
+  .amap-half + .amap-half { margin-top:26px; }
+  .amap-ht { font-size:17px; font-weight:800; color:#f0f6fc; margin:0 0 10px; }
+  .amap-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 24px; }
+  .amap-m { border-top:3px solid var(--a); padding:8px 8px 4px; display:flex; flex-direction:column; min-width:0; }
+  .amap-m.q1 { --a:#58a6ff; --b:rgba(88,166,255,.14); }
+  .amap-m.q2 { --a:#56d3a4; --b:rgba(86,211,164,.14); }
+  .amap-m.now { background:#24200f; border-top-color:#e2c571; }
+  .amap-mt { font-size:19px; font-weight:800; color:var(--a); margin-bottom:6px; }
+  .amap-m.now .amap-mt { color:#e2c571; }
+  .amap-mt small { font-size:11px; background:#e2c571; color:#0f0f0f; border-radius:3px; padding:1px 6px; margin-left:8px; vertical-align:3px; }
+  .amap-s { display:grid; grid-template-columns:62px minmax(0,1fr); padding:7px 0; border-top:1px solid #2a2a2a; }
+  .amap-s > b { font-size:12.5px; color:#8b949e; line-height:1.7; }
+  .amap-s.mi { flex:1; }
+  .amap-r { display:grid; grid-template-columns:78px minmax(0,1fr); font-size:13.5px; line-height:1.6; color:#e6edf3; word-break:keep-all; }
+  .amap-r > span:first-child { color:#9da5ae; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .amap-r.key > span:last-child { color:#ff7b72; font-weight:700; }
+  .amap-r.past { opacity:.38; }
+  .amap em { font-style:normal; font-weight:400; font-size:11px; color:#9da5ae; border:1px solid #444c56; border-radius:3px; padding:0 4px; margin-left:6px; white-space:nowrap; }
+  .amap-t { display:flex; flex-wrap:wrap; gap:5px; }
+  .amap-t span { font-size:12px; font-weight:700; color:var(--a); background:var(--b); border-radius:4px; padding:2px 8px; }
+  .amap-f { margin-top:12px; font-size:13px; line-height:1.7; color:#c9d1d9; }
+  .amap-f b { color:#e2c571; margin-right:8px; }
+  @media (max-width:1100px) { .amap-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:700px) { .amap { padding:12px 10px; } .amap-grid { grid-template-columns:minmax(0,1fr); } }
   /* 바로가기 전폭 한 줄 (2026-11-12) */
   .links-card.links-half { flex:none; width:calc(50% - 25px); }
   @media (max-width: 900px) { .links-card.links-half { width:100%; } }
@@ -861,6 +887,21 @@
       <a href="https://www.38.co.kr/html/fund/index.htm?o=nw" target="_blank"><img class="link-icon" src="https://www.google.com/s2/favicons?domain=38.co.kr&sz=32" alt=""><span class="link-label">38커뮤니케이션</span></a>
       <a href="http://www.ipostock.co.kr/main/main.asp" target="_blank"><img class="link-icon" src="https://www.google.com/s2/favicons?domain=ipostock.co.kr&sz=32" alt=""><span class="link-label">IPO스탁</span></a>
     </div>
+  </div>
+</div>
+
+<!-- 연간 지도 — 2026-12-22 BT: 최하단. 데이터 data/annual_map.json (노션 「연간 지도」 DB → sync-calendar.yml 매일 동기화, 내용 관리는 event-calendar-cloud) -->
+<div class="events" style="margin-top:20px;">
+  <div class="events-card" style="flex:1;">
+    <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span id="amap-title">연간 지도</span>
+      <span style="color:#8b949e;font-weight:400;font-size:12px;"><span style="color:#ff7b72;font-weight:700">빨강</span> = 핵심 · <span style="border:1px solid #444c56;border-radius:3px;padding:0 4px;font-size:11px">예상</span> = 날짜 미확정 · 현지 날짜 <span id="amap-upd"></span></span>
+      <span class="series-toggle" id="amap-btns" style="margin-left:auto;display:flex;gap:4px;">
+        <button data-s="m" data-h="0" onclick="amapSet(0)">연간</button>
+        <button data-s="m" data-h="1" onclick="amapSet(1)">상반기</button>
+        <button data-s="m" data-h="2" onclick="amapSet(2)">하반기</button>
+      </span>
+    </h2>
+    <div class="amap" id="amap-body"><div style="color:#6e7681;font-size:12px;">로딩 중...</div></div>
   </div>
 </div>
 
@@ -3080,6 +3121,53 @@ const evYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+St
 function evCalShift(n){
   if(EVCAL.two){ EVCAL.woff = n===0 ? 0 : EVCAL.woff+n*2; drawEvCal(); return; }   // 2주 모드: ◀ ▶ = 2주씩
   EVCAL.offset = n===0 ? 0 : EVCAL.offset+n; drawEvCal(); }
+// ── 연간 지도 (2026-12-22 BT) — data/annual_map.json ──
+const AMAP={items:[],half:0,year:0};
+try{AMAP.half=+localStorage.getItem('amapHalf')||0;}catch(_){}
+function amapSet(n){AMAP.half=n;try{localStorage.setItem('amapHalf',n);}catch(_){}drawAmap();}
+function amapPast(r,today){
+  // 날짜 미확정은 그 달이 끝나야, 'M/D–D' 기간은 마지막 날이 지나야 흐리게
+  if(r.est||!r.sd)return today>new Date(r.y,r.m,0,23,59);
+  const d=new Date(r.sd+'T23:59:00'),e=/^(\d{1,2})\/\d{1,2}[–~-](\d{1,2})$/.exec(r.d||'');
+  if(e)d.setMonth(+e[1]-1,+e[2]);
+  return today>d;
+}
+function drawAmap(){
+  const box=document.getElementById('amap-body');if(!box)return;
+  setTimeout(()=>document.querySelectorAll('#amap-btns button').forEach(b=>b.classList.toggle('active',+b.dataset.h===AMAP.half)),0);
+  const now=new Date(),y=AMAP.year,its=AMAP.items.filter(r=>r.y===y);
+  document.getElementById('amap-title').textContent=y+'년 연간 지도';
+  const line=r=>`<div class="amap-r${r.key?' key':''}${amapPast(r,now)?' past':''}"><span>${evEsc(r.d)}</span><span>${evEsc(r.t)}${r.est?'<em>예상</em>':''}</span></div>`;
+  const month=m=>{
+    const of=k=>its.filter(r=>r.m===m&&r.kind===k),cur=now.getFullYear()===y&&now.getMonth()+1===m;
+    const tags=of('섹터').flatMap(r=>r.t.split(',')).map(s=>s.trim()).filter(Boolean);
+    return `<div class="amap-m ${(m-1)%6<3?'q1':'q2'}${cur?' now':''}"><div class="amap-mt">${m}월${cur?'<small>이번 달</small>':''}</div>`
+      +`<div class="amap-s"><b>매크로</b><div>${of('매크로').map(line).join('')}</div></div>`
+      +`<div class="amap-s mi"><b>마이크로</b><div>${of('마이크로').map(line).join('')}</div></div>`
+      +`<div class="amap-s"><b>섹터</b><div class="amap-t">${tags.map(t=>`<span>${evEsc(t)}</span>`).join('')}</div></div></div>`;
+  };
+  const half=n=>{
+    const ms=[1,2,3,4,5,6].map(k=>k+(n-1)*6),foc=its.filter(r=>r.kind==='집중구간'&&ms.includes(r.m));
+    return `<div class="amap-half"><div class="amap-ht">${n===1?'상반기':'하반기'}</div><div class="amap-grid">${ms.map(month).join('')}</div>`
+      +(foc.length?`<div class="amap-f">${foc.map(r=>`<div><b>일정 집중 ${evEsc(r.d)}</b>${evEsc(r.t)}</div>`).join('')}</div>`:'')+'</div>';
+  };
+  box.innerHTML=(AMAP.half?[AMAP.half]:[1,2]).map(half).join('');
+}
+(async function loadAmap(){
+  try{
+    const r=await fetch('./data/annual_map.json?_t='+Date.now());
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();AMAP.items=j.items||[];
+    const ys=[...new Set(AMAP.items.map(x=>x.y))].sort(),cy=new Date().getFullYear();
+    AMAP.year=ys.find(v=>v>=cy)||ys[ys.length-1];
+    if(j.updated_kst)document.getElementById('amap-upd').textContent='· 최근 변경 '+j.updated_kst.slice(5,10).replace('-','/');
+    drawAmap();
+  }catch(err){
+    console.error('annual_map',err);
+    const b=document.getElementById('amap-body');if(b)b.innerHTML='<div style="color:#8b949e;font-size:12px">⚠ 연간 지도 로드 실패</div>';
+  }
+})();
+
 (async function renderEvents(){
   let events=[];
   try{

@@ -23,6 +23,9 @@ data/*.json 은 deploy 의 보호 목록(extract_protected_files.ps1)이 지켜�
     미국 KST 힌트는 계산(장후 = 다음 날 새벽, 장전·장중 = 당일 밤). 한국 종목은 괄호 생략.
     종목에 구체 시각(현지시각/KST 칸에 HH:MM)이 있으면 이름 뒤에 (ET 16:05 · KST 06:05) 처럼 붙인다.
 
+2026-12-22 (BT 지시): 「연간 지도」 DB -> data/annual_map.json 추가 (대시보드 최하단 상·하반기 3x2 지도).
+  - 한 행 = 화면의 한 줄. 이벤트 캘린더와 독립 — 여기서 실패해도 events_calendar.json 은 그대로 갱신된다.
+
 출력 스키마
 {"generated_at": ISO8601Z, "source": str, "count": int,
 "events": [{"d": 표시용 자유 텍스트, "sd": 정렬일 YYYY-MM-DD 또는 "",
@@ -42,8 +45,10 @@ import requests
 
 DATABASE_ID = "6c2fc2267c2d4fe58f601db7d8ce56d7"           # 이벤트 캘린더
 EARNINGS_DATABASE_ID = "f378de3f1f614e4c8d38a916f63b589f"  # 실적 캘린더
+ANNUAL_DATABASE_ID = "43e2b2df2907813197c0d6883c8c1874"    # 연간 지도
 NOTION_VERSION = "2022-06-28"
 OUT_PATH = os.path.join("data", "events_calendar.json")
+ANNUAL_OUT_PATH = os.path.join("data", "annual_map.json")
 NO_DATE = "9999-12-31"
 EARNINGS_BACK_DAYS = 7      # 지난 실적은 대시보드가 어차피 숨긴다 — 오늘 −7일부터만 받는다
 EARNINGS_AHEAD_DAYS = 60
@@ -249,11 +254,61 @@ def build_earnings_events(rows):
     return items
 
 
+def build_annual_map(rows):
+    """연간 지도 행 -> [{y, m, kind, d, sd, t, key, est}] (연·월·정렬일 순). 상태=취소 는 제외."""
+    out = []
+    for row in rows:
+        p = row["properties"]
+        text = title_to_str(p.get("내용", {}))
+        y, m = p.get("연도", {}).get("number"), p.get("월", {}).get("number")
+        kind = select_to_str(p.get("구분", {}))
+        if not text or not y or not m or not 1 <= m <= 12 or not kind:
+            continue
+        if select_to_str(p.get("상태", {})) == "취소":
+            continue
+        out.append({
+            "y": int(y), "m": int(m), "kind": kind,
+            "d": rich_text_to_str(p.get("날짜표기", {})),
+            "sd": date_start(p.get("정렬일", {}))[:10],
+            "t": text,
+            "key": bool(p.get("핵심", {}).get("checkbox")),
+            "est": bool(p.get("예상", {}).get("checkbox")),
+        })
+    out.sort(key=lambda r: (r["y"], r["m"], r["sd"] or NO_DATE, r["t"]))
+    return out
+
+
+def sync_annual_map(token):
+    try:
+        items = build_annual_map(query_all(token, ANNUAL_DATABASE_ID, {}))
+    except Exception as e:
+        print(f"[WARN] annual map read failed ({type(e).__name__}: {e}) -- keeping existing file")
+        return
+    if not items:
+        print("[WARN] annual map empty -- keeping existing file")
+        return
+    try:
+        with open(ANNUAL_OUT_PATH, encoding="utf-8") as f:
+            if json.load(f).get("items") == items:
+                print(f"[INFO] annual map unchanged ({len(items)} rows)")
+                return
+    except (OSError, ValueError):
+        pass
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    with open(ANNUAL_OUT_PATH, "w", encoding="utf-8") as f:
+        json.dump({"updated_kst": now.strftime("%Y-%m-%d %H:%M"), "items": items}, f,
+                  ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    print(f"[OK] {ANNUAL_OUT_PATH} written ({len(items)} rows)")
+
+
 def main():
     token = os.environ.get("NOTION_TOKEN")
     if not token:
         print("[ERROR] NOTION_TOKEN env var missing")
         sys.exit(1)
+
+    sync_annual_map(token)
 
     rows = fetch_all_rows(token)
     print(f"[INFO] fetched {len(rows)} calendar rows from Notion")

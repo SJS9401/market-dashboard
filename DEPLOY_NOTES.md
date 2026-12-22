@@ -21,3 +21,5 @@
 - 2026-12-08: 작업 폴더를 `E:\Claude\market-dashboard`로 이전 (Scheduled는 C 유지, 배포 스크립트·예약 작업은 「E 우선, 없으면 C」). 이전 후 첫 배포 통로 테스트 커밋.
 
 - 2026-12-09 token fix: origin URL is token-free; deploy_dashboard.bat / ibd_smt_local.py / ib_research_watch.py use the token only at push time (pull uses the public URL). Token file: Scheduled\.github_token
+
+- 2026-12-22: 대시보드 최하단 「연간 지도」 신설(BT 지시). 원본 = 노션 「연간 지도」 DB → sync-calendar.yml(매일) → `data/annual_map.json` → dashboard.html. 일정 수정은 노션에서 한다(event-calendar-cloud 예약 작업이 매일 점검).
