@@ -15,6 +15,15 @@ from datetime import datetime, timezone
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "market_timing_ohlc.json")
 TICKERS = {"IXIC": "^IXIC", "GSPC": "^GSPC", "KS11": "^KS11", "KQ11": "^KQ11"}
 START = "1999-06-01"
+# 야후가 시=고=저=종 · 거래량 0 으로 깨져 내려주는 날의 보정값 [o, h, l, c, vol]. 야후가 고치면(거래량 > 0) 자동으로 쓰지 않는다.
+# KS11 2024-09-12: 종가는 야후와 동일. 시가 = 전일 종가 + 34.13(뉴시스 마감시황). 고가 · 저가 · 거래량은 BT HTS 차트에서 읽은 근사값
+#   (저가 ±1.5pt, 거래량 = 9/11의 약 1.17배) — 전일비 +2.34% · 거래량 증가 → FTD (2026-12-22 BT 확인)
+FIX = {"KS11": {"2024-09-12": [2547.50, 2572.09, 2537.3, 2572.09, 354000]}}
+
+
+def patch(key, rows):
+    fx = FIX.get(key, {})
+    return [[r[0], *fx[r[0]]] if r[0] in fx and r[5] == 0 else r for r in rows]
 
 
 def fetch(ticker):
@@ -51,7 +60,7 @@ def main():
     changed = False
     for key, tk in TICKERS.items():
         try:
-            rows = fetch(tk)
+            rows = patch(key, fetch(tk))
         except Exception as e:  # noqa: BLE001
             print(f"::warning::{key} fetch 실패: {e}")
             continue
