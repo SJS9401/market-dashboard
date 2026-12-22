@@ -65,7 +65,7 @@ const IRG = {
   S1: { c: 'rgba(130,130,130,0.32)', t: 'S1 FTD 훼손', tr: '매도' },
   S2: { c: 'rgba(45,45,45,0.36)', t: 'S2 랠리 실패', tr: '매도' },
   S5: { c: 'rgba(40,120,255,0.26)', t: 'S5 기준선 이탈', tr: '매도' },
-  S9: { c: 'rgba(0,30,160,0.32)', t: 'S9 50일선 이탈', tr: '매도' },
+  S9: { c: 'rgba(0,30,160,0.32)', t: 'S9 50/60일선 이탈', tr: '매도' },
 };
 const IORDER = ['B1', 'B2', 'B3', 'B4', 'S1', 'S2', 'S5', 'S9'];
 const IPRI = ['S2', 'S1', 'B2', 'B1', 'S9', 'S5', 'B4', 'B3'];   // 같은 날 여러 개면 앞쪽 우선
@@ -80,7 +80,8 @@ function ibdSegs(R, key) {
 }
 const SEGS = X => SHM === 'IBD' && X.isegs.length ? X.isegs : X.segs;
 const RGX = k => RG[k] || IRG[k];
-const SDESC = k => { if (RG[k]) return RG[k].s; const d = SIG && SIG.defs.find(x => x[0] === k); return d ? d[1] + ' — ' + d[2] : ''; };
+const KRT = (t, key) => key === 'KS11' ? t.replace(/21EMA/g, '20일선').replace(/50SMA|50일선/g, '60일선') : t;   // 한국장 20 · 60SMA
+const SDESC = (k, key) => { if (RG[k]) return RG[k].s; const d = SIG && SIG.defs.find(x => x[0] === k); return d ? KRT(d[1] + ' — ' + d[2], key) : ''; };
 function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; a.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); o.push(i >= n - 1 ? e : null); }); return o; }
 function sma(a, n) { const o = []; let s = 0; a.forEach((v, i) => { s += v; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); }); return o; }
 const nf = (x, d) => x.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -161,12 +162,12 @@ function drawMarket(key, host) {
   X.isegs = ibdSegs(R, key);
   const SS = SEGS(X), last = SS[SS.length - 1], L = RGX(last.r), ret = R[n - 1][4] / R[last.a][4] - 1;
   host.innerHTML = '<div class="now"><b>' + nm + ' · 지금 (' + fmt(R[n - 1][0]) + ') — ' + L.t + '</b> · ' + L.tr + ' · ' + fmt(R[last.a][0]) + '부터 ' + (last.b - last.a + 1) +
-    '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>' + (SHM === 'IBD' ? '신호 뜻: ' : '쓸 전략: ') + SDESC(last.r) + '</div>' +
+    '거래일째 (' + (ret >= 0 ? '+' : '') + (ret * 100).toFixed(1) + '%)<br>' + (SHM === 'IBD' ? '신호 뜻: ' : '쓸 전략: ') + SDESC(last.r, key) + '</div>' +
     '<div class="chart"><div class="bars">' + [[250, '1년'], [500, '2년'], [1250, '5년'], [0, '전체']].map(([v, t]) => '<button data-v="' + v + '"' + (v === 500 ? ' class="on"' : '') + '>' + t + '</button>').join('') +
     '<button data-m="-250">◀ 1년</button><button data-m="250">1년 ▶</button><button data-m="end">현재</button>' +
     (SIG && SIG[key] ? '<span style="width:8px"></span>' + [['core', 'IBD 핵심'], ['all', 'IBD 전체'], ['off', 'IBD 끄기']].map(([v, t]) => '<button data-s="' + v + '"' + (v === SIGM ? ' class="on"' : '') + '>' + t + '</button>').join('') : '') + '</div></div>' +
     (SIG && SIG[key] ? '<details style="margin-top:6px;color:#8b949e;font-size:12px"><summary style="cursor:pointer">IBD 마켓 스쿨 신호 설명 (' + nm + ' · ' + SIG[key].basis + ' · ' + SIG[key].gen + ' 기준 · 빨강 위 화살표 = 매수 신호, 파랑 아래 화살표 = 매도 신호 · 핵심 = B1~B5 · S1 · S2 · S5 · S9 · CB)</summary><div style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7">' +
-      SIG.defs.map(([c, nmx, ds]) => '<div><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + c + '</b> ' + nmx + ' <span style="color:#6e7681">— ' + ds + '</span></div>').join('') + '</div></details>' : '');
+      SIG.defs.map(([c, nmx, ds]) => '<div><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + c + '</b> ' + KRT(nmx, key) + ' <span style="color:#6e7681">— ' + KRT(ds, key) + '</span></div>').join('') + '</div></details>' : '');
   const box = host.querySelector('.chart');
   const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: '#111111', fontSize: 12 },
     grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } }, rightPriceScale: { borderColor: '#808080', scaleMargins: { top: 0.06, bottom: 0.06 } },
@@ -222,7 +223,7 @@ function drawTable() {
   const rows = SS.slice().reverse().filter(s => s.b - s.a >= 2 || s === last);
   document.getElementById('tb').innerHTML = '<tr><th class="l">구간</th><th class="l">전략</th><th>시작</th><th>끝</th><th>거래일</th><th>지수 등락</th></tr>' +
     rows.map(s => { const r = R[s.b][4] / R[s.a][4] - 1, T = RGX(s.r);
-      return '<tr data-a="' + s.a + '" data-b="' + s.b + '"><td class="l"><span class="sw" style="background:' + T.c.replace(/[\d.]+\)$/, '0.9)') + '"></span>' + T.t + '</td><td class="l" style="color:#8b949e">' + T.tr + ' · ' + SDESC(s.r) + '</td><td>' + fmt(R[s.a][0]) + '</td><td>' + (s.b === n - 1 ? '진행 중' : fmt(R[s.b][0])) + '</td><td>' + (s.b - s.a + 1) + '</td><td class="' + (r >= 0 ? 'up' : 'dn') + '">' + (r >= 0 ? '+' : '') + (r * 100).toFixed(1) + '%</td></tr>'; }).join('');
+      return '<tr data-a="' + s.a + '" data-b="' + s.b + '"><td class="l"><span class="sw" style="background:' + T.c.replace(/[\d.]+\)$/, '0.9)') + '"></span>' + T.t + '</td><td class="l" style="color:#8b949e">' + T.tr + ' · ' + SDESC(s.r, TBK) + '</td><td>' + fmt(R[s.a][0]) + '</td><td>' + (s.b === n - 1 ? '진행 중' : fmt(R[s.b][0])) + '</td><td>' + (s.b - s.a + 1) + '</td><td class="' + (r >= 0 ? 'up' : 'dn') + '">' + (r >= 0 ? '+' : '') + (r * 100).toFixed(1) + '%</td></tr>'; }).join('');
   document.querySelectorAll('#tb tr[data-a]').forEach(tr => tr.onclick = () => {
     document.querySelectorAll('#tb tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel');
     const a = +tr.dataset.a, b = +tr.dataset.b, w = Math.max(120, b - a + 40), pad = (w - (b - a)) / 2;

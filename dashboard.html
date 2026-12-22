@@ -349,10 +349,10 @@
    if(day>=4&&ch>=1.25&&(hf||V[i]===0||(V[i]>V[i-1]&&!(us&&VNO.IXIC[D[i]])))){if(st!=='corr')HOLD.push([fc.i,i-1]);
     fc={i,d1,bot,low:L[i],close:c,day,ch,hf,re:FT.length>0&&fat[FT[FT.length-1]].d1===d1};fat[i]=fc;FT.push(i);st='long';pk=c;pos[i]=1;rl=L[bot];}}
   if(fc)HOLD.push([fc.i,n-1]);return {FT,HOLD,fat,sat,s2,pos};};
- // ---- IBD 마켓 스쿨 신호 (2026-12-16 · market_school/build.py 이식 · 나스닥 21EMA / 코스피 20일선) ----
- const MSDEF={B1:['FTD','Follow-Through Day — 첫 비중'],B2:['추가 FTD','Additional Follow-Through — 팔로우 온 · FTD 1파'],B3:['저가 이평 위','Low Above 21-Day MA — 20/21일선 안착일'],B4:['이평 위 추세 유지','Trending Above 21-Day MA — 저가 5일 이평 위 + 상승 마감 · 억제 규칙 해제'],B5:['이평 위 안착','Living Above 21-Day MA — 비중 확대 트리거'],B6:['저가 50일선 위','Low Above 50-Day MA'],B8:['베이스 돌파','Higher High — 베이스 피벗 돌파 · PT 강화'],B9:['하방 반전 후 재매수','Downside Reversal Buyback — 신고가 재탈환'],
-  S1:['FTD 훼손','Follow-Through Day Undercut — 청산 · 숏 베팅 고려'],S2:['랠리 실패','Failed Rally Attempt'],S3:['분산일 만재 −1','Full Distribution Minus One — 분산일 5개'],S4:['분산일 만재','Full Distribution — 분산일 6개'],S5:['이평 이탈','Break Below 21-Day MA — 1파 뒤면 모델 비중 0 · 관망'],S6:['늦은 이평 이탈','Overdue Break Below 21-Day MA — PT 이후 첫 이탈'],S7:['이평 아래 추세','Trending Below 21-Day MA'],S8:['이평 아래 안착','Living Below 21-Day MA'],S9:['50일선 이탈','Break Below 50-Day MA'],S10:['나쁜 이탈','Bad Break — 투매성 하락'],S11:['하방 반전일','Downside Reversal Day — 신고가 랠리 중 하방 반전'],S12:['베이스 저점 이탈','Lower Low'],S13:['분산일 밀집','Distribution Cluster — 8일 안 4개 이상'],S14:['베이스 돌파 실패','Break Below Higher High'],CB:['서킷 브레이커','Circuit Breaker — 비중 0']};
- const msSig=(R,M,us)=>{const n=R.length,D=R.map(x=>x[0]),H=R.map(x=>x[2]),L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);const S50=sma(C,50),mn=us?'21EMA':'20일선',f0=v=>Math.round(v).toLocaleString();
+ // ---- IBD 마켓 스쿨 신호 (2026-12-16 · market_school/build.py 이식 · 나스닥 21EMA · 50SMA / 코스피 20 · 60SMA) ----
+ const MSDEF={B1:['FTD','Follow-Through Day — 첫 비중'],B2:['추가 FTD','Additional Follow-Through — 팔로우 온 · FTD 1파'],B3:['저가 이평 위','Low Above 21-Day MA — 20/21일선 안착일'],B4:['이평 위 추세 유지','Trending Above 21-Day MA — 저가 5일 이평 위 + 상승 마감 · 억제 규칙 해제'],B5:['이평 위 안착','Living Above 21-Day MA — 비중 확대 트리거'],B6:['저가 50/60일선 위','Low Above 50-Day MA'],B8:['베이스 돌파','Higher High — 베이스 피벗 돌파 · PT 강화'],B9:['하방 반전 후 재매수','Downside Reversal Buyback — 신고가 재탈환'],
+  S1:['FTD 훼손','Follow-Through Day Undercut — 청산 · 숏 베팅 고려'],S2:['랠리 실패','Failed Rally Attempt'],S3:['분산일 만재 −1','Full Distribution Minus One — 분산일 5개'],S4:['분산일 만재','Full Distribution — 분산일 6개'],S5:['이평 이탈','Break Below 21-Day MA — 1파 뒤면 모델 비중 0 · 관망'],S6:['늦은 이평 이탈','Overdue Break Below 21-Day MA — PT 이후 첫 이탈'],S7:['이평 아래 추세','Trending Below 21-Day MA'],S8:['이평 아래 안착','Living Below 21-Day MA'],S9:['50/60일선 이탈','Break Below 50-Day MA'],S10:['나쁜 이탈','Bad Break — 투매성 하락'],S11:['하방 반전일','Downside Reversal Day — 신고가 랠리 중 하방 반전'],S12:['베이스 저점 이탈','Lower Low'],S13:['분산일 밀집','Distribution Cluster — 8일 안 4개 이상'],S14:['베이스 돌파 실패','Break Below Higher High'],CB:['서킷 브레이커','Circuit Breaker — 비중 0']};
+ const msSig=(R,M,us)=>{const n=R.length,D=R.map(x=>x[0]),H=R.map(x=>x[2]),L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);const S50=sma(C,us?50:60),ln=us?'50일선':'60일선',mn=us?'21EMA':'20일선',f0=v=>Math.round(v).toLocaleString();
   const chg=C.map((c,i)=>i?(c/C[i-1]-1)*100:null),rng=C.map((c,i)=>H[i]>L[i]?(c-L[i])/(H[i]-L[i]):0.5),vu=V.map((v,i)=>i>0&&v>V[i-1]);
   // 베이스 (고점 -5% 이상 · 20거래일 이상 · 하락장 = 사이클 고점 대비 종가 -20%)
   const b8={},s14={},s12={};let cyc=H[0],cyi=0,bear=null,cnt=0,ph=0,phi=0,pk=0,cur=null,ll=null,s12d=true,w14=[];
@@ -387,8 +387,8 @@
     if(b4d&&a21>=b5n){add(i,'B5',mn+' 위 안착 '+a21+'일');b5n+=5;}}
    if(b3&&C[i]<=m*0.998){b3=false;s5=true;s7d=false;s8n=10;const cd=(i-b3i)>30?'S6':'S5';add(i,cd,(cd==='S6'?'늦은 ':'')+mn+' 이탈 — 종가가 '+mn+'보다 0.2% 이상 아래');}
    if(s5){if(!s7d&&b21>=5&&C[i]<C[i-1]){s7d=true;add(i,'S7','고가 '+mn+' 아래 5일 + 하락 마감');}if(b21>=s8n){add(i,'S8',mn+' 아래 안착 '+b21+'일');s8n+=5;}}
-   if(S50[i]&&!b6&&C[i]>=C[i-1]&&L[i]>=S50[i]){b6=true;add(i,'B6','저가가 50일선 위');}
-   if(b6&&S50[i]&&C[i]<S50[i]){b6=false;add(i,'S9','50일선 아래 마감');}
+   if(S50[i]&&!b6&&C[i]>=C[i-1]&&L[i]>=S50[i]){b6=true;add(i,'B6','저가가 '+ln+' 위');}
+   if(b6&&S50[i]&&C[i]<S50[i]){b6=false;add(i,'S9',ln+' 아래 마감');}
    if(b8[i])add(i,'B8',b8[i]);if(s14[i])add(i,'S14',s14[i]);if(s12[i])add(i,'S12',s12[i]);
    if(chg[i]<=-2.25&&rng[i]<=0.25&&((S50[i]&&C[i]<S50[i])||H[i]<m))add(i,'S10','나쁜 이탈 '+chg[i].toFixed(2)+'%');
    if(i>=65&&H[i]>=Math.max(...H.slice(i-64,i))&&C[i]<C[i-1]&&rng[i]<=0.25&&(H[i]-L[i])/L[i]*100>=1.75){add(i,'S11','13주 신고가 후 하위 25% 하락 마감');s11=i;}
@@ -397,7 +397,7 @@
    if(ddc[i]>=6&&ddc[i-1]<6)add(i,'S4','분산일 '+ddc[i]+'개');
    let k8=0;if(i>=8)for(let j=i-7;j<=i;j++)if(dds.has(j))k8++;
    if(k8>=4&&!s13){s13=true;add(i,'S13','최근 8일 분산일 '+k8+'개');}if(k8<4)s13=false;
-   if(up&&!cbd&&peak&&C[i]<=peak*0.9&&S50[i]&&L[i]<=S50[i]*0.95){cbd=true;add(i,'CB','FTD 후 고점 −10% & 50일선 −5%');}}
+   if(up&&!cbd&&peak&&C[i]<=peak*0.9&&S50[i]&&L[i]<=S50[i]*0.95){cbd=true;add(i,'CB','FTD 후 고점 −10% & '+ln+' −5%');}}
   return out;};
  fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{const UR=(d.data.IXIC||[]).filter(x=>x[0]>='1999-06-01'),UFT=ftdEng(UR,1).FT.map(i=>UR[i][0]),UDT=UR.map(x=>x[0]);MK.forEach(([k,nm,o])=>{try{
   const R=(d.data[k]||[]).filter(x=>x[0]>='1999-06-01');if(!R.length)return;const n=R.length,L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);

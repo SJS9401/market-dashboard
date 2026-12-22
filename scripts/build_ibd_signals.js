@@ -9,7 +9,6 @@ function load(){let s=fs.readFileSync(P('dashboard.html'),'utf8').replace(/\r\n/
  r("b8[i]=lab+' 베이스 피벗 '","BS.push({n:cnt,kind:'',st:cur.st,lo:cur.lo,e:i,hi:H[cur.st],low:L[cur.lo]});b8[i]=lab+' 베이스 피벗 '");
  r("  // 분산일\n","  const OB=cur?{st:cur.st,lo:cur.lo,hi:H[cur.st],low:L[cur.lo],n:cnt+1}:bear?{st:bear.st,lo:bear.lo,hi:bear.pv,low:L[bear.lo],n:1}:null;\n");
  r("const b8={},","const BS=[];const b8={},");
- r("const S50=sma(C,50),mn=us?","const S50=sma(C,us?50:60),mn=us?");   // 한국장 장기선 = 60일선
  r("{pos,fat,sat,s2}=ftdEng(R,us)","{pos,fat,sat,s2,RD,RT}=ftdEng(R,us)");
  r("const FT=[],HOLD=[],fat={}","const RD=[],RT=[];const FT=[],HOLD=[],fat={}");
  r("d1=c>pc?i:-1;","d1=c>pc?i:-1;if(d1>=0)RD.push(i);");r("if(c>pc){d1=i;","if(c>pc){d1=i;RD.push(i);");r("{st='longw';","{RT.push(i);st='longw';");
