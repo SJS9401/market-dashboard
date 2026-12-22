@@ -331,10 +331,24 @@
  const isHalf=ds=>{const [yy,mm,dd]=ds.split('-').map(Number);const t=new Date(Date.UTC(yy,mm-1,dd)),wd=t.getUTCDay();const n1=new Date(Date.UTC(yy,10,1)).getUTCDay();const tg=1+((4-n1+7)%7)+21;if(mm===11&&dd===tg+1)return true;if(mm===12&&dd===24&&wd>=1&&wd<=5)return true;if(mm===7&&dd===3&&wd>=1&&wd<=5)return true;return false;};
  const UD=v=>v>=0?'<span style="color:#f85149;font-weight:700">'+P(v)+' 상승 중</span>':'<span style="color:#58a6ff;font-weight:700">'+P(v)+' 하락 중</span>';
  // 나스닥 FTD 목록 (코스피 FTD의 시장 간 확인용 · 2026-12-05)
- const ftdOf=(Rx,us)=>{const n=Rx.length,L=Rx.map(x=>x[3]),C=Rx.map(x=>x[4]),V=Rx.map(x=>x[5]);const FT=[];let st='corr',bot=0,d1=-1,low=null,pk=0;for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
-   if(st!=='corr'){if(c<low){st='corr';bot=i;d1=-1;continue;}pk=Math.max(pk,c);if(st==='long'){if(c/pk-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
-   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
-   if(i-d1+1>=4&&c/pc-1>=0.0125&&(V[i]>V[i-1]||V[i]===0||(us&&isHalf(Rx[i][0])))){FT.push(i);low=L[i];st='long';pk=c;}}return FT;};
+ // FTD 엔진 (카드 국면 · 신호 마커 · 시장 간 확인 공용 · 2026-12-22): FTD가 훼손(S1)돼도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 센다
+ // VNO = 야후 거래량은 근소하게 늘었지만 HTS에서는 줄어든 날 (거래량 증가로 보지 않음)
+ const VNO={IXIC:{'2026-12-16':1}};
+ const ftdEng=(R,us)=>{const n=R.length,D=R.map(x=>x[0]),L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);
+  const FT=[],HOLD=[],fat={},sat={},s2={},pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,fc=null,pk=0,rl=null;
+  for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
+   if(rl!=null&&c<rl){s2[i]=rl;rl=null;}   // S2 = 종가가 랠리 저점 아래 (랠리당 1번)
+   if(st!=='corr'){
+    if(c<fc.low){sat[i]=fc;HOLD.push([fc.i,i]);let lo=fc.bot;for(let q=fc.bot+1;q<=i;q++)if(L[q]<L[lo])lo=q;
+     if(lo===fc.bot){bot=fc.bot;d1=fc.d1;}else{bot=lo;d1=-1;for(let q=lo;q<=i;q++)if(C[q]>C[q-1]){d1=q;break;}if(rl!=null)rl=d1>=0?L[bot]:rl;}
+     fc=null;st='corr';continue;}
+    pos[i]=1;pk=Math.max(pk,c);if(st==='long'){if(c/pk-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
+   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;if(st==='corr'&&d1>=0)rl=L[i];continue;}
+   if(d1<0){if(c>pc){d1=i;if(st==='corr')rl=L[bot];}continue;}
+   const day=i-d1+1,ch=(c/pc-1)*100,hf=us&&isHalf(D[i]);
+   if(day>=4&&ch>=1.25&&(hf||V[i]===0||(V[i]>V[i-1]&&!(us&&VNO.IXIC[D[i]])))){if(st!=='corr')HOLD.push([fc.i,i-1]);
+    fc={i,d1,bot,low:L[i],close:c,day,ch,hf};fat[i]=fc;FT.push(i);st='long';pk=c;pos[i]=1;rl=L[bot];}}
+  if(fc)HOLD.push([fc.i,n-1]);return {FT,HOLD,fat,sat,s2,pos};};
  // ---- IBD 마켓 스쿨 신호 (2026-12-16 · market_school/build.py 이식 · 나스닥 21EMA / 코스피 20일선) ----
  const MSDEF={B1:['FTD','Follow-Through Day — 첫 비중'],B2:['추가 FTD','Additional Follow-Through — 팔로우 온 · FTD 1파'],B3:['저가 이평 위','Low Above 21-Day MA — 20/21일선 안착일'],B4:['이평 위 추세 유지','Trending Above 21-Day MA — 저가 5일 이평 위 + 상승 마감 · 억제 규칙 해제'],B5:['이평 위 안착','Living Above 21-Day MA — 비중 확대 트리거'],B6:['저가 50일선 위','Low Above 50-Day MA'],B8:['베이스 돌파','Higher High — 베이스 피벗 돌파 · PT 강화'],B9:['하방 반전 후 재매수','Downside Reversal Buyback — 신고가 재탈환'],
   S1:['FTD 훼손','Follow-Through Day Undercut — 청산 · 숏 베팅 고려'],S2:['랠리 실패','Failed Rally Attempt'],S3:['분산일 만재 −1','Full Distribution Minus One — 분산일 5개'],S4:['분산일 만재','Full Distribution — 분산일 6개'],S5:['이평 이탈','Break Below 21-Day MA — 1파 뒤면 모델 비중 0 · 관망'],S6:['늦은 이평 이탈','Overdue Break Below 21-Day MA — PT 이후 첫 이탈'],S7:['이평 아래 추세','Trending Below 21-Day MA'],S8:['이평 아래 안착','Living Below 21-Day MA'],S9:['50일선 이탈','Break Below 50-Day MA'],S10:['나쁜 이탈','Bad Break — 투매성 하락'],S11:['하방 반전일','Downside Reversal Day — 신고가 랠리 중 하방 반전'],S12:['베이스 저점 이탈','Lower Low'],S13:['분산일 밀집','Distribution Cluster — 8일 안 4개 이상'],S14:['베이스 돌파 실패','Break Below Higher High'],CB:['서킷 브레이커','Circuit Breaker — 비중 0']};
@@ -359,16 +373,11 @@
   // 분산일
   const dds=new Set(),exp=new Set(),ddc=new Array(n).fill(0);let act=[];
   for(let i=1;i<n;i++){act=act.filter(j=>{if(i-j>=25||C[i]>=C[j]*1.06){exp.add(i);return false;}return true;});if(chg[i]<=-0.2&&vu[i]){act.push(i);dds.add(i);}ddc[i]=act.length;}
-  // FTD 엔진 (카드와 같은 규칙)
-  const pos=new Array(n).fill(0),fat={},sat={};let st='corr',bot=0,d1=-1,fc=null,pk2=0;
-  for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
-   if(st!=='corr'){if(c<fc.low){sat[i]=fc;fc=null;st='corr';bot=i;d1=-1;continue;}pk2=Math.max(pk2,c);if(st==='long'){if(c/pk2-1<=-0.08){st='longw';bot=i;d1=-1;}pos[i]=1;continue;}pos[i]=1;}
-   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
-   const day=i-d1+1,ch=(c/pc-1)*100,hf=us&&isHalf(D[i]);
-   if(day>=4&&ch>=1.25&&(hf||V[i]>V[i-1]||V[i]===0)){fc={i,d1,low:L[i],close:c,day,ch,hf};fat[i]=fc;st='long';pk2=c;pos[i]=1;}}
+  const {pos,fat,sat,s2}=ftdEng(R,us);   // FTD 엔진 (카드와 같은 규칙)
   const out=[],add=(i,c,t)=>out.push([i,c,t]);let cu=null,peak=0,b3=false,b3i=0,s5=false,b6=false,a21=0,b21=0,s11=null,b4d=true,b5n=15,s7d=true,s8n=10,cbd=false,s13=false;
   for(let i=1;i<n;i++){
    if(sat[i]){add(i,'S1','FTD('+D[sat[i].i]+') 저가 아래 마감 → 청산');cu=null;}
+   if(s2[i]!=null)add(i,'S2','종가가 랠리 저점 '+f0(s2[i])+' 아래');
    if(fat[i]){cu=fat[i];peak=C[i];add(i,'B1','랠리 '+cu.day+'일차 '+(cu.ch>=0?'+':'')+cu.ch.toFixed(2)+'%'+(cu.hf?' (반일장)':', 거래량 증가'));cbd=false;b3=s5=b6=false;a21=b21=0;}
    else if(cu&&pos[i]){peak=Math.max(peak,C[i]);if(i-cu.d1<25&&chg[i]>=1.25&&(vu[i]||(us&&isHalf(D[i])))&&C[i]>cu.low)add(i,'B2','추가 FTD '+(chg[i]>=0?'+':'')+chg[i].toFixed(2)+'% — 랠리 '+(i-cu.d1+1)+'일째');}
    const up=!!pos[i],m=M[i];if(m==null)continue;
@@ -390,7 +399,7 @@
    if(k8>=4&&!s13){s13=true;add(i,'S13','최근 8일 분산일 '+k8+'개');}if(k8<4)s13=false;
    if(up&&!cbd&&peak&&C[i]<=peak*0.9&&S50[i]&&L[i]<=S50[i]*0.95){cbd=true;add(i,'CB','FTD 후 고점 −10% & 50일선 −5%');}}
   return out;};
- fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{const UR=(d.data.IXIC||[]).filter(x=>x[0]>='1999-06-01'),UFT=ftdOf(UR,1).map(i=>UR[i][0]),UDT=UR.map(x=>x[0]);MK.forEach(([k,nm,o])=>{try{
+ fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{const UR=(d.data.IXIC||[]).filter(x=>x[0]>='1999-06-01'),UFT=ftdEng(UR,1).FT.map(i=>UR[i][0]),UDT=UR.map(x=>x[0]);MK.forEach(([k,nm,o])=>{try{
   const R=(d.data[k]||[]).filter(x=>x[0]>='1999-06-01');if(!R.length)return;const n=R.length,L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);
   const E21=ema(C,21),S10=sma(C,10),S20=sma(C,20),S50=sma(C,50),S200=sma(C,200),SIG=o.us?E21:S20;
   // PT (IBD 표준) + 진행 카운터
@@ -398,11 +407,7 @@
   for(let i=1;i<n;i++){if(E21[i]==null||S50[i]==null||S50[i-1]==null)continue;cl=L[i]>E21[i]?cl+1:0;cx=E21[i]>S50[i]?cx+1:0;CL[i]=cl;CX[i]=cx;
    if(!on&&cl>=10&&cx>=5&&S50[i]>S50[i-1]&&C[i]>C[i-1]){on=true;s=i;}else if(on&&E21[i]<S50[i]){on=false;PT.push([s,i,0]);}}if(on)PT.push([s,n-1,1]);
   // FTD (재추적 -8% · +1.25% · 거래량 증가 · FTD 저가 종가 이탈 시 청산)
-  const FT=[],HOLD=[];let st='corr',bot=0,d1=-1,low=null,pk=0,fi=-1;for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
-   if(st!=='corr'){if(c<low){HOLD.push([fi,i]);st='corr';bot=i;d1=-1;continue;}pk=Math.max(pk,c);if(st==='long'){if(c/pk-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
-   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
-   if(i-d1+1>=4&&c/pc-1>=0.0125&&(V[i]>V[i-1]||V[i]===0||(o.us&&isHalf(R[i][0])))){if(st!=='corr'&&fi>=0)HOLD.push([fi,i-1]);FT.push(i);fi=i;low=L[i];st='long';pk=c;}}
-  if(st!=='corr'&&fi>=0)HOLD.push([fi,n-1]);
+  const {FT,HOLD}=ftdEng(R,o.us);
   const last=n-1;let hi=0;for(let i=Math.max(0,last-250);i<=last;i++)hi=Math.max(hi,C[i]);const dd=C[last]/hi-1;
   const cur=PT.length&&PT[PT.length-1][2]?PT[PT.length-1]:null,lf=FT.length?FT[FT.length-1]:null,kk=lf!=null?last-lf:null,fBrk=lf!=null&&C.slice(lf+1).some(x=>x<L[lf]);
   const up200=S200[last]&&S200[last-20]&&S200[last]>S200[last-20]&&C[last]>S200[last];
