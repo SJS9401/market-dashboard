@@ -90,7 +90,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="tab-bar" data-active="market_timing"></div>
 <div class="header">
   <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">마켓 타이밍 — 추세 / 비추세 매매 전략</h1>
-  <p>FTD = 랠리 시도 4일차 이후 지수 +1.25% 이상 &amp; 거래량 전일 대비 증가 (반일장은 거래량 조건 제외) · FTD 종가 진입, FTD 저가 종가 이탈 시 청산 → 다음 FTD에 재진입<br>
+  <p>FTD = 랠리 시도 4일차 이후 지수 +1.25% 이상 &amp; 거래량 전일 대비 증가 (반일장은 거래량 조건 제외) · FTD 종가 진입, FTD 저가 종가 이탈 시 청산 → 다음 FTD에 재진입 · FTD가 실패해도 <b>랠리 저점</b>이 안 깨졌으면 그 랠리의 일차를 이어서 셈 (2026-12-22 개정)<br>
   보유 중 조정 신호(재추적 기준)가 나오면 새 랠리 시도를 추적하고 새 FTD에서 손절선을 갱신 · 파워트렌드 = 저가 &gt; 21EMA 10일 연속 &amp; 21EMA &gt; 50SMA 5일 연속 &amp; 50SMA 상승 &amp; 상승 마감일 시작, 21EMA &lt; 50SMA 이면 종료
   <span id="asof" style="color:#6e7681"></span> · <span id="upd" style="color:#6e7681"></span></p>
 </div>
@@ -115,7 +115,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
  <div class="sep"></div>
  <span class="k" title="확정 규칙 고정 — FTD 등급·①~⑥ 통계가 모두 이 기준으로 계산됨">재추적 고정: 나스닥·코스피 -8% / S&amp;P 50일선</span><span style="display:none"><select id="sRe"><option value="auto">시장별 추천 (나스닥·코스피 -8% / S&amp;P 50일선)</option><option value="dd">고점 대비 조정폭</option><option value="ma">50일선 종가 3일 이탈</option></select>
  <span class="k">조정폭</span><input type="number" id="iDD" value="8" step="1" min="3"><span class="k">%</span></span>
- <span class="k" title="확정 규칙 고정 — 실무에서는 시장 상황에 따라 약간 조정 가능">FTD 고정: +1.25% · 거래량 증가 · 랠리 4일차 이후</span><span style="display:none"><input type="number" id="iThr" value="1.25" step="0.05" min="0.5"></span>
+ <span class="k" title="확정 규칙 고정 — 실무에서는 시장 상황에 따라 약간 조정 가능">FTD 고정: +1.25% · 거래량 증가 · 랠리 4일차 이후 · FTD 실패 뒤에도 랠리 저점 유지 시 일차 이어짐</span><span style="display:none"><input type="number" id="iThr" value="1.25" step="0.05" min="0.5"></span>
  <span class="k">손절</span><select id="sStop"><option value="close">FTD 저가 종가 이탈</option><option value="low">FTD 저가 장중 이탈</option></select>
  <span class="k">파워트렌드</span><select id="sPT"><option value="ibd">IBD 표준</option><option value="web">Webster 간소화</option></select>
  <span class="k">표시</span><select id="sFrom"><option value="2000-01-01">2000~</option><option value="2010-01-01">2010~</option><option value="2020-01-01">2020~</option><option value="2024-01-01">2024~</option></select>
@@ -125,7 +125,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="hscroll" id="hs"><div class="th"></div></div>
 <div class="help">휠 = 1캔들 이동 · 아래 스크롤바 드래그/터치 = 빠른 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 · 더블클릭 = 최근 (봉수 기준) · 아래 표의 행 클릭 = 해당 구간으로 이동</div></div>
 <div id="sysTop" style="display:none"><div id="stats"></div></div>   <!-- 2026-12-05: 요약 카드 숨김 (더 이상 사용 안 함) -->
-<div id="stratBox"><div class="cmpbox"><h3><a href="#rule" onclick="goRule(event)" style="float:right;font-size:12px;color:#3fb950;text-decoration:none">룰셋 보기 →</a>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 · ①은 시가 대비 +1.25% FTD만</span></h3><div id="strat"></div></div>
+<div id="stratBox"><div class="cmpbox"><h3><a href="#rule" onclick="goRule(event)" style="float:right;font-size:12px;color:#3fb950;text-decoration:none">룰셋 보기 →</a>FTD 전략 케이스 — 구간별 성공 / 실패 <span class="k" style="font-weight:400">· 2026.12.02 확정 규칙 · 코스피 20일선 / 나스닥 21EMA · 재추적 -8% · FTD +1.25% 고정 · ①은 시가 대비 +1.25% FTD만 · 2026.12.22 FTD 판정 개정(랠리 저점 유지)으로 아래 사례 · 승률은 다시 계산된 값, 프레임워크 근거 표는 개정 전 검증값</span></h3><div id="strat"></div></div>
 </div>
 <div id="sysBox" style="display:none">
 <div class="note" style="margin:8px 2px 10px;color:#9198a1">로우 데이터 — FTD · PT 매매 전략을 만들 때 쓴 원자료입니다. 위 지수 차트는 FTD 보유(초록 · 빨강 · 파랑) · 파워트렌드(노랑) 박스와 마커가 모두 표시된 원본 상태이고, 아래 표의 행을 누르면 해당 구간으로 이동합니다. 전략 업데이트 · 리마인드용.</div>
@@ -178,6 +178,9 @@ function isHalf(ds,us){if(!us)return false;const [y,m,d]=ds.split('-').map(Numbe
   if(m===7&&d===3&&wd>=1&&wd<=5){const w4=new Date(Date.UTC(y,6,4)).getUTCDay();if(w4>=2&&w4<=5||w4===1)return true;} return false;}
 function ema(a,n){const k=2/(n+1),o=[];let e=null;a.forEach((v,i)=>{e=e==null?v:v*k+e*(1-k);o.push(i>=n-1?e:null);});return o;}
 function sma(a,n){const o=[];let s=0;a.forEach((v,i)=>{s+=v;if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null);});return o;}
+// FTD 훼손 뒤에도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 셈 (2026-12-22 · dashboard.html ftdEng와 같은 규칙 — 고칠 때 scripts/check_ftd_sync.js 로 확인)
+function rallyKeep(R,k,i){let lo=k.bot;for(let q=k.bot+1;q<=i;q++)if(R[q][3]<R[lo][3])lo=q;if(lo===k.bot)return [k.bot,k.d1];for(let q=lo;q<=i;q++)if(R[q][4]>R[q-1][4])return [lo,q];return [lo,-1];}
+const VNO={'2026-12-16':1};   // 나스닥: 야후 거래량은 근소 증가 · HTS는 감소 → 거래량 증가로 보지 않음
 function calc(R,us,opt){
   const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),S200=sma(C,200),n=R.length;
   // ---- FTD ----
@@ -188,7 +191,7 @@ function calc(R,us,opt){
     below=(S50[i]!=null&&c<S50[i])?below+1:0;
     if(st!=='corr'){
       const hit=opt.stop==='close'?c<cur.low:l<cur.low;
-      if(hit){const px=opt.stop==='close'?c:Math.min(o,cur.low);trades.push({...cur,xi:i,exit:px,ret:px/cur.entry-1,why:'stop'});cur=null;st='corr';bot=i;d1=-1;continue;}
+      if(hit){const px=opt.stop==='close'?c:Math.min(o,cur.low);trades.push({...cur,xi:i,exit:px,ret:px/cur.entry-1,why:'stop'});[bot,d1]=rallyKeep(R,cur,i);cur=null;st='corr';continue;}
       if(c>peak)peak=c;
       if(st==='long'){const trig=re==='ma'?below>=3:c/peak-1<=-opt.dd/100;if(trig){st='longw';bot=i;d1=-1;cur.rearm=i;}pos[i]=1;continue;}
       pos[i]=1;
@@ -196,11 +199,11 @@ function calc(R,us,opt){
     if(l<R[bot][3]){bot=i;d1=c>pc?i:-1;continue;}
     if(d1<0){if(c>pc)d1=i;continue;}
     const day=i-d1+1,ch=c/pc-1,half=isHalf(ds,us);
-    const volOk=half||(v>0&&pv>0&&v>pv);
+    const volOk=half||(v>0&&pv>0&&v>pv&&!(us&&VNO[ds]));
     const bo=opt.body==null?-1:opt.body,bodyOk=bo<0||(bo===0?c>o:c/o-1>=bo/100);if(day>=4&&ch>=opt.thr/100&&volOk&&bodyOk){
       ftd.push({i,day,ch,half});
       if(cur)trades.push({...cur,xi:i,exit:c,ret:c/cur.entry-1,why:'roll'});
-      cur={fi:i,entry:c,low:l,day,ch,half};st='long';peak=c;below=0;pos[i]=1;
+      cur={fi:i,entry:c,low:l,day,ch,half,bot,d1};st='long';peak=c;below=0;pos[i]=1;
     }
   }
   if(cur)trades.push({...cur,xi:null,exit:C[n-1],ret:C[n-1]/cur.entry-1,open:true});

@@ -39,7 +39,7 @@ tr[data-a] { cursor: pointer; } tr[data-a]:hover td { background: #1c2333; } tr.
 <table id="tb"></table>
 <div class="note">
 판정 규칙 (마켓 타이밍 룰셋과 같은 기준) · 하락장 = 60/120 역배열 + 200일선 3일 연속 하회 → 60/120 정배열 + 200일선 3일 연속 상회로 종료 ·
-FTD = 랠리 4일차 이후 +1.25% · 거래량 증가 → FTD 저가 종가 이탈 시 종료 (새 FTD에서 갱신) ·
+FTD = 랠리 4일차 이후 +1.25% · 거래량 증가 → FTD 저가 종가 이탈 시 종료 (새 FTD에서 갱신) · FTD가 실패해도 랠리 저점이 안 깨졌으면 일차를 이어서 셈 ·
 1파 = FTD 이후 첫 고점까지 — 실매매에선 재량 판단이라, 여기선 <b>FTD 후 처음 5일선 아래로 마감한 날 이전의 최고 종가</b>를 1파 고점으로 근사 ·
 PT = 저가 &gt; 21EMA 10일 · 21EMA &gt; 50SMA 5일 · 50SMA 상승 · 상승 마감 → 21EMA &lt; 50SMA 종료 ·
 PT 중 박스 = PT 안에서 종가가 기준선(코스피 20SMA · 나스닥 21EMA) 아래 → PT 고점 종가를 다시 넘기면 PT 관성으로 복귀 ·
@@ -93,18 +93,21 @@ function calc(R, us) {
   const half = ds => { if (!us) return false; const [y, m, d] = ds.split('-').map(Number), t = Date.UTC(y, m - 1, d), wd = new Date(t).getUTCDay();
     const tg = (() => { const f = new Date(Date.UTC(y, 10, 1)).getUTCDay(); return Date.UTC(y, 10, 1 + ((4 - f + 7) % 7) + 22); })();
     return t === tg || (m === 12 && d === 24 && wd >= 1 && wd <= 5) || (m === 7 && d === 3 && wd >= 1 && wd <= 5); };
+  // FTD 훼손 뒤에도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 셈 (2026-12-22 · dashboard.html ftdEng와 같은 규칙 — 고칠 때 scripts/check_ftd_sync.js 로 확인)
+  const keep = (k, i) => { let lo = k.bot; for (let q = k.bot + 1; q <= i; q++) if (R[q][3] < R[lo][3]) lo = q; if (lo === k.bot) return [k.bot, k.d1]; for (let q = lo; q <= i; q++) if (R[q][4] > R[q - 1][4]) return [lo, q]; return [lo, -1]; };
+  const VNO = { '2026-12-16': 1 };   // 나스닥: 야후 거래량 근소 증가 · HTS 감소
   const trades = []; let st = 'corr', bot = 0, d1 = -1, cur = null, peak = 0;
   for (let i = 1; i < n; i++) {
     const [ds, o, h, l, c, v] = R[i], pc = R[i - 1][4], pv = R[i - 1][5];
     if (st !== 'corr') {
-      if (c < cur.low) { trades.push({ ...cur, xi: i }); cur = null; st = 'corr'; bot = i; d1 = -1; continue; }
+      if (c < cur.low) { trades.push({ ...cur, xi: i }); [bot, d1] = keep(cur, i); cur = null; st = 'corr'; continue; }
       if (c > peak) peak = c;
       if (st === 'long') { if (c / peak - 1 <= -0.08) { st = 'longw'; bot = i; d1 = -1; } continue; }
     }
     if (l < R[bot][3]) { bot = i; d1 = c > pc ? i : -1; continue; }
     if (d1 < 0) { if (c > pc) d1 = i; continue; }
-    const day = i - d1 + 1, ch = c / pc - 1, volOk = half(ds) || (v > 0 && pv > 0 && v > pv);
-    if (day >= 4 && ch >= 0.0125 && volOk) { if (cur) trades.push({ ...cur, xi: i - 1 }); cur = { fi: i, low: l }; st = 'long'; peak = c; }
+    const day = i - d1 + 1, ch = c / pc - 1, volOk = half(ds) || (v > 0 && pv > 0 && v > pv && !(us && VNO[ds]));
+    if (day >= 4 && ch >= 0.0125 && volOk) { if (cur) trades.push({ ...cur, xi: i - 1 }); cur = { fi: i, low: l, bot, d1 }; st = 'long'; peak = c; }
   }
   if (cur) trades.push({ ...cur, xi: n - 1, open: true });
   const pts = []; let on = false, cl = 0, cx = 0, p = null;

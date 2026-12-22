@@ -346,7 +346,7 @@
    if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;if(st==='corr'&&d1>=0)rl=L[i];continue;}
    if(d1<0){if(c>pc){d1=i;if(st==='corr')rl=L[bot];}continue;}
    const day=i-d1+1,ch=(c/pc-1)*100,hf=us&&isHalf(D[i]);
-   if(day>=4&&ch>=1.25&&(hf||V[i]===0||(V[i]>V[i-1]&&!(us&&VNO.IXIC[D[i]])))){if(st!=='corr')HOLD.push([fc.i,i-1]);
+   if(day>=4&&ch>=1.25&&(hf||(V[i]>0&&V[i-1]>0&&V[i]>V[i-1]&&!(us&&VNO.IXIC[D[i]])))){if(st!=='corr')HOLD.push([fc.i,i-1]);
     fc={i,d1,bot,low:L[i],close:c,day,ch,hf,re:FT.length>0&&fat[FT[FT.length-1]].d1===d1};fat[i]=fc;FT.push(i);st='long';pk=c;pos[i]=1;rl=L[bot];}}
   if(fc)HOLD.push([fc.i,n-1]);return {FT,HOLD,fat,sat,s2,pos};};
  // ---- IBD 마켓 스쿨 신호 (2026-12-16 · market_school/build.py 이식 · 나스닥 21EMA · 50SMA / 코스피 20 · 60SMA) ----
