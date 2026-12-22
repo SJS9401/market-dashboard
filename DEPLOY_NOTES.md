@@ -22,4 +22,4 @@
 
 - 2026-12-09 token fix: origin URL is token-free; deploy_dashboard.bat / ibd_smt_local.py / ib_research_watch.py use the token only at push time (pull uses the public URL). Token file: Scheduled\.github_token
 
-- 2026-12-22: 대시보드 최하단 「연간 지도」 신설(BT 지시). 원본 = 노션 「연간 지도」 DB → sync-calendar.yml(매일) → `data/annual_map.json` → dashboard.html. 일정 수정은 노션에서 한다(event-calendar-cloud 예약 작업이 매일 점검).
+- 2026-12-22: 대시보드 「연간 지도」 신설(BT 지시, 바로가기 카드 바로 위). 원본 = 노션 「연간 지도」 DB → sync-calendar.yml(매일) → `data/annual_map.json` → dashboard.html. 일정 수정은 노션에서 한다(event-calendar-cloud 예약 작업이 매일 점검).
