@@ -13,5 +13,5 @@ const F={};for(const [k,us] of [['KS11',0],['IXIC',1]]){const R=data[k].filter(r
  cmp('마켓 타이밍',F[k],d(mt(R,us)));if(!us)cmp('PT별 주도주 흐름',F[k],d(ts(R)));const R2=R.filter(r=>r[0]>='2000-01-01'),base=dash(R2,us).map(i=>R2[i][0]);cmp('전체 그림 [BT] 음영',base,rm(R2,us).map(i=>R2[i][0]));}
 {const h=rd('market_school/index.html'),a=h.indexOf('const DATA=')+11,o=JSON.parse(h.slice(a,h.indexOf(';\n',a)));cmp('마켓 스쿨(~'+o.gen+')',F.IXIC.filter(d=>d<=o.gen),o.ftab.map(x=>x.d));
  const g=JSON.parse(rd('data/ibd_signals.json'));for(const k of ['KS11','IXIC'])cmp('전체 그림 B1 '+k+'(~'+g[k].gen+')',F[k].filter(d=>d>='2000-01-01'&&d<=g[k].gen),g[k].sig.filter(x=>x[1]==='B1').map(x=>x[0]));}
-{const h=rd('box_strategy/index.html'),l=cut(h,'const FTDD=','\n').replace(/^const FTDD=/,'').replace(/;\s*$/,''),o=JSON.parse(l);for(const k of ['KS11','IXIC']){const L=o.F[k];cmp('박스 전략 '+k,F[k].filter(d=>d>=L[0]&&d<=(o.to||L[L.length-1])),L);}}
+{const h=rd('box_strategy/index.html'),l=cut(h,'const FTDD=','\n').replace(/^const FTDD=/,'').replace(/;\s*$/,''),o=JSON.parse(l);for(const k of ['KS11','IXIC']){const L=o.F[k];cmp('박스 전략 '+k,F[k].filter(d=>d>='2026-03-01'&&d<=(o.to||L[L.length-1])),L);}}
 process.exit(bad?1:0);

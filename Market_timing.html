@@ -90,7 +90,7 @@ table.stt td.l, table.stt th.l { text-align:left; white-space:normal; } table.st
 <div class="tab-bar" data-active="market_timing"></div>
 <div class="header">
   <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">마켓 타이밍 — 추세 / 비추세 매매 전략</h1>
-  <p>FTD = 랠리 시도 4일차 이후 지수 +1.25% 이상 &amp; 거래량 전일 대비 증가 (반일장은 거래량 조건 제외) · FTD 종가 진입, FTD 저가 종가 이탈 시 청산 → 다음 FTD에 재진입 · FTD가 실패해도 <b>랠리 저점</b>이 안 깨졌으면 그 랠리의 일차를 이어서 셈 (2026-12-22 개정)<br>
+  <p>FTD = 랠리 시도 4일차 이후 지수 +1.25% 이상 &amp; 거래량 전일 대비 증가 (반일장은 거래량 조건 제외) · FTD 종가 진입, FTD 저가 종가 이탈 시 청산 → 다음 FTD에 재진입 · FTD가 실패해도 <b>랠리 저점</b>이 안 깨졌으면 그 랠리의 일차를 이어서 셈 · 단 재추적 기준에 걸린 조정이면 그 조정 저점부터 새로 셈 (2026-12-22 개정)<br>
   보유 중 조정 신호(재추적 기준)가 나오면 새 랠리 시도를 추적하고 새 FTD에서 손절선을 갱신 · 파워트렌드 = 저가 &gt; 21EMA 10일 연속 &amp; 21EMA &gt; 50SMA 5일 연속 &amp; 50SMA 상승 &amp; 상승 마감일 시작, 21EMA &lt; 50SMA 이면 종료
   <span id="asof" style="color:#6e7681"></span> · <span id="upd" style="color:#6e7681"></span></p>
 </div>
@@ -179,31 +179,33 @@ function isHalf(ds,us){if(!us)return false;const [y,m,d]=ds.split('-').map(Numbe
 function ema(a,n){const k=2/(n+1),o=[];let e=null;a.forEach((v,i)=>{e=e==null?v:v*k+e*(1-k);o.push(i>=n-1?e:null);});return o;}
 function sma(a,n){const o=[];let s=0;a.forEach((v,i)=>{s+=v;if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null);});return o;}
 // FTD 훼손 뒤에도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 셈 (2026-12-22 · dashboard.html ftdEng와 같은 규칙 — 고칠 때 scripts/check_ftd_sync.js 로 확인)
+// 단, 재추적 기준(FTD 뒤 고점 대비 -8% / S&P 50일선 3일 이탈)에 걸렸으면 그 조정 저점부터 새로 센다
 function rallyKeep(R,k,i){let lo=k.bot;for(let q=k.bot+1;q<=i;q++)if(R[q][3]<R[lo][3])lo=q;if(lo===k.bot)return [k.bot,k.d1];for(let q=lo;q<=i;q++)if(R[q][4]>R[q-1][4])return [lo,q];return [lo,-1];}
 const VNO={'2026-12-16':1};   // 나스닥: 야후 거래량은 근소 증가 · HTS는 감소 → 거래량 증가로 보지 않음
 function calc(R,us,opt){
   const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),S200=sma(C,200),n=R.length;
   // ---- FTD ----
   // corr: 무포지션·랠리 시도 추적 / long: 보유 / longw: 보유 중 조정 신호(고점 대비 -dd% 또는 50일선 종가 3일 이탈) → 새 랠리 시도 추적, 새 FTD에서 손절선 갱신
-  const ftd=[],trades=[],pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,cur=null,peak=0,below=0;
+  const ftd=[],trades=[],pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,cur=null,peak=0,below=0,aft=false;   // aft = FTD는 실패했지만 랠리는 살아 있음 → 재추적 기준 계속 적용
   const re=opt.re||'dd';
   for(let i=1;i<n;i++){const [ds,o,h,l,c,v]=R[i],pc=R[i-1][4],pv=R[i-1][5];
     below=(S50[i]!=null&&c<S50[i])?below+1:0;
     if(st!=='corr'){
       const hit=opt.stop==='close'?c<cur.low:l<cur.low;
-      if(hit){const px=opt.stop==='close'?c:Math.min(o,cur.low);trades.push({...cur,xi:i,exit:px,ret:px/cur.entry-1,why:'stop'});[bot,d1]=rallyKeep(R,cur,i);cur=null;st='corr';continue;}
+      if(hit){const px=opt.stop==='close'?c:Math.min(o,cur.low);trades.push({...cur,xi:i,exit:px,ret:px/cur.entry-1,why:'stop'});if(st==='longw'){if(l<R[bot][3]){bot=i;d1=-1;}}else if(re==='ma'?below>=3:c/peak-1<=-opt.dd/100){bot=i;d1=-1;}else {[bot,d1]=rallyKeep(R,cur,i);aft=bot===cur.bot;}cur=null;st='corr';continue;}
       if(c>peak)peak=c;
       if(st==='long'){const trig=re==='ma'?below>=3:c/peak-1<=-opt.dd/100;if(trig){st='longw';bot=i;d1=-1;cur.rearm=i;}pos[i]=1;continue;}
       pos[i]=1;
     }
-    if(l<R[bot][3]){bot=i;d1=c>pc?i:-1;continue;}
+    if(st==='corr'&&aft){if(c>peak)peak=c;if(re==='ma'?below>=3:c/peak-1<=-opt.dd/100){bot=i;d1=-1;aft=false;continue;}}
+    if(l<R[bot][3]){aft=false;bot=i;d1=c>pc?i:-1;continue;}
     if(d1<0){if(c>pc)d1=i;continue;}
     const day=i-d1+1,ch=c/pc-1,half=isHalf(ds,us);
     const volOk=half||(v>0&&pv>0&&v>pv&&!(us&&VNO[ds]));
     const bo=opt.body==null?-1:opt.body,bodyOk=bo<0||(bo===0?c>o:c/o-1>=bo/100);if(day>=4&&ch>=opt.thr/100&&volOk&&bodyOk){
       ftd.push({i,day,ch,half});
       if(cur)trades.push({...cur,xi:i,exit:c,ret:c/cur.entry-1,why:'roll'});
-      cur={fi:i,entry:c,low:l,day,ch,half,bot,d1};st='long';peak=c;below=0;pos[i]=1;
+      cur={fi:i,entry:c,low:l,day,ch,half,bot,d1};st='long';aft=false;peak=c;below=0;pos[i]=1;
     }
   }
   if(cur)trades.push({...cur,xi:null,exit:C[n-1],ret:C[n-1]/cur.entry-1,open:true});

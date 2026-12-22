@@ -331,23 +331,26 @@
  const isHalf=ds=>{const [yy,mm,dd]=ds.split('-').map(Number);const t=new Date(Date.UTC(yy,mm-1,dd)),wd=t.getUTCDay();const n1=new Date(Date.UTC(yy,10,1)).getUTCDay();const tg=1+((4-n1+7)%7)+21;if(mm===11&&dd===tg+1)return true;if(mm===12&&dd===24&&wd>=1&&wd<=5)return true;if(mm===7&&dd===3&&wd>=1&&wd<=5)return true;return false;};
  const UD=v=>v>=0?'<span style="color:#f85149;font-weight:700">'+P(v)+' 상승 중</span>':'<span style="color:#58a6ff;font-weight:700">'+P(v)+' 하락 중</span>';
  // 나스닥 FTD 목록 (코스피 FTD의 시장 간 확인용 · 2026-12-05)
- // FTD 엔진 (카드 국면 · 신호 마커 · 시장 간 확인 공용 · 2026-12-22): FTD가 훼손(S1)돼도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 센다
+ // FTD 엔진 (카드 국면 · 신호 마커 · 시장 간 확인 공용 · 2026-12-22): FTD가 훼손(S1)돼도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 센다 · 단 재추적 기준(FTD 뒤 고점 대비 -8% 조정)에 걸렸으면 그 조정 저점부터 새로 센다
  // VNO = 야후 거래량은 근소하게 늘었지만 HTS에서는 줄어든 날 (거래량 증가로 보지 않음)
  const VNO={IXIC:{'2026-12-16':1}};
  const ftdEng=(R,us)=>{const n=R.length,D=R.map(x=>x[0]),L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);
-  const FT=[],HOLD=[],fat={},sat={},s2={},pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,fc=null,pk=0,rl=null;
+  const FT=[],HOLD=[],fat={},sat={},s2={},pos=new Array(n).fill(0);let st='corr',bot=0,d1=-1,fc=null,pk=0,rl=null,aft=false;   // aft = FTD는 실패했지만 랠리는 살아 있음 → 고점 대비 -8% 추적 계속
   for(let i=1;i<n;i++){const c=C[i],pc=C[i-1];
    if(rl!=null&&c<rl){s2[i]=rl;rl=null;}   // S2 = 종가가 랠리 저점 아래 (랠리당 1번)
    if(st!=='corr'){
-    if(c<fc.low){sat[i]=fc;HOLD.push([fc.i,i]);let lo=fc.bot;for(let q=fc.bot+1;q<=i;q++)if(L[q]<L[lo])lo=q;
-     if(lo===fc.bot){bot=fc.bot;d1=fc.d1;}else{bot=lo;d1=-1;for(let q=lo;q<=i;q++)if(C[q]>C[q-1]){d1=q;break;}if(rl!=null)rl=d1>=0?L[bot]:rl;}
+    if(c<fc.low){sat[i]=fc;HOLD.push([fc.i,i]);
+     if(st==='longw'||c/pk-1<=-0.08){if(st!=='longw'||L[i]<L[bot]){bot=i;d1=-1;}else if(d1>=0)rl=L[bot];fc=null;st='corr';continue;}
+     let lo=fc.bot;for(let q=fc.bot+1;q<=i;q++)if(L[q]<L[lo])lo=q;
+     if(lo===fc.bot){bot=fc.bot;d1=fc.d1;aft=true;}else{bot=lo;d1=-1;for(let q=lo;q<=i;q++)if(C[q]>C[q-1]){d1=q;break;}if(rl!=null)rl=d1>=0?L[bot]:rl;}
      fc=null;st='corr';continue;}
     pos[i]=1;pk=Math.max(pk,c);if(st==='long'){if(c/pk-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
-   if(L[i]<L[bot]){bot=i;d1=c>pc?i:-1;if(st==='corr'&&d1>=0)rl=L[i];continue;}
+   if(st==='corr'&&aft){pk=Math.max(pk,c);if(c/pk-1<=-0.08){bot=i;d1=-1;aft=false;continue;}}
+   if(L[i]<L[bot]){aft=false;bot=i;d1=c>pc?i:-1;if(st==='corr'&&d1>=0)rl=L[i];continue;}
    if(d1<0){if(c>pc){d1=i;if(st==='corr')rl=L[bot];}continue;}
    const day=i-d1+1,ch=(c/pc-1)*100,hf=us&&isHalf(D[i]);
    if(day>=4&&ch>=1.25&&(hf||(V[i]>0&&V[i-1]>0&&V[i]>V[i-1]&&!(us&&VNO.IXIC[D[i]])))){if(st!=='corr')HOLD.push([fc.i,i-1]);
-    fc={i,d1,bot,low:L[i],close:c,day,ch,hf,re:FT.length>0&&fat[FT[FT.length-1]].d1===d1};fat[i]=fc;FT.push(i);st='long';pk=c;pos[i]=1;rl=L[bot];}}
+    fc={i,d1,bot,low:L[i],close:c,day,ch,hf,re:FT.length>0&&fat[FT[FT.length-1]].d1===d1};fat[i]=fc;FT.push(i);st='long';aft=false;pk=c;pos[i]=1;rl=L[bot];}}
   if(fc)HOLD.push([fc.i,n-1]);return {FT,HOLD,fat,sat,s2,pos};};
  // ---- IBD 마켓 스쿨 신호 (2026-12-16 · market_school/build.py 이식 · 나스닥 21EMA · 50SMA / 코스피 20 · 60SMA) ----
  const MSDEF={B1:['FTD','Follow-Through Day — 첫 비중'],B2:['추가 FTD','Additional Follow-Through — 팔로우 온 · FTD 1파'],B3:['저가 이평 위','Low Above 21-Day MA — 20/21일선 안착일'],B4:['이평 위 추세 유지','Trending Above 21-Day MA — 저가 5일 이평 위 + 상승 마감 · 억제 규칙 해제'],B5:['이평 위 안착','Living Above 21-Day MA — 비중 확대 트리거'],B6:['저가 50/60일선 위','Low Above 50-Day MA'],B8:['베이스 돌파','Higher High — 베이스 피벗 돌파 · PT 강화'],B9:['하방 반전 후 재매수','Downside Reversal Buyback — 신고가 재탈환'],

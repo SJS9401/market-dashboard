@@ -52,11 +52,12 @@ const nf=(v,d=0)=>v==null||!isFinite(v)?'—':v.toLocaleString('ko-KR',{minimumF
 const pct=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+(v*100).toFixed(1)+'%';
 function sma(a,n){const o=[];let s=0;a.forEach((v,i)=>{s+=v;if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null);});return o;}
 function ema(a,n){const k=2/(n+1),o=[];let e=null;a.forEach((v,i)=>{e=e==null?v:v*k+e*(1-k);o.push(i>=n-1?e:null);});return o;}
-function calc(R){const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),n=R.length;const ftd=[];let st='corr',bot=0,d1=-1,cur=null,peak=0,k=null;   // FTD 훼손 뒤에도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 셈 (2026-12-22 · dashboard.html ftdEng와 같은 규칙 — 고칠 때 scripts/check_ftd_sync.js 로 확인)
+function calc(R){const C=R.map(r=>r[4]),E21=ema(C,21),S50=sma(C,50),n=R.length;const ftd=[];let st='corr',bot=0,d1=-1,cur=null,peak=0,k=null,aft=false;   // FTD 훼손 뒤에도 랠리 저점이 안 깨졌으면 그 랠리의 1일차를 이어서 셈 (2026-12-22 · dashboard.html ftdEng와 같은 규칙 — 고칠 때 scripts/check_ftd_sync.js 로 확인)
   for(let i=1;i<n;i++){const [ds,o,h,l,c,v]=R[i],pc=R[i-1][4],pv=R[i-1][5];
-    if(st!=='corr'){if(c<cur){let lo=k[0];for(let q=k[0]+1;q<=i;q++)if(R[q][3]<R[lo][3])lo=q;if(lo===k[0])[bot,d1]=k;else{bot=lo;d1=-1;for(let q=lo;q<=i;q++)if(R[q][4]>R[q-1][4]){d1=q;break;}}st='corr';cur=null;continue;}if(c>peak)peak=c;if(st==='long'){if(c/peak-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
-    if(l<R[bot][3]){bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
-    const day=i-d1+1,ch=c/pc-1,volOk=v>0&&pv>0&&v>pv;if(day>=4&&ch>=0.0125&&volOk){ftd.push(i);k=[bot,d1];cur=l;st='long';peak=c;}}
+    if(st!=='corr'){if(c<cur){if(st==='longw'||c/peak-1<=-0.08){if(st!=='longw'||l<R[bot][3]){bot=i;d1=-1;}st='corr';cur=null;continue;}let lo=k[0];for(let q=k[0]+1;q<=i;q++)if(R[q][3]<R[lo][3])lo=q;if(lo===k[0]){[bot,d1]=k;aft=true;}else{bot=lo;d1=-1;for(let q=lo;q<=i;q++)if(R[q][4]>R[q-1][4]){d1=q;break;}}st='corr';cur=null;continue;}if(c>peak)peak=c;if(st==='long'){if(c/peak-1<=-0.08){st='longw';bot=i;d1=-1;}continue;}}
+    if(st==='corr'&&aft){if(c>peak)peak=c;if(c/peak-1<=-0.08){bot=i;d1=-1;aft=false;continue;}}
+    if(l<R[bot][3]){aft=false;bot=i;d1=c>pc?i:-1;continue;}if(d1<0){if(c>pc)d1=i;continue;}
+    const day=i-d1+1,ch=c/pc-1,volOk=v>0&&pv>0&&v>pv;if(day>=4&&ch>=0.0125&&volOk){ftd.push(i);k=[bot,d1];cur=l;aft=false;st='long';peak=c;}}
   const pts=[];let on=false,cl=0,cx=0;for(let i=1;i<n;i++){if(E21[i]==null||S50[i]==null||S50[i-1]==null)continue;cl=R[i][3]>E21[i]?cl+1:0;cx=E21[i]>S50[i]?cx+1:0;
     if(!on){if(cl>=10&&cx>=5&&S50[i]>S50[i-1]&&R[i][4]>R[i-1][4]){on=true;pts.push(i);}}else if(E21[i]<S50[i]){on=false;PEND[pts[pts.length-1]]=i;}}
   return {ftd,pts};}
