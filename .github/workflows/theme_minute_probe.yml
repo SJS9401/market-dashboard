@@ -1,0 +1,28 @@
+# 테마주 사이클 — 케이스별 당시 분봉 확보 가능 여부 점검 (수동, 2026-12-09)
+name: Theme Minute Probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q yfinance
+      - name: Probe
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+        run: python3 scripts/theme_minute_probe.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/theme_minute_probe.json
+          git diff --cached --quiet && echo "no changes" || git commit -m "theme minute probe"
+          git push || (git pull --rebase --autostash && git push)
