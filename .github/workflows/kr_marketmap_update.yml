@@ -1,0 +1,75 @@
+# 한국 마켓맵 데이터 자동 갱신 — KRX 시세·시총 + 네이버 업종 분류
+# ----------------------------------------------------------
+# kr_marketmap_build.py --build 로 kr_marketmap.json 재생성.
+# 스케줄 (정각 회피 관례):
+#   KRX OpenAPI 는 일별 확정 데이터를 T+1 아침 제공 (2026-08-20 실측: 23:57 KST 에도 당일 미제공).
+#   - 23:05 UTC (일~목) = 08:05 KST (월~금) 1차 — 전일 종가 반영
+#   - 01:35 UTC (월~금) = 10:35 KST (월~금) 2차 백업
+#   - 2026-09-20 BT: 토요일 슬롯 추가. KRX 가 금요일 종가를 주말에도 제공하는 것을
+#     일요일 dispatch 로 실측(base_date=20260918). 토요일이 비어 있어 주말 위클리 작성 때
+#     목요일 종가에 멈춰 있던 문제 해결. 23:05 UTC 금 = 08:05 KST 토 / 01:35 UTC 토 = 10:35 KST 토.
+# Secrets: KRX_AUTH_KEY (기존 krx workflows 와 공유)
+# ----------------------------------------------------------
+
+name: KR Marketmap Update
+
+on:
+  schedule:
+    - cron: '5 23 * * 0-5'
+    - cron: '35 1 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-marketmap
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 레포 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: probe (필드 확인 로그)
+        env:
+          KRX_AUTH_KEY: ${{ secrets.KRX_AUTH_KEY }}
+        run: python -u kr_marketmap_build.py --probe
+        continue-on-error: true
+
+      - name: 마켓맵 빌드
+        env:
+          KRX_AUTH_KEY: ${{ secrets.KRX_AUTH_KEY }}
+        run: python -u kr_marketmap_build.py --build
+
+      - name: JSON 검증
+        run: |
+          python - <<'PY'
+          import json, sys
+          j = json.load(open('data/kr_marketmap.json', encoding='utf-8'))
+          n = len(j['stocks']); s = len(j['sectors'])
+          print(f"stocks={n} sectors={s} base={j['base_date']}")
+          assert n > 1300 and s > 20, "데이터 규모 이상"
+          PY
+
+      - name: 변경사항 있을 때만 커밋
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kr_marketmap.json
+          if git diff --cached --quiet; then
+            echo "::notice::변경 없음"
+          else
+            TS=$(date -u '+%Y-%m-%d %H:%M UTC')
+            git commit -m "chore(data): kr_marketmap 자동 갱신 (${TS})"
+            git push || (git pull --rebase --autostash && git push)
+          fi

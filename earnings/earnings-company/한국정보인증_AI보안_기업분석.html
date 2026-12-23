@@ -1,0 +1,734 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>한국정보인증 · AI 보안 기업 분석</title><style>
+:root {
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --border:#e2e1dc; --border-strong:#c9c8c1;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7975; --grid:#e8e7e2;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --pos:#2a78d6; --neg:#e34948; --accent-bg:#eef4fd;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131312; --surface-1:#1a1a19; --border:#33332f; --border-strong:#4a4a45;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#91908a; --grid:#2a2a27;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --pos:#3987e5; --neg:#e66767; --accent-bg:#16212f;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:var(--sans); font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:40px 24px 96px; }
+header.doc { border-bottom:2px solid var(--text-primary); padding-bottom:20px; margin-bottom:36px; }
+header.doc .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin:0 0 10px; }
+header.doc h1 { font-size:30px; line-height:1.25; margin:0 0 12px; letter-spacing:-.02em; }
+header.doc .meta { font-size:13px; color:var(--text-secondary); margin:0; }
+h1 { font-size:25px; margin:64px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--border-strong); letter-spacing:-.015em; }
+h2 { font-size:20px; margin:44px 0 14px; padding-bottom:7px; border-bottom:1px solid var(--border-strong); letter-spacing:-.01em; }
+h3 { font-size:16.5px; margin:28px 0 10px; }
+h4 { font-size:15px; margin:22px 0 8px; color:var(--text-secondary); }
+p { margin:0 0 14px; }
+ul, ol { margin:0 0 16px; padding-left:22px; }
+li { margin-bottom:5px; }
+li::marker { color:var(--text-muted); }
+strong { font-weight:650; }
+code { font-family:var(--mono); font-size:.88em; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+pre { background:var(--surface-1); border:1px solid var(--border); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; }
+pre code { background:none; border:none; padding:0; }
+hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--accent-bg);
+  border-left:3px solid var(--series-1); border-radius:0 6px 6px 0; }
+blockquote p:last-child { margin-bottom:0; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; line-height:1.55;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:8px; }
+th, td { padding:8px 11px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { background:var(--bg); font-weight:650; font-size:11.5px; color:var(--text-secondary); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+em { color:var(--text-secondary); }
+.chart-intro { color:var(--text-secondary); font-size:14px; }
+.fig { margin:0 0 28px; padding:18px 18px 12px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:10px; }
+.fig-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:800px) { .fig-row { grid-template-columns:1fr; } }
+.fig-cap { display:block; margin-bottom:14px; }
+.fig-title { display:block; font-weight:650; font-size:14.5px; }
+.fig-sub { display:block; font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+.chart { position:relative; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; }
+.tbl { margin-top:8px; }
+.tbl summary { cursor:pointer; color:var(--text-muted); font-size:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--text-primary); color:var(--bg); font-size:11.5px; line-height:1.45;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; transform:translate(-50%,-125%); }
+.ax { font-size:11px; fill:var(--text-muted); }
+.axl { font-size:11.5px; fill:var(--text-secondary); }
+.vlab { font-size:11.5px; fill:var(--text-primary); font-weight:600; }
+.gl { stroke:var(--grid); stroke-width:1; }
+footer.doc { margin-top:60px; padding-top:20px; border-top:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); }
+</style></head><body><div class="wrap"><header class="doc"><p class="eyebrow">기업 분석 · AI 보안 테마</p><h1>한국정보인증 (053300)</h1><p class="meta">작성일 2026-12-09 · 해자 <b>3/5(국내 제도) · 글로벌 병목 2/5</b> · 테마 직접성 <b>중간</b> · PQC 전환 노출 매출 약 40%(PQC 실매출 미미)</p></header>
+<p><strong>작성일: 2026-12-09 | 모드: [기업 분석 모드] | 테마: AI 보안(<code>AI보안_테마분석.md</code>) | 산업: 보안(<code>보안_산업기초.md</code>)</strong></p>
+<blockquote>
+<p>표기: 사실은 그대로, 전망은 <strong>[전망]</strong>, 애널리스트 판단은 <strong>[판단]</strong>. 재무는 OpenDART(연결, 2026-12-09 조회), 사업 내용은 2025 사업보고서(2026-03-18)·3Q26 분기보고서(2026-11-13), 주가는 Yahoo Finance(2026-12-09).
+<strong>fact 정확도 한계:</strong> 기업 개요(<code>company-overview</code>)와 애널리스트 리포트가 없어 공시 원문·뉴스로만 작성. SSL 사업의 Sectigo 총판 계약 조건, PQC 제품의 KCMVP 검증 여부는 미확인.</p>
+</blockquote>
+<hr />
+<h2>Executive Summary</h2>
+<ol>
+<li><strong>국내 최초 공인인증기관 + 디지털 광고 대행사가 합쳐진 회사다.</strong> 연결 매출 1,081억 원(3Q26 누적) 중 인증서 33%, 광고 35%, OTP 12%, SSL·전자계약 등 12%, 전자문서 8%. 최대주주는 다우기술(47.1%, 다우키움그룹). 보안 본업의 해자는 <strong>공동인증서 시장점유율(사업자 범용 약 41%, 개인 범용 약 60%)과 전자서명인증사업자·본인확인기관 지정</strong>이라는 국내 제도다.</li>
+<li><strong>SSL은 자체 발급이 아니라 Sectigo 총판(2013년 계약)이다.</strong> 사업보고서가 SSL 시장의 주요 브랜드를 Sectigo·DigiCert·GlobalSign으로 적고 자사를 판매 채널로 기술한다. 따라서 <strong>2027-03-15 이중 마감(크롬 P-256 CA 불신임 + 인증서 수명 100일)의 직접 수혜자가 아니다</strong> — 글로벌 루트를 가진 CA(Sectigo 등)가 수혜를 받고, 한국정보인증은 재판매 물량·갱신 서비스로 간접 노출될 뿐이다 [판단].</li>
+<li><strong>12월 랠리의 직접 재료는 'PQC 공동인증서 솔루션'이다.</strong> 2026-12-04 인터넷뱅킹·전자정부용 공동인증서에 PQC를 적용하는 솔루션(NIST 표준 PQC 인증서 3종 + 하이브리드 3종, ETRI 주관 정부 과제 결과물)을 출시했다. 주가는 5,700원(11/27) → 11,000원(12/8, +93%), 12/4·12/7 상한가, 12/8 거래량 3,306만 주(11월 평균의 약 150배). 단 <strong>PQC 매출은 아직 실적에 없다.</strong></li>
+<li><strong>실적 개선의 주인공은 보안이 아니라 광고다.</strong> 3Q26 누적 영업이익 269억 원(+27%) 중 인증보안 168억 원(+11%), 광고 94억 원(+105%). 인증서 매출은 +1.8%(332.6억 원)로 정체, 법인 범용 인증서 단가는 103,517원으로 전년 대비 −3%.</li>
+<li><strong>판정: 테마 직접성 '중간', 해자 3/5(국내 제도), 글로벌 병목 해자 없음.</strong> PQC 전환이 국내 공동인증서 체계에서 실제로 의무화되면(국정원 2031·금융권 전환) 최대 점유율 사업자로서 교체 물량을 가져갈 수 있지만, 시점은 2027년 이후이고 규모는 미정이다. 현재 주가는 <strong>'국내 공동인증서 1위 = PQC 교체 1순위'라는 기대를 실적보다 먼저 반영</strong>한 상태다 [판단].</li>
+</ol>
+<hr />
+<h1>주요 차트</h1><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 1 · 10년 매출과 영업이익률 (연결)</span><span class="fig-sub">억 원·%. 2021년 이후 외형 확대는 와이즈버즈(광고)·미래테크놀로지(OTP)·디지털존(전자문서) M&A 효과. 출처: OpenDART.</span></figcaption><svg viewBox="0 0 920 300" role="img" style="width:100%;height:auto;font-family:var(--sans)"><rect x="70.7" y="207.4" width="44.1" height="52.6" fill="var(--series-1)" rx="2"/><text x="92.7" y="202.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">349</text><text x="92.7" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2016</text><rect x="144.1" y="205.6" width="44.1" height="54.4" fill="var(--series-1)" rx="2"/><text x="166.2" y="200.6" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">361</text><text x="166.2" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2017</text><rect x="217.6" y="201.4" width="44.1" height="58.6" fill="var(--series-1)" rx="2"/><text x="239.6" y="196.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">389</text><text x="239.6" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2018</text><rect x="291.1" y="195.8" width="44.1" height="64.2" fill="var(--series-1)" rx="2"/><text x="313.1" y="190.8" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">426</text><text x="313.1" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2019</text><rect x="364.5" y="191.1" width="44.1" height="68.9" fill="var(--series-1)" rx="2"/><text x="386.5" y="186.1" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">457</text><text x="386.5" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2020</text><rect x="438.0" y="171.4" width="44.1" height="88.6" fill="var(--series-1)" rx="2"/><text x="460.0" y="166.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">588</text><text x="460.0" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2021</text><rect x="511.4" y="127.7" width="44.1" height="132.3" fill="var(--series-1)" rx="2"/><text x="533.5" y="122.7" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">878</text><text x="533.5" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2022</text><rect x="584.9" y="121.1" width="44.1" height="138.9" fill="var(--series-1)" rx="2"/><text x="606.9" y="116.1" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">922</text><text x="606.9" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2023</text><rect x="658.3" y="76.3" width="44.1" height="183.7" fill="var(--series-1)" rx="2"/><text x="680.4" y="71.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">1,219</text><text x="680.4" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><rect x="731.8" y="51.3" width="44.1" height="208.7" fill="var(--series-1)" rx="2"/><text x="753.8" y="46.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">1,385</text><text x="753.8" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><rect x="805.2" y="97.1" width="44.1" height="162.9" fill="var(--series-1)" rx="2"/><text x="827.3" y="92.1" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">1,081</text><text x="827.3" y="276" text-anchor="middle" font-size="11" fill="var(--text-muted)">3Q26누적</text><path d="M92.7,113.2 L166.2,91.7 L239.6,88.7 L313.1,98.4 L386.5,91.0 L460.0,112.5 L533.5,127.3 L606.9,147.3 L680.4,146.6 L753.8,115.4 L827.3,75.4" fill="none" stroke="var(--series-2)" stroke-width="2.2"/><circle cx="92.7" cy="113.2" r="3.2" fill="var(--series-2)"/><text x="92.7" y="105.2" text-anchor="middle" font-size="10.5" fill="var(--series-2)">19.8%</text><circle cx="166.2" cy="91.7" r="3.2" fill="var(--series-2)"/><text x="166.2" y="83.7" text-anchor="middle" font-size="10.5" fill="var(--series-2)">22.7%</text><circle cx="239.6" cy="88.7" r="3.2" fill="var(--series-2)"/><text x="239.6" y="80.7" text-anchor="middle" font-size="10.5" fill="var(--series-2)">23.1%</text><circle cx="313.1" cy="98.4" r="3.2" fill="var(--series-2)"/><text x="313.1" y="90.4" text-anchor="middle" font-size="10.5" fill="var(--series-2)">21.8%</text><circle cx="386.5" cy="91.0" r="3.2" fill="var(--series-2)"/><text x="386.5" y="83.0" text-anchor="middle" font-size="10.5" fill="var(--series-2)">22.8%</text><circle cx="460.0" cy="112.5" r="3.2" fill="var(--series-2)"/><text x="460.0" y="104.5" text-anchor="middle" font-size="10.5" fill="var(--series-2)">19.9%</text><circle cx="533.5" cy="127.3" r="3.2" fill="var(--series-2)"/><text x="533.5" y="119.3" text-anchor="middle" font-size="10.5" fill="var(--series-2)">17.9%</text><circle cx="606.9" cy="147.3" r="3.2" fill="var(--series-2)"/><text x="606.9" y="139.3" text-anchor="middle" font-size="10.5" fill="var(--series-2)">15.2%</text><circle cx="680.4" cy="146.6" r="3.2" fill="var(--series-2)"/><text x="680.4" y="138.6" text-anchor="middle" font-size="10.5" fill="var(--series-2)">15.3%</text><circle cx="753.8" cy="115.4" r="3.2" fill="var(--series-2)"/><text x="753.8" y="107.4" text-anchor="middle" font-size="10.5" fill="var(--series-2)">19.5%</text><circle cx="827.3" cy="75.4" r="3.2" fill="var(--series-2)"/><text x="827.3" y="67.4" text-anchor="middle" font-size="10.5" fill="var(--series-2)">24.9%</text></svg><div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:6px 0 0 56px"><span><span style="display:inline-block;width:12px;height:10px;background:var(--series-1);margin-right:5px"></span>매출(억 원)</span><span><span style="display:inline-block;width:14px;height:3px;background:var(--series-2);vertical-align:middle;margin-right:5px"></span>OPM(%)</span></div></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 2 · 부문별 영업이익 — 이익 성장의 주인공은 광고</span><span class="fig-sub">억 원. 2025는 연간, 3Q25·3Q26은 1~3분기 누적. 출처: OpenDART 사업부문별 재무정보.</span></figcaption><svg viewBox="0 0 920 280" role="img" style="width:100%;height:auto;font-family:var(--sans)"><rect x="81.2" y="102.6" width="55.8" height="137.4" fill="var(--series-1)" rx="2"/><text x="109.1" y="98.6" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">133</text><rect x="140.0" y="237.7" width="55.8" height="2.3" fill="var(--series-2)" rx="2"/><text x="167.9" y="233.7" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">2</text><text x="140.0" y="256" text-anchor="middle" font-size="11" fill="var(--text-muted)">2023</text><rect x="249.2" y="80.4" width="55.8" height="159.6" fill="var(--series-1)" rx="2"/><text x="277.1" y="76.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">155</text><rect x="308.0" y="217.3" width="55.8" height="22.7" fill="var(--series-2)" rx="2"/><text x="335.9" y="213.3" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">22</text><text x="308.0" y="256" text-anchor="middle" font-size="11" fill="var(--text-muted)">2024</text><rect x="417.2" y="53.6" width="55.8" height="186.4" fill="var(--series-1)" rx="2"/><text x="445.1" y="49.6" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">181</text><rect x="476.0" y="163.0" width="55.8" height="77.0" fill="var(--series-2)" rx="2"/><text x="503.9" y="159.0" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">75</text><text x="476.0" y="256" text-anchor="middle" font-size="11" fill="var(--text-muted)">2025</text><rect x="585.2" y="83.8" width="55.8" height="156.2" fill="var(--series-1)" rx="2"/><text x="613.1" y="79.8" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">151</text><rect x="644.0" y="192.8" width="55.8" height="47.2" fill="var(--series-2)" rx="2"/><text x="671.9" y="188.8" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">46</text><text x="644.0" y="256" text-anchor="middle" font-size="11" fill="var(--text-muted)">3Q25 누적</text><rect x="753.2" y="66.7" width="55.8" height="173.3" fill="var(--series-1)" rx="2"/><text x="781.1" y="62.7" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">168</text><rect x="812.0" y="143.4" width="55.8" height="96.6" fill="var(--series-2)" rx="2"/><text x="839.9" y="139.4" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">94</text><text x="812.0" y="256" text-anchor="middle" font-size="11" fill="var(--text-muted)">3Q26 누적</text></svg><div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:6px 0 0 56px"><span><span style="display:inline-block;width:12px;height:10px;background:var(--series-1);margin-right:5px"></span>인증보안</span><span><span style="display:inline-block;width:12px;height:10px;background:var(--series-2);margin-right:5px"></span>광고</span></div></figure><figure class="fig"><figcaption class="fig-cap"><span class="fig-title">차트 3 · 12월 테마 랠리 — 주가(선)와 거래량(막대)</span><span class="fig-sub">원, 천 주. 12/2 NSA 권고 → 12/4 PQC 공동인증서 솔루션 출시·상한가 → 12/7 상한가 → 12/8 거래량 3,306만 주. 출처: Yahoo Finance(2026-12-09).</span></figcaption><svg viewBox="0 0 920 280" role="img" style="width:100%;height:auto;font-family:var(--sans)"><rect x="51.0" y="239.7" width="10" height="0.3" fill="var(--text-muted)" opacity="0.6"/><text x="56.0" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-09</text><rect x="89.2" y="239.6" width="10" height="0.4" fill="var(--text-muted)" opacity="0.6"/><rect x="127.4" y="239.6" width="10" height="0.4" fill="var(--text-muted)" opacity="0.6"/><text x="132.4" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-11</text><rect x="165.5" y="239.7" width="10" height="0.3" fill="var(--text-muted)" opacity="0.6"/><rect x="203.7" y="239.7" width="10" height="0.3" fill="var(--text-muted)" opacity="0.6"/><text x="208.7" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-13</text><rect x="241.9" y="239.7" width="10" height="0.3" fill="var(--text-muted)" opacity="0.6"/><rect x="280.1" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><text x="285.1" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-17</text><rect x="318.3" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><rect x="356.5" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><text x="361.5" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-19</text><rect x="394.6" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><rect x="432.8" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><text x="437.8" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-23</text><rect x="471.0" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><rect x="509.2" y="239.5" width="10" height="0.5" fill="var(--text-muted)" opacity="0.6"/><text x="514.2" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-25</text><rect x="547.4" y="239.8" width="10" height="0.2" fill="var(--text-muted)" opacity="0.6"/><rect x="585.5" y="239.6" width="10" height="0.4" fill="var(--text-muted)" opacity="0.6"/><text x="590.5" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">11-27</text><rect x="623.7" y="238.2" width="10" height="1.8" fill="var(--text-muted)" opacity="0.6"/><rect x="661.9" y="237.1" width="10" height="2.9" fill="var(--text-muted)" opacity="0.6"/><text x="666.9" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-01</text><rect x="700.1" y="239.0" width="10" height="1.0" fill="var(--text-muted)" opacity="0.6"/><rect x="738.3" y="237.8" width="10" height="2.2" fill="var(--text-muted)" opacity="0.6"/><text x="743.3" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-03</text><rect x="776.5" y="223.3" width="10" height="16.7" fill="var(--text-muted)" opacity="0.6"/><text x="781.5" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-04</text><rect x="814.6" y="201.7" width="10" height="38.3" fill="var(--text-muted)" opacity="0.6"/><text x="819.6" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-07</text><rect x="852.8" y="195.0" width="10" height="45.0" fill="var(--text-muted)" opacity="0.6"/><text x="857.8" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-08</text><rect x="891.0" y="227.9" width="10" height="12.1" fill="var(--text-muted)" opacity="0.6"/><text x="896.0" y="256" text-anchor="middle" font-size="10" fill="var(--text-muted)">12-09</text><path d="M56.0,178.3 L94.2,173.2 L132.4,169.0 L170.5,170.8 L208.7,168.0 L246.9,167.8 L285.1,173.6 L323.3,169.7 L361.5,166.0 L399.6,172.7 L437.8,175.0 L476.0,170.4 L514.2,166.7 L552.4,168.3 L590.5,163.4 L628.7,156.7 L666.9,152.5 L705.1,159.0 L743.3,145.3 L781.5,100.3 L819.6,41.8 L857.8,40.4 L896.0,63.6" fill="none" stroke="var(--series-1)" stroke-width="2.2"/><circle cx="590.5" cy="163.4" r="3.5" fill="var(--series-1)"/><text x="590.5" y="154.4" text-anchor="middle" font-size="11" fill="var(--text-primary)">5,700</text><circle cx="781.5" cy="100.3" r="3.5" fill="var(--series-1)"/><text x="781.5" y="91.3" text-anchor="middle" font-size="11" fill="var(--text-primary)">8,420</text><circle cx="819.6" cy="41.8" r="3.5" fill="var(--series-1)"/><text x="819.6" y="32.8" text-anchor="middle" font-size="11" fill="var(--text-primary)">10,940</text><circle cx="857.8" cy="40.4" r="3.5" fill="var(--series-1)"/><text x="857.8" y="31.4" text-anchor="middle" font-size="11" fill="var(--text-primary)">11,000</text><circle cx="896.0" cy="63.6" r="3.5" fill="var(--series-1)"/><text x="896.0" y="54.6" text-anchor="middle" font-size="11" fill="var(--text-primary)">10,000</text></svg></figure><hr /><h1>항목 1. 입력 정리 + 기업 포지셔닝</h1>
+<h2>1-1. 산업·테마 컨텍스트 요약</h2>
+<ul>
+<li><strong>산업(보안_산업기초):</strong> 세큘러 성장 + AI 메가 트렌드 결합. 수급 B. 데이터·암호(PQC·PKI·HSM) 세그먼트는 2027~31년 E→A(마감일형 병목). PQC는 알고리즘이 공개 표준이라 <strong>설치 기반·인증을 가진 기존 사업자에게 유리</strong>.</li>
+<li><strong>테마(AI보안_테마분석):</strong> 핵심 병목 = 신뢰 검증 레이어(L1 HSM + L2 PKI·CA·CLM·검증필 암호모듈) <strong>A(마감일형, 2027~31)</strong>. 인증서 '발급'은 무료화로 가격 압박, 돈은 '관리 구독(CLM)'으로 이동. 한국은 글로벌 병목 해자 없이 <strong>국내 제도 해자(KCMVP·공공)만</strong> 존재 → 주도 섹터 가능성 ★☆☆.</li>
+<li><strong>테마 Moat 후보 리스트 속 위치:</strong> 테마 분석 Step 4-2에는 미포함(한국전자인증·드림시큐리티가 PQC 직접성 '높음'으로 올라 있었음). 본 분석은 12월 거래대금·등락률 상위로 시장 주목을 받아 추가 검토한 것이다.</li>
+</ul>
+<h2>1-2. 기업 포지셔닝</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>밸류체인 위치</td>
+<td><strong>L2 신뢰 서비스(국내 PKI·CA)</strong> — 국내 공동인증서 CA + PKI 툴킷. SSL은 L2의 '유통 채널'(Sectigo 총판)</td>
+</tr>
+<tr>
+<td>사업부(별도, 3Q26 누적, 647.7억 원)</td>
+<td>인증서 332.6억(51.3%) / OTP·금융솔루션 129.4억(20.0%) / 전자문서 86.6억(13.4%) / SSL·싸인오케이 등 72.7억(11.2%) / PKI 솔루션 26.5억(4.1%)</td>
+</tr>
+<tr>
+<td>연결 부문(3Q26 누적)</td>
+<td>인증보안 647.7억(59.9%) · 광고 379.6억(35.1%) · 기타 54.0억(5.0%)</td>
+</tr>
+<tr>
+<td>광고 자회사</td>
+<td>와이즈버즈(코스닥 상장, 메타·구글 광고 대행), 애드이피션시, Wisebirds Japan</td>
+</tr>
+<tr>
+<td>최대주주</td>
+<td>다우기술 47.06% + 다우데이타 8.17% 등 특수관계인 55.72%(2026-09-30)</td>
+</tr>
+<tr>
+<td><strong>상위 트렌드 매출 비중</strong></td>
+<td>PQC 전환 '노출' 매출(인증서+PKI솔루션+SSL·기타) 431.8억 원 = <strong>연결 매출의 약 40%</strong>. 이 중 <strong>PQC로 실제 발생한 매출은 현재 확인되지 않음(≈0%)</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 2. 비즈니스 모델 &amp; 해자</h1>
+<h2>2-1. 비즈니스 모델</h2>
+<table>
+<thead>
+<tr>
+<th>사업</th>
+<th>무엇으로 돈을 버나</th>
+<th>고객</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>공동인증서</strong></td>
+<td>인증서 발급·갱신 수수료(법인 범용 약 10만 원/년, 개인 범용 4,000원/년)</td>
+<td>개인·사업자(인터넷뱅킹, 전자세금계산서, 나라장터 입찰, 홈택스)</td>
+<td>매년 갱신 = 반복 매출. 등록대행기관(RA) 4,500곳, 사용처 3,000여 곳. 2020 전자서명법 개정으로 '공인' 지위 폐지 후 간편인증과 경쟁</td>
+</tr>
+<tr>
+<td>PKI 솔루션</td>
+<td>툴킷(SecuKit 등) 라이선스·유지보수</td>
+<td>금융·공공·기업</td>
+<td>국정원 암호검증 모듈 사용. PQC 탑재 PKI 제품 라인업 확대 계획(사업보고서)</td>
+</tr>
+<tr>
+<td>OTP·금융솔루션</td>
+<td>하드웨어 OTP(카드형 8,072원·토큰형 4,890원), 인증서버</td>
+<td>은행·기업</td>
+<td>금융결제원 OTP 통합인증센터 등록 업체</td>
+</tr>
+<tr>
+<td>SSL·싸인오케이</td>
+<td><strong>Sectigo SSL 재판매</strong>, 전자계약 구독</td>
+<td>기업 웹사이트, 중소기업</td>
+<td>한국전자인증·한국기업보안과 경쟁(사업보고서)</td>
+</tr>
+<tr>
+<td>전자문서</td>
+<td>대학·병원 증명서 발급 수수료</td>
+<td>대학(전국 약 52%, 수도권 주요 20개교 중 15개)</td>
+<td>2024-05 디지털존 합병. 3Q26 누적 −31%</td>
+</tr>
+<tr>
+<td>광고(연결)</td>
+<td>메타·구글 등 광고 대행 수수료(순액)</td>
+<td>광고대행사·광고주</td>
+<td>보안과 무관. 3Q26 누적 영업이익 +105%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>시너지:</strong> 인증 → 증명서 발급 → 전자문서 제출의 원스톱 연결(전자문서 합병 명분). 광고와 보안 간 시너지는 없다 [판단].</p>
+<h2>2-2. 해자 깊이 분석</h2>
+<table>
+<thead>
+<tr>
+<th>Moat 종류</th>
+<th>점수(5)</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규제·라이선스</td>
+<td><strong>4</strong></td>
+<td>전자서명법상 전자서명인증사업자, 정보통신망법상 본인확인기관. 공동인증서 발급에 필요한 대면 확인을 4,500개 RA로 처리 — 신규 진입자가 복제하기 어려운 오프라인 망</td>
+</tr>
+<tr>
+<td>고객 고착</td>
+<td>3</td>
+<td>매년 갱신. 단 2020 이후 카카오·PASS·네이버 등 간편인증과 경쟁 → 고착력 약화 중</td>
+</tr>
+<tr>
+<td>국내 점유율·규모</td>
+<td>4</td>
+<td>사업자 범용 약 41%, 개인 범용 약 60%(회사 추정, 2025 사업보고서) — '공동인증서'라는 좁은 시장의 1위</td>
+</tr>
+<tr>
+<td>기술(PQC)</td>
+<td>2</td>
+<td>PQC 공동인증서 솔루션(2026-12-04)은 정부 과제(ETRI 주관) 결과물. 드림시큐리티·한국전자인증·한컴위드 등도 PQC 제품 보유 → 기술 격차 작음</td>
+</tr>
+<tr>
+<td>글로벌 포지션</td>
+<td>1</td>
+<td>SSL은 재판매, 글로벌 브라우저 루트 보유 근거 없음, 해외 매출 미미</td>
+</tr>
+<tr>
+<td><strong>종합</strong></td>
+<td><strong>3</strong> (국내) / <strong>2</strong> (글로벌 병목 기준)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Moat 지속성:</strong> 2년 — 유지(국내 공동인증서 1위, PQC 전환 초기 수혜 위치). 5년 — 약화 위험(간편인증·모바일 신분증 확산으로 인증서 수요 자체가 감소할 수 있음). 10년 — 알 수 없음(공동인증서 체계가 PQC로 '갈아타며 살아남느냐' 혹은 '대체되느냐'에 달림).</li>
+<li><strong>약화 시그널:</strong> 인증서 매출 정체(+1.8%), 법인 범용 단가 −3%(3Q26), 전자서명법 개정 후 '공인' 지위 상실.</li>
+<li><strong>글로벌 peer 비교:</strong> 같은 L2 레이어의 글로벌 승자(DigiCert·Sectigo·Keyfactor·팔로알토(베나파이))는 <strong>브라우저 루트 + CLM 구독</strong>을 갖는다. 한국정보인증은 둘 다 없다 — 국내 NPKI(공동인증서) 체계 안에서만 CA다.</li>
+<li><strong>포지셔닝:</strong> <strong>국내 틈새 1위(공동인증서)</strong> + 글로벌 CA의 유통 채널(SSL).</li>
+</ul>
+<h2>2-3. 병목 수혜 강도 정량화 [판단]</h2>
+<table>
+<thead>
+<tr>
+<th>테마 병목</th>
+<th>한국정보인증의 수혜 메커니즘</th>
+<th>강도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 2027-03-15 크롬 P-256 불신임 + 인증서 100일</td>
+<td>SSL 재판매 물량·갱신 지원 서비스. 발급 주체(Sectigo)가 아니므로 가격결정력 없음</td>
+<td><strong>낮음</strong></td>
+</tr>
+<tr>
+<td>② PQC 마감(국정원 2031, 금융권 전환)</td>
+<td>공동인증서 1위 → PQC 공동인증서·PKI 툴킷 교체의 1순위 공급자 후보. <strong>점유율(Q) 수혜</strong></td>
+<td><strong>중간</strong> (시점 2027~31, 규모 미정)</td>
+</tr>
+<tr>
+<td>③ 검증 큐(KCMVP)</td>
+<td>PQC 암호모듈의 KCMVP 검증 여부 미확인 — 검증 선점 시 수혜 강화</td>
+<td>미확인</td>
+</tr>
+<tr>
+<td>④ AI 에이전트 신원·CLM</td>
+<td>해당 사업 없음</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table>
+<p><strong>수혜 정량 프레임(추정 아님, 구조):</strong> 수혜 매출 = (인증서·PKI 매출 약 359억 원/9개월, 연환산 약 480억 원) × PQC 전환에 따른 단가 프리미엄(미정) × 점유율(사업자 41%·개인 60% 유지 가정). <strong>단가 프리미엄이 붙는지가 핵심</strong>인데, 현재 공개된 PQC 인증서 요금은 없다 — '알 수 없다'.</p>
+<hr />
+<h1>항목 3. 재무 분석</h1>
+<h2>3-1. 실적 추이 (연결, 억 원)</h2>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th>매출</th>
+<th>YoY</th>
+<th>영업이익</th>
+<th>YoY</th>
+<th>OPM</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2016</td>
+<td>349</td>
+<td>—</td>
+<td>69</td>
+<td>—</td>
+<td>19.8%</td>
+<td>인증 단일 사업</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>361</td>
+<td>+3%</td>
+<td>82</td>
+<td>+19%</td>
+<td>22.7%</td>
+<td></td>
+</tr>
+<tr>
+<td>2018</td>
+<td>389</td>
+<td>+8%</td>
+<td>90</td>
+<td>+10%</td>
+<td>23.1%</td>
+<td></td>
+</tr>
+<tr>
+<td>2019</td>
+<td>426</td>
+<td>+10%</td>
+<td>93</td>
+<td>+3%</td>
+<td>21.8%</td>
+<td></td>
+</tr>
+<tr>
+<td>2020</td>
+<td>457</td>
+<td>+7%</td>
+<td>104</td>
+<td>+12%</td>
+<td>22.8%</td>
+<td>전자서명법 개정(공인인증서 폐지)</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>588</td>
+<td>+29%</td>
+<td>117</td>
+<td>+12%</td>
+<td>19.9%</td>
+<td>와이즈버즈 최대주주 편입(2021-10), 미래테크놀로지(OTP) 합병</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>878</td>
+<td>+49%</td>
+<td>157</td>
+<td>+34%</td>
+<td>17.9%</td>
+<td>광고 연결 효과</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>922</td>
+<td>+5%</td>
+<td>140</td>
+<td>−11%</td>
+<td>15.2%</td>
+<td></td>
+</tr>
+<tr>
+<td>2024</td>
+<td>1,219</td>
+<td>+32%</td>
+<td>187</td>
+<td>+34%</td>
+<td>15.3%</td>
+<td>디지털존(전자문서) 합병</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>1,385</td>
+<td>+14%</td>
+<td>271</td>
+<td>+45%</td>
+<td>19.5%</td>
+<td>광고 영업이익 75억 원(전년 22억)</td>
+</tr>
+<tr>
+<td>3Q26 누적</td>
+<td>1,081</td>
+<td>+8%</td>
+<td>269</td>
+<td>+27%</td>
+<td>24.9%</td>
+<td>광고 94억 원(+105%)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>분기 흐름(최근 4개 분기):</strong> 4Q25 매출 386·영업이익 58 → 1Q26 356·91 → 2Q26 369·85 → 3Q26 357·92. 매출은 횡보, 마진은 25%대로 상승.</li>
+<li><strong>10년 오버레이:</strong> 2016~20년 '인증 단일 사업 연 3~10% 성장 · OPM 20%대' → 2021~24년 'M&amp;A로 외형 3배, OPM 15%대로 희석' → 2025~26년 '광고 수익성 개선으로 OPM 회복'. 보안 본업은 10년간 <strong>저성장 현금 창출 사업</strong>이었다.</li>
+</ul>
+<h2>3-2. 사업부별 PQC 분해 — 일반 사업 vs 트렌드 사업</h2>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>공동인증서(PQC 전환 '노출' 사업)</th>
+<th>광고(비보안)</th>
+<th>OTP(인접 보안)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P</strong></td>
+<td>법인 범용 103,517원(−3.2% YoY), 개인 범용 4,000원(동결 5년+)</td>
+<td>순액 기준 대행 수수료(단가 미공시)</td>
+<td>카드형 8,072원(+6.2%), 토큰형 4,890원(−7.7%)</td>
+</tr>
+<tr>
+<td><strong>Q</strong></td>
+<td>인증서 매출 +1.8%(3Q26 누적) → 발급량 사실상 정체</td>
+<td>광고 매출 +26.8%(3Q26 누적)</td>
+<td>OTP·금융솔루션 매출 +15.8%</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>고정비형(RA망·IDC·인력)</td>
+<td>인건비·매체</td>
+<td>하드웨어 원가</td>
+</tr>
+<tr>
+<td><strong>매출 YoY</strong></td>
+<td>+1.8%</td>
+<td>+26.8%</td>
+<td>+15.8%</td>
+</tr>
+<tr>
+<td><strong>부문 OPM</strong></td>
+<td>인증보안 부문 25.9%(3Q26 누적, 전년 23.1%)</td>
+<td>광고 부문 24.7%(전년 15.3%)</td>
+<td>(인증보안에 포함)</td>
+</tr>
+</tbody>
+</table>
+<p>→ <strong>해자 작동 신호 [판단]:</strong> 공동인증서는 P·Q 모두 정체 — 해자는 '방어형'(점유율 유지·현금 창출)으로 작동하고 '성장형'으로는 작동하지 않는다. PQC 전환은 이 정체된 P·Q를 <strong>교체 수요(Q 일시 증가) + PQC 인증서 단가(P)</strong>로 다시 움직일 수 있는 유일한 이벤트다. 그 전까지 이익 성장은 광고가 이끈다.</p>
+<h2>3-3. 재무 건전성 &amp; 유상증자</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값(연결, 2026-09-30)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>현금성자산 + 단기금융상품</td>
+<td>499.7억 + 669.5억 = 약 1,169억 원</td>
+</tr>
+<tr>
+<td>차입금</td>
+<td>단기·유동성장기 143.0억 + 장기 32.0억 = 175억 원</td>
+</tr>
+<tr>
+<td>전환사채</td>
+<td>279.6억 원(권면, 제2·3회 사모, 만기 2027-02-28) — <strong>전환가 1,111원·1,586원으로 보아 자회사 와이즈버즈 발행분 [판단]</strong> → 한국정보인증 주식 희석 아님, 자회사 지분 희석</td>
+</tr>
+<tr>
+<td>자본총계 / 부채비율</td>
+<td>2,511억 원 / 부채총계 1,754억 원(부채 다수가 광고 매입채무 582억·계약부채)</td>
+</tr>
+<tr>
+<td>주주환원</td>
+<td>2026-08 자사주 102.6만 주 이익소각(2.53%) 등 발행주식 4,244만 → 3,957만 주. 배당 79.9억 원(2026 지급)</td>
+</tr>
+<tr>
+<td>유상증자 가능성</td>
+<td>낮음 [판단] — 순현금, 대규모 CAPEX 없음(2025 유형자산 취득 9.5억 원)</td>
+</tr>
+</tbody>
+</table>
+<h2>3-4. 수익성 트렌드 — 회사 레벨</h2>
+<ul>
+<li>OPM: 2016~20년 20~23% → 2022~24년 15~18%(광고 연결 희석) → 3Q26 누적 24.9%.</li>
+<li>피어(3Q26 단일 분기 OPM): 한국전자인증 23.5%, 드림시큐리티 9.5%, 안랩 13.8%(OpenDART). 한국정보인증 25.9%로 <strong>국내 인증 peer 중 최상위 수익성</strong>이나, 그 상승분의 절반 이상이 광고에서 나왔다.</li>
+</ul>
+<hr />
+<h1>항목 4. 성장성 분석</h1>
+<h2>4-1. 과거 성장률</h2>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>3년 CAGR(2022→2025)</th>
+<th>5년 CAGR(2020→2025)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매출</td>
+<td>+16.4%</td>
+<td>+24.8% (M&amp;A 포함)</td>
+</tr>
+<tr>
+<td>영업이익</td>
+<td>+19.9%</td>
+<td>+21.1%</td>
+</tr>
+<tr>
+<td>보안 본업(인증보안 부문 매출)</td>
+<td>2년 CAGR +10.3%(2023 742억 → 2025 902억) — 디지털존 합병 효과 포함</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>4-2. 향후 성장 가시성 — 미래 PQC 전망 [전망]</h2>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>전망</th>
+<th>근거</th>
+<th>6 카테고리 연동</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>공동인증서 단가: PQC 인증서에 프리미엄이 붙을지 <strong>알 수 없음</strong>. 하이브리드 단계에선 기존 단가 유지 가능성 높음</td>
+<td>요금 미공개, 간편인증 경쟁</td>
+<td>L2 '발급'은 무료화 압력(F 성격) / '관리'는 E~A</td>
+</tr>
+<tr>
+<td>Q</td>
+<td>2027~31년 공공·금융 공동인증서·PKI 툴킷 교체 물량 [전망]</td>
+<td>국정원 2031, 양자법 개정 공공 의무 수립, 금융권 전환(블로그 인용 2.4조 원 추산)</td>
+<td>A(마감일형) 구간의 Q 증가</td>
+</tr>
+<tr>
+<td>C</td>
+<td>PQC 연구개발비 증가(R&amp;D 25.98억 원, 매출 대비 4.01%, 전년 2.52%)</td>
+<td>3Q26 분기보고서</td>
+<td>단기 마진 소폭 압박</td>
+</tr>
+<tr>
+<td>→ 매출 성장 가시성</td>
+<td>보안 본업: 2026~27년 한 자릿수 [전망], PQC 교체 본격화 시 가속 / 연결: 광고 변동성에 좌우</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>→ 마진 지속성</td>
+<td>인증보안 OPM 20~26% 유지 [전망] — 고정비형 사업에 교체 물량이 붙으면 레버리지</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>수주잔고:</strong> "해당사항 없음"(3Q26 분기보고서) — PQC 관련 대형 수주 공시 없음.</li>
+<li><strong>성장 저해 리스크:</strong> 간편인증·모바일 신분증으로의 이탈, PQC 전환 일정 지연, 국가 주도 PQC 인증체계에서 신규 사업자 참여 확대.</li>
+</ul>
+<h2>4-3. 피어 그룹 비교</h2>
+<table>
+<thead>
+<tr>
+<th>기업</th>
+<th>3Q26 매출(분기)</th>
+<th>매출 YoY</th>
+<th>OPM</th>
+<th>핵심 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>한국정보인증</strong></td>
+<td>357억(연결) / 인증보안 약 216억</td>
+<td>+7.5%</td>
+<td>25.9%</td>
+<td>공동인증서 1위 + 광고. SSL은 Sectigo 재판매</td>
+</tr>
+<tr>
+<td>한국전자인증(041460)</td>
+<td>109억</td>
+<td>+25.5%</td>
+<td>23.5%</td>
+<td>국내 CA·SSL 중심, 순수 인증. 매출 성장률은 더 높음</td>
+</tr>
+<tr>
+<td>드림시큐리티(203650)</td>
+<td>1,032억(연결)</td>
+<td>+37.4%</td>
+<td>9.5%</td>
+<td>PKI·인증 + 비보안 자회사. 2026 PQC 시범전환 통신 분야 주관</td>
+</tr>
+<tr>
+<td>라온시큐어(042510)</td>
+<td>(미조회)</td>
+<td>—</td>
+<td>—</td>
+<td>모바일 생체인증·디지털 신원</td>
+</tr>
+<tr>
+<td>(글로벌) DigiCert·Sectigo</td>
+<td>비상장</td>
+<td>—</td>
+<td>—</td>
+<td>브라우저 루트 + CLM 구독 — 한국 업체가 갖지 못한 두 가지</td>
+</tr>
+</tbody>
+</table>
+<p><strong>한국전자인증과의 비교 [판단]:</strong> 두 회사 모두 '국내 CA + SSL 판매' 구조라 2027-03 이중 마감에 대한 노출 성격이 비슷하다(둘 다 글로벌 루트 보유 여부 미확인, 한국정보인증은 Sectigo 총판으로 확인). 차이는 ① <strong>규모와 시장 지위</strong> — 한국정보인증은 공동인증서 점유율 1위로 PQC 공동인증서 교체의 1순위 후보, 한국전자인증은 매출 109억 원/분기의 순수 인증사로 SSL 비중이 상대적으로 큼 ② <strong>순도</strong> — 한국전자인증은 실적 변화가 곧 인증 사업 변화지만, 한국정보인증은 연결 이익의 약 35%가 광고라 PQC 기대와 실적이 분리돼 움직인다 ③ <strong>주가 반응</strong> — 한국정보인증은 11/27 대비 +93%(12/8), 한국전자인증은 2026년 연초 대비 +42%(12/9)로, 12월 테마의 '대장' 역할은 한국정보인증이 맡았다.</p>
+<hr />
+<h1>항목 5. 통합 모드 입력용 Fact 정리</h1>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시장 점유율</td>
+<td>사업자 범용 공동인증서 약 41%(매년 큰 변화 없음), 개인 범용 약 60%(소폭 상승) — 회사 추정(2025 사업보고서). 대학 증명발급 약 52%</td>
+</tr>
+<tr>
+<td>CAPA</td>
+<td>해당 없음(서비스). RA 4,500곳, 사용처 3,000여 곳, 자체 IDC</td>
+</tr>
+<tr>
+<td>부문 마진</td>
+<td>인증보안 OPM: 2023 17.9% → 2024 18.0% → 2025 20.0% → 3Q26 누적 25.9% / 광고 OPM: 2024 7.2% → 2025 16.4% → 3Q26 누적 24.7%</td>
+</tr>
+<tr>
+<td>단가</td>
+<td>법인 범용 95,943원(2023) → 98,110(2024) → 105,517(2025) → 103,517(3Q26) / 개인 범용 4,000원 고정</td>
+</tr>
+<tr>
+<td>R&amp;D</td>
+<td>25.98억 원(3Q26 누적, 별도 매출 대비 4.01%) — 전액 비용 처리. 2025년 IITP '양자내성암호기반 공동인증서 PKI 인프라 기술 개발/실증' 수행</td>
+</tr>
+<tr>
+<td>PQC 제품</td>
+<td>2026-12-04 PQC 공동인증서 솔루션 출시: NIST 표준 PQC 인증서 3종 + 하이브리드 3종. 금융·공공 우선, 이후 FIDO·SSL/TLS로 확대 계획. KCMVP 검증 여부 미확인</td>
+</tr>
+<tr>
+<td>SSL</td>
+<td>Sectigo 총판(2013-02 계약). 국내 경쟁: 한국전자인증·한국기업보안</td>
+</tr>
+<tr>
+<td>고객 집중</td>
+<td>공동인증서는 다수 개인·사업자(집중도 낮음). 광고는 이노션 등 대행사</td>
+</tr>
+<tr>
+<td>주가·거래</td>
+<td>5,930원(2025-12말) → 5,700원(2026-11-27) → 8,420원(12/4, 상한가) → 10,940원(12/7, 상한가) → 11,000원(12/8, 거래량 3,306만 주) → 10,000원(12/9). 10년 고점권</td>
+</tr>
+<tr>
+<td>주식 수</td>
+<td>발행 39,565,146주(2026-09-30), 의결권 주식 38,609,510주</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>항목 6. 구조적 트리거 모니터링</h1>
+<p><strong>상방</strong>
+- 국정원·KISA의 <strong>공동인증서 PQC 전환 지침·일정</strong> 발표, 금융권(금융결제원·은행) PQC 인증서 도입 결정
+- PQC 암호모듈 <strong>KCMVP 검증</strong> 획득 공시
+- PQC 인증서 별도 요금(단가 프리미엄) 책정
+- 2026 양자법 개정 시행에 따른 공공기관 양자보안 계획 → PKI 교체 발주</p>
+<p><strong>하방</strong>
+- 간편인증·모바일 신분증 확산으로 공동인증서 발급량 감소(인증서 매출 역성장 전환)
+- PQC 공동인증서 시장에 다수 사업자 동시 진입 → 점유율 희석
+- 광고 경기 둔화로 연결 이익 감소(테마와 무관한 하방)
+- 12월 테마 랠리 후 거래대금 급감 — 실적 확인 전 주가 되돌림</p>
+<p><strong>모니터링 캘린더</strong>
+- 2027-01-01 CNSA 2.0(미국, 간접 심리)
+- 2027-02~03 4Q26 실적 / 사업보고서(PQC 매출 언급 여부)
+- 2027-03-15 크롬 P-256 + 인증서 100일(SSL 재판매 물량)
+- 2027 KISA PQC 시범전환 공고(분야·사업자 선정)</p>
+<hr />
+<h2>종합 판단</h2>
+<table>
+<thead>
+<tr>
+<th>축</th>
+<th>평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상위 트렌드 적합성</td>
+<td>중간 — PQC 전환(AI가 당긴 시계)의 국내 공동인증서 레이어. AI 보안의 ①·② 엔진과는 무관</td>
+</tr>
+<tr>
+<td>산업 위치</td>
+<td>L2 국내 CA(틈새 1위) / SSL은 유통</td>
+</tr>
+<tr>
+<td>해자 강도</td>
+<td>3/5(국내 제도) · 2/5(글로벌 병목)</td>
+</tr>
+<tr>
+<td>재무 건전성</td>
+<td>우수 — 순현금, 자사주 소각·배당</td>
+</tr>
+<tr>
+<td>성장 가시성</td>
+<td>보안 본업 낮음~중간(PQC 시점 불확실), 연결은 광고에 좌우</td>
+</tr>
+</tbody>
+</table>
+<p><strong>핵심 투자 포인트 3</strong>
+1. 공동인증서 점유율 1위(사업자 41%·개인 60%) — 국내 PQC 공동인증서 교체가 시작되면 가장 큰 물량을 가져갈 자리.
+2. PQC 공동인증서 솔루션 상용화(2026-12-04) — 경쟁사보다 '공동인증서' 영역에서 먼저 제품을 냈다.
+3. 재무 안정성 — 순현금, 인증보안 OPM 25%대, 주주환원(자사주 소각).</p>
+<p><strong>핵심 리스크 3</strong>
+1. <strong>테마 대비 실적 순도 낮음</strong> — 이익 성장의 주동력은 광고(+105%)이고, 인증서 매출은 +1.8%로 정체. PQC 매출은 아직 0에 가깝다.
+2. <strong>2027-03 이중 마감의 직접 수혜 아님</strong> — SSL은 Sectigo 재판매. '인증서 = PQC 수혜'라는 시장 인식과 실제 사업 구조 사이에 괴리.
+3. <strong>공동인증서 시장 자체의 구조적 축소 위험</strong> — 간편인증·모바일 신분증 확산. PQC 교체가 '갈아타기'가 아니라 '대체'의 계기가 될 수도 있다.</p>
+<p><strong>[판단] BT 관점 — 왜 지금 주목받나, 얼마나 반영됐나:</strong> 12/2 NSA 권고 → 12/4 PQC 공동인증서 솔루션 출시 발표가 겹치며 '국내 인증 1위 + PQC 신제품'이라는 가장 직관적인 스토리를 가진 종목이 됐다. 그러나 보안 본업 영업이익은 연환산 약 220억 원 수준이고 성장률 +11%, PQC 매출 0이다. 11/27 대비 +93% 상승은 <strong>2027~31년 교체 수요의 상당 부분을 선반영</strong>한 것으로 본다. 테마 직접성 '중간'에 비해 주가 반영은 '높음' — 실적 확인(4Q26)이나 정책 일정(PQC 공동인증서 전환 지침) 전까지는 <strong>이벤트·수급 트레이딩 대상</strong>이다.</p>
+<hr />
+<h2>향후 관찰 포인트</h2>
+<ul>
+<li>[ ] PQC 공동인증서 솔루션의 첫 고객(은행·공공) 공시·보도</li>
+<li>[ ] PQC 암호모듈 KCMVP 검증 여부</li>
+<li>[ ] 4Q26 실적에서 인증보안 부문 매출 YoY(+10% 이상 가속 여부)와 광고 부문 분리</li>
+<li>[ ] Sectigo 총판 계약 조건(독점 여부), Sectigo CLM 재판매 여부 — 인증서 수명 단축의 간접 수혜 크기</li>
+<li>[ ] 공동인증서 발급량 추이(간편인증 이탈 속도)</li>
+<li>[ ] 와이즈버즈 CB(만기 2027-02) 전환·상환 — 연결 지분율 변화</li>
+</ul>
+<h2>출처</h2>
+<ul>
+<li>OpenDART: 분기 실적(연결, 2016~3Q26), 2025 사업보고서(2026-03-18), 3Q26 분기보고서(2026-11-13) — 사업부문별 매출·영업이익, 주요 제품 단가, 시장점유율(회사 추정), 연혁(Sectigo 총판 2013-02), 전환사채, 최대주주, 자사주 소각</li>
+<li>와이드경제(2026-12-04) — PQC 공동인증서 솔루션 출시, 12/4 장중 주가·거래대금</li>
+<li>이투데이·글로벌이코노믹·네이트뉴스(2026-12-07) — 보안주 상한가 보도</li>
+<li>Yahoo Finance — 일별·월별 주가(2026-12-09 조회)</li>
+<li><code>보안_산업기초.md</code>, <code>AI보안_테마분석.md</code>, <code>양자_산업기초.md</code> (2026-12-09)</li>
+</ul></div></body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>모멘텀 트레이딩 전략 — 아침 체크용</title>
+<style>
+@page{size:A4;margin:9mm 12mm 8mm}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;font-size:7.7pt;line-height:1.36;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{height:279mm;position:relative;overflow:hidden;page-break-after:always;max-width:186mm;margin:0 auto}.pg:last-child{page-break-after:auto}
+h1{font-size:15pt;margin:0;color:#1f3a5f}.sub{color:#555;font-size:7.8pt}.cap{margin:3px 0 2px}
+h2{font-size:10.4pt;margin:6px 0 2px;color:#1f3a5f}
+img{width:100%;display:block}
+table{border-collapse:collapse;width:100%;border-top:1.3px solid #1f3a5f;border-bottom:1.3px solid #1f3a5f}
+th{font-weight:700;padding:1.5px 4px;border-bottom:.8px solid #1f3a5f;text-align:center}
+td{padding:2px 4px;border-bottom:.5px solid #cfd4dc;vertical-align:middle}tr:last-child td{border-bottom:0}
+.c{text-align:center}.g{color:#137333;font-weight:700}.r{color:#c5221f;font-weight:700}
+.n{margin:2px 0 0;font-size:7.5pt}.foot{position:absolute;right:0;bottom:0;color:#666;font-size:7pt}
+.two{display:flex;gap:4mm}.two>div{flex:1}.ck{border-top:1.3px solid #1f3a5f;border-bottom:1.3px solid #1f3a5f;padding:3px 0}.ck p{margin:0}
+.lev td{background:#fff6dc}
+</style></head><body>
+<div class="pg">
+<h1>모멘텀 트레이딩 전략 — 아침 체크용</h1>
+<div class="sub">하락장 → FTD → PT(모멘텀 장세) → 모멘텀 종료 → 박스 또는 하락장 → 반복 · <b>트레이딩은 모멘텀(FTD 초입 · PT · 주도주)이 있을 때만</b></div>
+<div class="cap"><b>코스피 장기 — 언제 매매하고 언제 쉬었어야 했나</b> · 노랑 = 진짜 PT · 초록 = 주도주 매매 구간 · 음영 없는 구간 = <span class="r">쉬는 구간</span> (1999~2026 거래일의 약 66%)</div>
+<img src="momentum_chart.png" alt="코스피 장기 차트와 매매 구간">
+<h2>1. 지금 어느 국면인가 <span style="font-size:7.8pt;color:#555;font-weight:400">비중 전체는 2쪽 8번 표</span></h2>
+<table><tr><th style="width:14%">국면</th><th style="width:34%">판정 기준</th><th style="width:36%">할 일</th><th>비중</th></tr>
+<tr><td>하락장 시작</td><td>지수 60/120 역배열 + 200일선 3일 연속 하회</td><td><span class="r">대세 하락장</span>(앞선 상승장 뒤) 초입은 방어 · <span class="g">조정형</span>은 롱 뷰 · 매크로 근거 있으면 숏</td><td>숏 100%</td></tr>
+<tr><td>FTD 구간</td><td>1년 고점 대비 코스피 <b>-20%</b> · 나스닥 -12% · S&amp;P -10% 이상 조정 뒤 FTD</td><td>FTD 매매 ①~⑥ (아래 2) · PT는 보통 FTD 2~3주 뒤</td><td>당일 <b>200%</b> · 1파 100~150%</td></tr>
+<tr><td>PT = 모멘텀 장세</td><td>저가 &gt; 21EMA 10일 + 21EMA &gt; 50일선 5일 + 50일선 상승</td><td><span class="g">주도주 관성 매매</span> (5일선 위에서만 · 4~6)</td><td>초입 100% · 확신 <b>200%</b></td></tr>
+<tr><td>모멘텀 종료</td><td>주도주 매수 CMX → 반등 CMX</td><td><span class="r">천정형 Big Base 숏</span> (7)</td><td>숏 100%</td></tr>
+<tr><td>박스 상승</td><td>200일선 위 · PT 아님 · 주도주 없음</td><td><span class="r">방향성 매매는 쉰다</span> — 20일선 눌림 · 5일선 추세 · 코스닥 지수 매매 금지 · 박스 극단 역추세만 (비모멘텀 전략)</td><td>역추세 66%</td></tr>
+<tr><td>하락장 종료</td><td>60/120 정배열 + 200일선 3일 연속 상회</td><td>다음 PT · 주도주 준비</td><td>—</td></tr></table>
+<h2>2. FTD 구간별 운용 (코스피 · 200일선 아래 FTD)</h2>
+<table><tr><th style="width:13%">구간</th><th style="width:46%">조건 · 진입</th><th style="width:16%">손절</th><th style="width:14%">청산</th><th>비중</th></tr>
+<tr><td>① FTD 당일</td><td>시가 대비 +1.25%↑ FTD · 오후 거래범위 0.5~0.7 매수 · 윗꼬리로 종가 0.7 아래면 당일 정리</td><td>계좌</td><td>2일차 시가</td><td class="c"><b>200%</b></td></tr>
+<tr><td>② 2~3일차<br>(FTD 1파)</td><td>2일차 시가가 FTD 범위 되돌림 0.15 위만 — <b>최상단</b>(0.15 이내) 시가 · 약세면 재베팅 / <b>큰 갭</b>(+1%↑) 스윙 0.3 / <b>작은 갭</b> 스윙 0.55 지정가</td><td>최상단 FTD 범위 0.5 · 큰 갭 스윙 0.5 · 작은 갭 스윙 0.7</td><td>큰 갭 2일차 종가 · 나머지 3일차 오전</td><td class="c"><b>100~150%</b></td></tr>
+<tr><td>③ 강세형 7일차</td><td>7일 안 강세형 + 재시험 · 장중 이탈 없음 → <span class="g">7일차 종가</span> (확정일 추격 X)</td><td>FTD 고가</td><td>5일 보유 (12일차 종가)</td><td class="c">66%</td></tr>
+<tr><td>④ 재시험<br>(4~7일차 약세)</td><td><b>FTD 종가 20일선 위만</b> · 재시험 → <span class="g">FTD 저가 +1% 지정가</span> (시가가 저가 아래면 취소)</td><td>FTD 저가 장중 (갭은 종가)</td><td>FTD 10일차 종가</td><td class="c">66%</td></tr>
+<tr><td>⑤ 실패 숏</td><td>3일 상회 <b>없는</b> FTD · 4일차 이후 첫 장중 이탈 → <span class="r">FTD 저가 -0.3% 숏</span> · 갭 하락 이탈일 X</td><td>+2%</td><td>3일차 시가</td><td class="c">100%</td></tr>
+<tr><td>⑥ 후행 실패 숏</td><td>3일 상회 <b>있던</b> FTD가 PT 전 종가 이탈 · 종가가 FTD 저가 -1% 이내만 → <span class="r">종가 숏</span></td><td>+2%</td><td>다음 날 종가</td><td class="c">100%</td></tr>
+<tr><td class="r">패스 · 대기</td><td><span class="r">롱 패스</span>: 약세형 · 20일선 아래 FTD의 재시험 · 2일차 시가가 되돌림 0.15 아래(깊은 시작) / <span class="r">PT 대기</span>: ③④ 청산 후 PT 시작까지 매매 안 함 / FTD 실패 후 원래 저가 -5% 안 새 FTD 주시</td><td>—</td><td>—</td><td class="c">0%</td></tr></table>
+<p class="n"><b>공통</b> — <span class="r">FTD 저가 종가 이탈 시 롱 전부 청산</span> · ③④ 청산 후 <span class="r">PT까지 대기</span> · 무재료 갭 하락은 종가 정리 · 악재성 갭은 시가 손절 · 종목: ①② 직전 주도주(과대 낙폭) · ③④ SK하이닉스 또는 지수 선물 · ETF 레버리지 · 나스닥: ③ 21EMA 종가 손절 · 7일차 +3%↑면 패스 · ⑤ 손절 스윙 되돌림 0.3 · ④⑥ 참고만<br>
+<b>용어</b> — 3일 상회 = 저가가 20일선 위에서 3일 연속 (⑤⑥ 숏 구분용) · 강세형 = 20일선 위 상승 마감 3일 연속 · 유지형 = 20일선 위 5일 유지 + 5일 중 3일 상승 · 약세형 = FTD 후 15일 동안 강세형 · 유지형 없음</p>
+<h2>3. FTD 판정 — 이 FTD를 믿을 것인가</h2>
+<table><tr><th style="width:16%">판정</th><th style="width:47%">조건</th><th>대응</th></tr>
+<tr><td class="g">강세형</td><td>20일선(나스닥 21EMA) 위 <b>상승 마감 3일 연속</b> · FTD 후 15일 안 · FTD 저가 이탈 전</td><td>7일 안이면 ③ 진입 · 8~15일이면 PT 대기</td></tr>
+<tr><td><b>유지형</b></td><td>20일선 위 5일 유지 + 5일 중 3일 상승</td><td>비중 축소 참고</td></tr>
+<tr><td class="r">약세형</td><td>15일 안에 강세형 · 유지형 모두 없음</td><td><span class="r">롱 패스</span> · 저가 이탈 시 ⑤ 숏</td></tr>
+<tr><td class="g">시장 간 확인</td><td><b>나스닥 FTD가 먼저</b>(전날 밤~5거래일 전) 나왔는가</td><td>먼저 = 유효 · <span class="r">뒤따름(1~5일 뒤) = 베어마켓 랠리 · 단타만</span></td></tr>
+<tr><td class="r">B형 (베어마켓 랠리)</td><td>FTD 날 200일선 괴리 <b>-20% 이하</b> 또는 하락 기간 200일 미만</td><td>FTD 단타만 · 반등 종료 구간(<b>200일선 -8~+9%</b> · FTD 후 11~36일)에서 정리</td></tr>
+<tr><td class="g">A형 확인</td><td>20일 후 50일선 위 + FTD 대비 +5%↑</td><td>진짜 바닥 쪽으로 판단</td></tr>
+<tr><td>FTD 실패 후</td><td>원래 FTD 저가 <b>-5% 안</b>에서 새 FTD → 새 FTD 등급 다시 판정</td><td>7일 안 강세형이면 ③ · -5% 넘게 빠진 뒤면 신뢰 낮춤</td></tr></table>
+<div class="foot">모멘텀 트레이딩 전략 — 아침 체크용 · 2026.12.23 · 1/2 · 근거 통계: 매매 프레임워크 › 풀버전</div></div>
+
+<div class="pg">
+<h2 style="margin-top:0">4. PT 판정 — 확인 순서: PT 당일 → 주도주 유무 → 20거래일 내 지수 +4% → 10 · 20일선</h2>
+<table><tr><th style="width:16%">판정</th><th style="width:41%">조건</th><th>대응</th></tr>
+<tr><td class="g">성공 확정 = PT 확신</td><td>주도주 있음 + 20거래일 안 지수 <b>+4% 이상</b></td><td><b>비중 200%</b> · <span class="g">지수가 쉬는 날</span> 싣기 (동행 확인 당일 추격 X)</td></tr>
+<tr><td class="g">성공 유력</td><td>주도주 없음 + 20일 +4% 이상 + 10일 안 10일선 유지</td><td>지수 PT 매매 · 100%</td></tr>
+<tr><td><b>보류 · 느린 출발</b></td><td>주도주 있음 + 20일 +4% 미만</td><td>비중 100% · 5일선 이탈 전 빠른 매도 · <b>실적 델타 · 거래대금 최상위권</b>으로 계속 판단</td></tr>
+<tr><td class="r">실패 확정</td><td>주도주 없음 + 20일 +4% 미만</td><td><span class="r">쉼</span> (박스 상승 구간)</td></tr></table>
+<p class="n">지수 10일선을 먼저 보고, 깼으면 20일선 유지를 2차 확인</p>
+<h2>5. 주도주 출현 — 언제 찾고 언제 들어가나 (지수 200일선 괴리 기준)</h2>
+<table><tr><th style="width:12%">단계</th><th style="width:44%">지수 상태</th><th>할 일</th></tr>
+<tr><td>① FTD 구간</td><td>200일선 <b>-10% 아래</b> · FTD</td><td>FTD 매매 ①~⑥ — 지수 관련주 · 직전 주도주 (<span class="r">-10% 아래에서 시작한 주도주 0개</span>)</td></tr>
+<tr><td>② 후보 탐색</td><td>200일선 <b>-5% 안</b> 회복</td><td>거래대금 상위 · 실적 델타 · 종목 200일선 위 정배열 후보 압축</td></tr>
+<tr><td>③ 초입 트라이</td><td>-5% 회복 후 <b>20거래일 안 200일선 회복</b> · 60/120 골든크로스 무렵(직전 1~2달 ~ 직후 3달)</td><td><span class="g">주도주 초입 진입</span> — 100% · 첫 발산 매매 · 시작 위치는 보통 200일선 -6% ~ +5%</td></tr>
+<tr><td class="r">실패</td><td>20일 안 0% 못 가고 <b>-10% 재이탈</b></td><td><span class="r">탐색 중단</span> → FTD 매매로 복귀</td></tr>
+<tr><td>④ PT</td><td>PT 시작 (강세형 FTD 뒤 PT는 주도주가 PT 시작 3일 안팎에 붙음)</td><td>주도주 관성 매매 · 5일선 위 · 수렴 후 발산 홀딩 · 초입 100% → 확신 200%</td></tr>
+<tr><td class="g">예외</td><td>강한 정책 · 재료 (예: 한화오션 2025-01)</td><td>지수 200일선 회복 전이어도 종목이 먼저 200일선 위 정배열이면 진입</td></tr></table>
+<p class="n">지수가 이미 200일선 +10~20% 위일 때 새로 나온 주도주는 짧음 · FTD 없이 나온 PT는 상승장 중기~말기 또는 장기 횡보장 — 주도주가 PT와 동시이거나 먼저 감</p>
+<h2>6. PT 구간 · 주도주 체크리스트</h2>
+<div class="two ck"><div><p><b>A. 시장 조건</b></p><p>□ 지수 <b>PT 구간</b> 진입</p><p>□ 지수 <b>60일선 &gt; 120일선</b></p><p>□ 지수 단계 = 위 5의 ② ~ ④</p><p style="margin-top:4px"><b>B. 종목 조건</b></p><p>□ 종목 <b>60 &gt; 120</b> · 자기 <b>200일선 위 · 상승</b></p><p>□ <b>거래대금 최상위권</b> — 20위 → 10위 → 5위 → 3위권</p><p>□ <b>섹터 실적 델타 급증 · 새로운 재료</b> 기반</p><p>□ <b>실체성</b> — 업황 · 실적 증명 (기대감뿐이면 테마주)</p><p>□ 같은 섹터 1위가 최상위권이면 <b>변동성 큰 2위</b></p><p>□ <b>지수가 달리는 날 더 크게 달림</b></p></div>
+<div><p><b>C. 매매</b> — 5일선 위에서만</p><p>• 수렴 후 <b>상방 발산</b> → <span class="g">홀딩</span> · 수렴 구간 반등 → <b>단타</b></p><p>• 비중 <b>초입 100% → 성공 확정 뒤 200%</b> · 장중부터 채워 종가에 200%</p><p>• <b>5일선 이탈</b> → <span class="r">관망</span> · <b>10일선 이탈</b> → <span class="r">관성 실패 경계</span></p><p>• <b>첫 발산</b>은 불확실해도 매매</p><p>• 지수 동행(3중2 · 5중3 · 7중5 상승) → 확신 ↑ · <span class="g">지수 수렴일</span>에 싣기</p><p>• 의심 구간 = <b>실적 델타 우위 + 거래대금 최상위권</b> 유지면 피날레까지</p><p style="margin-top:4px"><b>D. 흐름과 종료</b></p><p>강한 변동성 + 거래대금 급증 → 매수 CMX → 반등 CMX(<span class="r">숏</span>) → 마지막 반등 후 하락 → <span class="r">모멘텀 종료 → 곧 PT 종료</span> → 이어받을 섹터 있으면 풀백 / 없으면 박스(쉼) 또는 하락장(FTD)</p></div></div>
+<h2>7. 천정형 Big Base 숏</h2>
+<p class="n" style="margin:0 0 2px"><b>체크</b> □ 상승 6~12개월 근접 □ 실적 델타 꺾임 □ 대중 언급 급증 □ 매수 CMX → 반등 CMX 확인 · <b>반등 CMX</b> = 60일선 꺾인 뒤 +3%↑ · 거래대금 1.2배 (120일선 아래 수렴은 면제) · <span class="r">종가 숏</span> · 손절 <span class="r">+5% 종가</span> · 1회 재진입 · 숏 최대 100% · 넥 이탈은 진입 조건 아님</p>
+<table><tr><th style="width:21%">유형</th><th style="width:40%">알아보는 법</th><th>숏 자리</th></tr>
+<tr><td>머리 구간 반등형</td><td>60일선 꺾인 뒤 반등이 헤드 근처까지</td><td>고가가 60 · 120일선 0~10% 위 또는 헤드 -15% 이내 반등 CMX</td></tr>
+<tr><td>초급등형</td><td>120일 저점 대비 10배 이상</td><td>20일선이 꺾이고 종가가 20일선 아래인 첫날</td></tr>
+<tr><td>이벤트 이탈형</td><td>60일선 상승 중 머리 근처 박스 · 이중천정 → 이벤트 갭 이탈</td><td>헤드 -25% 이내 첫 <span class="r">대량거래 음봉 종가</span> (-4%↑ · 거래대금 2배↑)</td></tr>
+<tr><td>120일선 하단 수렴 · 하방</td><td>1/3 되돌림 · 60 · 120 역배열 · 20일선 저항 반복</td><td>60 · 120일선 -5~+10%의 +3% 반등 종가</td></tr>
+<tr><td>120일선 하단 수렴 · 상방</td><td>같은 수렴에서 60 · 120일선 위로 종가가 계속 올라감</td><td>+5% 손절 후 <span class="r">재진입 금지</span></td></tr></table>
+<h2>8. 매매 구간별 베팅 비중 <span style="font-size:7.8pt;color:#555;font-weight:400">시세 초입(노란 칸)에 레버리지 · 그 외는 100% 이하로 따라잡기 (예외 A6 · A7) · 계좌별 합계</span></h2>
+<div class="two"><div><table><tr><th style="width:9%"></th><th style="width:46%">추세 매매</th><th>비중</th></tr>
+<tr class="lev"><td>A1</td><td>FTD (당일)</td><td><b>200%</b></td></tr>
+<tr class="lev"><td>A2</td><td>FTD 1파 (2일차~1파 고점)</td><td><b>100~150%</b></td></tr>
+<tr class="lev"><td>A3</td><td>모멘텀 단타 첫날</td><td><b>200%</b></td></tr>
+<tr class="lev"><td>A4</td><td>모멘텀 단타 2~3일차</td><td><b>100~150%</b></td></tr>
+<tr><td>A5</td><td>PT 초입 (성공 확정 전)</td><td>100%</td></tr>
+<tr><td>A6</td><td>PT 확신 (성공 확정)</td><td><b>200%</b></td></tr>
+<tr><td>A7</td><td>스윙 (국내 순환매)</td><td>100% → 손절선 본전 위로 올린 뒤 200%</td></tr></table></div>
+<div><table><tr><th style="width:9%"></th><th style="width:55%">비추세 · 숏</th><th>비중</th></tr>
+<tr><td>B1~2</td><td>강세형 7일차 · 재시험</td><td>66% 고정</td></tr>
+<tr><td>B3~5</td><td>하단 롱 · 상단 숏 · 상단 롱</td><td>66% 고정</td></tr>
+<tr><td>C1~3</td><td>실패 숏 · Big Base 숏 · 하락장 숏</td><td>100%</td></tr></table>
+<p class="n"><b>A2 · A4 주가 확인</b> — 전일 종가 위 <b>최대 150%</b> · 전일 종가 아래 + 첫날 상승폭 절반 위 <b>100%</b> · 절반 아래 <span class="r">신규 없음 · 보유분 정리</span> (A4는 관찰용)<br><b>손절 폭</b> — 200% 1.65% · 150% 2.2% · 100% 3.3% · 66% 5% · 갭으로 한도를 넘으면 <span class="r">다음 장 시가 부근 즉시 정리</span></p></div></div>
+<p class="n"><span class="g">초록 = 진입 · 홀딩</span> · <span class="r">빨강 = 정리 · 관망 · 금지 · 숏</span> · <b>굵게 = 분기 조건 · 핵심 행동</b></p>
+<div class="foot">모멘텀 트레이딩 전략 — 아침 체크용 · 2026.12.23 · 2/2 · 근거 통계: 매매 프레임워크 › 풀버전</div></div>
+</body></html>

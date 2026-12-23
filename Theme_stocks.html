@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>테마주 사이클</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script src="lightweight-charts.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; }
+  .tab-bar { display: flex; gap: 0; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; }
+  .tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab-bar a:hover { color: #f0f6fc; } .tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+  .header { padding: 14px 28px; background: #161b22; border-bottom: 2px solid #a371f7; }
+  .header h1 { font-size: 20px; color: #fff; }
+  .header p { font-size: 11px; color: #8b949e; margin-top: 2px; }
+  .sub-bar { display: flex; background: #161b22; border-bottom: 1px solid #30363d; padding: 0 28px; }
+  .sub-btn { padding: 10px 20px; font-size: 13px; font-weight: 600; color: #8b949e; cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; }
+  .sub-btn:hover { color: #e6edf3; } .sub-btn.active { color: #a371f7; border-bottom-color: #a371f7; }
+  .view { display: none; padding: 14px 28px 40px; } .view.active { display: block; }
+  .intro { font-size: 12px; color: #8b949e; line-height: 1.7; margin-bottom: 10px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  .card h3 { font-size: 15px; color: #f0f6fc; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; border: 1px solid; }
+  .tag.대선 { color: #f85149; border-color: #f8514988; } .tag.산업 { color: #3fb950; border-color: #3fb95088; } .tag.경영권 { color: #e3b341; border-color: #e3b34188; }
+  .meta { font-size: 11px; color: #8b949e; margin: 4px 0 6px; }
+  .cv { position: relative; height: 300px; }
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .col h2 { font-size: 14px; margin-bottom: 8px; padding-left: 8px; border-left: 3px solid; }
+  .col .cv { height: 220px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 8px; }
+  th { background: #0d1117; color: #e6edf3; font-weight: 600; padding: 5px 8px; border: 1px solid #30363d; text-align: right; white-space: nowrap; }
+  td { padding: 4px 8px; border: 1px solid #21262d; text-align: right; white-space: nowrap; }
+  td.l, th.l { text-align: left; }
+  tr.lead td { color: #f0f6fc; font-weight: 700; }
+  .note { font-size: 11px; color: #6e7681; margin-top: 6px; line-height: 1.6; }
+  .case-note { font-size: 12px; color: #e6edf3; background: #0d1117; border-left: 3px solid #e3b341; padding: 6px 10px; margin: 6px 0; line-height: 1.6; }
+  .ohlc-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; align-items: center; font-size: 11px; color: #8b949e; }
+  .ohlc-bar button { font-size: 11px; padding: 3px 10px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #c9d1d9; cursor: pointer; }
+  .ohlc-bar button.on { border-color: #a371f7; color: #f0f6fc; background: #a371f722; }
+  .ohlc { position: relative; height: 380px; border: 1px solid #21262d; border-radius: 6px; }
+  .ohlc .lg { position: absolute; left: 8px; top: 4px; z-index: 5; font-size: 11.5px; color: #111; pointer-events: none; font-family: Consolas, 'Malgun Gothic', monospace; white-space: normal; max-width: calc(100% - 170px); line-height: 1.5; background: #ffffffcc; padding: 1px 6px; border-radius: 4px; }
+  .ohlc .vlbl { position: absolute; left: 8px; z-index: 5; font-size: 10.5px; color: #333; pointer-events: none; }
+  .ohlc { background: #C0C0C0; }
+  .ohlc .selbox { position: absolute; top: 0; bottom: 0; background: rgba(31,111,235,0.18); border-left: 1px solid #1f6feb; border-right: 1px solid #1f6feb; z-index: 6; pointer-events: none; display: none; }
+  .ohlc .pxtag { position: absolute; right: 0; z-index: 4; pointer-events: none; display: none; font-size: 11px; font-family: Consolas, monospace; text-align: left; }
+  .ohlc .pxtag .p { color: #fff; padding: 1px 6px; line-height: 16px; }
+  .ohlc .pxtag .c { padding: 0 6px; line-height: 14px; font-weight: 700; background: #0d1117cc; }
+  .ohlc .ctip { position: absolute; z-index: 7; display: none; pointer-events: none; background: #f6f8fa; color: #111; border: 1px solid #57606a; font-family: Consolas, 'Malgun Gothic', monospace; font-size: 11.5px; line-height: 1.45; padding: 4px 8px; white-space: nowrap; box-shadow: 2px 2px 6px rgba(0,0,0,0.5); }
+  .ohlc .ctip .k { display: inline-block; width: 58px; padding-left: 8px; }
+  .ohlc .ctip .nm { font-weight: 700; }
+  .ohlc .barcnt { position: absolute; top: 4px; right: 88px; z-index: 8; display: flex; align-items: center; gap: 3px; }
+  .ohlc .barcnt input { width: 42px; background: #0f0f0f; border: 1px solid #3a3a3a; color: #c9d1d9; padding: 1px 4px; border-radius: 4px; font-size: 10px; text-align: center; outline: none; }
+  .ohlc .barcnt input:focus { border-color: #58a6ff; }
+  .ohlc .barcnt span { font-size: 10px; color: #8b949e; }
+  .ohlc .dttag { position: absolute; right: 0; bottom: 0; z-index: 4; display: none; pointer-events: none; text-align: center; font-size: 10.5px; font-family: Consolas, monospace; color: #f0f6fc; background: #30363d; border-left: 1px solid #484f58; }
+  .evt tr.detail td { background: #0d1117 !important; cursor: default; padding: 0; text-align: left; white-space: normal; }
+  .evt tr.detail pre, .evt tr.detail div { text-align: left; }
+  .dt-wrap { padding: 10px 14px 12px; border-left: 3px solid #a371f7; }
+  .dt-h { font-size: 11px; color: #a371f7; font-weight: 700; margin: 6px 0 6px; }
+  .dt-ev { margin-bottom: 10px; }
+  .dt-sum { font-size: 12px; margin-bottom: 4px; }
+  .dt-my { color: #8b949e; }
+  .dt-news { display: block; text-decoration: none !important; margin: 4px 0 4px 18px; padding: 6px 10px; border: 1px solid #30363d; border-radius: 6px; background: #161b22; font-size: 12px !important; color: #c9d1d9 !important; }
+  .dt-news:hover { border-color: #58a6ff; }
+  .dt-meta { font-size: 10.5px; color: #58a6ff; }
+  .dt-title { font-size: 13px; font-weight: 700; color: #f0f6fc; margin-top: 2px; }
+  .dt-sub { font-size: 11.5px; color: #8b949e; margin-top: 2px; }
+  .dt-none { font-size: 11px; color: #6e7681; margin-left: 18px; }
+  .dt-dc { margin: 3px 0 3px 4px; font-size: 12px; }
+  .dt-dc summary { cursor: pointer; color: #e6edf3; }
+  .dt-dc pre { white-space: pre-wrap; font-family: Consolas, 'Malgun Gothic', monospace; font-size: 11px; color: #c9d1d9; background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; margin: 4px 0 6px; max-height: 320px; overflow: auto; }
+  .dt-dart { font-size: 11px !important; margin-left: 4px !important; }
+  .dt-foot { margin-top: 8px; }
+  .dt-go { font-size: 11px; padding: 3px 10px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #c9d1d9; cursor: pointer; }
+  .dt-go:hover { border-color: #58a6ff; }
+  .cstack { border: 1px solid #808080; }
+  .cstack > .ohlc { margin: 0 !important; border-radius: 0 !important; }
+  .cstack > .ohlc + .ohlc { border-top: 2px solid #6e6e6e; }
+  .cstack > .ohlc:not(.lead) .barcnt { display: none; }
+  .hscroll { position: relative; height: 12px; margin: 3px 0 2px; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; cursor: pointer; }
+  .hscroll .th { position: absolute; top: 1px; bottom: 1px; left: 0; width: 40px; background: #484f58; border-radius: 5px; cursor: grab; }
+  .hscroll .th:hover, .hscroll .th.on { background: #8b949e; }
+  .ohlc-info { font-size: 11px; color: #8b949e; margin-top: 4px; min-height: 16px; }
+  td.warn { color: #e3b341; }
+  .phase-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  .phase { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; font-size: 11px; line-height: 1.55; cursor: pointer; }
+  .phase:hover { border-color: #a371f7; }
+  .phase b { color: #f0f6fc; font-size: 12px; display: block; margin-bottom: 2px; }
+  .phase .r { font-weight: 700; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #8b949e; margin: 6px 0; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .lesson { background: #0d1117; border: 1px solid #a371f755; border-radius: 6px; padding: 10px 14px; font-size: 12px; line-height: 1.75; margin: 10px 0; }
+  .lesson b { color: #a371f7; }
+  .evt-wrap { max-height: 640px; overflow: auto; border: 1px solid #21262d; border-radius: 6px; margin-top: 10px; }
+  .evt td { vertical-align: top; white-space: normal; }
+  .evt td.nw { white-space: nowrap; }
+  .evt tr.big td { background: #a371f70d; }
+  .evt tr.sel td { background: #1f6feb33; }
+  .evt tr:hover td { background: #161b22; cursor: pointer; }
+  .evt .ev { margin: 1px 0; }
+  .evt .act { font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 8px; margin-right: 4px; color: #0d1117; }
+  .evt .tm { font-size: 10px; color: #8b949e; margin-right: 4px; }
+  .evt .dc { color: #6e7681; font-size: 11px; }
+  .evt a { color: #58a6ff; font-size: 10px; margin-left: 4px; text-decoration: none; }
+  .up { color: #ff6b6b; } .dn { color: #58a6ff; }
+  .flt { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #8b949e; margin-top: 8px; flex-wrap: wrap; }
+  .flt label { cursor: pointer; }
+  @media (max-width: 1300px) { .cards-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="tab-bar" data-active="theme"></div>
+<div class="header">
+  <h1>테마주 사이클</h1>
+  <p>한국 증시 트레이딩 역사에서 모두가 기억할 만한 테마주 — 대선 · 산업 · 경영권 분쟁</p>
+</div>
+<div class="sub-bar">
+  <button class="sub-btn active" data-v="time">테마주</button>
+  <button class="sub-btn" data-v="type">유형별</button>
+  <button class="sub-btn" data-v="ind">산업 테마</button>
+  <button class="sub-btn" data-v="mna">경영권 분쟁·지분 매입</button>
+</div>
+<div class="view active" id="view-time">
+  <div class="intro">시계열 순서로 배치. 각 차트는 테마 구간 시작일 = 100 으로 맞춘 종가(로그 축), 회색 점선 = 코스피·코스닥. 빨간 세로선 = 대선일. ★ 대장 = 테마 구간 거래대금 합계 1위. 표의 배수 = 구간 안 저점 → 고점 종가 배수(1차 리서치 기준이며, 정확한 매매 구간은 이후 스터디로 확정). 카드 아래 캔들 차트는 종목 버튼으로 전환.</div>
+  <div id="time-list"></div>
+</div>
+<div class="view" id="view-type">
+  <div class="intro">유형별 배치 — 대선(Tier 1) · 산업 테마(Tier 1급) · 경영권 분쟁·지분 매입(Tier 1.5~2).</div>
+  <div class="cards-grid" id="type-grid"></div>
+</div>
+<div class="view" id="view-ind">
+  <div class="intro">산업 테마는 "성공하면 크기를 가늠할 수 없는 시장"과 "가까운 일정"이 만날 때 불이 붙는다. 케이스별로 일정 공지 · 검증 · 공시 · 거래소 조치를 캔들 위에 겹쳐 보고, 일정과 고점의 거리를 추적한다.</div>
+<div class="ohlc-bar" id="ind-tabs" style="margin:6px 0 4px"><button class="on" data-t="sum">룰셋 요약</button><button data-t="full">룰셋 풀버전 · 근거</button><button data-t="cases">테마 케이스 (최근 → 과거)</button></div><div class="ind-t" id="ind-t-sum"><div class="intro" style="line-height:1.75">
+<style>
+#ind-t-sum .rs { color:#c9d1d9; font-size:12.5px; line-height:1.75; }
+#ind-t-sum .rs h3 { color:#3fb950; font-size:15px; margin:2px 0 4px; }
+#ind-t-sum .rs h4 { color:#f0f6fc; font-size:13px; margin:14px 0 6px; padding-left:8px; border-left:3px solid #3fb950; }
+#ind-t-sum .rs h4.red { border-color:#f85149; } #ind-t-sum .rs h4.ylw { border-color:#e3b341; } #ind-t-sum .rs h4.blu { border-color:#58a6ff; }
+#ind-t-sum .rs .card { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:8px 12px; margin:6px 0; }
+#ind-t-sum .rs .card.note { border-style:dashed; border-color:#58a6ff; }
+#ind-t-sum .rs ul { margin:2px 0; padding-left:18px; } #ind-t-sum .rs li { margin:2px 0; }
+#ind-t-sum .rs .num { display:inline-block; min-width:18px; color:#3fb950; font-weight:700; }
+#ind-t-sum .rs .ev { color:#8b949e; font-size:11.5px; }
+#ind-t-sum .rs table { border-collapse:collapse; width:100%; margin:4px 0; font-size:12px; }
+#ind-t-sum .rs th { background:#21262d; color:#f0f6fc; padding:5px 8px; border:1px solid #30363d; text-align:left; white-space:nowrap; }
+#ind-t-sum .rs td { padding:5px 8px; border:1px solid #30363d; vertical-align:top; }
+#ind-t-sum .rs td.g1 { color:#f85149; } #ind-t-sum .rs td.g2 { color:#e3b341; } #ind-t-sum .rs td.g3 { color:#8b949e; }
+#ind-t-sum .rs details summary { cursor:pointer; color:#8b949e; }
+</style>
+<div class="rs">
+<h3>산업 테마 룰셋 요약 <span class="ev">(잠정 · 1급 5 · 2급 1 · 3급 6 케이스 · 2026-12-09)</span></h3>
+<div class="ev">등급 — 1급 대장 6~14배 · 테마 최대일 대금 = 시장 전체의 10% 안팎 / 2급 3배 · 7% / 3급 1~3배 · 5% 이하. 1급은 대형 섹터 실적 델타 사이클이 끝난 뒤 나온다.</div>
+
+<h4>한눈에 — 구간별로 할 일</h4>
+<table>
+<tr><th>구간</th><th>할 일</th><th>판단 기준</th></tr>
+<tr><td><b>D0~D2</b> 점화</td><td>단타 · 등급 판별</td><td>대장 상한가 마감 · 테마 대금 비중(3일 평균) 5%↑ · 시장 지배 2일↑ → 1급 후보 <span class="ev">(①②)</span></td></tr>
+<tr><td><b>D3~D7</b> 쉼</td><td>버리지도 사지도 않는다</td><td>20일선 종가 유지 · 10일선 아래 마감 1일 이하 · 5일선 이탈 3일 안 회복 <span class="ev">(③⑥)</span></td></tr>
+<tr><td><b>D4~D9</b> 재돌파</td><td>관성 매매 진입</td><td>D0~D2 고가를 종가로 재돌파 + 대금 비중 5%↑ <span class="ev">(④⑤)</span></td></tr>
+<tr><td><b>관성 구간</b></td><td>보유</td><td>실체 신호 신기록 · 남은 확정 일정 · 대장 교체 · 매도 주체 · 실적 발표 <span class="ev">(아래 관성 체크)</span></td></tr>
+<tr><td><b>청산</b></td><td>정리</td><td>일정 1~2주 전 · 일정 끝난 다음 날 · 장대 음봉 + 최대 대금 · 매도 공시 · 실체 부정 <span class="ev">(아래 청산 신호)</span></td></tr>
+<tr><td><b>시장경보</b></td><td>규칙대로 대응</td><td>경고 첫날 종가가 기준가 위 → 보유, 아래 → 축소 · 대장 정지 확정일 2등주 베팅 <span class="ev">(⑧⑨)</span></td></tr>
+</table>
+
+<h4>등급 판별 (D0~D2)</h4>
+<table>
+<tr><th>체크</th><th>1급</th><th>2급</th><th>3급</th></tr>
+<tr><td>대장 D0 당일</td><td class="g1">+16~30% (4개 중 3개 상한가)</td><td class="g2">+15%</td><td class="g3">+4~15% — 상한가가 아니면 3급 가능성 ↑</td></tr>
+<tr><td>테마 대금 비중 (시장 전체 대비 · D0~D2 평균)</td><td class="g1">6.1~12.3% → <b>5%↑</b></td><td class="g2">4.4%</td><td class="g3">0.4~3.2% → <b>3%↓</b></td></tr>
+<tr><td>시장 지배 (대금 20위 안 2개↑ + 등락률 30위 안 2개↑)</td><td class="g1">D0~D2 중 <b>2일↑</b> (5/5)</td><td class="g2">1일 (5G)</td><td class="g3">0일 (5/5) · 스테이블 2파만 1일</td></tr>
+<tr><td>D0 종가 매수 → D2 종가</td><td class="g1">중앙 +30%</td><td class="g2">-1%</td><td class="g3">중앙 -2%</td></tr>
+</table>
+<div class="ev">초기 규모 체크(D0~D9): 대장 D-5 시총 3천억↑ · 대장 하루 대금 소속 시장 4%↑ · 하루 1천억↑ 종목 5개↑ · 테마 하루 대금 시장 전체 9%↑ (테마 전체 시총은 판별력 없음). 시장 지배는 대금 상위가 핵심 — 1급 대장(위메이드 · 씨젠 · 신풍)은 시총이 커서 등락률 1위보다 대금 상위에 서고, 등락률 상위는 잡주 대장이 채운다.</div>
+
+<h4>테마 성격 판별 — 헷지 테마 vs 산업 테마 (2026-12-09)</h4>
+<div class="ev" style="margin-bottom:4px">핵심 질문 하나: <b>이 이벤트가 이 회사의 지속적인 매출 증가로 이어지나.</b> 시장 지배 체크가 1급으로 나와도 헷지 테마면 D0~D2까지만 (2022 러우 전쟁 사료 · 곡물: 4/14~18 지배 3일인데 BT 판정 3급).</div>
+<table>
+<tr><th>체크</th><th class="g3">헷지 테마 → D0~D2만</th><th class="g1">산업 테마 → 재돌파 · 관성까지</th></tr>
+<tr><td>① 종목의 "끼" (과거 이력)</td><td class="g3">비슷한 이벤트가 매출로 이어지지 않은 기록이 쌓임 (방산 테마주 — 북한 미사일 때부터 반복)</td><td class="g1">이슈가 붙었을 때 대장으로 연속 상승한 기록 · 실제 매출로 찍힘 (씨젠 글로벌 수출)</td></tr>
+<tr><td>② 실적의 성격</td><td class="g3">스프레드로 잠깐 개선 (사료: 곡물가 ↑ = 원가 ↑)</td><td class="g1">물량이 늘어나는 성장</td></tr>
+<tr><td>③ 수혜 집중</td><td class="g3">기존 산업 — 전 세계 업체가 나눠 먹는 구조가 확정 · 명확한 수혜주 없음</td><td class="g1">신기술 — 한국 기업이 표준 · 원천을 선점할 가능성 자체가 재료 (초전도체 · PQC)</td></tr>
+<tr><td>④ 지속성 기대</td><td class="g3">없음</td><td class="g1">있음</td></tr>
+</table>
+<div class="card note"><ul>
+<li><b>끼</b> = 그 종목의 일봉 · 분봉 주가 특성. 끼가 좋다 = 이슈가 붙었을 때 대장으로 연속성 있는 상승을 보여 준 종목. 헷지 테마 안에서도 "끼가 좋다"는 말은 있다 — D0~D1까지는 강하게 오르고, 그 이슈가 나올 때마다 대체로 그 종목이 대장을 하더라는 기록(사료 이슈 = A 종목). 이건 D0~D2 단타 종목 고르기에 쓰고, 연속성 기대로 쓰지 않는다.</li>
+<li><b>대장 시총</b> — D-5 시총 3천억 미만이면 3급 경계(12케이스 중 5건 모두 3급). 3천억 이상은 필요조건일 뿐(스테이블 2파 6.6조도 3급). 기준 금액은 시장 사이클에 따라 다르다 — 대세 상승장일수록 시총 · 대금 기준이 높아진다.</li>
+<li><b>작은 시총 테마</b>는 대장 역전이 잦다(알파고 2016: 디에스티로봇 → 한국전자인증 → 제이씨현 → 푸른기술 → 셀바스AI, 대금 1위 유지 1일). 그래도 재료 소멸 일정까지는 모멘텀이 남을 여지가 있다.</li>
+<li><b>PQC 1급 승격 트리거</b> — ① 국내 특정 기업이 미국 표준(NIST) PQC 기술을 가장 먼저 개발했다는 뉴스 ② 미국 정부 · 기업 납품으로 연결. 일일 리포트에서 매일 확인.</li>
+</ul></div>
+
+<h4>매매 구간 규칙</h4>
+<div class="card"><ul style="list-style:none;padding-left:0">
+<li><span class="num">①</span><b>D0~D2 단타 (전 등급)</b> — D0 종가 매수 → D2 종가 1급 중앙 +30% · 3급 중앙 -2%. <b>D0에 대장이 상한가로 끝나지 않으면 3급 가능성 ↑.</b></li>
+<li><span class="num">②</span><b>D0~D2 동안 테마 대금 비중 · 시장 지배 기록</b> — 비중 5%↑ 1급 후보 · 3%↓ 3급. 지배 2일↑ = 1급 · 1일 = 2급 · 반복 파동 · 0일 = 3급.</li>
+<li><span class="num">③</span><b>D3~D7 쉼</b> — 1급도 -30%까지 눌린다. 가격만 보고 버리지도, 가격 강세만 보고 사지도 않는다.</li>
+<li><span class="num">④</span><b>D4~D9 관성 진입</b> — D0~D2 고가를 종가로 재돌파 + ② 비중 5%↑. <span class="ev">(재돌파 매수 → 120일 고점 1 · 2급 +159~698%)</span></li>
+<li><span class="num">⑤</span><b>경계</b> — 재돌파가 나와도 초기 대금이 작으면 <span class="ev">(포켓몬고형 — D5 재돌파 · D0~D2 대금 1.8%, 재돌파일이 곧 고점)</span> · D14 이후 늦은 재돌파.</li>
+<li><span class="num">⑥</span><b>D3~재돌파 수렴 체크</b> — 20일선 종가 유지 · 10일선 아래 마감 1일 이하 · 5일선 이탈은 3일 안에 회복(1 · 2급 공통). 3급은 5일선 아래 5~7일 연속이거나 20일선 이탈.
+  <div class="ev">5일선 회복 재료: 새 일정 공지(초전도체 8/7) · 실체 신호 신기록(코로나 확진자 폭증 2/26) · 뉴스 없는 대장 수급 집중(부정 뉴스에 후발주는 빠지는데 대장만 하루 만에 회복, 초전도체 8/9). "기대"만으로 회복한 경우는 10일선을 못 찾음(신풍 4/20).</div></li>
+<li><span class="num">⑦</span><b>일정의 질</b> — 당사자가 말한 날짜 &gt; 제3자 추정 · 이미 지난 일정은 고점이 아니라 출발점.
+  <div class="ev">당사자 날짜: 초전도체 "이르면 8월 말" · APS 3/4 · 지스타 / 제3자 추정: "발표 후 약 1개월" → 피라맥스 4/28 신청도 안 된 것 확인 → 이평 이탈 / 지난 일정: 5G 상용화.</div></li>
+</ul></div>
+
+<h4 class="ylw">시장경보 · 거래정지 대응</h4>
+<div class="card"><ul style="list-style:none;padding-left:0">
+<li><span class="num">⑧</span><b>대장 거래정지 매매</b> <span class="ev">(BT 매매법 · 8건 검증 · 정지일 KIND 공시와 전부 일치)</span>
+ <ul>
+ <li>정지 확정일 종가에 <b>2등주 종가베팅 → 다음 날 초반 정리</b>. 조건: 확정일에 2등주도 상한가 · 급등으로 같이 오르고 테마 대금이 살아 있을 때만 <span class="ev">(파워로직스 23/8/14 시가 +24% · 일양약품 20/7/21 장중 +28%)</span>.</li>
+ <li>패스: 대장만 오르고 나머지가 빠지는 날 · 투자위험 + 외부 악재 날.</li>
+ <li>정지 풀린 대장: 8건 중 6건 시가 갭 +4~30% · 장중 +22~30%, 종가는 절반이 밀림 → <b>재개일 시가 · 장중 고점 정리</b>. 정지 중 악재(네이처 · 한은 경고)가 나오면 갭 하락.</li>
+ </ul></li>
+<li><span class="num">⑨</span><b>투자경고 전후</b> <span class="ev">(KIND 27건 · 대장~5등)</span>
+ <ul>
+ <li>예고 다음 날 못 오르면(지정 불발) 정리 — 5일 뒤 중앙 -12%.</li>
+ <li><b>경고 효력 첫날 종가가 지정 공시일 종가 위 → 보유</b> · 정지 확정일 2등주 베팅(⑧)으로 연결 <span class="ev">(경고 기간 최고 중앙 +79%, 정지 · 위험까지 간 6건 전부 여기)</span>.</li>
+ <li><b>첫날 아래 마감 → 비중 축소</b> · 10일 휴식 가정 <span class="ev">(5일 뒤 중앙 -12%)</span>.</li>
+ <li><b>3급 경고 = 고점</b> (4/4).</li>
+ <li>해제일에 기준가 -6% 안을 지킨 1급 종목은 해제 후 재상승 후보 <span class="ev">(10일 최고 중앙 +27%)</span> · 같은 종목 두 번째 경고는 기대값 낮음.</li>
+ </ul></li>
+</ul>
+<details><summary>시장경보 규칙 원문 (지니언스 12/7 지정예고 · 엑스게이트 12/4 지정 공시)</summary>
+<ul>
+<li><b>경고 지정</b>: 판단일 기준 T-5 · T-15 거래일. [1] 5일 +60% · 지수 상승률의 5배 [2] 15일 +100% · 지수의 3배 [3] 1년 초과상승 200% + 매수관여 상위 10계좌 4일 이상. 모든 요건에 "판단일 종가 = 최근 15일 최고 종가" · 시총 100위 안은 제외. 지정예고 후 10거래일 안에 다시 만족하면 다음 날 경고 지정.</li>
+<li><b>경고 중 정지</b>: 지정일 이후 2일 동안 +40% 이상 + 지정 전일 종가(기준가) 위 → 1회에 한해 매매거래정지.</li>
+<li><b>해제</b>: 지정일부터 10일째 날부터 판단일(T)에 ① T-5 대비 +45% 이상 ② T-15 대비 +75% 이상 ③ 최근 15일 종가 중 최고가 — <b>셋 중 하나도 해당하지 않아야</b> 다음 날 해제, 하나라도 해당하면 하루씩 순연(거래정지일은 날짜 계산에서 빠짐).</li>
+<li>정지예고를 내는 기준은 원문에 없음 — 데이터 기준 근사.</li>
+</ul></details></div>
+
+<h4 class="blu">관성 구간 체크 <span class="ev">(경영권 분쟁의 "표 대결 · 장내 매수"에 해당)</span></h4>
+<div class="card"><ul>
+<li>실체 신호(재현 · 동접 · 수출 · 수주)가 신기록을 내는가</li>
+<li>다음 확정 일정까지 며칠 남았나</li>
+<li>대장이 바뀌었나 · 대형주 · 잡주까지 번졌나</li>
+<li>실체를 쥔 주체가 팔고 있나 (자사주 · 대주주 · 코인 블록딜)</li>
+<li>실적 발표가 다가오나</li>
+</ul></div>
+
+<h4 class="red">청산 신호</h4>
+<div class="card"><ul>
+<li>일정 1~2주 전 · 일정 끝난 다음 날</li>
+<li>상한가 시가 → 장대 음봉 + 파동 최대 대금</li>
+<li>대형주 편승 상한가 · 1차 탈락 후발주 재상한가 (확산 최대일)</li>
+<li>실체 쥔 주체의 매도 공시 · 실적 발표</li>
+<li>해결책 등장(백신) 또는 실체 부정</li>
+</ul></div>
+
+<h4 class="blu">논의 중 — BT 정의 (2026-12-09 · 전수 검증 전)</h4>
+<div class="card note"><ul>
+<li><b>D0 = "모두가 믿기 시작한 날"</b> — 테마가 처음 움직이면서 그날 대장이 뚜렷하게 정해지는 형태가 가장 좋다(위메이드 · 카카오페이 1파 · 신성델타 · 신풍). 테마 시작과 대장 확정이 갈라지면 어려운 케이스(씨젠 2/18 → 3/6, 케이엠더블유 4/9 → 5/15). 선제 베팅 구간은 시세 뒤 가격을 지켜 주는 경우가 적어 기준으로 쓰지 않는다.</li>
+<li><b>추가 기대의 위계</b> — ① 숫자가 찍히고 커지는 게 정해진 일정으로 확인되는 것(씨젠: 확진자 → 해외 주문 → 수출 → 실적)이 가장 강함 ② 정책만 있고 숫자가 없으면 1파는 강하지만 2파부터는 실적까지 거리가 멀어 짧다(스테이블 1파 vs 2파).</li>
+<li><b>재돌파 = 첫 파동이 눌린 뒤 그 고점을 종가로 넘는 것</b> — 위메이드는 D4(9/3)가 아니라 9/14(첫 파동 고가 70,000 돌파), 카카오페이는 D4 고점 → 눌림 → D9.</li>
+<li><b>매수 클라이맥스</b>(재돌파 이후, 함께 조합) — ① 선제 베팅부터 일봉 3파 ② 장대양봉(최근 최대 등락률) + 최대 거래대금 근접 ③ 잉태형 긴 윗꼬리 + 대금. 시세가 제대로 나오면 3거래일(D0~D2)이듯 <b>재돌파 이후에도 3거래일째부터 조심</b>(카카오페이 6/20 재돌파 → 6/23 최대 대금 → 6/25 윗꼬리).</li>
+<li><b>보유 조건</b> — 남은 일정 + 미국 관련주 동반 상승 + 뉴스 흐름 지속.</li>
+<li>6~7등 종목은 시장경보를 보지 않고, 테마와 같이 움직였는지만 본다.</li>
+<li><b>전염병형 (가설)</b> — 확산 초기 선제 베팅 → 본격 유행 → 핵심 기업이 드러날 때 대장 확정(씨젠 2/18 → 3/6, 진원 4/9 → 5/20 → 5/27). 표본 2개.</li>
+</ul></div>
+
+<div class="ev" style="margin-top:8px">※ 대금 비중을 D0 단일이 아니라 D0~D2 평균으로 보는 이유: 점화 속도가 케이스마다 달라 D0 하루는 흔들림(초전도체 D0 2.7% → D2 11.1%, 5G는 D0 하루 7.2% 스파이크 뒤 2.8%). D0 단일이면 1급(2.7~15.2%)과 2 · 3급(0.3~7.2%)이 겹치고, 3일 평균이면 1급 6.1~12.3% · 2급 4.4% · 3급 0.4~3.2%로 갈림.<br>근거 수치 · 케이스별 차트는 「룰셋 풀버전 · 근거」, 케이스별 일자 이벤트는 「테마 케이스」.</div>
+</div>
+</div></div><div class="ind-t" id="ind-t-full" style="display:none">  <details class="intro" style="margin-top:6px" open><summary style="cursor:pointer;font-weight:700;color:#3fb950">언제 나오나 — 대형 섹터 실적 델타 사이클이 끝난 뒤 (BT 관찰 · 1차 · 2026-12-07)</summary>
+  <table class="evt" style="margin-top:8px"><tr><th class="l">대형 섹터 실적 델타 증가 사이클</th><th class="l">그 뒤의 테마 · 개별주 사이클</th><th class="l">케이스</th></tr>
+  <tr><td class="l">2004~2011 대형주 사이클 (중국 인프라 → 차화정)</td><td class="l">2011~2016 횡보장 개별주 사이클 (삼성전자 갤럭시 사이클은 예외)</td><td class="l">준비 중</td></tr>
+  <tr><td class="l">2017~2018 SK하이닉스 · 셀트리온 사이클</td><td class="l">2019 통신장비 (5G)</td><td class="l"><b style="color:#3fb950">통신장비 5G 2019</b></td></tr>
+  <tr><td class="l">2020 코로나 폭락 (대형주 사이클 시작 전 공백)</td><td class="l">2020 코로나 진단 · 치료제 · 백신</td><td class="l"><b style="color:#3fb950">코로나 2020</b></td></tr>
+  <tr><td class="l">2020~2021 대형주 사이클</td><td class="l">2021 P2E · NFT (미르4 동접 · 위믹스 코인 가격이 수익의 증거로 점화)</td><td class="l"><b style="color:#3fb950">P2E · NFT 2021</b></td></tr>
+  <tr><td class="l">2023 에코프로(2차전지) 사이클</td><td class="l">2023~24 초전도체 LK-99</td><td class="l"><b style="color:#3fb950">초전도체 2023~24</b></td></tr>
+  <tr><td class="l">2025~26 반도체 사이클 (2026년 6월 피크 · 7월부터 하락)</td><td class="l">2026 PQC 양자 — 12/4 양자보안주와 초전도체주(신성델타테크 · 파워로직스)가 동반 상한가</td><td class="l">진행 중 · 준비 중</td></tr>
+  </table>
+  <div style="margin-top:8px;line-height:1.7"><b style="color:#f0f6fc">점화 조건 (BT 프레임)</b><br>
+  ① <b>크기:</b> 성공했을 때의 크기가 바로 가늠되지 않을 만큼 시장이 직관적으로 커 보인다 (초전도체 · AI · NFT/P2E).<br>
+  ② <b>일정 근접:</b> 그 일정이 가까울수록 좋다.<br>
+  ③ <b>① + ②:</b> 초전도체는 논문 직후 발표 일정이 나오며, P2E는 미르4 동접 · 위믹스 코인 가격으로 "수익이 도는 구조"가 매일 보이며 불이 붙었다 (공시 실적이 아니라 실시간 지표).</div>
+  <div style="margin-top:8px;line-height:1.7"><b style="color:#f0f6fc">공통 패턴 (4개 케이스 · 초전도체 2023 · P2E 2021 · 코로나 2020 · 5G 2019)</b><br>
+  <table class="evt" style="margin:4px 0 8px"><tr><th class="l">케이스</th><th class="l">크기</th><th class="l">실체 신호 (매일 · 매달 보이는 것)</th><th class="l">날짜 있는 일정</th><th class="l">대장 배수 · 기간</th><th class="l">끝낸 것</th></tr>
+  <tr><td class="l">초전도체 2023</td><td class="l">상온 초전도(무한대)</td><td class="l">재현 시도 · 영상 · 연구진 반박</td><td class="l">"8월 말 발표" · APS 3/4</td><td class="l">신성델타테크 14배 · 7개월(2파동)</td><td class="l">검증 부정 · 일정 소진</td></tr>
+  <tr><td class="l">P2E 2021</td><td class="l">게임 전체가 돈 버는 구조로</td><td class="l">미르4 동접 · 위믹스 코인 가격</td><td class="l">지스타 · C2X 발행</td><td class="l">위메이드 10배(8월 대비) · 3개월</td><td class="l">회사의 코인 매도 · 코인 판 실적</td></tr>
+  <tr><td class="l">코로나 2020</td><td class="l">전 세계 진단 · 치료 수요</td><td class="l">확진자 확산 · 진단키트 수출(4월 정점)</td><td class="l">임상 2상 승인 · 3상 일정</td><td class="l">씨젠 11배 · 신풍 34배 · 7~8개월</td><td class="l">실적 정점 확인 · 백신 등장 · 자사주 블록딜</td></tr>
+  <tr><td class="l">5G 2019</td><td class="l">세계 통신망 교체</td><td class="l">수주 공시 · 분기 실적</td><td class="l">5G 상용화(4/3) — 출발점일 뿐</td><td class="l">KMW 7.3배 · 10개월</td><td class="l">실적 컨센서스 미스</td></tr>
+  <tr><td class="l">스테이블 1파 2025</td><td class="l">원화 결제 인프라 교체</td><td class="l">국내 법안 발의 · 미국 서클 주가 · GENIUS 법안 진행</td><td class="l">법안 발의(6/10) — 통과 날짜 없음</td><td class="l">카카오페이 D-1 대비 +199% · 2주(5월 저점 대비 4배)</td><td class="l">투자위험 정지 · 한은 경고 · 서클 역전 → 붕괴 뒤 원조 대장 순환 → 대주주 EB</td></tr>
+  <tr><td class="l" style="color:#8b949e">3급 묶음 (1차 판단)</td><td class="l" style="color:#8b949e">핀테크 · 통일대박 = 정책 발언 / 메르스 = 감염 확산 / 알파고 · 포켓몬고 = 단발 이벤트</td><td class="l" style="color:#8b949e">메르스 확진자 수 외엔 매일 갱신되는 실체 신호 없음</td><td class="l" style="color:#8b949e">알파고 대국(3/9~15)만 확정 · 임박 — 그러나 국내 상장사와 실체 연결이 약해 크기가 작음 / 나머지는 날짜 없음</td><td class="l" style="color:#8b949e">1.6~3배 · 1~19거래일</td><td class="l" style="color:#8b949e">일정 소진(알파고 2국 당일 고점) · 확산 둔화(메르스) · 후속 일정 부재</td></tr></table>
+  ① <b>실체 신호가 갱신되는 동안 오른다.</b> 실체가 "기대"에 가까울수록 빠르고 크다(신풍 34배 · 초전도체), "실적"에 가까울수록 느리고 작다(KMW 7배 · 10개월).<br>
+  ② <b>날짜 있는 일정이 남아 있는 동안 버티고, 일정이 끝나면 고점.</b> 초전도체 8/23 · 2/21, P2E 지스타 다음 날, 신풍 2상 승인 뒤 랠리. 단 5G 상용화처럼 "출발점 일정"은 고점이 아니라 시작.<br>
+  ③ <b>대장 = 실체를 직접 쥔 1종목</b> (퀀텀연 지분 · 코인 발행사 · 진단키트 수출사 · 수주 공시사). 거래대금 1위가 끝까지 대장.<br>
+  ④ <b>확산 최대일 = 끝물.</b> 대형주가 말 한마디로 상한가(엔씨 11/11) · 1차 탈락 후발주 재상한가(서남 · 덕성 2/14) · 잡주 · 2등주 동시 고점(5G 6월).<br>
+  ⑤ <b>고점 신호 = 상한가 시가 → 장대 음봉 + 파동 최대 거래대금</b> (신성 8/23 · 2/21, 신풍 7/24 장중 +30% → -15%).<br>
+  ⑥ <b>실체를 쥔 주체가 팔면 꼭지.</b> 신풍 9/21 고점 당일 장후 자사주 2,154억 블록딜 · 위메이드 위믹스 무공시 매도 · KMW 대주주 블록딜(9/5, 3주 뒤 고점) · 신성 자사주 블록딜(9/19 · 1차 고점 뒤 반등의 끝).<br>
+  ⑦ <b>실적 발표는 매도 자리.</b> 위메이드 3Q -12% · 씨젠 2Q 사상 최대 -19% · KMW 3Q 미스 -14% · 위메이드 4Q 이틀 -36%. 실체 지표(수출 · 동접)가 먼저 꺾이고 실적이 그걸 확인해 준다.<br>
+  ⑧ <b>지수 급락일 · 하락장에 테마로 쏠린다</b> (2023/8/16 코스닥 -2.6%에 상한가 11개, 2020/3 코로나 폭락 중 씨젠 · 신풍 급등, 2019/5 지수 급락에도 5G).<br>
+  <b style="color:#3fb950">트레이딩 체크 (경영권 분쟁의 "표 대결 · 장내 매수 가능성"에 해당):</b> ① 실체 신호가 계속 갱신되는가(신기록이 나오는가) ② 다음 확정 일정까지 며칠 남았나 ③ 대장이 바뀌었나 · 대형주 · 잡주까지 번졌나 ④ 실체를 쥔 주체가 팔고 있나(자사주 · 대주주 · 코인 블록딜) ⑤ 실적 발표가 다가오나(발표 = 매도).</div></details>
+  <details class="intro" style="margin-top:6px" open id="d0-sec"><summary style="cursor:pointer;font-weight:700;color:#3fb950">초기 판별 · 매매 구간 규칙 (잠정 · 10개 케이스 + PQC 진행 중 · 2026-12-07)</summary>
+  <div style="margin-top:8px;line-height:1.7">
+  <b style="color:#f0f6fc">등급 정의</b> — 1급: 대장 6~14배 · 테마 최대일 대금이 시장 전체의 10% 안팎(초전도체 · P2E · 코로나 진단 · 치료제) / 2급: 3배 안팎 · 7%(5G) / 3급: 1~3배 · 5% 이하(2014~16 테마).<br>
+  <b style="color:#f0f6fc">D0</b> = 테마 관련주가 처음 무더기로 급등한 날 · <b style="color:#f0f6fc">재돌파</b> = D3 이후 처음으로 D0~D2 고가를 종가로 넘은 날.<br><br>
+  <b style="color:#3fb950">매매 구간 규칙 (BT 습관에 대입)</b><br>
+  ① <b>D0~D2 — 모든 등급 단타 가능.</b> D0 전일 대비 D2 수익: 1급 +10~73% · 2급 +14% · 3급 +3~22%(포켓몬고만 +101%). 이때 <b>테마 대금 비중(시장 전체 대비 D0~D2 평균)</b>을 기록 — 1급 6.1~12.3% · 2급 4.4% · 3급 0.4~3.2%. <b>5% 이상 = 1급 후보, 3% 이하 = 3급</b>. 함께 <b>시장 지배 체크</b>(대금 20위 안 2개↑ + 등락률 30위 안 2개↑)가 D0~D2 중 2일↑이면 1급 — 아래 표.<br>
+  ② <b>D3~D7 — 가격 약세로 1급 후보를 버리지 않는다.</b> 1급도 -30%까지 눌림(초전도체 학회 부정 · 신풍). 반대로 D5~D7 가격 강세만으로는 못 가림(포켓몬고 · 핀테크는 강했는데 3급).<br>
+  ③ <b>D4~D9 — D0~D2 고가 종가 재돌파 + ①의 대금 비중 5% 이상 = 관성 매매 구간 진입.</b> 1급 3/4 · 2급이 D4~D9에 재돌파(재돌파 매수 → 120일 고점 +159~698%), 3급은 D3(메르스 · 핀테크 — 너무 이름) · D14 이후 · 없음, 포켓몬고는 D5에 재돌파했지만 대금 비중 1.8%라 ③ 미충족.<br>
+  ④ <b>재돌파가 D4~D9에 나와도 초기 대금이 작으면 경계</b> — 포켓몬고형(D5 재돌파 · D0~D2 대금 1.8% → 재돌파 매수 → 120일 고점 +0% = 그날이 고점, 20일 -32%). ③의 대금 조건이 필요한 이유.<br><br>
+  <b style="color:#f0f6fc">초기 규모 체크 (D0~D9)</b> — 대장 D-5 시총 3천억↑ (1급 3,700억~1.27조 · 3급 500~1,900억) · 대장 하루 대금이 소속 시장의 4%↑ (1급 4.2~8.1% · 1급은 모두 4,700억↑) · 하루 1천억↑ 종목 5개↑ (1급 5~13 · 3급 0~4) · 테마 하루 대금 시장 전체 9%↑ (1급 8.8~15.7%). 테마 전체 시총은 판별력 없음(초전도체 중소형 합 2조로 3급 수준이었지만 하루 대금이 시총의 168%).
+  </div>
+  <div style="margin-top:10px"><b style="color:#f0f6fc">시장 지배 체크 (2026-12-09 · KRX 대금 · 등락률 상위)</b> — 칸 = 대금 상위 20위 안 테마 종목 수 / 등락률 상위 30위 안 테마 종목 수 · 초록 = 둘 다 2개↑. D0~D2 중 2일↑이 1급 5/5, 3급 0/5(스테이블 2파는 D0 하루만). 메르스는 D4~D7에 뒤늦게 3일 충족했지만 D0~D2 0일. 테마 종목 = 케이스별 그룹 · 표본 13개라 새 테마마다 같은 잣대로 계속 확인.</div><div style="overflow-x:auto"><table class="evt" style="margin-top:4px"><tr><th class="l">케이스</th><th class="l">등급</th><th>D0</th><th>D1</th><th>D2</th><th>충족</th><th class="l">대금 상위 20위 안 테마 종목</th></tr><tr><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td style='background:rgba(63,185,80,.15)'>4 / 6</td><td style='background:rgba(63,185,80,.15)'>2 / 3</td><td style='background:rgba(63,185,80,.15)'>3 / 2</td><td><b>3/3</b></td><td class='l' style='font-size:11px;white-space:normal'>NAVER · 코나아이 · 한국정보인증 · 쿠콘 · 카카오페이 · 다날 · 아톤</td></tr><tr><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>1 / 5</td><td style='background:rgba(63,185,80,.15)'>2 / 10</td><td style='background:rgba(63,185,80,.15)'>4 / 6</td><td><b>2/3</b></td><td class='l' style='font-size:11px;white-space:normal'>신성델타테크 · 원익피앤이 · LS전선아시아 · 파워로직스 · 모비스</td></tr><tr><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td style='background:rgba(63,185,80,.15)'>3 / 4</td><td>3 / 1</td><td style='background:rgba(63,185,80,.15)'>3 / 3</td><td><b>2/3</b></td><td class='l' style='font-size:11px;white-space:normal'>펄어비스 · 엔씨소프트 · 위메이드</td></tr><tr><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td style='background:rgba(63,185,80,.15)'>4 / 4</td><td style='background:rgba(63,185,80,.15)'>5 / 6</td><td style='background:rgba(63,185,80,.15)'>4 / 2</td><td><b>3/3</b></td><td class='l' style='font-size:11px;white-space:normal'>오공 · 신풍제약 · 씨젠 · 셀트리온 · 케이엠</td></tr><tr><td class='l'>코로나 치료제 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td style='background:rgba(63,185,80,.15)'>6 / 3</td><td style='background:rgba(63,185,80,.15)'>3 / 2</td><td>4 / 0</td><td><b>2/3</b></td><td class='l' style='font-size:11px;white-space:normal'>셀트리온 · 씨젠 · 랩지노믹스 · 부광약품 · 신풍제약 · 진원생명과학</td></tr><tr><td class='l'>5G 2019</td><td class='l' style='color:#e3b341;font-weight:700'>2급</td><td style='background:rgba(63,185,80,.15)'>3 / 4</td><td>1 / 0</td><td>0 / 0</td><td><b>1/3</b></td><td class='l' style='font-size:11px;white-space:normal'>전파기지국 · 오이솔루션 · 쏠리드</td></tr><tr><td class='l'>스테이블 2파 2026</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td style='background:rgba(63,185,80,.15)'>3 / 11</td><td>3 / 1</td><td>3 / 0</td><td><b>1/3</b></td><td class='l' style='font-size:11px;white-space:normal'>NAVER · 카카오페이 · 다날 · NHN KCP</td></tr><tr><td class='l'>포켓몬고 2016</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>0 / 2</td><td>1 / 1</td><td>1 / 2</td><td><b>0/3</b></td><td class='l' style='font-size:11px;white-space:normal'>한빛소프트</td></tr><tr><td class='l'>알파고 2016</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>0 / 0</td><td>1 / 1</td><td>0 / 0</td><td><b>0/3</b></td><td class='l' style='font-size:11px;white-space:normal'>디에스티로봇</td></tr><tr><td class='l'>메르스 2015</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>0 / 3</td><td>1 / 1</td><td>1 / 4</td><td><b>0/3</b></td><td class='l' style='font-size:11px;white-space:normal'>진원생명과학</td></tr><tr><td class='l'>핀테크 2014</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>1 / 2</td><td>0 / 0</td><td>1 / 0</td><td><b>0/3</b></td><td class='l' style='font-size:11px;white-space:normal'>한국사이버결제 · 다날</td></tr><tr><td class='l'>통일대박 2014</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>0 / 0</td><td>0 / 2</td><td>0 / 0</td><td><b>0/3</b></td><td class='l' style='font-size:11px;white-space:normal'></td></tr><tr><td class='l'>AI 보안 2026 · 보안</td><td class='l' style='color:#58a6ff;font-weight:700'>진행</td><td style='background:rgba(63,185,80,.15)'>2 / 5</td><td>2 / 0</td><td>1 / 0</td><td><b>1/3</b></td><td class='l' style='font-size:11px;white-space:normal'>안랩 · 지니언스 (D0 11/25 · 코스피 -6% 날)</td></tr><tr><td class='l'>AI 보안 2026 · 양자</td><td class='l' style='color:#58a6ff;font-weight:700'>진행</td><td style='background:rgba(63,185,80,.15)'>4 / 7</td><td style='background:rgba(63,185,80,.15)'>3 / 6</td><td style='background:rgba(63,185,80,.15)'>5 / 7</td><td><b>3/3</b></td><td class='l' style='font-size:11px;white-space:normal'>엑스게이트 · 아이씨티케이 · 지니언스 · 드림시큐리티 · 한국정보인증 · 한컴위드</td></tr></table></div><div style="margin-top:10px"><b style="color:#f0f6fc">근거 — D0~D2 대장 수익률 (전일 = D0 전날 종가)</b></div><div style="overflow-x:auto"><table class="evt" style="margin-top:4px"><tr><th class="l">케이스</th><th class="l">등급</th><th class="l">대장</th><th>D0 시가</th><th>D0 고가</th><th>D0 종가</th><th>D0종가→D1종가</th><th>D0종가→D2종가</th><th>D0종가→D1~2 최고</th><th>D0종가→D1~2 최저</th><th>D1시가→D2종가</th><th>전일→D2종가</th><th>전일→D0~2 최고</th></tr><tr><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td class='l'>신성델타테크</td><td class='up'>+3%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+28%</td><td class='up'>+57%</td><td class='up'>+19%</td><td class='dn'>-1%</td><td class='up'>+67%</td><td class='up'>+104%</td></tr><tr><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td class='l'>위메이드</td><td class='up'>+12%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+15%</td><td class='up'>+31%</td><td class='up'>+43%</td><td class='up'>+3%</td><td class='up'>+17%</td><td class='up'>+70%</td><td class='up'>+86%</td></tr><tr><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td class='l'>씨젠</td><td class='up'>+4%</td><td class='up'>+27%</td><td class='up'>+16%</td><td class='dn'>-2%</td><td class='dn'>-5%</td><td class='up'>+9%</td><td class='dn'>-6%</td><td class='dn'>-2%</td><td class='up'>+10%</td><td class='up'>+27%</td></tr><tr><td class='l'>코로나 치료제 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td class='l'>신풍제약</td><td class='up'>+5%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+33%</td><td class='up'>+62%</td><td class='up'>+9%</td><td class='up'>+11%</td><td class='up'>+73%</td><td class='up'>+111%</td></tr><tr><td class='l'>5G 2019</td><td class='l' style='color:#e3b341;font-weight:700'>2급</td><td class='l'>케이엠더블유</td><td class='up'>+0%</td><td class='up'>+25%</td><td class='up'>+15%</td><td class='dn'>-6%</td><td class='dn'>-1%</td><td class='up'>+4%</td><td class='dn'>-9%</td><td class='dn'>-2%</td><td class='up'>+14%</td><td class='up'>+25%</td></tr><tr><td class='l'>핀테크 2014</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td class='l'>NHN KCP</td><td class='up'>+0%</td><td class='up'>+12%</td><td class='up'>+8%</td><td class='dn'>-7%</td><td class='dn'>-4%</td><td class='dn'>-1%</td><td class='dn'>-10%</td><td class='dn'>-2%</td><td class='up'>+5%</td><td class='up'>+12%</td></tr><tr><td class='l'>메르스 2015</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td class='l'>진원생명과학</td><td class='up'>+13%</td><td class='up'>+15%</td><td class='up'>+15%</td><td class='up'>+15%</td><td class='dn'>-2%</td><td class='up'>+15%</td><td class='dn'>-2%</td><td class='dn'>-11%</td><td class='up'>+12%</td><td class='up'>+32%</td></tr><tr><td class='l'>포켓몬고 2016</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td class='l'>한빛소프트</td><td class='up'>+5%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+20%</td><td class='up'>+55%</td><td class='up'>+55%</td><td class='up'>+15%</td><td class='up'>+23%</td><td class='up'>+101%</td><td class='up'>+101%</td></tr><tr><td class='l'>알파고 2016</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td class='l'>디에스티로봇</td><td class='up'>+28%</td><td class='up'>+30%</td><td class='up'>+17%</td><td class='dn'>-10%</td><td class='dn'>-16%</td><td class='up'>+5%</td><td class='dn'>-19%</td><td class='dn'>-18%</td><td class='dn'>-2%</td><td class='up'>+30%</td></tr><tr><td class='l'>통일대박 2014</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td class='l'>아난티</td><td class='up'>+2%</td><td class='up'>+6%</td><td class='up'>+4%</td><td class='up'>+15%</td><td class='up'>+17%</td><td class='up'>+22%</td><td class='up'>+7%</td><td class='up'>+8%</td><td class='up'>+22%</td><td class='up'>+27%</td></tr><tr><td class='l'>AI 보안 2026 · 보안</td><td class='l' style='color:#58a6ff;font-weight:700'>진행</td><td class='l'>안랩</td><td class='up'>+3%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+4%</td><td class='up'>+11%</td><td class='up'>+19%</td><td class='dn'>-2%</td><td class='up'>+13%</td><td class='up'>+44%</td><td class='up'>+55%</td></tr><tr><td class='l'>AI 보안 2026 · 양자</td><td class='l' style='color:#58a6ff;font-weight:700'>진행</td><td class='l'>엑스게이트</td><td class='up'>+3%</td><td class='up'>+30%</td><td class='up'>+30%</td><td class='up'>+5%</td><td class='up'>+7%</td><td class='up'>+11%</td><td class='up'>+1%</td><td class='up'>+6%</td><td class='up'>+39%</td><td class='up'>+44%</td></tr></table></div><div style="color:#8b949e;font-size:11.5px;margin-top:4px">등급 평균(중앙): D0 당일 1급 +26%(+30%) · 2급 +15% · 3급 +12%(+8%) / D0 종가 → D2 종가 1급 +22%(+30%) · 2급 -1% · 3급 +13%(-2%) / D0 종가 → D1~2 최저 1급 +6% · 2급 -9% · 3급 +1%(-2%). 3급 평균은 포켓몬고(D0 상한가 → D2 +55%) 하나가 끌어올림 — 중앙값으로 보면 3급은 D1부터 밀린다. (포켓몬고 D0는 2026-12-09 7/12 → 7/13으로 정정: 관련주 무더기 급등 = 한빛 상한가 · 드래곤플라이 +23%가 7/13)</div><style>#d0-tbl td,#d0-tbl th{white-space:nowrap;padding:3px 7px}</style><div style="margin-top:8px;overflow-x:auto"><table class="evt" id="d0-tbl"></table></div>
+  <div class="ohlc-bar" id="d0-cases" style="margin-top:10px">케이스: </div>
+  <div class="meta" id="d0-meta" style="margin:4px 0 2px;line-height:1.6"></div>
+  <div class="ohlc" id="d0-chart" style="height:400px"></div><div class="ohlc-info" id="d0-info"></div>
+  <div id="d0-share" style="position:relative;height:190px;margin-top:4px"></div>
+  <div style="font-size:11px;color:#8b949e;margin-top:4px">캔들: 초록 배경 = D0~D2(단타 구간) · 노란 배경 = D3~D9(판별 구간) · 표식 D0 · D2 · 재돌파 · 아래 막대 = 테마 대금 ÷ 코스피+코스닥 대금, 빨간 선 = 대장 대금 ÷ 소속 시장 대금, 점선 = 9% · 5% · 4% 기준. 데이터: KRX OpenAPI(시장 대금 · 시총) + yfinance 수정주가(종목 대금 = 종가 × 거래량 근사). 테마 종목은 케이스별 대표 종목.</div>
+  </details>
+  <details class="intro" style="margin-top:6px" open id="rot-sec"><summary style="cursor:pointer;font-weight:700;color:#3fb950">대장 교체 · 투경 순환 (12개 케이스 · 2026-12-07)</summary>
+  <div style="margin-top:8px;line-height:1.7">
+  <b style="color:#f0f6fc">무엇을 봤나</b> — 테마 종목 중 매일 거래대금 1위(대형주 제외) · 투자경고 요건 근사(종가가 5거래일 전 대비 +60% 또는 15거래일 전 대비 +100%) · "대장 역전" = 대장이 대금 1위를 2일 이상 내준 구간 · "재탈환 신고가" = 역전이 끝난 뒤 10일 안에 대장이 역전 전 고가를 넘음.<br>
+  ① <b>1급은 "대장 투경 → 후속주 1위 → 대장 재탈환 신고가"가 반복된다.</b> D0~대장 고점 사이 재탈환 신고가 — 초전도체 1회(1차 파동 16일) · P2E 4회 · 코로나 진단 6회 · 코로나 치료제 9회 · 스테이블 1파 1회. 같은 구간 투경 요건에 걸린 테마 종목 6~12개 · <b>KIND 실제 투자경고(그리드 상위 7종목 기준) — 1급 2~5종목 · 2급 0 · 3급 0</b>(예외 메르스 3 · 포켓몬고 1 = 모두 고점).<br>
+  ② <b>순환 횟수가 사이클 길이를 정했다.</b> 치료제 9회 → 117거래일 · 진단 6회 → 121일 · P2E 4회 → 56일 · 초전도체 1회 → 16일(2차 파동은 별도) · 스테이블 1파 1회 → 12일(투자위험 정지 · 해외 실체 역전으로 순환이 끊김).<br>
+  ③ <b>2급(5G)은 순환은 있지만 과열이 없다</b> — 역전 3회 모두 재탈환했지만 투경 요건 종목 1개(실제 경고 0 · 와이어블 예고 2회뿐), 실적이 받쳐 준 완만한 계단식.<br>
+  ④ <b>3급은 순환이 시작되기 전에 끝난다</b> — 투경 요건 종목 0~3개(실제 경고는 메르스 · 포켓몬고뿐, 지정 ±1일 안에 고점), D0~고점 1~19일, 재탈환 0~2회(그것도 대부분 2~3일짜리).<br>※ 대장이 상한가로 마감한 날(매물이 없어 대금이 작게 잡힘)과 거래정지일은 대장이 1위를 내준 날로 세지 않음. 초전도체 8/3~4의 원익피앤이 · 덕성 1위는 반사 수혜가 아니라 장중 고점 반납 · 부정 뉴스 급락일의 매도 대금.<br>
+  ⑤ <b>매매 연결</b> — 대장이 투경 · 정지로 쉬는 날 대금 1위를 받는 후속주가 있으면 테마 대금이 유지되는 것(1급 수렴). 후속주까지 투경에 들어가며 하루 전체 조정이 나오면 대장 재돌파 직전(스테이블 6/17 → 6/20). 후속주가 1위를 받아 줘도 대장이 재탈환 신고가를 못 내면 그 회차가 마지막.
+  </div>
+  <style>#rot-tbl td,#rot-tbl th{white-space:nowrap;padding:3px 7px}</style><div style="margin-top:8px;overflow-x:auto"><table class="evt" id="rot-tbl"></table></div>
+  <div class="ohlc-bar" id="rot-cases" style="margin-top:10px">케이스: </div>
+  <div class="meta" id="rot-meta" style="margin:4px 0 4px;line-height:1.6"></div>
+  <div style="overflow-x:auto"><table id="rot-grid" style="border-collapse:collapse;font-size:10px"></table></div>
+  <div style="font-size:11px;color:#8b949e;margin-top:4px">칸 색 진하기 = 그날 테마 종목 대금 중 그 종목 비중 · 빨간 테두리 = 그날 대금 1위 · ● = 투경 요건 근사 충족 · KIND 실제 지정: △ 경고 지정예고 · ◆ 경고 효력일 · ⏸ 매매거래정지 · ■ 투자위험 · 칸 아래 주황 줄 = 경고 · 위험 기간 · 칸 숫자 = 등락률 · 노란 열 = D0 · 초록 열 = 대장 고점 · 마우스를 올리면 상세.</div>
+  </details>
+  <details class="intro" style="margin-top:6px" open id="warn-sec"><summary style="cursor:pointer;font-weight:700;color:#3fb950">투자경고 전후 매매 (KIND 시장경보 실제 지정일 · 27건 · 2026-12-08)</summary>
+  <div style="margin-top:8px;line-height:1.7">
+  <b style="color:#f0f6fc">데이터</b> — KIND 시장조치(투자주의 · 경고 · 위험 · 매매거래정지) 공시를 케이스별 대장~5등 57건 조회해 정리. 공시는 장 마감 뒤(16~20시)라 <b>지정 · 정지 · 해제는 다음 거래일부터 효력</b>. 기준가 = 지정 공시일 종가, 효력 첫날 = 그다음 거래일. 규칙 원문: 지니언스 12/7 지정예고 · 엑스게이트 12/4 투자경고 지정 공시.<br><b style="color:#f0f6fc">시장경보 규칙</b> — 날짜는 판단일 기준 T-5 · T-15 거래일. [1] 단기급등: 5일 전 대비 +60% · 지수 상승률의 5배 · [2] 중장기급등: 15일 전 대비 +100% · 지수의 3배 · [3] 초장기 · 불건전: 1년 초과상승률 200% + 매수관여 상위 10계좌 요건 4일 이상. 모든 요건에 "판단일 종가 = 최근 15일 종가 중 최고가"가 붙고 시총 100위 안 종목은 제외. 지정예고 후 10거래일 안에 다시 만족하면 다음 날 경고 지정. 경고 중 정지: 지정일 이후 2일 동안 +40% 이상 + 지정 전일 종가(기준가) 위 → 1회에 한해 매매거래정지. 해제: 지정일부터 10일째 날부터 판단일(T)에 ① T-5 대비 +45% 이상 ② T-15 대비 +75% 이상 ③ 최근 15일 종가 중 최고가 — <b>셋 중 하나도 해당하지 않아야</b> 다음 날 해제, 하나라도 해당하면 하루씩 순연(거래정지일은 날짜 계산에서 빠짐). (정지예고를 내는 기준은 원문에 없음 — 데이터 기준 근사)<br>
+  ① <b>예고 → 지정은 평균 2거래일.</b> 지정예고 전일 → 지정 공시일 종가 중앙 +37%. 예고를 받고도 지정까지 못 간 18건은 5일 뒤 중앙 -12% · 10일 내 최고 중앙 +9% — <b>예고 다음 날 못 오르면 그 종목 파동은 끝난 쪽</b>(원익피앤이 · LS에코 23/8/16 예고 → 학회 부정에 -30%).<br>
+  ② <b>경고 효력 첫날 종가가 기준가 위인가 — 가장 큰 갈림길.</b> 위(10건): 5일 뒤 중앙 +19% · 경고 기간 최고 중앙 +79%. 아래(17건): 5일 뒤 중앙 -12% · 경고 기간 최고 중앙 +12%. <b>정지 · 위험까지 간 6건(신성델타 · 서남 · 파워로직스 · 신풍 2회 · 카카오페이)은 전부 첫날 기준가 위 마감</b> — 경고를 "매수세가 무시"한 종목만 정지예고 → 정지 → 위험으로 간다.<br>
+  ③ <b>3급 경고 = 고점.</b> 메르스(진원 · 오공 · 케이엠) · 포켓몬고(한빛) 4건 모두 지정 공시일 전후 1일 안에 사이클 고점, 해제일까지 -20~-33%. 진원은 첫날 +15%로 위 마감했지만 다음 날 고점 → 등급(재돌파 유무)이 먼저다.<br>
+  ④ <b>1급의 첫 경고는 순서가 있다</b> — 선발 · 후속주가 먼저(서남 8/1 → 신성델타 8/9 → 파워 8/11 · 코나아이 6/9 → 다날 6/11 → 카카오페이 6/13 · 오공 1/28 → 씨젠 3/26 → 신풍 3/27). 후속주 경고는 대장이 아직 남았다는 신호, 대장 경고 첫날이 위로 마감하면 테마의 가장 큰 구간(신성델타 +157% · 카카오페이 +89%).<br>
+  ⑤ <b>해제일이 두 번째 기회.</b> 경고 기간에 기준가 -6% 안을 지킨 12건은 해제 뒤 10일 최고 중앙 +27%(컴투스홀딩스 +117% · 오공 +113% · 신풍 +79% · 다날 +59%), -15% 밑으로 밀린 12건은 +16%(기술적 반등). 첫날 아래 마감한 1급 종목이 쉬었다가 해제 후 다시 가는 경로.<br>
+  ⑥ <b>같은 종목의 두 번째 경고(재지정 · 2차 파동)는 기대값이 낮다</b> — 7건 중 5건 첫날 아래 마감, 경고 기간 최고 중앙 +12% · 10일 뒤 중앙 -9%(서남 · 파워 · 오공 -44~-45%).<br>
+  ⑦ <b>2급(5G)은 경고가 없었다</b>(와이어블 예고 2회뿐) — 실적형 계단 상승은 시장경보와 무관.
+  </div>
+  <style>#warn-tbl td,#warn-tbl th{white-space:nowrap;padding:3px 6px}</style><div style="margin-top:8px;overflow-x:auto"><table class="evt" id="warn-tbl"><tr><th class="l">지정 공시일</th><th class="l">종목</th><th class="l">케이스</th><th class="l">등급</th><th>그리드 순위</th><th></th><th>예고 전일→지정일</th><th>예고→지정(일)</th><th>첫날 시가</th><th>첫날 종가</th><th>5일 뒤</th><th>경고 기간 최고</th><th>이후 단계</th><th>경고 기간(일)</th><th>해제일 종가</th><th>해제 후 10일 최고</th><th>±60일 고점(지정 대비)</th></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>15/06/01</td><td class='l'>진원생명과학</td><td class='l'>메르스 2015</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>대장</td><td></td><td><span class="up">+50%</span></td><td>2</td><td><span class="up">+10%</span></td><td><b><span class="up">+15%</span></b></td><td><span class="dn">-36%</span></td><td><span class="up">+15%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-27%</span></td><td><span class="up">+16%</span></td><td>15/06/02 (+1일)</td></tr><tr style=''><td class='l'>15/06/03</td><td class='l'>오공</td><td class='l'>메르스 2015</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>4등</td><td></td><td><span class="up">+32%</span></td><td>1</td><td><span class="dn">-0%</span></td><td><b><span class="dn">-15%</span></b></td><td><span class="dn">-31%</span></td><td><span class="up">+13%</span></td><td></td><td>10</td><td><span class="dn">-33%</span></td><td><span class="up">+14%</span></td><td>15/06/04 (+1일)</td></tr><tr style=''><td class='l'>15/06/03</td><td class='l'>케이엠</td><td class='l'>메르스 2015</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>3등</td><td></td><td><span class="up">+32%</span></td><td>1</td><td><span class="up">+4%</span></td><td><b><span class="dn">-10%</span></b></td><td><span class="dn">-28%</span></td><td><span class="up">+12%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-20%</span></td><td><span class="up">+17%</span></td><td>15/06/04 (+1일)</td></tr><tr style=''><td class='l'>16/07/20</td><td class='l'>한빛소프트</td><td class='l'>포켓몬고 2016</td><td class='l' style='color:#8b949e;font-weight:700'>3급</td><td>대장</td><td></td><td><span class="up">+40%</span></td><td>3</td><td><span class="dn">-3%</span></td><td><b><span class="dn">-14%</span></b></td><td><span class="dn">-23%</span></td><td><span class="up">+0%</span></td><td></td><td>10</td><td><span class="dn">-22%</span></td><td><span class="up">+4%</span></td><td>16/07/20 (+0일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>20/01/28</td><td class='l'>오공</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td></td><td><span class="up">+50%</span></td><td>3</td><td><span class="dn">-2%</span></td><td><b><span class="up">+7%</span></b></td><td><span class="up">+18%</span></td><td><span class="up">+56%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-6%</span></td><td><span class="up">+113%</span></td><td>20/02/21 (+18일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>20/02/19</td><td class='l'>오공</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td>재지정</td><td></td><td></td><td><span class="up">+8%</span></td><td><b><span class="up">+7%</span></b></td><td><span class="dn">-34%</span></td><td><span class="up">+25%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-45%</span></td><td><span class="up">+16%</span></td><td>20/02/21 (+2일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>20/03/26</td><td class='l'>씨젠</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+69%</span></td><td>1</td><td><span class="up">+10%</span></td><td><b><span class="up">+1%</span></b></td><td><span class="dn">-21%</span></td><td><span class="up">+24%</span></td><td></td><td>10</td><td><span class="dn">-16%</span></td><td><span class="up">+12%</span></td><td>20/03/27 (+1일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>20/03/27</td><td class='l'>신풍제약</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>2등</td><td></td><td><span class="up">+35%</span></td><td>1</td><td><span class="up">+8%</span></td><td><b><span class="up">+14%</span></b></td><td><span class="up">+18%</span></td><td><span class="up">+92%</span></td><td>정지·위험</td><td>31</td><td><span class="up">+56%</span></td><td><span class="up">+8%</span></td><td>20/06/15 (+52일)</td></tr><tr style=''><td class='l'>20/06/09</td><td class='l'>일양약품</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>4등</td><td></td><td><span class="up">+38%</span></td><td>1</td><td><span class="dn">-2%</span></td><td><b><span class="dn">-5%</span></b></td><td><span class="dn">-20%</span></td><td><span class="dn">-2%</span></td><td></td><td>10</td><td><span class="dn">-27%</span></td><td><span class="up">+21%</span></td><td>20/07/21 (+30일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>20/07/13</td><td class='l'>신풍제약</td><td class='l'>코로나 진단 2020</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>2등</td><td></td><td><span class="up">+46%</span></td><td>1</td><td><span class="dn">-4%</span></td><td><b><span class="up">+4%</span></b></td><td><span class="up">+57%</span></td><td><span class="up">+164%</span></td><td>정지·위험</td><td>28</td><td><span class="up">+51%</span></td><td><span class="up">+79%</span></td><td>20/09/21 (+49일)</td></tr><tr style=''><td class='l'>21/09/03</td><td class='l'>위메이드</td><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+39%</span></td><td>2</td><td><span class="up">+0%</span></td><td><b><span class="dn">-2%</span></b></td><td><span class="dn">-12%</span></td><td><span class="up">+34%</span></td><td>정지예고</td><td>11</td><td><span class="up">+19%</span></td><td><span class="up">+31%</span></td><td>21/11/22 (+51일)</td></tr><tr style=''><td class='l'>21/09/23</td><td class='l'>데브시스터즈</td><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>2등</td><td></td><td><span class="up">+34%</span></td><td>1</td><td><span class="dn">-7%</span></td><td><b><span class="dn">-8%</span></b></td><td><span class="dn">-12%</span></td><td><span class="up">+13%</span></td><td>정지예고</td><td>10</td><td><span class="up">+6%</span></td><td><span class="dn">-3%</span></td><td>21/09/27 (+2일)</td></tr><tr style=''><td class='l'>21/10/21</td><td class='l'>컴투스홀딩스</td><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td></td><td><span class="up">+30%</span></td><td>3</td><td><span class="dn">-2%</span></td><td><b><span class="dn">-2%</span></b></td><td><span class="dn">-7%</span></td><td><span class="up">+26%</span></td><td>정지예고</td><td>10</td><td><span class="up">+7%</span></td><td><span class="up">+117%</span></td><td>21/12/30 (+50일)</td></tr><tr style=''><td class='l'>21/11/03</td><td class='l'>위메이드</td><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+46%</span></td><td>9</td><td><span class="dn">-2%</span></td><td><b><span class="dn">-12%</span></b></td><td><span class="dn">-5%</span></td><td><span class="up">+12%</span></td><td>정지예고</td><td>10</td><td><span class="up">+9%</span></td><td><span class="up">+19%</span></td><td>21/11/22 (+13일)</td></tr><tr style=''><td class='l'>21/11/11</td><td class='l'>컴투스홀딩스</td><td class='l'>P2E 2021</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td>재지정</td><td></td><td></td><td><span class="dn">-3%</span></td><td><b><span class="dn">-7%</span></b></td><td><span class="up">+1%</span></td><td><span class="up">+4%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-5%</span></td><td><span class="up">+33%</span></td><td>21/12/30 (+35일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>23/08/01</td><td class='l'>서남</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td></td><td><span class="up">+49%</span></td><td>1</td><td><span class="up">+30%</span></td><td><b><span class="up">+30%</span></b></td><td><span class="up">+36%</span></td><td><span class="up">+137%</span></td><td>정지</td><td>12</td><td><span class="dn">-19%</span></td><td><span class="up">+15%</span></td><td>23/08/08 (+5일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>23/08/09</td><td class='l'>신성델타테크</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+35%</span></td><td>5</td><td><span class="up">+17%</span></td><td><b><span class="up">+30%</span></b></td><td><span class="up">+125%</span></td><td><span class="up">+157%</span></td><td>정지·위험</td><td>27</td><td><span class="up">+92%</span></td><td><span class="up">+11%</span></td><td>23/10/12 (+40일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>23/08/11</td><td class='l'>파워로직스</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>4등</td><td></td><td><span class="up">+66%</span></td><td>7</td><td><span class="up">+24%</span></td><td><b><span class="up">+30%</span></b></td><td><span class="dn">-17%</span></td><td><span class="up">+69%</span></td><td>정지</td><td>11</td><td><span class="dn">-24%</span></td><td><span class="up">+11%</span></td><td>23/08/16 (+2일)</td></tr><tr style=''><td class='l'>24/02/13</td><td class='l'>신성델타테크</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+25%</span></td><td>2</td><td><span class="dn">-2%</span></td><td><b><span class="dn">-4%</span></b></td><td><span class="up">+18%</span></td><td><span class="up">+47%</span></td><td>정지예고</td><td>10</td><td><span class="up">+6%</span></td><td><span class="up">+23%</span></td><td>24/02/21 (+6일)</td></tr><tr style=''><td class='l'>24/02/15</td><td class='l'>파워로직스</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>4등</td><td></td><td><span class="up">+31%</span></td><td>2</td><td><span class="dn">-7%</span></td><td><b><span class="dn">-13%</span></b></td><td><span class="dn">-35%</span></td><td><span class="up">+1%</span></td><td></td><td>10</td><td><span class="dn">-44%</span></td><td><span class="up">+7%</span></td><td>24/02/15 (+0일)</td></tr><tr style=''><td class='l'>24/02/20</td><td class='l'>서남</td><td class='l'>초전도체 2023</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>5등</td><td></td><td><span class="up">+61%</span></td><td>3</td><td><span class="dn">-6%</span></td><td><b><span class="dn">-18%</span></b></td><td><span class="dn">-34%</span></td><td><span class="up">+20%</span></td><td></td><td>10</td><td><span class="dn">-44%</span></td><td><span class="up">+16%</span></td><td>24/02/21 (+1일)</td></tr><tr style=''><td class='l'>25/06/09</td><td class='l'>코나아이</td><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>4등</td><td></td><td><span class="up">+27%</span></td><td>1</td><td><span class="dn">-4%</span></td><td><b><span class="dn">-5%</span></b></td><td><span class="up">+1%</span></td><td><span class="up">+12%</span></td><td>정지예고</td><td>10</td><td><span class="dn">-7%</span></td><td><span class="up">+11%</span></td><td>25/06/09 (+0일)</td></tr><tr style=''><td class='l'>25/06/11</td><td class='l'>다날</td><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>3등</td><td></td><td><span class="up">+32%</span></td><td>1</td><td><span class="up">+1%</span></td><td><b><span class="dn">-4%</span></b></td><td><span class="up">+4%</span></td><td><span class="up">+21%</span></td><td>정지예고</td><td>10</td><td><span class="up">+9%</span></td><td><span class="up">+59%</span></td><td>25/07/07 (+18일)</td></tr><tr style='background:rgba(63,185,80,.08)'><td class='l'>25/06/13</td><td class='l'>카카오페이</td><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>대장</td><td></td><td><span class="up">+5%</span></td><td>2</td><td><span class="up">+0%</span></td><td><b><span class="up">+2%</span></b></td><td><span class="up">+32%</span></td><td><span class="up">+89%</span></td><td>정지·위험</td><td>29</td><td><span class="dn">-3%</span></td><td><span class="up">+17%</span></td><td>25/06/25 (+8일)</td></tr><tr style=''><td class='l'>25/06/24</td><td class='l'>헥토파이낸셜</td><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>-</td><td></td><td><span class="up">+66%</span></td><td>10</td><td><span class="dn">-5%</span></td><td><b><span class="dn">-10%</span></b></td><td><span class="dn">-26%</span></td><td><span class="dn">-4%</span></td><td></td><td>10</td><td><span class="dn">-25%</span></td><td><span class="up">+25%</span></td><td>25/06/24 (+0일)</td></tr><tr style=''><td class='l'>25/07/07</td><td class='l'>다날</td><td class='l'>스테이블 1파 2025</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>3등</td><td>재지정</td><td></td><td></td><td><span class="up">+2%</span></td><td><b><span class="dn">-7%</span></b></td><td><span class="dn">-15%</span></td><td><span class="up">+2%</span></td><td></td><td>10</td><td><span class="dn">-9%</span></td><td><span class="up">+5%</span></td><td>25/09/22 (+54일)</td></tr><tr style=''><td class='l'>25/12/02</td><td class='l'>코나아이</td><td class='l'>스테이블 1파 이후</td><td class='l' style='color:#f85149;font-weight:700'>1급</td><td>4등</td><td></td><td><span class="up">+5%</span></td><td>3</td><td><span class="up">+0%</span></td><td><b><span class="dn">-1%</span></b></td><td><span class="dn">-1%</span></td><td><span class="up">+0%</span></td><td></td><td>10</td><td><span class="dn">-9%</span></td><td><span class="up">+6%</span></td><td>26/02/26 (+56일)</td></tr></table></div>
+  <div style="font-size:11px;color:#8b949e;margin-top:4px">수익률 기준 = 지정 공시일 종가(해제 후 10일 최고만 해제일 종가 기준) · 초록 행 = 효력 첫날 종가가 기준가 위 · 차트의 시장경보 표시: 주 = 투자주의 · 경? = 경고 지정예고 · <b style="color:#ff8c00">경고</b> = 경고 효력일 · 정? = 정지예고 · <b>정지</b> = 매매거래정지일 · <b style="color:#d00000">위험</b> = 투자위험 효력일 · <b style="color:#2e8b57">해제</b> = 경고 해제일.</div>
+  </details>
+
+
+</div><div class="ind-t" id="ind-t-cases" style="display:none">  <div class="ohlc-bar" id="ind-cases">케이스: <button class="on" data-k="pqc2026">AI 보안 2026 (진행)</button><button data-k="stb2025">스테이블코인 2025~26</button><button data-k="whale2024">대왕고래 2024~25</button><button data-k="sc2023">초전도체 2023~24</button><button data-k="ruwar2022">러우 전쟁 2022</button><button data-k="p2e2021">P2E · NFT 2021</button><button data-k="cov2020">코로나 2020</button><button data-k="5g2019">통신장비 5G 2019</button><button data-k="pkgo2016">포켓몬고 2016</button><button data-k="ag2016">알파고 2016 (경계)</button><button data-k="zika2016">지카 2016</button><button data-k="hanmi2015">한미약품 2015</button><button data-k="mers2015">메르스 2015</button><button data-k="fin2014">핀테크 2014</button><button data-k="ebola2014">에볼라 2014</button><button data-k="uni2014">통일대박 2014</button><button data-k="print3d2013">3D프린터 2013</button><button data-k="mgame2012">모바일게임 2012</button><button data-k="nk2011">김정일 사망 2011</button><button data-k="stemcell2011">줄기세포 2011</button><button data-k="quake2011">동일본 지진 2011</button><span style="margin-left:8px;color:#6e7681">2011~16 · 2022 · 2024 케이스는 1차 정리(뉴스 흐름) — D0~D2 · 재돌파 · CMX · 투경 상세는 다음 단계</span></div>
+  <div id="ind-body"></div></div>
+</div>
+
+<div class="view" id="view-mna">
+  <div class="intro">경영권 분쟁은 이해관계자의 코멘트·공시·법원 결정 하나가 주가를 압도한다. 케이스별로 데일리 이벤트(공시·뉴스·법원·규제)를 캔들 위에 겹쳐 보고, 어떤 이벤트가 어떤 방향으로 반응했는지 추적한다.</div>
+  <details class="intro" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;color:#e3b341">유형별 비교 · 매매 규칙 초안 (2차 · 2026-12-06 · 8개 케이스) — 펼치기</summary>
+  <table class="evt" style="margin-top:8px"><tr><th class="l">유형</th><th class="l">케이스</th><th class="l">가장 강한 레그 (진입)</th><th class="l">끝나는 신호 (청산)</th></tr>
+  <tr><td class="l">공개매수 경쟁</td><td class="l">고려아연 ① · 에스엠</td><td class="l">공개매수가 위 거래 유지 → 대항 공개매수 발표 ~ 다음 날</td><td class="l">경쟁자 철수 · 합의 공시(에스엠 -23.5%) · 이후 시세 ≈ 공개매수가 × 배정률 + 사후가 × (1-배정률)</td></tr>
+  <tr><td class="l">적대적 공개매수 (단독 · 최소 수량 조건)</td><td class="l">한국앤컴퍼니</td><td class="l">발표일 공개매수가 위 갭 (매수 주체 = 방어 측)</td><td class="l">방어 측 우호 지분 과반 근접(-25%) · 가격 상향 다음 날 시가가 고가 · 실패 시 매수 0주</td></tr>
+  <tr><td class="l">장내 매수 경쟁</td><td class="l">고려아연 ②③ · 한진칼 2026 · 한진칼 2020 · 현대엘리베이터</td><td class="l">매집 주체 노출 공시 · 의결권 기준일 전 매집 · 주총 패배 측의 추가 매집(한진칼 2020) — 소화 후 2차 레그</td><td class="l">거래 마른 스퀴즈 + 새 매수 주체 없는 이벤트 · 희석성 조달(유증) 결의 · 인수 측 공식 선언 · 마지막 매수일</td></tr>
+  <tr><td class="l">표 대결 (매집 없음)</td><td class="l">한미사이언스 · 금호석유</td><td class="l">분쟁 점화 1~3일 · 새 표 대결 일정 공시 다음 날</td><td class="l">캐스팅보터 지지 선언(한미 -24%) · 주총 결과 다음 날 · 이후 고점은 실적인지 분리</td></tr>
+  </table>
+  <div style="margin-top:8px;line-height:1.7"><b style="color:#f0f6fc">공통 원리 (2차에서 확인)</b><br>
+  ① <b>프리미엄은 "승부가 안 난 상태"에 붙는다.</b> 한쪽으로 기우는 사건은 방향과 무관하게 급락 — 백기사 등장(한진칼 2019 델타 -15%) · 캐스팅보터 지지(한미 -24%) · 경쟁자 철수(에스엠 -23.5%) · 방어 측 과반(한국앤컴퍼니 -25%) · 가처분 기각(한진칼 2020 -27%).<br>
+  ② <b>레그를 만드는 것은 표 계산이 아니라 "누가 장내에서 사야 하는가".</b> 살 주체가 있으면 소화 후 2차 레그(고려아연 · 한진칼 2020 · 2026), 없으면 점화 직후가 최고가(한미 · 금호).<br>
+  ③ <b>법원 · 당국 결정은 다음 수를 강제한다.</b> 유증 금지 가처분 인용 = 급등(에스엠 → 대항 공개매수 · 현대엘리 공모 철회 · 고려아연 금감원 제동), 희석성 조달 결의 = 급락.<br>
+  ④ <b>공시는 장후 · 주말에 나온다.</b> 반응일은 다음 거래일 시가 — 좋은 공시의 다음 날 시가가 고가인 경우가 많다(한국앤컴퍼니 12/18 · 한미 10/24).<br>
+  ⑤ <b>잡주 대장(우선주 · 동반주)의 꼭지는 대장의 꼭지가 아니다</b> (한진칼 2026).</div>
+  <div style="margin-top:6px;color:#8b949e;font-size:12px">대장은 거래대금 기준 · 오스템임플란트 2023(단일 인수자 공개매수 → 상장폐지)은 시세 데이터가 없어 제외 · 케이스별 미확인 날짜는 각 교훈 끝에 표기</div></details>
+  <div class="ohlc-bar" id="mna-cases">케이스: <button class="on" data-k="hanjinkal">한진칼 2026 (진행 중)</button><button data-k="koreazinc">고려아연 2024~25</button><button data-k="hanmi">한미사이언스 2024</button><button data-k="hankook">한국앤컴퍼니 2023</button><button data-k="sm">에스엠 2023</button><button data-k="kumho">금호석유 2021</button><button data-k="hanjinkal2020">한진칼 2019~20</button><button data-k="hyundaielev">현대엘리베이터 2003~04</button></div>
+  <div id="mna-body"></div>
+</div>
+<script>
+const COLORS = ['#ff6b6b', '#4ecdc4', '#ffd166', '#a29bfe', '#74b9ff', '#fd79a8', '#55efc4', '#fab1a0', '#81ecec'];
+const TYPE_COLOR = { '대선': '#f85149', '산업': '#3fb950', '경영권': '#e3b341' };
+const TYPE_DESC = { '대선': '대선 테마 (Tier 1)', '산업': '산업 테마 (Tier 1급)', '경영권': '경영권 분쟁·지분 매입 (Tier 1.5~2)' };
+let DATA = null; const drawn = {};
+const ts = d => Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8));
+const fd = d => d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+// 대장(★) = 테마 구간 거래대금 합계 1위 (데이터에서 정렬해 둠, valwarn 종목은 판정 제외)
+const leadOf = e => e.members.find(m => !m.valwarn) || e.members[0];
+function cardHTML(e, cid, compact) {
+  const ld = leadOf(e);
+  const rows = e.members.map(m => { const L = m === ld;
+    return '<tr' + (L ? ' class="lead"' : '') + '><td class="l">' + (L ? '★ ' : '') + m.name + (m.valwarn ? ' <span title="' + m.valwarn + '">⚠</span>' : '') + '</td>'
+      + '<td' + (m.valwarn ? ' class="warn"' : '') + '>' + (m.sumval || 0).toLocaleString() + '</td><td' + (m.valwarn ? ' class="warn"' : '') + '>' + Math.round(m.maxval).toLocaleString() + '</td>'
+      + '<td>' + m.mult.toFixed(1) + '배</td><td>' + fd(m.low) + ' → ' + fd(m.peak) + '</td><td>' + m.days + '일</td></tr>'; }).join('');
+  return '<div class="card"><h3>' + e.title + ' <span class="tag ' + e.type + '">' + e.type + '</span></h3>'
+    + '<div class="meta">구간 ' + e.start + ' ~ ' + e.end + (e.event ? ' · 대선일 ' + e.event : '') + ' · 종목 ' + e.members.length + '개 · 대장 ★ ' + ld.name + '</div>'
+    + (e.note && !compact ? '<div class="case-note">' + e.note + '</div>' : '')
+    + '<div class="cv"><canvas id="' + cid + '"></canvas></div>'
+    + (compact ? '' : '<table><tr><th class="l">종목 (★ = 구간 거래대금 1위)</th><th>구간 거래대금 합계(억)</th><th>최대 일 거래대금(억)</th><th>저점→고점 배수</th><th>저점 → 고점</th><th>영업일</th></tr>' + rows + '</table>'
+      + '<div class="ohlc-bar" id="ob_' + e.id + '">캔들 · 이평 5/10/20/60/120/200 · 아래 = 거래대금(억) · ▲ 상한가 · 휠 = 1캔들 이동 · 드래그 → 확대 / ← 전체 · 더블클릭 = 처음:' + e.members.map(m => '<button data-c="' + m.code + '"' + (m === ld ? ' class="on"' : '') + '>' + (m === ld ? '★ ' : '') + m.name + '</button>').join('') + '</div>'
+      + '<div class="ohlc" id="oc_' + e.id + '"></div><div class="ohlc-info" id="oi_' + e.id + '"></div>'
+      + '<div class="note">거래대금 = 네이버 수정주가 × 거래량 근사. 과거 감자·병합이 있던 종목은 왜곡될 수 있음(⚠ 표시).</div>')
+    + '</div>';
+}
+// ===== 공통 캔들 차트 (2026-11-13 BT) =====
+// 이동평균 5·10·20·60·120일, 휠 = 1캔들씩 이동(위 = 과거 / 아래 = 최근), 드래그 오른쪽 = 선택 구간 확대 / 왼쪽 = 전체 축소, 더블클릭 = 처음 보기
+// 범례 = 크로스헤어 위치 캔들의 시고저종 + 종가 등락률(전일 종가 대비) + 거래대금 + 이평 값
+const UPC = '#DC0000', DNC = '#003CC8';
+// 회색 HTS 테마 (마켓 타이밍 · 주도주 사이클과 같은 설정 · 2026-12-07): 5 검정 · 10 파랑 · 20 노랑 · 60 보라 · 120 초록 · 200 빨강 굵게
+const MAS = [[5, '#000000', 1], [10, '#0000FF', 1], [20, '#FFFF00', 1.2], [60, '#9900CC', 1.4], [120, '#008000', 1.4], [200, '#FF0000', 2.5]];
+const MATX = c => c === '#FFFF00' ? '#8a7000' : c;   // 범례 글자색 (노랑은 밝은 바탕에서 안 보여 진하게)
+const GRAYOPT = { layout: { background: { color: '#C0C0C0' }, textColor: '#111111', fontSize: 12 }, grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } },
+  crosshair: { mode: 0, vertLine: { color: '#FF0000', width: 1, style: 0, labelBackgroundColor: '#C00000' }, horzLine: { color: '#FF0000', width: 1, style: 0, labelBackgroundColor: '#C00000' } } };
+const tD = s => s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+// 차트 날짜 표기 = YYYY/MM/DD (아래 축 · 크로스헤어 날짜 칸, 2026-12-10)
+const fmtT = t => { if (t == null) return ''; if (typeof t === 'string') return t.replace(/-/g, '/'); if (typeof t === 'number') { const d = new Date(t * 1000); return d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCDate()).padStart(2, '0'); } return t.year + '/' + String(t.month).padStart(2, '0') + '/' + String(t.day).padStart(2, '0'); };
+const nf = v => Math.round(v).toLocaleString();
+function smaD(rows, n) { const out = []; let s = 0; for (let i = 0; i < rows.length; i++) { s += rows[i][4]; if (i >= n) s -= rows[i - n][4]; if (i >= n - 1) out.push({ time: tD(rows[i][0]), value: s / n }); } return out; }
+// rows = [[YYYYMMDD,o,h,l,c,거래대금억]], opt = { title, from, to, markers, bgFn, onClick, onHover }
+function mkCandle(box, rows, opt) {
+  if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); if (box._ch.vchart) box._ch.vchart.remove(); box._ch = null; }
+  // 가격 차트(위) + 거래대금 차트(아래, 우측 축 = 거래대금 억) — 지수 차트(noVal)는 가격만
+  const VOL = !opt.noVal, VH = 24;
+  box.style.position = 'relative'; box.innerHTML = '<div class="lg"></div><div class="selbox"></div><div class="pc" style="position:absolute;left:0;right:0;top:0;bottom:' + (VOL ? VH : 0) + '%"></div>'
+    + (VOL ? '<div class="vc" style="position:absolute;left:0;right:0;bottom:0;height:' + VH + '%;border-top:1px solid #808080"></div><div class="vlbl" style="bottom:calc(' + VH + '% - 16px)">거래대금(억)</div>' : '');
+  const pc = box.querySelector('.pc'), vc = box.querySelector('.vc');
+  const base = { autoSize: true, ...GRAYOPT,
+    handleScroll: { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: false, price: true }, axisDoubleClickReset: true } };
+  const chart = LightweightCharts.createChart(pc, { ...base,
+    rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.12, bottom: 0.04 } },
+    timeScale: { borderColor: '#808080', tickMarkFormatter: t => fmtT(t), rightOffset: 3, visible: !VOL && !opt.hideTime },
+    localization: { locale: 'ko-KR', timeFormatter: fmtT, priceFormatter: p => p < 0 ? '' : nf(p) } });
+  const vchart = VOL ? LightweightCharts.createChart(vc, { ...base,
+    handleScroll: false, handleScale: false,
+    rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.12, bottom: 0 } },
+    timeScale: { borderColor: '#808080', tickMarkFormatter: t => fmtT(t), rightOffset: 3, visible: !opt.hideTime },
+    localization: { locale: 'ko-KR', timeFormatter: fmtT, priceFormatter: p => p < 0 ? '' : nf(p) } }) : null;
+  const bgSet = c => { const bg = c.addHistogramSeries({ priceScaleId: 'bg', priceLineVisible: false, lastValueVisible: false });
+    c.priceScale('bg').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
+    bg.setData(rows.map(r => ({ time: tD(r[0]), value: 1, color: opt.bgFn(r[0]) || 'rgba(0,0,0,0)' }))); };
+  if (opt.bgFn) { bgSet(chart); if (vchart) bgSet(vchart); }
+  const vs = vchart ? vchart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }) : null;
+  const cs = chart.addCandlestickSeries({ upColor: UPC, downColor: DNC, borderUpColor: UPC, borderDownColor: DNC, wickUpColor: UPC, wickDownColor: DNC, priceLineVisible: false, lastValueVisible: false });
+  const maMap = MAS.map(([n, c, w]) => { const s = chart.addLineSeries({ color: c, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    const d = smaD(rows, n); s.setData(d); return Object.fromEntries(d.map(x => [x.time, x.value])); });
+  cs.setData(rows.map(r => ({ time: tD(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] })));
+  if (vs) vs.setData(rows.map((r, i) => ({ time: tD(r[0]), value: r[5], color: r[4] >= (i ? rows[i - 1][4] : r[1]) ? UPC : DNC })));
+  if (vchart) { // 거래대금 차트는 가격 차트를 따라감 (기간 · 크로스헤어)
+    let vb = false;
+    chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (r && !box._dead2) try { vchart.timeScale().setVisibleLogicalRange(r); } catch (e) {} });
+    const tStr = p => p && p.time != null ? (typeof p.time === 'string' ? p.time : null) : null;
+    chart.subscribeCrosshairMove(p => { if (vb) return; const t = tStr(p), i = t ? idxV[t] : undefined; vb = true; try { if (i === undefined) vchart.clearCrosshairPosition(); else vchart.setCrosshairPosition(rows[i][5], t, vs); } catch (e) {} vb = false; });
+    vchart.subscribeCrosshairMove(p => { if (vb) return; const t = tStr(p), i = t ? idxV[t] : undefined; vb = true; try { if (i === undefined) chart.clearCrosshairPosition(); else chart.setCrosshairPosition(rows[i][4], t, cs); } catch (e) {} vb = false; });
+  }
+  const idxV = {}; rows.forEach((r, i) => idxV[tD(r[0])] = i);
+  const mk = (opt.markers || []).slice();
+  for (let i = 1; i < rows.length; i++) { const c = rows[i][4] / rows[i - 1][4];
+    if (c >= 1.295) mk.push({ time: tD(rows[i][0]), position: 'belowBar', color: '#b8860b', shape: 'arrowUp', text: '' });
+    if (c <= 0.705) mk.push({ time: tD(rows[i][0]), position: 'belowBar', color: '#0000CD', shape: 'arrowDown', text: '' }); }
+  mk.sort((a, b) => a.time > b.time ? 1 : a.time < b.time ? -1 : 0); cs.setMarkers(mk);
+  const idx = {}; rows.forEach((r, i) => idx[tD(r[0])] = i);
+  const lg = box.querySelector('.lg');
+  const legend = t => { const i = t != null && idx[t] !== undefined ? idx[t] : rows.length - 1; const r = rows[i]; if (!r) return; const pc = i ? rows[i - 1][4] : r[1], ch = (r[4] / pc - 1) * 100, col = ch >= 0 ? UPC : DNC, tt = tD(r[0]);
+    if (opt.newsFn) { lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  <span style="color:' + col + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</span><br>' + opt.newsFn(r[0]); return; }
+    lg.innerHTML = '<b>' + opt.title + '</b> ' + tt + '  시 ' + nf(r[1]) + '  고 ' + nf(r[2]) + '  저 ' + nf(r[3]) + '  종 <span style="color:' + col + '">' + nf(r[4]) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%)</span>' + (opt.noVal ? '' : '  대금 ' + nf(r[5]) + '억') + '<br>'
+      + MAS.map(([n, c], j) => maMap[j][tt] != null ? '<span style="color:' + MATX(c) + '">' + n + ' ' + nf(maMap[j][tt]) + '</span>' : '').join('  '); };
+  legend(null);
+  chart.subscribeCrosshairMove(p => { const t = p && p.time != null ? (typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0')) : null; legend(t); if (opt.onHover) opt.onHover(t ? t.replace(/-/g, '') : null); });
+  // 차트 하단 가로 스크롤바 (빠른 좌우 이동): 손잡이 드래그 = 이동, 트랙 클릭 = 그 위치로 점프, 스크롤바 위 휠 = 5캔들씩
+  if (!box._sb && !opt.noSB) { const sb = document.createElement('div'); sb.className = 'hscroll'; sb.innerHTML = '<div class="th"></div>'; box.after(sb); box._sb = sb;
+    const th = sb.querySelector('.th'); let drag = null;
+    const W = () => sb.clientWidth - 82;
+    th.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); const c = box._ch; if (!c) return; const r = c.chart.timeScale().getVisibleLogicalRange(); drag = { x: e.clientX, r }; th.classList.add('on'); });
+    window.addEventListener('mousemove', e => { if (!drag || !box._ch) return; const c = box._ch, n = c.rows.length, dx = (e.clientX - drag.x) / W() * n;
+      c.chart.timeScale().setVisibleLogicalRange({ from: drag.r.from + dx, to: drag.r.to + dx }); });
+    window.addEventListener('mouseup', () => { if (drag) { drag = null; th.classList.remove('on'); } });
+    sb.addEventListener('mousedown', e => { if (e.target === th || !box._ch) return; const c = box._ch, n = c.rows.length, r = c.chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+      const x = e.clientX - sb.getBoundingClientRect().left; if (x > W()) return; const mid = x / W() * n, w = r.to - r.from; c.chart.timeScale().setVisibleLogicalRange({ from: mid - w / 2, to: mid + w / 2 }); });
+    sb.addEventListener('wheel', e => { if (!box._ch) return; e.preventDefault(); const ts = box._ch.chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const s = (e.deltaY || e.deltaX) < 0 ? -5 : 5; ts.setVisibleLogicalRange({ from: r.from + s, to: r.to + s }); }, { passive: false });
+  }
+  const sbSync = () => { if (o.dead || !box._sb) return; const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return; const n = rows.length, sb = box._sb, th = sb.querySelector('.th'), W = sb.clientWidth - 82;
+    const a = Math.max(0, r.from) / n, b = Math.min(n, r.to + 1) / n; th.style.left = (a * W) + 'px'; th.style.width = Math.max(14, (b - a) * W) + 'px'; };
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => setTimeout(sbSync, 0));
+  if (box._sb) box._sb.style.display = '';
+  // 우측 상단 봉수 입력 (대시보드 미국장/한국장 카드와 같은 방식) — 입력 후 Enter: 화면 오른쪽 끝 캔들 기준으로 N봉 표시
+  const bc = document.createElement('div'); bc.className = 'barcnt'; bc.innerHTML = '<input type="text" title="표시 봉 수 (5~' + rows.length + ', Enter)"><span>봉</span>'; box.appendChild(bc);
+  const bIn = bc.querySelector('input');
+  ['mousedown', 'dblclick', 'wheel'].forEach(ev => bc.addEventListener(ev, e => e.stopPropagation()));
+  const syncCnt = () => { if (o.dead || document.activeElement === bIn) return; const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+    const a = Math.max(0, Math.ceil(r.from)), b = Math.min(rows.length - 1, Math.floor(r.to)); bIn.value = Math.max(0, b - a + 1); };
+  const applyCnt = () => { const n = parseInt(bIn.value, 10); if (!n || n < 5) { syncCnt(); return; } const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+    const end = Math.min(rows.length - 1, Math.floor(r.to)), m = Math.min(n, rows.length);
+    let from = end - m + 1; if (from < 0) from = 0; chart.timeScale().setVisibleLogicalRange({ from: from, to: from + m - 1 }); setTimeout(lastLbl, 60); };
+  bIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCnt(); bIn.blur(); } });
+  bIn.addEventListener('blur', () => setTimeout(syncCnt, 50));
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => setTimeout(syncCnt, 30));
+  // 캔들 위에 마우스가 올라가면 키움식 툴팁 (시고저종 = 전일 종가 대비 %, 거래대금 = 전일 대비 %, 이평 = 종가 대비 이평 위치 %)
+  const tipEl = document.createElement('div'); tipEl.className = 'ctip'; box.appendChild(tipEl);
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const sg = v => (v >= 0 ? '' : '') + v.toFixed(2) + '%';
+  chart.subscribeCrosshairMove(p => {
+    if (!p || p.time == null || !p.point) { tipEl.style.display = 'none'; return; }
+    const t = typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0');
+    const i = idx[t]; if (i === undefined) { tipEl.style.display = 'none'; return; }
+    const r = rows[i], yH = cs.priceToCoordinate(r[2]), yL = cs.priceToCoordinate(r[3]);
+    if (yH == null || yL == null || p.point.y < yH - 4 || p.point.y > yL + 4) { tipEl.style.display = 'none'; return; }
+    const pc = i ? rows[i - 1][4] : r[1], pv = i ? rows[i - 1][5] : null, q = v => '(' + sg((v / pc - 1) * 100) + ')';
+    const dt = new Date(t + 'T00:00:00'), tt = tD(r[0]);
+    const line = (k, v, e) => '<div><span class="k">' + k + '</span>: ' + v + (e ? ' ' + e : '') + '</div>';
+    tipEl.innerHTML = line('일자', tt.replace(/-/g, '/') + '(' + WD[dt.getDay()] + ')') + '<div class="nm">' + opt.title.replace(/^\[[^\]]*\]\s*/, '').replace('★ ', '') + '</div>'
+      + line('시가', nf(r[1]), q(r[1])) + line('고가', nf(r[2]), q(r[2])) + line('저가', nf(r[3]), q(r[3])) + line('종가', '<b>' + nf(r[4]) + '</b>', q(r[4]))
+      + line('거래대금', nf(r[5]) + '억', pv ? '(' + sg((r[5] / pv - 1) * 100) + ')' : '')
+      + '<div class="nm">[가격 이동평균]</div>' + MAS.map(([n], j) => maMap[j][tt] != null ? line(String(n), nf(maMap[j][tt]), '(' + sg((maMap[j][tt] / r[4] - 1) * 100) + ')') : '').join('');
+    tipEl.style.display = 'block';
+    const W = box.clientWidth, H = box.clientHeight, tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    let x = p.point.x + 16, y = p.point.y + 12; if (x + tw > W - 84) x = p.point.x - tw - 16; if (y + th > H) y = Math.max(0, H - th - 4);
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+  });
+  box.addEventListener('mouseleave', () => { tipEl.style.display = 'none'; });
+  if (opt.onClick) chart.subscribeClick(p => { if (p && p.time != null) opt.onClick((typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0')).replace(/-/g, '')); });
+  if (opt.onClick && vchart) vchart.subscribeClick(p => { if (p && p.time != null && typeof p.time === 'string') opt.onClick(p.time.replace(/-/g, '')); });
+  const o = { chart, vchart, cs, rows, idx, box };
+  // 우측 가격축: 화면에 보이는 마지막 캔들 종가 박스 + 그 아래 전일 대비 등락률 (키움 HTS 방식)
+  const tag = document.createElement('div'); tag.className = 'pxtag'; box.appendChild(tag);
+  const dtag = document.createElement('div'); dtag.className = 'dttag'; box.appendChild(dtag);   // 우하단: 화면 마지막 캔들 날짜 (키움식)
+  let pl = null;
+  const lastLbl = () => { if (o.dead) return; const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.floor(r.to))), c = rows[i][4], pc = i ? rows[i - 1][4] : rows[i][1], ch = (c / pc - 1) * 100, col = ch >= 0 ? UPC : DNC;
+    const lo = { price: c, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' };
+    if (pl) pl.applyOptions(lo); else pl = cs.createPriceLine(lo);
+    const y = cs.priceToCoordinate(c), w = chart.priceScale('right').width();
+    if (y == null || !w) { tag.style.display = 'none'; return; }
+    const th = (vchart || chart).timeScale().height(); if (opt.hideTime || !th) dtag.style.display = 'none'; else { dtag.style.width = w + 'px'; dtag.style.height = th + 'px'; dtag.style.lineHeight = th + 'px'; dtag.textContent = tD(rows[i][0]).replace(/-/g, '/'); dtag.style.display = 'block'; }
+    tag.style.display = 'block'; tag.style.top = (y - 9) + 'px'; tag.style.width = w + 'px';
+    tag.innerHTML = '<div class="p" style="background:' + col + '">' + nf(c) + '</div><div class="c" style="color:' + (ch >= 0 ? '#ff6b6b' : '#6ea8ff') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</div>'; };
+  const lastLblAsync = () => setTimeout(lastLbl, 30);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(lastLblAsync);
+  chart.subscribeCrosshairMove(lastLblAsync);
+  new ResizeObserver(lastLblAsync).observe(box);
+  o.show = (a, b) => { const i = rows.findIndex(r => r[0] >= a), j = rows.length - 1 - [...rows].reverse().findIndex(r => r[0] <= b); chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, i) - 5, to: j + 5 }); setTimeout(() => o.refreshTag && o.refreshTag(), 60); };
+  o.home = () => o.show(opt.from || rows[0][0], opt.to || rows[rows.length - 1][0]);
+  o.around = day => { let i = rows.findIndex(r => r[0] >= day); if (i < 0) i = rows.length - 1; chart.timeScale().setVisibleLogicalRange({ from: i - 90, to: i + 29 }); setTimeout(() => o.refreshTag && o.refreshTag(), 60); };
+  o.home(); setTimeout(lastLbl, 60); setTimeout(lastLbl, 700); setTimeout(sbSync, 80); setTimeout(sbSync, 700); setTimeout(syncCnt, 80); setTimeout(syncCnt, 700);
+  o.refreshTag = lastLbl;
+  // 마우스: 휠·드래그 (컨테이너에 1번만 연결, 차트 교체 시 box._ch 갱신)
+  box._ch = o;
+  if (!box._bound) { box._bound = true;
+    const ts = () => box._ch.chart.timeScale(), sb = () => box.querySelector('.selbox'), px = e => e.clientX - box.getBoundingClientRect().left;
+    box.addEventListener('wheel', e => { if (!box._ch) return; e.preventDefault(); const r = ts().getVisibleLogicalRange(); if (!r) return; const s = e.deltaY < 0 ? -1 : 1; ts().setVisibleLogicalRange({ from: r.from + s, to: r.to + s }); }, { passive: false });
+    let x0 = null;
+    box.addEventListener('mousedown', e => { if (e.button !== 0 || !box._ch) return; const x = px(e); if (x > box.clientWidth - 82) return; x0 = x; const b = sb(); b.style.left = x + 'px'; b.style.width = '0px'; b.style.display = 'block'; });
+    window.addEventListener('mousemove', e => { if (x0 == null) return; const x = Math.max(0, Math.min(px(e), box.clientWidth - 82)), b = sb(); b.style.left = Math.min(x0, x) + 'px'; b.style.width = Math.abs(x - x0) + 'px'; });
+    window.addEventListener('mouseup', e => { if (x0 == null) return; const x1 = Math.max(0, Math.min(px(e), box.clientWidth - 82)); sb().style.display = 'none'; const a = x0; x0 = null; if (Math.abs(x1 - a) < 6) return;
+      const r = ts().getVisibleLogicalRange(); if (!r) return;
+      if (x1 > a) { const l1 = ts().coordinateToLogical(a), l2 = ts().coordinateToLogical(x1); if (l1 != null && l2 != null && l2 - l1 >= 3) ts().setVisibleLogicalRange({ from: l1, to: l2 }); }
+      else { const n = box._ch.rows.length; ts().setVisibleLogicalRange({ from: -2, to: n + 2 }); } });
+    box.addEventListener('dblclick', () => box._ch && box._ch.home());
+  }
+  return o;
+}
+// 테마 합산 거래대금(바, 우측 축 = 억) + 시장(코스피+코스닥) 거래대금 대비 비중(선, 좌측 축 = %) — 2026-12-09
+function mkTheme(box, k, tv, bgFn) {
+  if (box._ch) { box._ch.dead = true; box._ch.chart.remove(); box._ch = null; }
+  box.style.position = 'relative'; box.innerHTML = '<div class="lg"></div><div class="pc" style="position:absolute;left:0;right:0;top:0;bottom:0"></div>';
+  const m = {}; (tv || []).forEach(r => m[r[0]] = r);
+  const rows = k.map(r => { const x = m[r[0]]; return [r[0], 0, 0, 0, x ? x[1] : 0, x ? x[2] : null, x ? x[3] : 0]; });
+  const chart = LightweightCharts.createChart(box.querySelector('.pc'), { autoSize: true, ...GRAYOPT,
+    handleScroll: { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: false, price: true } },
+    rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.22, bottom: 0 } },
+    leftPriceScale: { visible: true, borderColor: '#808080', scaleMargins: { top: 0.22, bottom: 0.02 } },
+    timeScale: { borderColor: '#808080', tickMarkFormatter: t => fmtT(t), rightOffset: 3 },
+    localization: { locale: 'ko-KR', timeFormatter: fmtT, priceFormatter: p => p < 0 ? '' : nf(p) } });
+  if (bgFn) { const bg = chart.addHistogramSeries({ priceScaleId: 'bg', priceLineVisible: false, lastValueVisible: false });
+    chart.priceScale('bg').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
+    bg.setData(rows.map(r => ({ time: tD(r[0]), value: 1, color: bgFn(r[0]) || 'rgba(0,0,0,0)' }))); }
+  const hs = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false });
+  hs.setData(rows.map(r => ({ time: tD(r[0]), value: r[4], color: r[6] ? '#6f42c1' : '#6f42c180' })));
+  const ls = chart.addLineSeries({ priceScaleId: 'left', color: '#c00000', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', formatter: v => v.toFixed(1) + '%' } });
+  ls.setData(rows.filter(r => r[5] != null).map(r => ({ time: tD(r[0]), value: r[5] })));
+  ls.createPriceLine({ price: 5, color: '#1a7f37', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
+  const idx = {}; rows.forEach((r, i) => idx[tD(r[0])] = i);
+  const lg = box.querySelector('.lg');
+  const legend = t => { const i = t != null && idx[t] !== undefined ? idx[t] : rows.length - 1; const r = rows[i]; if (!r) return;
+    lg.innerHTML = '<b>[테마 합산 대금]</b> ' + tD(r[0]) + '  <b style="color:#5a2ea6">' + nf(r[4]) + '억</b>' + (r[6] ? '' : ' <span style="color:#777">(근사)</span>') + '  · 시장 대비 <b style="color:#c00000">' + (r[5] == null ? '-' : r[5].toFixed(2) + '%') + '</b> <span style="color:#777">(초록 점선 = 5%)</span>'; };
+  legend(null);
+  chart.subscribeCrosshairMove(p => legend(p && typeof p.time === 'string' ? p.time : null));
+  if (!box._bound) { box._bound = true; box.addEventListener('wheel', e => { if (!box._ch) return; e.preventDefault(); const ts = box._ch.chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const s = e.deltaY < 0 ? -1 : 1; ts.setVisibleLogicalRange({ from: r.from + s, to: r.to + s }); }, { passive: false }); }
+  const o = { chart, cs: hs, rows, idx, box }; box._ch = o; return o;
+}
+// 두 차트 X축·크로스헤어 연동 (날짜 기준)
+function linkCharts(a, b) {
+  if (!a || !b) return; let busy = false;
+  // a = 기준 차트(항상 따라가게 함), b = 따라가는 차트. b가 a를 움직이는 건 사용자가 b를 직접 조작한 직후(1.5초)만 — 데이터 범위가 짧은 b가 기간을 되돌리는 것 방지 (2026-12-09)
+  const touch = o => { if (o.box && !o.box._touchB) { o.box._touchB = true; ['wheel', 'mousedown', 'touchstart', 'dblclick'].forEach(ev => o.box.addEventListener(ev, () => { o.box._user = Date.now(); }, { passive: true })); } };
+  touch(b);
+  const sync = (x, y, gate) => x.chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (busy || x.dead || y.dead) return; if (gate && !(x.box && x.box._user && Date.now() - x.box._user < 1500)) return; const r = x.chart.timeScale().getVisibleRange(); if (!r) return; busy = true; try { y.chart.timeScale().setVisibleRange(r); } catch (e) {} busy = false; });
+  sync(a, b, false); sync(b, a, true);
+  const ch = (x, y) => x.chart.subscribeCrosshairMove(p => { if (x.dead || y.dead) return; if (!p || p.time == null) { y.chart.clearCrosshairPosition(); return; } const t = typeof p.time === 'string' ? p.time : null; const i = t ? y.idx[t] : undefined; if (i === undefined) { y.chart.clearCrosshairPosition(); return; } y.chart.setCrosshairPosition(y.rows[i][4], t, y.cs); });
+  ch(a, b); ch(b, a);
+}
+const OHLC = {}, OCH = {};
+function drawOHLC(e, code) {
+  const box = document.getElementById('oc_' + e.id); if (!box || !window.LightweightCharts) return;
+  const go = d => {
+    const rows = d.members[code]; if (!rows) { box.innerHTML = '<div class="note" style="padding:10px">캔들 데이터 없음</div>'; return; }
+    const m = e.members.find(x => x.code === code);
+    OCH[e.id] = mkCandle(box, rows, { title: m.name, from: e.viewStart, to: e.viewEnd });
+    OCH[e.id].show(e.start.replace(/-/g, ''), e.end.replace(/-/g, ''));
+  };
+  if (OHLC[e.id]) return go(OHLC[e.id]);
+  fetch('data/theme_ohlc/' + e.id + '.json', { cache: 'no-store' }).then(r => r.json()).then(d => { OHLC[e.id] = d; go(d); })
+    .catch(err => { box.innerHTML = '<div class="note" style="padding:10px">캔들 데이터를 불러오지 못했습니다: ' + err + '</div>'; });
+}
+function bindOHLC(e) {
+  const bar = document.getElementById('ob_' + e.id); if (!bar) return;
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => { bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawOHLC(e, b.dataset.c); });
+  // 화면에 보일 때 그리기 (카드 11개를 한꺼번에 그리지 않음)
+  const io = new IntersectionObserver(en => { if (en[0].isIntersecting) { io.disconnect(); drawOHLC(e, leadOf(e).code); } }, { rootMargin: '300px' });
+  io.observe(document.getElementById('oc_' + e.id));
+}
+function drawChart(e, cid) {
+  if (drawn[cid]) return; const el = document.getElementById(cid); if (!el) return; drawn[cid] = true;
+  const a = e.start.replace(/-/g, ''), base = s => { const p = s.find(x => x[0] >= a) || s[0]; return p[1]; };
+  const ds = e.members.map((m, i) => { const b = base(m.series); return { label: m.name, data: m.series.map(x => ({ x: ts(x[0]), y: x[1] / b * 100 })), borderColor: COLORS[i % COLORS.length], borderWidth: i === 0 ? 2 : 1.2, pointRadius: 0, tension: 0 }; });
+  ['KOSPI', 'KOSDAQ'].forEach((k, j) => { const s = e.index[k]; if (!s || !s.length) return; const b = base(s);
+    ds.push({ label: k, data: s.map(x => ({ x: ts(x[0]), y: x[1] / b * 100 })), borderColor: j ? '#6e7681' : '#8b949e', borderDash: [4, 3], borderWidth: 1, pointRadius: 0 }); });
+  const ann = {};
+  if (e.event) ann.ev = { type: 'line', scaleID: 'x', value: Date.parse(e.event), borderColor: '#f85149', borderWidth: 1.5, borderDash: [5, 4], label: { display: true, content: '대선', position: 'start', color: '#f85149', backgroundColor: 'rgba(13,17,23,0.7)', font: { size: 10 } } };
+  ann.win = { type: 'box', xMin: Date.parse(e.start), xMax: Date.parse(e.end), backgroundColor: TYPE_COLOR[e.type] + '10', borderWidth: 0 };
+  new Chart(el.getContext('2d'), { type: 'line', data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+    interaction: { mode: 'nearest', axis: 'x', intersect: false },
+    plugins: { legend: { labels: { color: '#c9d1d9', font: { size: 10 }, boxWidth: 12, boxHeight: 2 } }, annotation: { annotations: ann },
+      tooltip: { callbacks: { title: it => new Date(it[0].parsed.x).toISOString().slice(0, 10), label: it => it.dataset.label + ' ' + (it.parsed.y / 100).toFixed(2) + '배' } } },
+    scales: { x: { type: 'time', time: { unit: 'month', displayFormats: { month: 'yy.MM' } }, ticks: { color: '#8b949e', font: { size: 9 }, maxRotation: 0, autoSkip: true }, grid: { color: '#21262d' } },
+      y: { type: 'logarithmic', ticks: { color: '#8b949e', font: { size: 9 }, callback: v => (v / 100).toFixed(v < 100 ? 1 : 0) + '배' }, grid: { color: '#21262d' } } } } });
+}
+function renderTime() {
+  const eps = DATA.episodes.slice().sort((p, q) => p.start.localeCompare(q.start));
+  document.getElementById('time-list').innerHTML = eps.map(e => cardHTML(e, 't_' + e.id, false)).join('');
+  eps.forEach(e => { drawChart(e, 't_' + e.id); bindOHLC(e); });
+}
+function renderType() {
+  if (document.getElementById('type-grid').children.length) return;
+  document.getElementById('type-grid').innerHTML = ['대선', '산업', '경영권'].map(t => '<div class="col"><h2 style="color:' + TYPE_COLOR[t] + ';border-color:' + TYPE_COLOR[t] + '">' + TYPE_DESC[t] + '</h2>'
+    + DATA.episodes.filter(e => e.type === t).sort((p, q) => p.start.localeCompare(q.start)).map(e => cardHTML(e, 'y_' + e.id, true)).join('') + '</div>').join('');
+  DATA.episodes.forEach(e => drawChart(e, 'y_' + e.id));
+}
+// ===== 경영권 분쟁 세부 탭 =====
+const ACOL = { Y: '#ff7b72', K: '#79c0ff', C: '#d2a8ff', R: '#e3b341', M: '#57606a' };
+const MKC = { Y: '#b71c1c', K: '#0b4aa2', C: '#5b2bb0', R: '#7a4f00', M: '#24292f' }; // 차트 위 글자용 진한 색
+const MNA_LESSON = {
+  koreazinc: [
+    '<b>① 공개매수가 = 첫 기준선.</b> 9/13 시가가 정확히 공개매수가 66만원(장전 발표). 주가가 공개매수가를 넘은 9/19부터 시장은 가격 인상·대항 공개매수에 베팅했고, 실제 인상(9/26, 75만)은 이미 주가에 반영돼 당일은 약세였다.',
+    '<b>② 가장 강한 레그는 "공개매수 종료 + 양측 과반 실패" 직후.</b> 10/23 종료 → 10/24 상한가 → 10/29 154.3만(4거래일 +76%). 표 대결이 장내 매집으로 넘어가는 순간이 핵심 트리거.',
+    '<b>③ 주총 기준일 매집 레그는 기준일보다 훨씬 먼저 끝났다.</b> 임시주총 가시화(11/27) → 12/5 종가 200만(7거래일 +113%) → 12/6 장중 240.7만 고점 후 반락. 마지막 매수일(12/18) 종가는 106.6만으로 이미 고점 대비 -56%. 양측 지분 계산이 굳으면(12/19 MBK 46.7%) 매집 수요가 먼저 사라진다.',
+    '<b>④ 회사 측 희석성 조달 = 하한가, 당국 제동 = 되돌림.</b> 10/30 2.5조 유증 발표에 하한가, 금감원 검사·정정 요구 구간(10/31~11/5)에 반등, 철회(11/13)는 오히려 -14% — 분쟁 종결 신호로 해석.',
+    '<b>⑤ 법원 결정 시점이 반응 시점.</b> 장중 결정(10/2·10/21·1/21)은 당일 방향을 바꾸고, 장후 결정(3/7 금요일)은 다음 거래일 갭(3/10 +14%). 가처분 심문·결정 일정을 미리 달력에 넣어야 한다.',
+    '<b>⑥ 동반주(영풍·영풍정밀)는 실익이 적었다.</b> 발표일 시초 상한가 잠김(거래대금 131·38억). 대장 하나(고려아연)를 이벤트 캘린더와 함께 보는 것이 효율적.'
+  ]
+};
+MNA_LESSON.hanjinkal = [
+  '<b>리뷰 (2026-12-06) — 11/16 판단은 틀렸다.</b> 당시 Base = "고려아연 ③형 소멸(고점 11/10 24.5만)"으로 봤지만 주가는 11/20 신고가 → 12/2 29.1만(+19%)까지 한 번 더 갔다. 틀린 이유 3가지 ↓',
+  '<b>① 레그 매핑 오류.</b> 11/2~11/10은 고려아연 ③(기준일 매집)이 아니라 ②(표 대결이 장내 매집으로 넘어가는 순간 · 4거래일 +76%)에 해당. 고려아연도 ② 꼭지(10/29) → 소화 → ③(11/27~12/5)로 레그가 두 번이었다. 한진칼 ③ = 11/20~12/2. 의결권 마지막 매수일(12/28)이 6주 남은 상태에서 "끝났다"고 본 것이 오류.',
+  '<b>② 펀더멘털(표 계산)과 가격(수급)을 섞었다.</b> 표 대결이 조 측으로 기울어 있다는 판단 자체는 맞았다(호반 추가 매수 공시 없음, 12/4 증권가도 같은 결론). 하지만 가격은 실제 매수가 아니라 "마지막 매수일까지 호반이 살 수 있다"는 옵션 + 대주주 블록(호반·조·델타·산은 약 67%)으로 얇아진 유통 물량이 만든 스퀴즈였다 — 거래대금 -63% 속 주가 +25%.',
+  '<b>③ 우선주 꼭지 = 본주 꼭지로 오판.</b> 한진칼우는 11/13 15.4만 꼭지 후 -50%였지만 본주는 그 뒤 +43%. 잡주 대장의 과열은 "잡주 레그"의 끝일 뿐 대장 레그의 끝이 아니다.',
+  '<b>매매 규칙으로 정리.</b> (1) 1차 급락일(11/11) 저가를 종가로 지키고 거래대금이 줄며 박스를 만들면 = 소화(매도 아님). 마지막 매수일까지 3주 이상 남았으면 2차 레그 대기 (2) 진입 = 1차 레그 종가 고점(23.9만) 종가 돌파(11/25) (3) 청산 = 거래대금이 마르며 오르는 스퀴즈 구간에서 "새 매수 주체 없는 이벤트"(12/3 조 측 시간외 블록 시작) + 증권가 추격 경고가 겹친 날 → 다음 날 -16%. 11/25 24.6만 → 12/3 26.7만 매도 시 +9% · 12/2 고점 기준 +18%.',
+  '<b>남은 체크포인트.</b> 12/16 대한항공·아시아나 합병 완료(산은 매각 명분) · 12/28 의결권 마지막 매수일(고려아연은 마지막 매수일 종가가 고점 대비 -56%) · 2/12 주주제안 · 집중투표 청구 마감(호반 보유 목적 변경 여부) · 델타 · 산은 블록 이동 / 공개매수 신고가 나오면 새 레그.',
+  '<b>시세 기준.</b> ~11/16은 네이버 통합(애프터마켓 종가 포함), 11/17~은 KRX 정규장 — 기사 속 등락률과 같은 기준.'
+];
+MNA_LESSON.sm = [
+  '<b>유형: 공개매수 경쟁 (2차 정리 · DART 공시 반영).</b> 타임라인: 1/20 얼라인 합의 → 2/7 카카오 유증 · CB(9.05%) → 2/8 이수만 가처분 → 2/10 하이브 12만 공개매수 → 3/3 가처분 인용 → 3/7 카카오 15만 공개매수 → 3/12 하이브 철수 → 3/28 카카오 40.2%.',
+  '<b>① 공개매수가 위에서 거래 = 대항 매수 베팅.</b> 하이브 12만 발표 후 대부분 12만 위(2/16 13.19만) → 응모 233,817주(목표의 3.9%)로 실패.',
+  '<b>② 법원 결정이 다음 수를 강제한다.</b> 3/3 가처분 인용으로 카카오의 싼 지분(9.1만 신주)이 막히자 3/6 계약 해제 → 3/7 15만 공개매수(+15%). 가처분 심문 · 결정일을 달력에 넣어야 하는 이유.',
+  '<b>③ 대항 공개매수 다음 날이 꼭지 · 합의 공시가 끝.</b> 3/8 장중 16.12만 → 3/12(일) 하이브-카카오 합의 → 3/13 -23.5%.',
+  '<b>④ 경쟁이 끝나면 공개매수는 차익 계산.</b> 안분비례 배정률 44% · 사후가 9.1만 → 15만×0.44 + 9.1만×0.56 ≈ 11.7만 = 공개매수 기간 실제 시세(11~12만). 마감 다음 날 -15%.',
+  '<b>매매 연결.</b> 공개매수가 위에서 버티면 보유 · 경쟁자 철수 / 합의 공시 = 즉시 청산(주말 공시면 월요일 시가) · 단일 인수자 공개매수는 배정률 × 공개매수가로 상단이 막힌다.'
+];
+MNA_LESSON.hankook = [
+  '<b>유형: 적대적 공개매수 실패 (2차 정리 · DART 공시 반영).</b> 신고서 조건: 2만원 · 최소 20.35% 미달 시 전량 미매수 · 공개매수 측 기존 29.54%.',
+  '<b>① 발표일 공개매수가 위로 갭(상한가 2.185만) — 그 매수 주체는 방어 측이었다.</b> 12/7 장중 2.375만 고점. 12/8 · 12/14 조현범 측 대량보유 보고로 조양래 명예회장 장내 매수가 확인됨.',
+  '<b>② "최소 수량 조건"이 있는 공개매수는 방어 측 과반이 보이면 0이 된다.</b> 12/15 우호 50% 육박 보도 → -25%로 공개매수가 아래. 응모해도 한 주도 안 사 주므로 공개매수가가 바닥 역할을 못 함.',
+  '<b>③ 가격 상향은 시가가 고가.</b> 12/15 장후 2.4만 상향 → 12/18 시가 2.06만(+30%)이 고가, 종가 1.77만. 12/26 결과: 응모 838만주(8.83%) · 매수 0주.',
+  '<b>매매 연결.</b> 진입 = 발표일(대항 매수 기대) · 청산 = 방어 측 지분 공시가 쌓이며 "최소 수량 달성 불가"가 계산될 때. 상향 공시 다음 날 시가는 매도 자리. 체크 숫자: (공개매수 측 기존 지분 + 최소 수량) vs 방어 측 우호 지분.'
+];
+MNA_LESSON.hanmi = [
+  '<b>유형: 가족 분쟁 · 표 대결 (2차 정리 · 2026-12-06).</b> 공개매수도 장내 매집 경쟁도 없이 "표"만 싸운 케이스.',
+  '<b>① 점화 2거래일이 1라운드 최고가.</b> 1/12 장후 OCI 통합 공시 → 1/15 +12.8% → 1/16 상한가 5.62만(+46%). 가처분 신청(1/17) 뒤엔 새 매수 주체가 없어 3거래일 -27% — "상한가 찍더니 그대로 반납".',
+  '<b>② 법원 · 주총은 결과보다 "종료"가 재료.</b> 3/26 가처분 기각 -7% → 3/28 주총 형제 승리 +9% → 3/29 -14% → 5월 말까지 -30%(마진콜 우려).',
+  '<b>③ 2라운드도 "새 표 대결 일정"이 점화, "종료 신호"가 급락.</b> 10/23 장후 한미약품 임시주총 소집 → 10/24 +19.5%(장중 +28.7%) · 10/30 +25.5%. 11/1 소액주주연대가 3자 연합 지지 → "분쟁 종료 가시화" -24%(장중 -27.7%) → 다음 날 지지 철회.',
+  '<b>④ 가장 중요한 교훈 — 한쪽으로 기울면 끝.</b> 주가는 누가 이기느냐가 아니라 "승부가 안 난 상태"에 프리미엄을 준다. 캐스팅보터(소액주주연대 · 국민연금 · 신동국)의 지지 선언일이 꼭지 뒤 급락일.',
+  '<b>매매 연결.</b> 진입 = 새 표 대결 일정 공시(장후) 다음 날 시가~장중 · 청산 = 캐스팅보터 지지 선언 · 법원 결정 · 주총 전일. 장내 매집 주체가 없으므로 고려아연 · 한진칼형 "소화 후 2차 레그"를 기대하지 않는다. 미확인: 10/30 급등의 당일 직접 원인.'
+];
+MNA_LESSON.hanjinkal2020 = [
+  '<b>유형: 행동주의 펀드 + 가족 분쟁 장기전 (2차 정리 · DART 공시 반영).</b> 2026년 한진칼과 같은 회사 · 같은 블록 구조라 가장 직접적인 선례.',
+  '<b>① 오너 유고(2019/4/8) = 첫 레그.</b> 한 주 +75%, 우선주 5연상.',
+  '<b>② 백기사 등장 = 급락.</b> 2019/6/21 델타항공 4.3% 취득(10%까지 확대 계획) → -15%, 다음 날 -9%. 한미의 "소액주주연대 지지 선언 -24%"와 같은 원리 — 한쪽으로 기울면 프리미엄 소멸.',
+  '<b>③ 법원 기각 = 급락, 그런데 주총 패배일은 상한가.</b> 2020/3/24 3자 연합 가처분 전부 기각(반도 3.2% 의결권 제한) -26.9% → 3/27 주총 조원태 승리 당일 +29.9% → 3/30 +29.9%. 이유: 패배한 3자 연합이 "장기전"을 선언하고 주총 후에도 매집(4/1 대량보유 보고) → 4/20 11.1만 최고가.',
+  '<b>④ 끝낸 것은 제3의 블록.</b> 2020/11/16 산은 8천억(신주 5천억 + EB 3천억) → 12/1 가처분 기각으로 종료. 유통 물량이 마른 스퀴즈(3/4 "씨 마르는 지분, 폭등하는 주가")는 2026년 11월 말과 같은 모습.',
+  '<b>매매 연결 (2026 한진칼에 적용).</b> (1) 주총 결과보다 "패배 측이 계속 사느냐"가 다음 레그를 결정 (2) 백기사 · 블록 이동 공시는 방향과 무관하게 변동성 최대 — 한쪽 확정이면 매도 (3) 법원 결정일은 장중 반응. 미확인: 2020/2/12~13 · 4/17 당일 직접 원인.'
+];
+MNA_LESSON.kumho = [
+  '<b>유형: 가족 분쟁 + 실적 호황 (2차 정리 · DART 공시 반영).</b>',
+  '<b>① 분쟁 레그 = 공시 전후 3거래일(+40%).</b> 1/25 19.65만 → 1/28 27.7만. 1/27 박철완 대량보유 보고(주주제안권 행사 목적)가 장후에 나왔지만 주가는 1/26부터 +12% — 공시 전 선반영.',
+  '<b>② 법원이 도전자 손을 들어줘도 주가는 못 올렸다.</b> 2/22 주주명부 가처분 인용일 -7% · 3/10 의안상정 일부 인용(배당안만). 표 계산상 회사 측 우세가 바뀌지 않으면 법원 승리는 재료가 아님.',
+  '<b>③ 주총(3/26) 회사 완승 후에도 상승 — 실적이 만든 고점.</b> 3/29 +8.8% · 5/6 29.85만 최고가(NB라텍스 호황). 분쟁 재료와 실적 재료를 분리.',
+  '<b>매매 연결.</b> 장내 매집 주체가 없는 표 대결형(한미와 같은 부류) — 점화 직후만 단타. 분쟁 종료 후에도 오르면 실적주로 재분류해 주도주 프레임(실적 델타)으로 본다. 미확인: 1/26 · 3/29 당일 직접 원인.'
+];
+MNA_LESSON.hyundaielev = [
+  '<b>유형: 오너 유고 + 적대적 장내 매집 (2차 정리 · DART 공시 반영 · 수정주가).</b> 가격제한폭 ±15% 시절.',
+  '<b>① 유고 직후 = 외국인 매집 7연상.</b> 8/13 회사는 자사주 43만주를 "우호주주"(금강종합건설 등 범현대가)에 넘김 — 이 지분이 석 달 뒤 적대 측 표로 돌아섬.',
+  '<b>② 매집 노출 구간이 가장 강하다.</b> 10/27 현정은 취임 상한가 → 11/4 사모펀드 12.82% 노출(정상영 측) → 8거래일 중 6번 상한가 → 11/6 장중 고점 후 하한가.',
+  '<b>③ 회사 측 대규모 희석(11/17 일반공모 1,000만주 · 할인 30%) = 급락, 법원이 막으면(12/12 가처분 인용 · 공모 철회) 급등.</b> 고려아연 10/30 유증 하한가 → 금감원 제동 반등과 같은 패턴. 3주 -64% → 상한가 4번.',
+  '<b>④ 미공시 매집은 당국 처분으로 끝난다.</b> 2/11 증선위 처분명령(20.78%) → 3/23 사모펀드 의결권 가처분 기각 → 3/30 주총 현정은 승리. KCC 공개매수(2/12)는 표를 되찾지 못함.',
+  '<b>매매 연결.</b> 진입 = 매집 주체 노출 공시 · 청산 = 인수 측 "공식 선언"(11/14) 또는 회사 측 유증 결의. 2차 진입 = 유증 금지 가처분 인용일. 체크: 매집의 합법성(5%룰) — 위반이면 의결권이 사라져 표 계산이 뒤집힌다.'
+];
+const IND_LESSON = {};
+IND_LESSON.sc2023 = [
+  '<b>유형: 과학 발견형 산업 테마 (1차 정리 · 2026-12-07 · DART 신성델타테크 반영).</b> 크기 = 상온 초전도체(무한대) · 일정 = 연구진의 발표 예고 3번(8월 말 · 1/9 · 3/4 APS). 앞으로 세 가지만 본다: 다음 확정 일정까지 며칠 남았나 · 대장이 바뀌었나 · 상한가 시가 장대 음봉이 나왔나.',
+  '<b>① 일정이 공지되면 다시 선다.</b> 8/4 학회 부정 -20~28% → 8/7 "이르면 8월 말 발표" 상한가. 12/22 장후 APS 3월 발표 확정 → 시간외 상한가 → 2차 파동 시작.',
+  '<b>② 고점은 일정 1~2주 전, 일정 당일·다음 날은 매도.</b> 8월 말 → 8/23 고점(상한가 시가 → -11%) · 1/9 공식 석상 → 1/8 고점, 1/10 -20% · 3/4 APS → 2/21 고점(장중 +24.5% → -17.5%), 3/5 -15%.',
+  '<b>③ 부정 이벤트는 일정이 남아 있으면 눌림, 없으면 끝.</b> 학회(8/3) · CMTC(8/8) · 네이처(8/17) 부정 뒤에도 "8월 말"이 남아 대장은 반등. 발표 무산(9월) = -46%. 검증위 최종 부정(12/13) 다음 날이 바닥 30,650 — 악재가 다 나온 뒤 새 일정(12/22)이 붙자 바닥 대비 6배.',
+  '<b>④ 대장 = 실체 연결 1종목.</b> 초기 거래대금은 서남 · 덕성 · 원익피앤이(초전도선재 · 잡주)가 컸지만, 첫 부정(8/8) 뒤 퀀텀연 지분을 가진 신성델타테크만 8/9~11 · 8/17에 혼자 상승. 2차 파동도 "본사 명의 지분 직접 확보"(2/5)가 대장의 근거를 강화. 후발주는 2차 막바지(2/14~15 서남 · 덕성 2연상)에만 움직임 = 확산은 끝물 신호.',
+  '<b>⑤ 공급 이벤트를 체크한다.</b> 9/19 자사주 20만주 시간외 대량매매(블록딜) 처분 → 9/25 -15% · 임원 매도(8/23 · 1/10 · 1/23~24) · 투자경고 예고(2/7). 지수 급락일에 테마로 쏠림(8/16 코스닥 -2.6%에도 상한가 15개 중 11개).',
+  '<b>매매 연결.</b> 진입 = 날짜 있는 일정 공지 다음 날(갭이면 시가 추격 X — 12/26 시가 +20% → 종가 +6%) · 보유 = 일정 전까지, 부정 뉴스 눌림은 일정이 남아 있으면 대장만 · 청산 = 일정 1~2주 전 상한가 시가 장대 음봉 또는 일정 전날 · 일정 무산 · 최종 부정은 바닥 후보로 관찰. 미확인: 9/5 · 9/14(서남 상한가) · 9/19~21(모비스 3연상) · 1/4 당일 직접 원인.'
+];
+
+IND_LESSON.p2e2021 = ["<b>위믹스 코인 같이 보기 (2026-12-09 · 아래 차트 기본값).</b> 야후 WEMIX-USD × 원달러 환율로 원화 환산(빗썸 원화 시세와 조금 다를 수 있음). 선반영 구간에 코인이 먼저 뛰었다: 8/2 253원 → 8/12 432원(+71%, 같은 날 위메이드 +12%) → 8/17 588원. 미르4 출시(8/26) 후 위메이드는 이틀 -14%였지만 코인은 650~670원 보합 — 흥행 숫자(서버 증설)가 나오며 코인이 9/17 1,996원으로 3배. 이후 11/16 1.6만 → 11/22 장중 2.9만원 고점 = 위메이드 고점(11/22 245,700)과 같은 날(지스타 종료 다음 날). 1/4~ 무공시 코인 매도 노출 후 1/10 5,920원(-77%).", "<b>선반영 (BT 2026-12-09).</b> 미르4 글로벌 흥행 기대로 오른 뒤 출시 직후 급락, 실제 성적이 좋게 나오자 반등하며 무상증자 모멘텀까지 붙은 케이스. 유동성 장세라 '무증하면 급등'하는 무증 테마도 있던 시기.", 
+  '<b>유형: 사업 모델 실증형 산업 테마 (1차 정리 · 2026-12-07 · DART 위메이드 반영).</b> 크기 = "게임하며 돈 버는" 전 세계 게임 시장 전환 · 실체 = 미르4 글로벌 동접 + 위믹스 코인 가격 · 일정 = 지스타 2021 · C2X 발행. 8/26 출시 → 11/22 고점까지 약 3달, 수정주가 기준 1월 저점 대비 13.9배 · 8월 저점 대비 10배.',
+  '<b>① 불을 붙인 "실제 수익"은 공시 실적이 아니라 매일 보이는 숫자였다.</b> 동접 80만(10/14 +29%) · 100만(10/27) · 위믹스 250원 → 3,500원대. 정작 3Q 실적(11/3)은 매출 -8% · 영업이익 -35%(전분기 대비)로 다음 날 -12%. 시장은 "수익이 날 구조가 돌아가는 것"을 실시간 지표로 확인하고 샀다.',
+  '<b>② 확산의 정점 = 대형주가 말 한마디로 상한가.</b> 11/10 게임빌 → 컴투스홀딩스 C2X(주간 +72%) → 11/11 엔씨 어닝쇼크에도 "내년 NFT 게임" 한마디에 상한가, 9종목 합산 거래대금 5.1조(사이클 최대). 다음 날 엔씨 -9% · 게임빌 급락. 대장 고점은 그로부터 7거래일 뒤.',
+  '<b>③ 고점 = 일정이 끝난 다음 날.</b> 지스타 2021(11/17~21) — 카카오게임즈 · 펄어비스 · 엠게임은 개막일(11/17) 고점, 위메이드는 끝난 다음 날 11/22 장중 245,700(11/19와 쌍봉). 11/23 -16%. 초전도체(일정 1~2주 전 고점)와 같은 원리 — 남은 일정이 사라지는 순간이 꼭지.',
+  '<b>④ 대장 고점 뒤에도 "새 일정이 남은 종목"은 한 달 더 간다.</b> 위메이드맥스 12/3 · 컴투스홀딩스 12/30(9월 대비 7배, C2X 새해 발행 대기) · 위메이드플레이 · 액토즈 · 조이시티 12월 말 고점. 일정 없는 후발주는 대장과 같이 꺾였다.',
+  '<b>⑤ 끝은 규제가 아니라 "실체의 역전".</b> 12/10 게임위 P2E 등급 취소(12/13 -9%)는 반등을 막지 못함. 끝낸 것은 회사가 핵심 실체(위믹스)를 몰래 팔고 있었다는 사실(1/4~, 위믹스 1.1만 → 4,705원) · 4Q "코인 판 실적"(위믹스 유동화 64%) 이틀 -36% · 3/16 실적 정정(영업이익 2,540억 → 291억).',
+  '<b>매매 연결.</b> 진입 = 실체 지표가 신기록을 낼 때(동접 · 코인 신고가) 대장 · 보유 = 다음 일정(지스타 · 토큰 발행)까지 · 청산 = 대형주 편승 상한가 날 일부, 일정 종료 다음 날 전량 · 2차 = 대장 고점 후 "아직 일정이 남은 2등주" · 금지 = 실체를 쥔 주체의 매도 정황(코인 대량 매도 · 블록딜) 확인 즉시. 미확인: 9/14(권리락 직후 +26%) 당일 직접 원인.'
+];
+IND_LESSON.cov2020 = [
+  '<b>유형: 사건(팬데믹) 직접 수혜형 — 두 축 (1차 정리 · 2026-12-07 · DART 씨젠 · 신풍제약 반영).</b> 진단(씨젠: 실체 = 진단키트 수출 · 실적)과 치료제(신풍 · 일양: 기대 = 임상 일정). 대장 = 거래대금 1위 씨젠(94조), 극단 = 신풍(83조 · 34배).',
+  '<b>① 첫 반응은 실체 없는 잡주, 보름짜리.</b> 첫 확진(1/20) → 오공 · 진원생명 상한가 → 31번 확진(2/18) 뒤 마스크주 2/21 고점, 보름 만에 반토막.',
+  '<b>② 진단 = 실체 지표가 먼저 꺾이고 주가가 4개월 늦게 꺾였다.</b> 진단키트 수출은 4월 정점(5월 -29% · 7월은 4월 대비 -49%), 씨젠은 확진자 재확산 기대로 8/10까지 감. 2Q 영업이익 1,690억(전년 37배 · 서프라이즈) 다음 날 -19% — 최대 실적 = 꺾임 확인.',
+  '<b>③ 치료제 = 날짜 있는 임상 일정이 엔진.</b> 신풍: 피라맥스 개발(4/3 2연상) → 2상 승인(5/13) → 투자위험 지정 · 7/24 상한가 시가 장대 음봉(장중 +30% → -15%, 다음 날 하한가) → 9/18 시총 10조 → 9/21 장중 214,000 고점 + 장후 자사주 129만주(2,154억) 블록딜 → 9/22 시가 = 처분가 -14%.',
+  '<b>④ 지수 폭락이 테마를 막지 않았다.</b> 3/19 지수 바닥 전후 씨젠 2연상(트럼프 진단키트 요청 3/24) · 3/27 거래대금 2.48조로 삼성전자 제치고 1위. 3/31 8종목 합산 4.8조 = 상반기 확산 최대, 다음 날 -15%.',
+  '<b>⑤ 끝 = 해결책의 등장.</b> 화이자 백신 예방효과 90%(11/10) → 진단 · 치료제 수혜주 조정. 수요 자체를 없애는 뉴스는 "부정"보다 강한 종료 신호.',
+  '<b>매매 연결.</b> 진단형 = 수출 · 실적 지표가 신기록인 동안 대장 보유, 실적 발표 전 청산 · 치료제형 = 임상 승인 · 결과 일정 전까지, 투자위험 지정 · 상한가 시가 장대 음봉 · 회사 자사주 처분 공시는 즉시 청산 · 2차 확산(8/18)은 후발 · 백신주 단타만(대장 전 고점 회복 못 함). 미확인: 2/5 신풍 상한가 · 5/28 일양 · 9/22 진원 당일 직접 원인.'
+];
+IND_LESSON['5g2019'] = [
+  '<b>유형: 인프라 교체 일정형 — 가장 "실적 기반" 산업 테마 (1차 정리 · 2026-12-07 · DART 케이엠더블유 반영).</b> 크기 = 세계 통신망 5G 교체 · 실체 = 수주 공시 · 분기 실적 · 일정 = 5G 상용화(2019/4/3). 2018년 말 대비 8배 · 3월 저점 대비 7.3배, 고점까지 10개월.',
+  '<b>① 상용화 일정은 고점이 아니라 출발점.</b> 첫 전파(2018/12/1) · 세계 최초 상용화(4/3)에 대장 KMW는 무반응, 2등주만 반응. 진짜 상승은 ZTE 수주(4/12) · 1Q 흑전(4/30) 같은 "돈이 들어오는 증거" 이후.',
+  '<b>② 외부 정책이 크기를 키운다.</b> 미국 화웨이 제재(현지 5/15) 전후 오이솔루션 상한가 · KMW +15% · 5/28 +22% — "5월 지수 급락에도 5G만 승승장구"(화웨이 배제 반사이익 · 삼성 점유율).',
+  '<b>③ 다른 케이스와 반대로, 잡주가 먼저 끝나고 실적주가 오래 갔다.</b> 유비쿼스홀딩스 · 다산 · 삼지 · 대한광통신 · 와이솔은 6월 고점, KMW · RFHIC · 오이솔루션은 8~9월까지. 실체가 "실적"이면 2등주 순환보다 대장 집중.',
+  '<b>④ 대주주 블록딜 3주 뒤 고점, 고점 다음 날 실체 지연 공시.</b> 9/5 김덕용 대표 주담대 상환용 시간외 매도(-6%) → 9/24 장중 80,100 고점 → 9/25 ZTE 계약 종료일 9/26 → 2020/4/27 연장 정정(수금 7개월 지연).',
+  '<b>⑤ 끝 = 실적 컨센서스 미스.</b> 3Q 영업이익 578억(예상 640억) → 11/4 -14% → 2019 연간 사상 최대(2/13)에도 고점 대비 -30%. 2020년 에이스테크 2차 순환은 대장이 전 고점을 못 넘은 채 진행 = 약한 2막.',
+  '<b>매매 연결.</b> 진입 = 일정 확정 뒤 첫 수주 · 흑전 공시 · 보유 = 분기 실적이 컨센서스를 넘는 동안 대장 집중 · 2등주는 정책 뉴스 단타(6월 고점) · 청산 = 대주주 매도 공시가 나오면 3주 내 고점 경계, 실적 시즌 전 비중 축소, 수주 계약 정정(납기 · 금액)은 실체 약화 신호. 미확인: 5/15 · 5/28 · 10/25 당일 직접 원인.'
+];
+// ===== 초기 판별 · 매매 구간 (2026-12-07) =====
+let D0D = null, D0CH = null, D0SH = null;
+function renderD0(k) {
+  const go = D => {
+    const C = D.cases, TCL = { '1급': '#f85149', '2급': '#e3b341', '3급': '#8b949e', '진행': '#58a6ff' };
+    const pct = v => v == null ? '-' : (v > 0 ? '+' : '') + v + '%';
+    const ok = b => b ? '<span style="color:#3fb950">✓</span>' : '<span style="color:#6e7681">✗</span>';
+    if (!document.getElementById('d0-tbl').dataset.done) {
+      document.getElementById('d0-tbl').dataset.done = 1;
+      document.getElementById('d0-tbl').innerHTML = '<tr><th class="l">케이스</th><th class="l">등급</th><th class="l">대장</th><th>D0</th><th>대장 시총 D-5</th><th>대장 10일 최대 대금</th><th>테마 대금 D0~D2 평균</th><th>테마 10일 최대</th><th>하루 1천억↑ 종목</th><th>D0→D2</th><th>D2→D7</th><th>재돌파</th><th>규칙 ③</th><th>D7 매수 → 120일 고점</th></tr>'
+        + C.map((c, i) => { const m = c.m, rd = c.reb ? c.reb[1] : null, rule = rd != null && rd >= 4 && rd <= 9 && m.g02 >= 5;
+          return '<tr data-i="' + i + '" style="cursor:pointer"><td class="l">' + c.name + '</td><td class="l" style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</td><td class="l">' + c.lead + '</td><td>' + fd(c.d0).slice(2) + '</td>'
+            + '<td>' + m.lcap_pre.toLocaleString() + '억 ' + ok(m.lcap_pre >= 3000) + '</td><td>' + m.lval_max.toLocaleString() + '억 (' + m.lv_max + '%) ' + ok(m.lv_max >= 4) + '</td>'
+            + '<td>' + m.g02 + '% ' + ok(m.g02 >= 5) + '</td><td>' + m.tv_max + '% ' + ok(m.tv_max >= 9) + '</td><td>' + m.n1000 + ' ' + ok(m.n1000 >= 5) + '</td>'
+            + '<td class="' + (m.r02 >= 0 ? 'up' : 'dn') + '">' + pct(m.r02) + '</td><td class="' + ((m.r27 || 0) >= 0 ? 'up' : 'dn') + '">' + pct(m.r27) + '</td>'
+            + '<td>' + (c.reb ? 'D+' + rd + ' (' + fd(c.reb[0]).slice(5) + ')' : '없음') + '</td><td>' + (c.tier === '진행' ? '진행 중' : ok(rule)) + '</td><td class="up">' + pct(m.pk7) + '</td></tr>'; }).join('');
+      document.querySelectorAll('#d0-tbl tr[data-i]').forEach(tr => tr.onclick = () => { renderD0(+tr.dataset.i); document.getElementById('d0-cases').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+      document.getElementById('d0-cases').innerHTML = '케이스: ' + C.map((c, i) => '<button data-i="' + i + '">' + c.name + '</button>').join('');
+      document.querySelectorAll('#d0-cases button').forEach(b => b.onclick = () => renderD0(+b.dataset.i));
+    }
+    document.querySelectorAll('#d0-cases button').forEach(b => b.classList.toggle('on', +b.dataset.i === k));
+    const c = C[k], R = c.rows, i0 = c.i0, m = c.m;
+    const d2 = R[i0 + 2] ? R[i0 + 2][0] : null, d9 = R[Math.min(i0 + 9, R.length - 1)][0];
+    document.getElementById('d0-meta').innerHTML = '<b style="color:#f0f6fc">' + c.name + '</b> <span style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</span> · 대장 ' + c.lead + '(' + c.mkt + ') · D0 ' + fd(c.d0) + ' — ' + c.why
+      + '<br>대장 시총 D-5 ' + m.lcap_pre.toLocaleString() + '억 → D0 ' + m.lcap0.toLocaleString() + '억' + (m.kmw_note ? ' (' + m.kmw_note + ')' : '') + ' · 테마 ' + m.n + '종목(중소형 ' + m.n_small + ' · 시총 ' + (m.tcap_small / 1e4).toFixed(2) + '조) · D0 시장 대금 ' + m.mval + '조'
+      + '<br>D0~D2 테마 대금 평균 ' + m.g02 + '% → D5~D7 ' + (m.g57 == null ? '-' : m.g57 + '%') + ' · 10일 최대 테마 ' + m.tval_max.toLocaleString() + '억(' + m.tv_max + '%) · 대장 ' + m.lval_max.toLocaleString() + '억(' + m.lv_max + '%) · 하루 1천억↑ ' + m.n1000 + '종목 · 상한가 ' + m.nlim + '종목'
+      + '<br>D0→D2 ' + pct(m.r02) + ' · D2→D7 ' + pct(m.r27) + ' · 재돌파 ' + (c.reb ? 'D+' + c.reb[1] + ' ' + fd(c.reb[0]) : '60일 안 없음') + ' · D7 매수 → 120일 고점 ' + pct(m.pk7);
+    const rows = R.map(r => [r[0], r[1], r[2], r[3], r[4], r[5]]);
+    const box = document.getElementById('d0-chart');
+    const bgFn = day => day >= c.d0 && d2 && day <= d2 ? '#3fb95040' : (day > (d2 || c.d0) && day <= d9 ? '#e3b34140' : null);
+    const mk = [{ time: tD(c.d0), position: 'aboveBar', color: '#cf222e', shape: 'arrowDown', text: 'D0' }];
+    if (d2) mk.push({ time: tD(d2), position: 'aboveBar', color: '#1a7f37', shape: 'circle', text: 'D2' });
+    if (c.reb) mk.push({ time: tD(c.reb[0]), position: 'belowBar', color: '#0000CD', shape: 'arrowUp', text: '재돌파 D+' + c.reb[1] });
+    const from = R[Math.max(0, i0 - 40)][0], to = R[R.length - 1][0];
+    D0CH = mkCandle(box, rows, { title: '★ ' + c.lead + ' (' + c.name + ')', from, to, markers: mk, bgFn });
+    // 대금 비중 차트 — 주가 차트와 같은 날짜 축(세로선 일치) · 기간 · 크로스헤어 연동 (2026-12-09)
+    if (D0SH) { D0SH.dead = true; try { D0SH.chart.remove(); } catch (e) {} D0SH = null; }
+    const sb0 = document.getElementById('d0-share');
+    sb0.innerHTML = '<div class="lg" style="position:absolute;left:8px;top:4px;z-index:5;font-size:11.5px;color:#111;pointer-events:none;font-family:Consolas,\'Malgun Gothic\',monospace;background:#ffffffcc;padding:1px 6px;border-radius:4px"></div><div class="sc" style="position:absolute;left:0;right:0;top:0;bottom:0"></div>';
+    const sch = LightweightCharts.createChart(sb0.querySelector('.sc'), { autoSize: true, ...GRAYOPT, handleScroll: false, handleScale: false,
+      rightPriceScale: { borderColor: '#808080', minimumWidth: 80, scaleMargins: { top: 0.2, bottom: 0 } },
+      timeScale: { borderColor: '#808080', tickMarkFormatter: t => fmtT(t), rightOffset: 3 },
+      localization: { locale: 'ko-KR', timeFormatter: fmtT, priceFormatter: p => p < 0 ? '' : p.toFixed(1) + '%' } });
+    const shS = sch.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
+    shS.setData(R.map((r, i) => ({ time: tD(r[0]), value: r[7] == null ? 0 : r[7], color: i >= i0 && i < i0 + 10 ? '#7b3fd0' : '#a371f799' })));
+    const shL = sch.addLineSeries({ color: '#d00000', lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    shL.setData(R.map(r => r[6] == null ? { time: tD(r[0]) } : { time: tD(r[0]), value: r[6] }));
+    [[9, '#7b3fd0'], [5, '#1a7f37'], [4, '#cf222e']].forEach(([v, col]) => shS.createPriceLine({ price: v, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
+    const sIdx = {}; R.forEach((r, i) => sIdx[tD(r[0])] = i);
+    const sLg = sb0.querySelector('.lg');
+    const sLegend = t => { const i = t != null && sIdx[t] !== undefined ? sIdx[t] : R.length - 1, r = R[i];
+      sLg.innerHTML = '<b>테마 대금 ÷ 시장 전체</b> <span style="color:#7b3fd0">' + (r[7] == null ? '-' : r[7].toFixed(2) + '%') + '</span>  <b style="color:#d00000">대장 대금 ÷ 소속 시장</b> ' + (r[6] == null ? '-' : r[6].toFixed(2) + '%')
+        + '  <span style="color:#555">' + tD(r[0]) + ' · 진한 막대 = D0~D9 · 점선 9% · 5% · 4%</span>'; };
+    sLegend(null);
+    const so = { chart: sch, dead: false }; D0SH = so;
+    const pch = D0CH.chart, tsOf = p => p && p.time != null ? (typeof p.time === 'string' ? p.time : p.time.year + '-' + String(p.time.month).padStart(2, '0') + '-' + String(p.time.day).padStart(2, '0')) : null;
+    const syncR = r => { if (r && !so.dead) try { sch.timeScale().setVisibleLogicalRange(r); } catch (e) {} };
+    pch.timeScale().subscribeVisibleLogicalRangeChange(syncR); syncR(pch.timeScale().getVisibleLogicalRange());
+    let sb = false;
+    pch.subscribeCrosshairMove(p => { if (sb || so.dead) return; const t = tsOf(p), i = t ? sIdx[t] : undefined; sb = true;
+      try { if (i === undefined) sch.clearCrosshairPosition(); else sch.setCrosshairPosition(R[i][7] == null ? 0 : R[i][7], t, shS); } catch (e) {} sb = false; sLegend(t); });
+    sch.subscribeCrosshairMove(p => { if (sb || so.dead) return; const t = tsOf(p), i = t ? sIdx[t] : undefined; sb = true;
+      try { if (i === undefined) { pch.clearCrosshairPosition(); if (D0CH.vchart) D0CH.vchart.clearCrosshairPosition(); }
+        else { pch.setCrosshairPosition(R[i][4], t, D0CH.cs); if (D0CH.vchart) D0CH.vchart.clearCrosshairPosition(); } } catch (e) {} sb = false; sLegend(t); });
+    // 우측 가격축 폭을 세 차트가 같게 맞춰 세로선이 일치하도록
+    const fitW = () => { if (so.dead) return; try { const w = Math.max(pch.priceScale('right').width(), D0CH.vchart ? D0CH.vchart.priceScale('right').width() : 0, sch.priceScale('right').width());
+      [pch, D0CH.vchart, sch].forEach(c => c && c.applyOptions({ rightPriceScale: { minimumWidth: w } })); } catch (e) {} };
+    setTimeout(fitW, 50); setTimeout(fitW, 400);
+  };
+  if (D0D) return go(D0D);
+  fetch('data/ind_d0.json', { cache: 'no-store' }).then(r => r.json()).then(d => { D0D = d; go(d); });
+}
+function showIndTab(t) {
+  t = t || 'sum';
+  document.querySelectorAll('#ind-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('.ind-t').forEach(d => d.style.display = d.id === 'ind-t-' + t ? '' : 'none');
+  if (t === 'cases' && !CUR.ind) renderCase('pqc2026', 'ind');
+  if (t === 'full' && !D0CH) renderD0(0);
+  if (t === 'full' && ROTK < 0) renderRot(0);
+  const h = t === 'sum' ? '#ind' : '#ind-' + t; if (location.hash !== h) history.replaceState(null, '', h);
+}
+document.querySelectorAll('#ind-tabs button').forEach(b => b.onclick = () => showIndTab(b.dataset.t));
+// ===== 대장 교체 · 투경 순환 (2026-12-07) =====
+let ROTD = null, ROTK = -1;
+function renderRot(k) {
+  const go = D => {
+    const C = D.cases, TCL = { '1급': '#f85149', '2급': '#e3b341', '3급': '#8b949e', '진행': '#58a6ff' };
+    const tb = document.getElementById('rot-tbl');
+    if (!tb.dataset.done) { tb.dataset.done = 1;
+      tb.innerHTML = '<tr><th class="l">케이스</th><th class="l">등급</th><th class="l">대장</th><th>D0</th><th>대장 고점</th><th>D0~고점 거래일</th><th>대장 대금 1위 일수</th><th>대장 역전</th><th>재탈환 신고가</th><th>투경 요건 종목</th><th>실제 경고 (상위 7)</th><th class="l">역전 구간 (1위 받은 종목)</th></tr>'
+        + C.map((c, i) => '<tr data-i="' + i + '" style="cursor:pointer"><td class="l">' + c.name + '</td><td class="l" style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</td><td class="l">' + c.lead + '</td><td>' + fd(c.d0).slice(2) + '</td><td>' + fd(c.peak).slice(2) + '</td><td>' + c.n_days + '</td><td>' + c.lead_days + '</td><td>' + c.rev + '</td><td><b>' + c.rev_nh + '</b></td><td>' + c.nwarn + '</td><td title="' + (c.wlist || []).join(', ') + '">' + (c.nW ?? '') + '</td><td class="l" style="white-space:normal;font-size:11px">' + c.det.join(' · ') + '</td></tr>').join('');
+      tb.querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => renderRot(+tr.dataset.i));
+      document.getElementById('rot-cases').innerHTML = '케이스: ' + C.map((c, i) => '<button data-i="' + i + '">' + c.name + '</button>').join('');
+      document.querySelectorAll('#rot-cases button').forEach(b => b.onclick = () => renderRot(+b.dataset.i));
+    }
+    ROTK = k; document.querySelectorAll('#rot-cases button').forEach(b => b.classList.toggle('on', +b.dataset.i === k));
+    const c = C[k];
+    document.getElementById('rot-meta').innerHTML = '<b style="color:#f0f6fc">' + c.name + '</b> <span style="color:' + TCL[c.tier] + ';font-weight:700">' + c.tier + '</span> · 대장 ' + c.lead + ' · D0 ' + fd(c.d0) + ' → 고점 ' + fd(c.peak) + ' · 대장 역전 ' + c.rev + '회 중 재탈환 신고가 ' + c.rev_nh + '회 · 투경 요건 종목 ' + c.nwarn + '개 · 실제 투자경고(상위 7) ' + (c.nW || 0) + '개' + (c.wlist && c.wlist.length ? ' (' + c.wlist.join(' · ') + ')' : '');
+    const head = '<tr><th style="position:sticky;left:0;background:#0d1117;z-index:2;text-align:left;padding:2px 6px">종목</th>' + c.dates.map(d => '<th style="padding:1px 2px;color:' + (d === c.d0 ? '#e3b341' : d === c.peak ? '#3fb950' : '#6e7681') + ';font-weight:' + (d === c.d0 || d === c.peak ? 700 : 400) + ';writing-mode:vertical-rl;height:38px">' + d.slice(4, 6) + '/' + d.slice(6) + '</th>').join('') + '</tr>';
+    const body = c.rows.map((nm, ri) => '<tr><td style="position:sticky;left:0;background:#0d1117;z-index:1;white-space:nowrap;padding:2px 6px;color:' + (ri === 0 ? '#f0f6fc' : '#c9d1d9') + ';font-weight:' + (ri === 0 ? 700 : 400) + '">' + (ri === 0 ? '★ ' : '') + nm + '</td>'
+      + c.cells[ri].map((x, ci) => { const d = c.dates[ci], col = d === c.d0 ? 'rgba(227,179,65,.18)' : d === c.peak ? 'rgba(63,185,80,.18)' : 'transparent';
+        if (!x) return '<td style="background:' + col + ';border:1px solid #21262d;width:22px;height:20px"></td>';
+        const a = Math.min(1, x[0] / 60), bg = 'rgba(163,113,247,' + (0.08 + a * 0.8).toFixed(2) + ')';
+        return '<td title="' + nm + ' ' + fd(d) + ' · 대금 비중 ' + x[0] + '% · 등락 ' + (x[3] > 0 ? '+' : '') + x[3] + '%' + (x[2] ? ' · 투경 요건' : '') + ({ W: ' · 투자경고 효력일', R: ' · 투자위험 효력일', H: ' · 매매거래정지', '?': ' · 투자경고 지정예고' }[x[4]] || '') + (x[5] ? ' · 경고 · 위험 기간' : '') + '" style="background:' + bg + ';border:' + (x[1] ? '2px solid #f85149' : '1px solid #21262d') + ';' + (x[5] ? 'box-shadow:inset 0 -3px 0 #ff8c00;' : '') + 'width:22px;height:20px;text-align:center;color:' + (x[3] >= 0 ? '#ffb3b3' : '#9ecbff') + ';font-size:9px;padding:0">'
+          + ({ W: '◆', R: '■', H: '⏸', '?': '△' }[x[4]] || (x[2] ? '●' : '')) + '<div style="font-size:8px;line-height:9px">' + (Math.abs(x[3]) >= 10 ? x[3] : '') + '</div></td>'; }).join('') + '</tr>').join('');
+    document.getElementById('rot-grid').innerHTML = head + body;
+  };
+  if (ROTD) return go(ROTD);
+  fetch('data/ind_rot.json', { cache: 'no-store' }).then(r => r.json()).then(d => { ROTD = d; go(d); });
+}
+IND_LESSON.stb2025 = [
+  '<b>유형: 정책 · 입법 일정형 + 해마다 반복 (1차 정리 · 2026-12-07 · DART 카카오페이 반영).</b> 크기 = 원화 결제 인프라 교체 · 일정 = 법안 발의(6/10) · 통과 날짜는 없음 · 실체 = 해외(미국 서클 주가 · GENIUS 법안). 1파 대장 카카오페이 D-1 → 고점 +199%(5월 저점 대비 4배), 2파 +52%.',
+  '<b>① 초기 판별은 1급 조건.</b> D0 대장 상한가 · D0~D2 그룹 대금 6.8%(NAVER · LG CNS 포함) · 대장 D-5 시총 5.3조 · 하루 1천억↑ 종목 14개 · 10일 최대 그룹 대금 11.8%.',
+  '<b>② 투경이 만든 순환.</b> 선발 대장(코나아이 · 쿠콘, 6/10 투경) → D0 대장(다날 · 아이티센, 6/12 투경) → 후속 대장 LG CNS(6/12~16 대금 1위) · 미투온 → 본 대장(카카오페이 · 미투온, 6/16 투경) → 6/17 하루 전체 조정 → 6/18 NAVER 합류 → 6/20 카카오페이 상표 출원 상한가 = 재돌파(D+9).',
+  '<b>③ 관성 구간이 3거래일로 짧았던 이유.</b> 투경 중 급등 → 6/24 정지 → 6/26 투자위험 · 정지(규제가 연속 상승을 끊음) + 한국은행 경고 + 미국 서클 이틀 -26%(해외 실체 역전) + 국내 일정은 "발의"까지만, 통과 날짜 없음.',
+  '<b>④ 붕괴 뒤 원조 대장의 마지막 상승.</b> 다날 7/1 상한가 → 7/7 고점 · NHN KCP 7/9 상한가 → 7/11 · 쿠콘 7/16 고점. 카카오페이는 이미 10일선 아래. 끝 = 7/16 2대주주 알리페이 EB(약 2,800억) + SSG페이 인수 검토 중단 공시 + GENIUS 하원 부결 → 7/17 -14%(실체를 쥔 주체의 매도).',
+  '<b>⑤ 2파(2026/1/23)는 3일짜리.</b> 정치권 발언 하나로 12종목 일제 급등 · D0~D2 대금은 1파보다 컸지만 대금 1위가 카카오페이 → 다날 → NHN KCP → LG CNS로 하루씩 넘어가며 D2 고점 · D5~D7 그룹 대금 2.1%(1파 8.3%) · 재돌파 없음. 3/5 13종목 일제 반등도 그룹 대금 1.2% = 돈 없는 반등.',
+  '<b>매매 연결.</b> 대형주(NAVER · LG CNS)가 대장일 땐 대금 비중만 보지 말고 재돌파 · 수렴 · D5~D7 대금 유지까지 확인 · 투경 대장은 재돌파 후 2~3일 안에 정지가 올 수 있으니 일부만 들고 원조 대장 · 2등주로 옮길 준비 · 대주주(알리페이) EB · 블록딜 공시는 즉시 청산 · 반복 파동은 D3에 1위가 하루씩 넘어가며 꺼지면 3급. 3파(2026/12/3~ 공청회)는 인증 · 보안 · SI(LG CNS · 한국정보인증 · 아톤)가 앞서며 PQC와 겹치는 중.'
+];
+// ===== KIND 시장경보 마커 (2026-12-08) =====
+let ALERTS = null; const ALC = { 주의: '#4d4d4d', 경고예고: '#b35900', 경고: '#a64600', 경고재지정: '#a64600', 경고복귀: '#a64600', 위험예고: '#c62828', 위험: '#d00000', 위험해제: '#2e8b57', 정지예고: '#606060', 정지경고: '#000000', 정지위험: '#000000', 경고해제: '#2e8b57', 무증정지: '#606060' };
+fetch('data/ind_alerts.json', { cache: 'no-store' }).then(r => r.json()).then(d => ALERTS = d).catch(() => ALERTS = {});
+function alertMk(code) { const L = (ALERTS || {})[code] || []; const by = {};
+  L.forEach(([d, ty, lab]) => { (by[d] = by[d] || []).push([ty, lab]); });
+  const pri = ['정지위험', '위험', '정지경고', '경고', '경고재지정', '경고복귀', '경고해제', '위험해제', '위험예고', '정지예고', '경고예고', '무증정지', '주의'];
+  return Object.entries(by).map(([d, a]) => { a.sort((x, y) => pri.indexOf(x[0]) - pri.indexOf(y[0]));
+    const labs = [...new Set(a.map(x => x[1]))].filter(x => x !== '주' || a.length === 1);
+    return { time: tD(d), position: 'belowBar', color: ALC[a[0][0]], shape: 'square', text: labs.join('·') }; }); }
+IND_LESSON.whale2024 = ["<b>공동 대장 (BT 확인).</b> 한국가스공사 · 흥구석유가 번갈아 대장 — 흥구석유는 테마성이 더 강했고, 가스공사는 실제 직접 수혜 기대가 있었다. 아래 차트 기본값 = 흥구석유.", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 정책 테마 — 대통령 발표(매장 &#x27;가능성&#x27; 숫자만 있고 실적·계약 숫자 없음). 시추 일정이라는 명확한 종료 시점이 있는 이벤트형 테마.", "<b>D0 2024/06/03</b> — 6/3 오전 윤석열 대통령 첫 국정브리핑에서 &#x27;최대 140억 배럴&#x27; 발표 → 당일 가스공사·한국석유·흥구석유·대성에너지·중앙에너비스·동양철관 등 일제 상한가. 사전 보도·사전 급등 없이 장중 발표 즉시 전원이 동시에 믿은 날.", "<b>선제 베팅</b> — 뚜렷한 선취매 없음 — 가스공사 5월 말 약 2.8만원→5/31 종가 29,800원 수준으로 소폭. 발표가 장중 기습적으로 나와 사전 누설 흔적은 뉴스로 확인되지 않음.", "<b>메모</b> — ■ 종료: 2025-02-06 장후 산업부 &#x27;경제성 없음&#x27; 발표 → 2/7 관련주 동반 -11~-16% 급락으로 사실상 종료. 다만 잡주의 실질 고점은 이미 6/4~6/5(발표 2~3일차), 가스공사 고점은 6/24 — 결과 발표 시점엔 이미 대부분 반납된 상태였고 2/3 &#x27;마귀상어&#x27; 상한가가 마지막 불꽃. ■ 대장 역전: d0 대형 대장 가스공사(거래대금 1위) → 6/4 한국석유·동양철관·화성밸브 등 저가 이름 잡주가 상한가 유지 → 6/5 강관(동양철관 3연상·넥스틸) → 6/7 이후 잡주 소멸, 가스공사만 펀더멘털(밸류업·미수금·2Q 실적) 논리로 생존. 2025-03 화성밸브·가스공사는 알래스카 LNG 테마로 이동. ■ 패턴 부합: &#x27;정책 테마 — 숫자 없음&#x27;에 전형적으로 부합. 매장량은 &#x27;가능성&#x27; 추정치(35억~140억 배럴, 성공률 20%)뿐이고 매출·계약 숫자는 전무. 수혜 실체가 없는 이름 테마(한국석유=아스팔트, 흥구석유=주유소, ANKOR유전=껍데기 펀드)가 가장 크게 올랐다가 가장 빨리 꺼짐. 예외는 가스공사 — 실적(2Q 영업익 +127%)이라는 별도 숫자가 있어 2차 상승. 명확한 일정(시추→결과)이 존재해 &#x27;일정 끝 = 하락&#x27;이 그대로 실현됨. 2026-03 흥구석유 2연상, 2025-06 중앙에너비스·흥구석유 급등은 이란·중동 유가 테마로 별개 사건이라 이벤트에서 제외. ■ 불확실성: (1) 잡주 대장 판정 근거인 종목별 거래대금은 6/7 SBS(흥구·한국석유 각 약 4천억, 넥스틸 3천억 근접)·6/5 거래량만 확보 — 6/3~6/5 일별 잡주 거래대금 순위는 미확인(daum 기사 robots 차단). 한국석유를 잡주 대장으로 둔 것은 2연상+거래대금+2025-02 재상한가 종합 판단. (2) 가스공사 고점일 6/24(63,500)는 파이낸셜뉴스 9/1 기사 기준이며 장중 고점일·가격은 차트로 재확인 필요. (3) 투자경고·거래정지는 뉴스에서 확인 못함 — 확인된 거래소 조치는 6/5 가스공사 단기과열 지정뿐. (4) 2/3 마귀상어 보도 시각(장전/주말) 미확인, 2/6 발표가 장중 일부 반영됐는지 불확실(sateconomy 2/7 9:15 기준 급락으로 장후 처리). (5) 6/4 시드릴 시추선 계약(&#x27;대왕고래&#x27; 프로젝트명 공개) 보도는 다음 기사 차단으로 내용 미확인이라 이벤트 제외. (6) 종목코드: 흥구석유 024060(KQ)·가스공사 036460·동양철관 008970은 기사로 확인, 나머지는 기존 지식 기반(차트 로드 시 재확인 권장). 신뢰도: 이벤트 흐름 높음 / 잡주 대장 판정 중간."];
+IND_LESSON.ruwar2022 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 헷지 테마(3급) — 전쟁이라는 외부 사건에 대한 원자재 공급 차질 내러티브. 실적 아닌 헤드라인 구동. 가스(선제·침공일 고점)→방산(하루)→사료/곡물·비료(3파, 순환매)로 이동하며 &#x27;사건 당일 고점, 실물 차질은 2~3개월 지속&#x27; 패턴.", "<b>D0 2022/02/22 (BT 확정 · 2026-12-09)</b> — 푸틴 돈바스 독립 승인·진격 명령 = 실제 전쟁 시작, 돌이킬 수 없는 강. 지에스이 상한가(대금 3,528억). D0~D2(2/22~2/24) 상승 → D3(2/25)부터 하락 (지에스이 -21.9%).", "<b>선반영 2/11~2/21 (BT)</b> — 2/14 침공 가능성 반영 시작. 지수가 20일선 저항에 3일 하락(2/11~15)하는 동안 첫 모멘텀(2/11 +10% · 2/14 상한가). 2/16은 지수 갭상승·고가 마감 → 20일선 돌파 가능성에 헷지주 갭하락 · 참여 저조. 2/18 · 2/21은 지수 갭하락 후 고가 마감 vs 헷지 대장 갭상승 후 밀림 — 대세 하락 뷰로 지수 반대편 종목에 베팅한 그림. 수익 쿠션이 있으면 2/11 · 2/14부터, 보수적이면 D0 2/22부터.", "<b>메모</b> — 요청된 24개 코드 모두 검색·기사 표기와 일치(한일사료 005860 KQ, 효성오앤비 097870 KQ, 미래생명자원 218150 KQ 기사에서 직접 확인). 수정 사항 없음. 단 대주산업(003310)·고려산업(002140)·신송홀딩스(006880)·제노코(361390)·스페코(013810)·한일단조(024740)는 기사 본문에서 코드를 직접 보진 못함 — 기억 기반 확인. · {&#x27;가스&#x27;: &#x27;1파 2/14~2/24, 2/24 대금·가격 동시 고점 → 2/25 지에스이 -21.9%로 종료. 2파 4/27~29(가스프롬 폴란드·불가리아 중단), 1파 고점 미회복(대성에너지 4/28 16,100원 vs 2/24 17,850원).&#x27;, &#x27;방산&#x27;: &quot;2/24 하루(빅텍 +23.8%) → 2/25 -13.9%. 후속 파동 없음 — 국내 중소형 방산은 &#x27;전쟁 직접 수혜&#x27; 논리가 약해 지속 불가.&quot;, &#x27;사료&#x27;: &#x27;2/11 신호 → 3월 1~2파 → 4/14~4/26 3파(최대). 4/26 팜스토리 대금 8,125억 = 테마 대금 정점, 4/27 -18% 급락으로 종료. 5월 오데사·인도 밀 금지 재료에도 잔불.&#x27;} · 미래생명자원(2/11 상한가) → 효성오앤비(3/7 상한가, 비료) → 한일사료·현대사료(3/21~22 2연상, 현대사료 5연상·최대주주 변경 재료) → 대한제당·사조동아원·대주산업(4/18 일괄 상한가) / 한일사료 3연상(4/15·18·19) → 한탑·고려산업(4/22 수입밀 13년고) → 팜스토리(4/25~26, 대금 정점). 재료 없이 &#x27;아직 안 오른 사료주&#x27;로 순환한 전형적 순환매 — 마지막 주자(팜스토리, 대형·저가)가 대금 정점 찍으면 끝. · [&#x27;현대사료: 3/24 투자경고 지정 → 지정 후 2일 40%↑로 3/25 장후 매매거래정지 결정(3/28 1일 정지) [MTN 3/28]&#x27;, &#x27;한일사료: 3연상 후 투자위험종목 지정 → 4/20 하루 매매거래정지 [파이낸셜뉴스 4/20]&#x27;, &#x27;기타 종목(팜스토리·대한제당 등) 투자경고·위험 여부는 뉴스로 확인 못 함&#x27;] · 아시아경제 3/23: 현대사료 2021년 순손실 7.25억, 원가율 상승으로 매출총이익 49억 감소. 신한금투 &#x27;판가 인상 아직 미실시&#x27; — 사료주는 실적 아닌 내러티브 테마(BT 실체성 기준상 테마주 분류 타당). · 가스 선제 매수는 2월 초부터지만 뉴스로 확인되는 첫 급등일은 2/14(지에스이 장중 상한가 터치). 1월 유럽 가스 가격·노르트스트림2 관련 1~2월 초 국내 기사는 이번 검색에서 확보 못 해 이벤트로 넣지 않음. · [&#x27;빅텍 +23.8%·지에스이 대금 6,026억·2/25 지에스이 -21.9%·빅텍 -13.9%·팜스토리 4/25~26 상한가·대금 8,125억·4/27 -18%·3/2·3/7·4/11 시세 이벤트는 BT 제공 리스트 기반, 뉴스 원문 미확인(u=[] 또는 간접 출처)&#x27;, &#x27;4/27 사료 급락의 직접 재료는 기사로 확인 못 함 — 대금 정점 후 차익실현(소진형 고점)으로 추정&#x27;, &quot;파이낸셜뉴스 4/20 기사의 현대사료 &#x27;16일 +19.75%&#x27;는 토요일이라 오기 가능성(4/18로 추정)&quot;, &quot;3/9 &#x27;우크라 수출 금지&#x27;는 확인된 것이 3/6 호밀·귀리 등 수출 중단 결정 — 밀·옥수수 허가제 날짜는 미확인&quot;, &#x27;CBOT 밀 사상 최고(3/7~8) 수치는 원문에서 직접 확인 못 함&#x27;] · 중상 — 가스·사료 주요 일자는 복수 기사로 교차 확인. 방산·피날레(팜스토리) 수치는 BT 리스트 의존."];
+IND_LESSON.pkgo2016 = ["<b>공동 대장 (확인 중).</b> 등락률 대장 한빛소프트 vs 대금 대장 엠게임(D0~D1 대금 1위 · D0~D2 합 2,300억 > 한빛 1,942억).", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 닌텐도·나이언틱 AR 게임 &#x27;포켓몬 고&#x27; 글로벌 흥행(국내는 속초 등 일부 지역만 구동) → 국내에서 &#x27;AR·VR 게임 개발 중&#x27;인 소형 게임주가 엮이며 급등. 국내 정식 출시가 없어 실체 연결이 약한 단기 테마", "<b>D0 2016/07/13</b> — 한빛소프트 장 초반 +27%·거래량 10분 만에 전일 7배 → 상한가(+29.96%, 6,550원), 엠게임 상한가(+29.9%), 드래곤플라이 +23% — 관련주 동시 급등 첫날, 대장 한빛소프트 확정", "<b>메모</b> — D0 7/13 확정(트레이더 정정과 일치). 대장 역전 없음 — 한빛소프트가 D0~D2 내내 대장, 엠게임은 D0만 동반 상한가. 고점은 D2(7/15) 10,150원으로 &#x27;시세가 제대로 나오면 D2까지&#x27; 패턴과 일치. 7/18 이후 국내 종목 일별 시세 기사는 찾지 못함 — 닌텐도 급락(7/20, 7/25)과 함께 동력 상실로 정리(차트 확인 필요). 드래곤플라이 주가는 기사마다 다름(이투데이 2,020원 vs 서울신문 11,500원·서울경제 9,680원 — 이투데이 표기 오류로 보임). 한빛소프트 투자경고 여부 미확인(7/15 조회공시만 확인). 대장 시총이 작은 3급형 테마로 보이나 판정은 BT 기준 필요. 신뢰도: 중."];
+IND_LESSON.ag2016 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 구글 딥마인드 알파고 vs 이세돌 5번기(3/9~15) — &#x27;AI가 인간을 이긴다&#x27;는 충격으로 인공지능·로봇 소형주가 엮였으나 국내에 직접 수혜 기업이 없어 대국 일정과 함께 끝난 단기 이벤트 테마(경계 사례)", "<b>D0 2016/03/10</b> — 2국(알파고 2연승) 당일 디에스티로봇 장중 상한가·52주 신고가 7,700원, 우리기술 +10%, 에이디칩스 강세 — 관련주 동시 급등 + 대장 표면화. 1국(3/9)은 디에스티로봇 +7.82%였지만 한국전자인증·에이디칩스는 하락으로 엇갈림", "<b>선제 베팅</b> — {&#x27;s&#x27;: &#x27;20160128&#x27;, &#x27;e&#x27;: &#x27;20160308&#x27;, &#x27;x&#x27;: &quot;1/28 대국 발표 → 제이씨현시스템 등 기존 드론/로봇 테마주에 &#x27;AI&#x27; 재료가 덧붙음(기존 상승분의 물량 넘기기 성격, 트레이더 판단). 일부 AI 관련주는 대국 직전 이미 올라 3/9 차익매물&quot;}", "<b>메모</b> — 경계 사례 유지. 대장 디에스티로봇·D0 3/10(2국) — 장중 상한가였으나 종가 상한가 여부는 기사로 확인 못 함(딜사이트는 &#x27;장중 신고가 7,700원&#x27;만 명시). 대장 역전: 주간 수익률은 에이디칩스(+52%)가 디에스티로봇(+26.87%)을 앞섬 — 시총·대금이 작아 한 종목이 대장을 유지하지 못한 사례. 대주주 측이 D0 당일(3/10)부터 이틀간 매도, 대국 종료 다음날(3/16) 원위치 → 재료 소멸 일정(5국)까지만 모멘텀. 3/17 정부 1조 투자도 소형 테마주 재점화로 이어진 기사 없음. 아프리카TV(067160) 중계 엮기는 사용자 제공 정보로 이번 검색에서 기사 미확인(동반주에서 제외). 제이씨현시스템은 드론 테마 종목(알파고 무관, 1/28 이후 AI 엮기)으로 제외. 3/12·13 3~4국 결과의 시세 영향 기사 미확인. 코드 다수 미검증(에이디칩스·우리기술·동양네트웍스·디오텍·유진로봇). 신뢰도: 중."];
+IND_LESSON.zika2016 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 중남미 지카바이러스(소두증) 확산과 WHO 경고(1월 말) → 국내 첫 감염자(3/22)로 두 차례 파동. 백신(진원생명과학)·모기기피제(명문제약)·콘돔(유니더스)·진단키트(녹십자엠에스)로 엮인 감염병 테마", "<b>D0 2016/03/22</b> — 한국인 첫 지카 감염자 확인 당일 유니더스·명문제약·녹십자엠에스 상한가(±30%), 진원 +19%, 오리엔트바이오 +16% — 관련주가 무더기 급등한 가장 뚜렷한 날. 1월 말 1파의 정확한 첫 급등일은 미확인이라 잠정 D0", "<b>선제 베팅</b> — {&#x27;s&#x27;: &#x27;20160125&#x27;, &#x27;e&#x27;: &#x27;20160202&#x27;, &#x27;x&#x27;: &#x27;1파(해외 확산) — 1/25~29 주간 진원생명과학 +45.95%(캐나다 보건당국 지카 백신 프로젝트 참여), 명문제약 +28.61%(모기기피제), 2/2 유니더스 상한가(中 콘돔 대량공급 논의)&#x27;}", "<b>메모</b> — 추가 테마(규모 검증 미흡 — 저신뢰). 두 파동 구조: 1파(1월 말, 대장 진원)와 2파(3/22, 유니더스·명문제약·녹십자엠에스 상한가)에서 대장이 바뀜. 1파의 첫 급등일(1/26~28 중)을 기사로 특정하지 못해 D0를 3/22로 잠정 설정 — 차트로 1파 첫 무더기 급등일 확인 시 D0를 1월로 옮기는 것도 검토. 3/23 이후 흐름·종료 시점·시장경보 미확인. 리드를 유니더스로 둔 것은 1파(2/2)·2파(3/22) 모두 상한가를 기록한 유일 종목이기 때문 — 대장 판정은 거래대금 확인 필요. 메르스(2015) 이후 같은 종목군(진원·유니더스·바이오니아·오리엔트바이오)이 감염병 때마다 반복 등장(&#x27;끼&#x27; 사례). 신뢰도: 하~중."];
+IND_LESSON.hanmi2015 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 한미약품의 연속 대형 기술수출(3/19 릴리 6.9억불 → 7/28 베링거 7.3억불 → 11/5 사노피 약 5조 → 11/9 얀센 약 1조)이 &#x27;신약 기술수출 = 제약바이오 리레이팅&#x27; 내러티브를 만듦 — 계약금·마일스톤이라는 숫자와 다음 계약 기대(퀀텀 프로젝트) 일정이 이어진 실적 기반 대형 산업 테마", "<b>D0 2015/03/19</b> — 일라이릴리와 BTK 저해제 HM71224 기술수출(계약금 5천만불, 총 6.9억불·약 7,800억원, 국내 제약 사상 최대) → 한미약품 장 초반 상한가 209,000원, 한미사이언스 상한가 — 기술수출 사이클의 출발점", "<b>메모</b> — 추가 테마. 다른 케이스와 달리 대장 시총이 조 단위인 대형 실적(기술료) 기반 테마 — &#x27;일정(다음 기술수출 기대)+숫자(계약금)&#x27;가 반복 확인된 1급형 사례로 비교 가치가 있음. 대장 역전 없음(한미약품·한미사이언스 쌍두), 2파 D0(11/6)~D2(11/10) 클라이맥스 후 조정. 1파 고점(7/29 장중 606,000원)과 실적 쇼크, 2파 클라이맥스(11/10 장중 877,000원)는 확인. 결산 기사의 &#x27;10월 사상 최고가 877,000원&#x27; 표기는 11/10 기사와 날짜가 어긋나 11/10이 맞는 것으로 판단. 2016/9/30 베링거 계약 해지 공시(&#x27;한미약품 사태&#x27;)가 사이클 종료 사건이지만 범위(2014~16 D0) 밖이라 이벤트 미포함. 한미 계열·코오롱생명과학·종근당·LG생명과학·알테오젠 코드는 기사로 검증 못 함(code_verified false). 신뢰도: 중상."];
+IND_LESSON.mers2015 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 국내 첫 메르스 환자(5/20) 이후 확진·격리자 급증으로 &#x27;백신·진단·마스크·손세정제&#x27; 관련주가 쏠림 — DNA 백신 플랫폼(이노비오 관계사)을 가진 진원생명과학이 대장", "<b>D0 2015/05/27</b> — 진원생명과학이 5/27부터 상한가 행진 시작(6/2까지 5연속 상한가). 5/20 첫 환자 확인 후 5/22 자체 공급계약 상한가가 있었지만, 테마 전체가 확산되며 대장이 굳어진 출발일은 5/27", "<b>선제 베팅</b> — {&#x27;s&#x27;: &#x27;20150409&#x27;, &#x27;e&#x27;: &#x27;20150526&#x27;, &#x27;x&#x27;: &#x27;가격·거래대금이 메르스 이전(4/9)부터 먼저 만들어짐(재료 미확인) → 5/20 첫 환자 후 가팔라짐, 5/22 미국 바이오사 210만달러 플라스미드 DNA 공급계약으로 상한가. 5/19 종가 9,030원&#x27;}", "<b>메모</b> — 트레이더 판정대로 재돌파 없이 D0(5/27)~D4(6/2) 5연속 상한가 후 피날레, D5(6/3) 하한가로 꺾임. 6/8 기사의 &#x27;+152%&#x27;는 5/22 상한가부터 센 누적으로 보임(15% 5연속 단순 복리는 약 +101%). 20거래일 상한가 6회 = 5/22 + 5/27~6/2 5회와 정합. 대장 역전 없음 — 다만 6/3 이후 위생주(케이엠·오공)가 서울시장 브리핑 영향으로 며칠 더 버텨 일시적으로 테마를 이어감. 4/9 선행 상승 재료는 찾지 못함. 6/3 하한가 날짜는 &#x27;상한가 후 가격제한폭 급락, 4거래일 연속 하락(6/9 기준)&#x27; 서술에서 추정. 시장경보(투자경고 등) 정보는 기사에서 못 찾음 — KIND 확인 필요. 신뢰도: 중상."];
+IND_LESSON.fin2014 = ["<b>공동 대장 (확인 중).</b> 테마 대장 NHN KCP(9/4 · 9/5 상한가) vs 대금 대장 다음카카오(D1~D2 대금 1위) — 잡주 대장 · 대금 대장 관계일 수 있어 둘 다 표시.", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> NHN엔터의 한국사이버결제(KCP) 지분 인수(9/4)로 &#x27;결제 대장&#x27;이 먼저 확정된 뒤, 카카오페이 출시·알리바바 상장·PG사 카드정보 저장 허용·정부 핀테크 육성 정책이 이어지며 간편결제/핀테크 테마로 2014 하반기~2015년 초까지 연장", "<b>D0 2014/09/04</b> — NHN엔터테인먼트가 KCP 주식 510만주(30.15%)를 641.9억원(3자배정 유증 380만주+구주 130만주)에 인수한다고 공시 → KCP 장 초반 상한가(+15.0%, 13,800원). 9/5 이틀째 상한가(52주 신고가), 이틀간 +32.1%", "<b>선제 베팅</b> — {&#x27;s&#x27;: &#x27;20140813&#x27;, &#x27;e&#x27;: &#x27;20140814&#x27;, &#x27;x&#x27;: &#x27;카카오 진출 악재(7/30 동반 하한가) 후, 카드사가 PG사에 카드정보 저장을 허용할 방침이라는 분석·밴드 송금 기능 소식으로 KCP 이틀 연속 상승(8/14 +8.96%, 거래량 +155%)&#x27;}", "<b>메모</b> — D0(9/4)의 직접 재료는 테마 뉴스가 아니라 KCP 자체 피인수(NHN엔터 지분 인수) 공시라는 점이 특징 — 대장이 M&amp;A로 먼저 확정되고, 이후 카카오페이·알리바바·카드정보 저장 허용·정부 육성책이 &#x27;핀테크&#x27; 테마를 만들어 준 구조. 대장 역전: KCP가 전 구간 대장 유지, 2015/1/5 하루는 다날이 상한가로 등락률 1위. 9/17 재돌파는 트레이더 판정(9/16~18 사흘 연속 상승·사상 최고가 기사로 정합). 투자경고·거래정지 정보는 찾지 못함. 종료 시점(2015 상반기 이후)은 조사 범위 밖. 신뢰도: 중(9/17 당일 기사·10월 이후 일별 시세 공백)."];
+IND_LESSON.ebola2014 = ["<b>D0 두 번 (BT 2026-12-09).</b> 1파 D0 8/1(아프리카 밖 전파 공포 — 나이지리아 유입 · 미국인 의료진 감염) → 2파 D0 10/6(미국 본토 첫 환자 9/30 → 10/1 반응은 약했고 하루 늦게 10/6 상한가로 반영 시작). 2파가 더 강했다: 대장 진원생명과학 1파 종가 최고 +61% vs 2파 +161%. 7/29 +13%는 백신 개발 기대의 정상적 선반영.", "<b>1파 D0 무렵 세계 상황.</b> WHO 누적 환자 1,323명 · 사망 729명(7/27) → 1,603명 · 887명(8/1), 최근 4주에 전체 환자의 약 절반이 나옴. 7/25 나이지리아 첫 확진(항공 유입), 미국인 의료진 2명 감염 후 8/2 미국 이송, 8/8 WHO 국제공중보건비상사태(PHEIC) 선포, 8/12 사망 1천 명 돌파. = 서아프리카 풍토병에서 '비행기 타고 다른 대륙으로 갈 수 있다'로 바뀐 시점.", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 서아프리카 에볼라 확산 → 美 CDC 최고단계 격상(8월) → 미국 내 첫 환자·의료진 감염(10월)으로 두 차례 파동. 이노비오 관계사로 DNA 백신을 개발하던 진원생명과학이 대장, 마스크·손세정제·콘돔까지 엮인 감염병 테마", "<b>D0 2014/08/01</b> — 계열사의 에볼라 백신 초기 개발 착수가 알려지며 진원생명과학 8/1·8/4 이틀 연속 상한가 — 8/4에는 큐로컴·오리엔트바이오·오공 등도 상한가(관련주 동시 급등)", "<b>메모</b> — 추가 테마(검증). 2파 구조: 8/1 D0(1파, 주간 +40%) → 10월 美 내 확산으로 2파(주간 +38.5%, 10/15 상한가) — 2파 고점이 1파 고점(1,675원)을 넘은 것으로 보이나(10/10 1,690원) 일별 시세 미확인. 대장 역전 없음(진원 유지), 파동마다 마스크·손세정제·콘돔으로 엮기 종목이 바뀜. 당시 진원 주가 1천원대(동전주) — 2015 메르스 때 9천원대와 단위 차이가 커 이후 주식 병합 등 여부 확인 필요(차트 수정주가 확인). 시장경보 정보 없음. 전형적인 헷지(공포)형 감염병 테마로 2015 메르스의 &#x27;전초전&#x27;. 신뢰도: 중."];
+IND_LESSON.uni2014 = ["<b>공동 대장 (확인 중).</b> 등락률 대장 아난티 vs 대금 대장 현대상선(D0~D2 대금 1위).", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 김정은 신년사의 &#x27;남북관계 개선&#x27; 언급(1/1)과 박근혜 대통령의 &#x27;통일은 대박&#x27; 발언(1/6) → 이산가족 상봉·고위급 회담·드레스덴 구상으로 이어진 남북경협 기대 테마(금강산 리조트·대북송전·개성공단 엮기)", "<b>D0 2014/01/02</b> — 1/1 김정은 신년사가 전년에 없던 &#x27;남북관계 개선&#x27;을 3차례 언급 → 첫 거래일 1/2부터 에머슨퍼시픽(금강산 골프·온천 리조트 보유) 이틀 연속 상한가(1/2 종가 5,180원). 대통령 &#x27;통일은 대박&#x27;(1/6)은 D0 이후의 2차 재료", "<b>메모</b> — D0 1/2 확인 — 1/6 기사(이투데이 베스트&amp;워스트)가 에머슨퍼시픽 &#x27;이틀 연속 상한가&#x27;(신년사 계기)를 명시. &#x27;통일은 대박&#x27;(1/6)은 1/7 재점화 재료. 확인된 최고 종가는 1/27 9,200원(2/12 장중 8,800원으로 미돌파) — 다만 1/8~1/24 일별 시세는 확인 못 해 실제 고점일은 차트로 확인 필요. 대장 역전 없음(에머슨 유지, 제룡산업 2등). 10/6 파동은 대북송전주가 주도해 대장이 바뀐 단발 파동. 정책 발언형이지만 인물(대선주자) 테마는 아님. 투자경고 정보 없음. 제룡산업 코드(147830) 미검증. 신뢰도: 중."];
+IND_LESSON.print3d2013 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 해외 기술 트렌드 + 정부 육성 — 타임 &#x27;2012 최고 발명품&#x27;, 스트라타시스·3D시스템즈 급등, 가트너 출하 전망, 정부 3D프린팅 육성·외투 혜택이 겹친 신기술 테마. 국내 상장사 중 실제 매출이 있는 곳은 사실상 없었음(내러티브 테마)", "<b>D0 2013/08/19</b> — 8/9 세중(+12%)·하이비젼시스템(+10%)이 먼저 움직인 뒤, 8/19 한 증권사가 TPC를 &#x27;3D프린터 1차 수혜주&#x27;로 추천 → TPC 8/19~22 4거래일 연속 상한가(3,470원 → 6,060원), 8/22 점상한가가 풀리며 거래대금 약 497억(가격 데이터 기준)으로 대장이 뚜렷해짐. 하반기 3D 테마의 출발점", "<b>선제 베팅</b> — 1파(2013/2): 스트라타시스 국내 진출 소식 · 타임 선정으로 세중(연초 두 달 +88.5%) · 엔피케이(+129.5%)가 선제 급등, 2/21~28 주간 엔피케이 +35% · 세중 +27.9%. 이후 소강. 8/9 세중·하이비젼 동반 +10%대가 2파 직전 선제 움직임", "<b>메모</b> — 2013년 최대 비정치 산업 테마(2급). 3파 구조: 2월 선제(세중·엔피케이) → 8/19 D0(TPC 4연상) → 9/23~10/18 재돌파·확산 → 10/21 대주주 매도·루머·매출 無 보도 후 11/11 급락 → 2014/1 삼성 루머로 3파. 대장 역전: TPC(8월) → 하이비젼(9/10 대금 최대) → SMEC(10/1~8 3연상+, 대금 1위 여러 날) → 다시 TPC(2014/1). 시총이 작아(대장 TPC 8월 시총 수백억~1천억대 추정, BT 기준 3천억 미만) 대장 역전이 잦았던 전형. 재료 소멸 일정: 하이비젼 &#x27;10월 시제품&#x27; 일정이 10월 랠리를 지탱했고, 일정 도달 + 대주주 매도가 겹친 10월 말이 고점. 가격 데이터 주의: 이 폴더 t11_prices.json(야후 계열) 기준이며 일부 종목은 수정주가, 하이비젼시스템 8/16~9/5 거래량 0(거래정지 여부·사유 미확인). TPC 8/19~21 거래량이 비정상적으로 작아 점상한가로 추정. 신뢰도: 이벤트·상한가 높음, 대장=거래대금 1위는 구간별로 바뀜(중간)."];
+IND_LESSON.mgame2012 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 산업 변화 + 실시간 지표 — 스마트폰 3천만 대 보급 위에 카카오톡 &#x27;게임하기&#x27;(7/30) 출시, 애니팡 다운로드·동시접속(1,200만·200만)이라는 실시간 숫자가 &#x27;돈이 도는 증거&#x27;가 되며 모바일게임주 전반이 재평가. 대형 모바일게임사는 실적형 관성, 소형주는 제휴·운영 계약 재료로 상한가", "<b>D0 2012/09/17</b> — 와이디온라인이 애니팡 개발사 선데이토즈와 서비스 제휴(고객센터 운영) 발표 → 상한가 시작(9/15~21 한 주 상한가 4회, 주간 +80%). 같은 주 조이맥스 +14.5% · 컴투스 · 게임빌 +8% 대 동반 — &#x27;카카오 게임 = 실제 돈&#x27;이 시장 전체 믿음이 된 구간. 9/17은 애니팡 다운로드 1,200만·동접 200만 보도일이기도 함", "<b>선제 베팅</b> — 2012년 3~6월 기관이 컴투스(4월 1.8만 → 6/8 3.46만, +90%) · 게임빌 · JCE를 선제 매수(스마트폰 실적 개선). 위메이드는 카카오 250억 투자로 4/27 사상 첫 10만원 돌파. 7/30 카카오 게임하기 출시 후 8월 일평균 매출 5억 추정 — 숫자가 쌓이던 구간", "<b>메모</b> — 두 층으로 봐야 하는 케이스. (a) 대형 모바일게임사(게임빌·컴투스·위메이드)는 기관 주도 실적형 관성(2012/3~11, 2~3배) — 2011~2016 횡보장 속 &#x27;개별 성장주&#x27; 사이클에 가깝다. (b) 상한가 테마로서의 &#x27;애니팡&#x27; 구간은 9/17~10/17 한 달, 소형주(와이디온라인 등) 중심 2~3급. BT 프레임 대응: 애니팡 동접·다운로드 = 위메이드 P2E(2021)의 동접·코인 가격처럼 &#x27;실시간 숫자&#x27;가 돈의 증거가 된 사례. 대장 판정 불확실: 상한가·투자경고로 테마를 끈 것은 와이디온라인(잡주 대장)이지만, 테마 거래대금 1위는 위메이드·게임빌 등 대형주였을 가능성이 높음(원자료 미확인) — 차트 작업 시 거래대금으로 재판정 권장. 애니팡 개발사 선데이토즈는 2013년 스팩 합병 상장이라 2012년 당시엔 상장 종목 없음. 재료 소멸: 명확한 일정 소멸보다 카카오 신작 과잉·수수료 구조가 드러나며 2013년 서서히 하락. 신뢰도: 이벤트 날짜 높음, D0·대장 중간 이하."];
+IND_LESSON.nk2011 = ["<b>1차 정리 (2026-12-09 · 기사 기준).</b> 해외(북한) 돌발 사건 — 지정학 리스크에 방산 소형주가 반사적으로 상한가. 실적 연결 없는 전형적 헷지형 테마(매번 같은 종목이 대장을 하는 &#x27;끼&#x27; 사례)", "<b>D0 2011/12/19</b> — 정오 조선중앙통신 특별방송으로 김정일 사망 발표 → 코스피 -3%·코스닥 -4.8% 급락 속에 스페코 · 빅텍 · 휴니드 · 퍼스텍 동시 상한가. 사건 당일이 곧 D0(선제 베팅 없음)", "<b>메모</b> — 3급(헷지 테마). 시총이 작은 방산 소형주(대장 시총 수백억~1천억대 추정) · 재료 소멸 일정 없음 · 매출 연결 없음 → D0~D1 이틀짜리. BT 프레임상 &#x27;끼&#x27;의 전형: 2006·2009·2011·2013 북한 이벤트마다 빅텍·스페코·휴니드가 반복 대장을 했지만 매번 2거래일~2주 안에 원위치. 대장 판정: 4종목이 모두 상한가라 등락률로 구분 불가, 거래대금 원자료 미확인 → 반복 대장 기록이 가장 많은 빅텍을 대장으로 잠정 지정(스페코일 가능성도 있음). 12/21 이후 흐름은 기사로 확인하지 못해 이벤트에서 제외. 신뢰도: D0·D1 사실 높음, 대장·종료 시점 낮음."];
+IND_LESSON.stemcell2011 = ["<b>공동 대장 (확인 중).</b> 일정 보유 대장 메디포스트 vs 대금 대장 차바이오앤(D0~D2 대금 합 2,626억 > 메디포스트 1,637억).", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 국내 정책·허가 — 세계 최초 줄기세포 치료제 품목허가(식약청) + 대통령 육성 발언 + 후속 허가 일정(카티스템)이 이어지며 바이오 대장주 관성 랠리. &#x27;세계 최초&#x27;라는 직관적 크기 + 허가 일정이 가까웠던 케이스", "<b>D0 2011/06/24</b> — 식약청이 에프씨비파미셀 &#x27;하티셀그램-AMI&#x27;(세계 최초 줄기세포 치료제) 품목허가 심사 통과를 발표 → 에프씨비투웰브 · 메디포스트 · 알앤엘바이오 · 이노셀 4종목 동시 상한가, 차바이오앤 +10.5%. 테마가 처음 무더기로 움직인 날. 다만 이날 등락률 대장은 에프씨비투웰브였고, 관성 랠리의 대장(메디포스트)은 &#x27;다음 허가 후보(카티스템)&#x27;라는 일정 덕에 이후 뚜렷해짐", "<b>선제 베팅</b> — 메디포스트는 6/16 종가 29,400원 → D0 종가 42,050원으로 D0 직전 주에 이미 일부 선제 상승(기사상 &#x27;6월 이후 가파른 상승&#x27;)", "<b>메모</b> — 1급에 가까운 큰 테마(코스닥 시총 상위 지형을 바꿈, 대장 시총 1조+, 연간 +296~308%). 흐름: &#x27;세계 최초 허가&#x27;(직관적 크기) → &#x27;다음 허가 후보&#x27; 일정(카티스템)이 남아 있어 관성 랠리가 4개월 지속 → 9/16 정책(대통령) 재점화 → 10/18 클라이맥스 → 실제 허가(2012/1/18)로 재료 소멸(sell the news) + 임원 매도. 대장 역전: D0 등락률 대장은 직접 재료 보유주 에프씨비투웰브였으나 이후 상대 약세, &#x27;다음 일정&#x27;을 가진 메디포스트가 관성 대장. 9/16에는 차바이오앤이 하루 선봉. D0 판단은 BT 정의상 6/24가 가장 그럴듯하나, 대장 확정 관점으로는 7/4 이후 메디포스트 단독 강세 구간 확인이 필요(거래대금 원자료 미확인). 12월 정치 테마(박근혜 복지·안철수)와 시기가 겹치나 별개. 엔케이바이오 종목코드(019260)는 뉴스토마토 표기 기준이며 별도 확인 못 함. 신뢰도: 날짜·이벤트 높음, 대장=거래대금 1위 여부는 중간."];
+IND_LESSON.quake2011 = ["<b>공동 대장 (확인 중).</b> 등락률 대장 대정화금 vs 대금 대장 웰크론(D0~D2 대금 합 1,068억 > 766억).", "<b>1차 정리 (2026-12-09 · 기사 기준).</b> 해외 사건(재난) — 일본 대지진·후쿠시마 원전 사고로 &#x27;복구(시멘트·내진)·방사능 방어(요오드·마스크)&#x27; 연상 수혜주가 단기 급등. 실적 연결이 거의 없는 헷지형 이벤트 테마", "<b>D0 2011/03/14</b> — 3/11(금) 장 마감 직전 동일본 대지진(규모 9.0) → 첫 거래일 3/14 내진(AJS·삼영엠텍·유니슨)·요오드(대정화금) 상한가가 동시에 나오며 테마 형성. 3/15 원전 폭발로 마스크·시멘트까지 상한가가 번지고 대정화금이 이틀 연속 상한가 + 거래량 폭발로 대장 확정", "<b>메모</b> — 3급(헷지형 이벤트) 테마. 실제 매출 연결 없음(대정화금 스스로 부인) → 사실상 D0~D1(3/14~15) 이틀짜리. 재료 소멸 일정이 따로 없고 &#x27;원전 추가 폭발&#x27; 같은 뉴스에만 반응. 대장 역전: 대정화금(3/14~16) → 유나이티드제약(3/18, 정부 생산 타진)으로 후발 순환은 있었으나 지속성 없음. 같은 시기 정유·화학·철강 대형주의 &#x27;일본 생산 차질 반사익&#x27; 상승은 실적형으로 성격이 달라 테마 종목에서 제외. 대장 판정은 기사상 &#x27;이틀 연속 상한가 + 거래량 폭발&#x27; 근거이며 테마 내 거래대금 1위는 원자료로 확인하지 못함(시멘트 대형주 쌍용양회가 대금은 더 컸을 가능성). AJS는 종목코드 미확인이라 동반주에서 제외. 신뢰도: 날짜·상한가 사실은 높음, 대장 판정은 중간."];
+IND_LESSON.pqc2026 = [
+  '<b>유형: 해외 실체 발표 연쇄형 · 진행 중 (2026-12-08 · 잠정 1.5급).</b> 크기 = 공공 · 금융 · 통신 암호 전면 교체 · 일정 = 미국 CNSA 2.0 조달 게이트(2027/1/1) · 실체 = 해외(NSA · EU · 클라우드플레어 · Anthropic). 대형 섹터(메모리 · AI LAB) 실적 델타가 꺾인 뒤 나온 테마 — 보안은 아직 AI 수혜 실적 컨센 상향이 없어 실현 여지(BT 판단).',
+  '<b>① 크기는 1.5급.</b> D0(12/3) 대장 상한가 · D0~D2 그룹 대금 5.9%(지니언스 제외 4.8%) — 1급 6.1~12.3% · 2급 4.4% 사이 · 대장 D-5 시총 3,862억 · 대장 하루 대금 코스닥 6.4% · 하루 1천억↑ 7종목 · 테마 최대 8.1%(1급 기준 9%에 못 미침).',
+  '<b>② 질은 진원 · 한빛과 닮았다.</b> 1급 대장 모델 = 직접성 + 실적(씨젠: 글로벌 진단키트 부족 속 독보적 경쟁력 → 실적 폭증 · 신성델타: 지분 관계로 테마 직접). PQC는 직접성이 그나마 아이씨티케이(BTQ 양자보안칩 개발 계약) · 시장이 고른 실적주 지니언스는 PQC 직접성이 없음(제품 검증 단계 · 미국 NSS 조달 연결 없음).',
+  '<b>③ 그룹 정의 = 양자-PQC + 보안/SI 통합.</b> 스테이블(결제 + SI + 플랫폼) · P2E(게임 + NFT)처럼 같은 재료 · 같은 시기에 점화한 하위 그룹은 합침. 코로나 진단/치료제는 시차를 두고 새 D0가 생겨 분리한 경우.',
+  '<b>④ 1급 승격 조건 = 직접 수혜 종목 확인.</b> 국내 종목의 PQC 제품 상용화 · 수주 공시, 미국 · EU 조달 인증, 4분기 실적(2~3월)에서 PQC 매출 확인.',
+  '<b>⑤ 이번 주 체크 4가지 (재돌파 판정 12/9~12/16).</b> (1) 엑스게이트 D0~D2 고가 35,550 종가 돌파 (2) D5~D7(12/10~12/12) 그룹 대금 5%↑ 유지 — 2%대면 3급 쪽 (3) 대장 순환 — 엑스게이트가 쉬는 날 지니언스 · 아이씨티케이가 대금 1위를 받아 주는가 (4) 투경 첫날 룰 — 엑스게이트 · 드림 위 마감, 아이씨티케이 · 케이씨에스 아래 마감, 한국정보인증 지정 여부.',
+  '<b>⑥ 일정.</b> 12/9 과기정통부 · KISA 성과공유회(민간 가이드 초안 — "일정 끝난 다음 날" 신호와 겹침) · 12월 중 국정원 책자 3종 · 12/31 EU 로드맵 1단계 · <b>2027/1/1 CNSA 2.0 조달 게이트</b>(12월 셋째~넷째 주 = 일정 1~2주 전 청산 신호 구간) · 2~3월 4분기 실적 · 4/5~8 RSAC 2027. 리스크: Anthropic 격자암호 공격 평가가 바뀌면 실체 역전(초전도체 학회 부정형).',
+  '<b>⑦ 시장경보 가격대 (12/8 종가 기준 · 정지 · 해제 요건 = 엑스게이트 12/4 지정 공시 원문).</b> 엑스게이트(지정 12/7 · 기준가 31,700): 15일 최고 종가 34,000↑ = 요건 재충족 · 정지 = 2일 +40%(12/10 종가 45,640↑, 1회) · 해제 첫 판단 12/18은 종가가 24,973(11/27 종가 ×1.75) 아래여야 해서 사실상 순연 → 판단일별 T-15 기준선 12/21 32,463 · 12/22 34,178 · 12/23 34,825 (이 아래 + 15일 최고 종가 아님 + T-5 대비 +45% 미만이면 다음 날 해제). 아이씨티케이(지정 12/4 · 기준가 36,000): 39,500↑ · 정지 12/10 51,310↑ · 해제 판단 12/17 29,173 · 12/18 31,238 · 12/21 40,600 아래 → 12/21 판단 · 12/22 해제가 가장 현실적 · 해제 룰 기준 33,840(-6%). 지니언스(12/7 지정예고 · 판단 12/8~12/21): <b>종가 70,700↑ = 경고 지정</b>([3] 경로 — ③이 빠지면 12/10 76,300 · 12/11 72,800). <b>공통: 15일 최고 종가 재돌파 = 다음 경고 단계 = 재돌파 판정이 같은 가격 · 15일 최고 종가를 경신하는 동안은 해제도 안 된다.</b>'
+];
+let MNA = {};
+function pct(a, b) { return (a / b - 1) * 100; }
+const CUR = {};
+const CASECFG = { mna: { tag: '경영권', file: 'mna_', lesson: MNA_LESSON }, ind: { tag: '산업', file: 'ind_', lesson: IND_LESSON } };
+// 테마 케이스 상세 (2026-12-09) — (1) D0 종목 (2) D0~D2 대금 비중 (3) 재돌파 (4) 피날레 (5) 시장조치 스토리. 원자료 = KRX OpenAPI, 뉴스·스토리 = 기사 조사
+let IND_DETAIL = null;
+function renderDetail(key) {
+  const el = document.getElementById('ind-detail'); if (!el) return;
+  const draw = () => {
+    const L = (IND_DETAIL || {})[key]; if (!L || !L.length) { el.innerHTML = ''; return; }
+    const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const n0 = v => v == null ? '-' : Math.round(v).toLocaleString();
+    const pc = (v, d) => v == null ? '-' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toFixed(d == null ? 1 : d) + '%</span>';
+    const fdd = d => d ? d.slice(2, 4) + '/' + d.slice(4, 6) + '/' + d.slice(6) : '-';
+    const th = 'style="white-space:nowrap;padding:3px 7px"';
+    el.innerHTML = '<div style="margin-top:14px;border-top:1px solid #30363d;padding-top:10px"><b style="color:#f0f6fc;font-size:15px">테마 상세 (1~5)</b> <span style="color:#8b949e;font-size:11.5px">· 시총 · 대금 · 등락률 = KRX 공식(억원) · 시장 대금 = 코스피+코스닥 · 뉴스 · 스토리 = 기사 조사(검수 전 초안)</span></div>' + L.map(x => {
+      const nmap = {}; (x.news || []).forEach(n => nmap[n.code] = n.news || []);
+      const t1 = '<table class="evt" style="margin-top:4px"><tr><th class="l">종목</th><th>시장</th><th>시총</th><th>대금</th><th>등락률</th><th class="l">당일 뉴스</th></tr>' + x.t1.map(r => '<tr><td class="l nw">' + (r.lead ? '★ ' : '') + e(r.name) + '</td><td class="nw">' + r.mkt + '</td><td class="nw">' + n0(r.cap) + '</td><td class="nw">' + n0(r.val) + '</td><td class="nw">' + pc(r.chg) + '</td><td class="l" style="white-space:normal;font-size:11.5px">' + (nmap[r.code] || []).map(n => e(n.t) + (n.url ? ' <a href="' + e(n.url) + '" target="_blank" rel="noopener">[' + e(n.media || '기사') + ']</a>' : '')).join('<br>') + '</td></tr>').join('') + '</table>'
+        + ((x.extra || []).length ? '<div style="font-size:11.5px;color:#8b949e;margin-top:3px">그룹 밖 동반 종목: ' + x.extra.map(z => e(z.name) + (z.why ? '(' + e(z.why) + ')' : '')).join(' · ') + '</div>' : '');
+      const t2 = '<table class="evt" style="margin-top:4px"><tr><th>D</th><th>날짜</th><th>테마 대금</th><th>시장 대금</th><th>테마 비중</th><th>+10%↑ 종목</th></tr>' + x.t2.map(r => '<tr><td>D' + r.D + '</td><td>' + fdd(r.d) + '</td><td>' + n0(r.tval) + '</td><td>' + n0(r.mval) + '</td><td><b>' + (r.share == null ? '-' : r.share.toFixed(2) + '%') + '</b></td><td>' + r.up + '</td></tr>').join('') + '</table>';
+      const t34 = '<table class="evt" style="margin-top:4px"><tr><th class="l">대장</th><th ' + th + '>첫 파동 끝</th><th ' + th + '>첫 파동 수익률</th><th ' + th + '>MDD</th><th ' + th + '>재돌파 전 비중 평균 · 최저</th><th ' + th + '>재돌파</th><th ' + th + '>걸린 날</th><th ' + th + '>재돌파일 비중</th><th ' + th + '>피날레</th><th ' + th + '>재돌파→피날레</th><th ' + th + '>최대 대금(대장 · 테마)</th><th class="l">거래정지</th></tr>' + x.leads.map(l => l.err ? '<tr><td class="l">' + e(l.name) + '</td><td colspan="11" class="l">' + e(l.err) + '</td></tr>' :
+        '<tr><td class="l nw">' + e(l.name) + '</td><td>D' + l.w1.end_D + '</td><td>' + pc(l.w1.ret, 0) + '</td><td>' + pc(l.reb.mdd, 0) + (l.reb.mdd_D != null ? ' (D' + l.reb.mdd_D + ')' : '') + '</td><td>' + (l.reb.share_avg == null ? '-' : l.reb.share_avg.toFixed(2) + '% · ' + l.reb.share_min.toFixed(2) + '%') + '</td><td>' + (l.reb.D == null ? '<span style="color:#8b949e">없음</span>' : '<b>D' + l.reb.D + '</b> ' + fdd(l.reb.d)) + '</td><td>' + (l.reb.days == null ? '-' : l.reb.days + '일') + '</td><td>' + (l.reb.share_reb == null ? '-' : l.reb.share_reb.toFixed(2) + '%') + '</td><td><b>D' + l.fin.D + '</b> ' + fdd(l.fin.d) + (l.fin.capped ? '<br><span style="color:#e3b341;font-size:10.5px">D45 창 끝 — 더 갔을 수 있음</span>' : '') + (l.reb.D == null ? '<br><span style="color:#8b949e;font-size:10.5px">재돌파 없음 = 첫 파동 고점</span>' : '') + '</td><td>' + (l.reb.D == null ? '-' : l.fin.up_days + '일 · ' + pc(l.fin.from_reb, 0)) + '</td><td>D' + l.fin.lead_maxval_D + ' · D' + l.fin.theme_maxval_D + '</td><td class="l" style="font-size:11px">' + (l.halt.length ? l.halt.map(fdd).join(', ') : '-') + '</td></tr>').join('') + '</table>';
+      const st = x.story ? '<div style="margin-top:4px;font-size:12.5px;line-height:1.65">' + (x.story.segments || []).map(g => '<div style="margin:4px 0"><b style="color:#e3b341">' + e(g.period) + '</b> · <b>' + e(g.alerts) + '</b><br>흐름: ' + e(g.flow) + '<br><span style="color:#3fb950">기회:</span> ' + e(g.opportunity) + '</div>').join('') + (x.story.summary ? '<div style="color:#c9d1d9"><b>요약</b> ' + e(x.story.summary) + '</div>' : '') + (x.story.source ? '<div style="color:#8b949e;font-size:11px">출처 구분: ' + e(x.story.source) + '</div>' : '') + '</div>' : '<div style="color:#8b949e;font-size:12px">조사 중</div>';
+      const un = (x.uncertain || []).length ? '<div style="color:#8b949e;font-size:11px;margin-top:4px">확인 필요: ' + x.uncertain.map(e).join(' / ') + '</div>' : '';
+      return '<div style="margin-top:12px;padding:8px 10px;background:#161b22;border-radius:6px"><b style="color:#58a6ff;font-size:14px">D0 ' + fdd(x.d0) + ' · ' + e(x.wave) + '</b> <span style="color:#8b949e;font-size:11.5px">시장 전체 대금 ' + n0(x.mtot) + '억</span>'
+        + '<div style="margin-top:6px"><b>(1) D0 종목</b></div>' + t1 + '<div style="margin-top:8px"><b>(2) D0~D2 테마 대금</b></div>' + t2
+        + '<div style="margin-top:8px"><b>(3) 재돌파 · (4) 재돌파 랠리</b> <span style="color:#8b949e;font-size:11px">첫 파동 = D0부터 종가 연속 상승(최소 D2) · 고점 뒤 2거래일 안에 다시 넘으면 파동 연장 · 재돌파 = 그 고점을 종가로 넘은 첫날(D20까지, 넘으면 새 D0) · MDD · 비중은 재돌파 전(없으면 D20)까지 · 피날레 = 재돌파 뒤 고가 최고일(종가 -25% 이탈 또는 D+45에서 끝) · 가격 = KRX 등락률로 이은 수정주가</span></div>' + t34
+        + '<div style="margin-top:8px"><b>(5) 시장조치 구간별 흐름</b></div>' + st + un + '</div>';
+    }).join('');
+  };
+  if (IND_DETAIL) draw(); else fetch('data/ind_detail.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(d => { IND_DETAIL = d; draw(); }).catch(() => {});
+}
+// 데일리 의사결정 탭 (2026-12-10) — data/ind_decision.json {케이스키: [{date,title,html}]}, 최신이 위
+let IND_DEC = null;
+function renderDecision(key) {
+  const card = document.querySelector('#ind-body .card'); if (!card) return;
+  const draw = () => {
+    const L = (IND_DEC || {})[key]; if (!L || !L.length) return;
+    const meta = card.querySelector('.meta'); if (!meta || card.querySelector('.dec-bar')) return;
+    const bar = document.createElement('div'); bar.className = 'ohlc-bar dec-bar';
+    bar.innerHTML = '<button class="on" data-v="case">케이스</button><button data-v="dec">데일리 의사결정 (' + L.length + ')</button>';
+    meta.after(bar);
+    const pan = document.createElement('div'); pan.className = 'dec-pan'; pan.style.display = 'none';
+    const list = L.slice().sort((a, b) => b.date < a.date ? -1 : 1);
+    pan.innerHTML = '<div class="ohlc-bar" style="margin-top:6px">' + list.map((x, i) => '<button data-i="' + i + '"' + (i ? '' : ' class="on"') + '>' + x.date.slice(5).replace('-', '/') + ' · ' + x.title + '</button>').join('') + '</div><div class="dec-body" style="margin-top:8px;padding:10px 14px;background:#161b22;border-radius:6px;font-size:13px;line-height:1.7"></div>';
+    bar.after(pan);
+    const body = pan.querySelector('.dec-body'); const show = i => { body.innerHTML = list[i].html; pan.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); };
+    pan.querySelectorAll('[data-i]').forEach(b => b.onclick = () => show(+b.dataset.i)); show(0);
+    const rest = [...card.children].filter(c => c !== bar && c !== pan && !c.matches('h3') && !c.classList.contains('meta'));
+    bar.querySelectorAll('button').forEach(b => b.onclick = () => { const dec = b.dataset.v === 'dec';
+      bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); pan.style.display = dec ? '' : 'none';
+      rest.forEach(c => { if (dec) { c._pd = c.style.display; c.style.display = 'none'; } else c.style.display = c._pd || ''; }); if (!dec) setTimeout(() => window.dispatchEvent(new Event('resize')), 50); });
+  };
+  if (IND_DEC) draw(); else fetch('data/ind_decision.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(d => { IND_DEC = d; draw(); }).catch(() => {});
+}
+function renderMNA(key) { return renderCase(key, 'mna'); }
+function renderCase(key, P) {
+  P = P || 'mna'; const CF = CASECFG[P];
+  const body = document.getElementById(P + '-body');
+  const go = d => {
+    const k = d.ohlc[d.lead], idx = {}; k.forEach((r, i) => idx[r[0]] = i);
+    const evBy = {}; d.events.forEach(e => { const r = e.r || e.d; (evBy[r] = evBy[r] || []).push(e); });
+    const ph = d.phases.map((p, i) => { const w = k.filter(r => r[0] >= p.s && r[0] <= p.e), pre = k.filter(r => r[0] < p.s).pop() || w[0];
+      const hi = w.reduce((m, r) => r[2] > m[2] ? r : m, w[0]), ret = pct(w[w.length - 1][4], pre[4]);
+      return '<div class="phase" data-s="' + p.s + '" data-e="' + p.e + '"><b>' + p.n + '</b>' + fd(p.s) + ' ~ ' + fd(p.e) + '<br>구간 <span class="r ' + (ret >= 0 ? 'up' : 'dn') + '">' + (ret >= 0 ? '+' : '') + ret.toFixed(0) + '%</span> · 고가 ' + (hi[2] / 1e4).toFixed(1) + '만(' + hi[0].slice(4, 6) + '/' + hi[0].slice(6) + ')<br>' + p.x + '</div>'; }).join('');
+    const rows = k.map((r, i) => { const pc = i ? k[i - 1][4] : r[1], ch = pct(r[4], pc), evs = evBy[r[0]] || [], dc = d.disc[r[0]] || [];
+      if (d.viewFrom && r[0] < d.viewFrom) return '';
+      if (!evs.length && !dc.length && Math.abs(ch) < 5) return '';
+      const big = Math.abs(ch) >= 8 || evs.some(e => e.m);
+      return '<tr data-d="' + r[0] + '" class="' + (big ? 'big' : '') + '" data-f="' + (evs.length ? 'e' : '') + (dc.length ? 'p' : '') + '"><td class="nw l">' + fd(r[0]) + '</td><td class="nw ' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</td><td class="nw">' + r[4].toLocaleString() + '</td><td class="nw">' + Math.round(r[5]).toLocaleString() + '</td><td class="l">'
+        + evs.map(e => '<div class="ev"><span class="act" style="background:' + ACOL[e.a] + '">' + d.actors[e.a] + '</span><span class="tm">' + e.k + ' · ' + e.t + (e.d !== r[0] ? ' (' + e.d.slice(4, 6) + '/' + e.d.slice(6) + ' 발생)' : '') + '</span>' + e.x + e.u.map((u, j) => '<a href="' + u + '" target="_blank" rel="noopener">[' + (j + 1) + ']</a>').join('') + '</div>').join('')
+        + (dc.length ? '<div class="dc">공시: ' + dc.map(x => x.t || x).join(' · ') + '</div>' : '') + (!evs.length && !dc.length ? '<div class="dc">이벤트 미확인</div>' : '') + '</td></tr>'; }).join('');
+    const comps = d.companions || Object.keys(d.ohlc).filter(c => c !== d.lead);
+    body.innerHTML = '<div class="card"><h3>' + d.title + ' <span class="tag ' + CF.tag + '">' + CF.tag + '</span></h3><div class="meta">' + d.note + '</div>'
+      + '<div class="phase-strip">' + (d.pre ? (d.pre.s ? (() => { const w = k.filter(r => r[0] >= d.pre.s && r[0] <= d.pre.e), b = k.filter(r => r[0] < d.pre.s).pop() || w[0], rt = w.length ? pct(w[w.length - 1][4], b[4]) : 0;
+          return '<div class="phase" data-s="' + d.pre.s + '" data-e="' + d.pre.e + '" style="border-left:3px solid #0969da"><b style="color:#58a6ff">선반영 (D0 전)</b>' + fd(d.pre.s) + ' ~ ' + fd(d.pre.e) + '<br>구간 <span class="r ' + (rt >= 0 ? 'up' : 'dn') + '">' + (rt >= 0 ? '+' : '') + rt.toFixed(0) + '%</span><br>' + d.pre.x + '</div>'; })()
+          : '<div class="phase" style="border-left:3px solid #0969da"><b style="color:#58a6ff">선반영 없음</b><br>' + d.pre.none + '</div>') : '') + ph + '</div>'
+      + '<div class="legend">' + Object.entries(d.actors).map(([a, n]) => '<span><i style="background:' + ACOL[a] + '"></i>' + n + '</span>').join('')
+      + '<span>· 배경색 = 국면 (파란 배경 = 선반영 · D0 전) · 원 = 이벤트(반응일 기준) · 노란 ▲ = 상한가 · 파란 ▼ = 하한가 · 아래 네모 = KIND 시장경보(경? 예고 · 경고 · 정지 · 위험 · 해제, 효력일 기준)</span><span>· 이평 ' + MAS.map(([n, c]) => '<b style="color:' + c + '">' + n + '</b>').join(' ') + '</span></div>'
+      + '<div class="ohlc-bar" id="' + P + '-idxbar"><b style="color:#f0f6fc">지수</b> <button data-i="KS11">코스피</button><button data-i="KQ11">코스닥</button><button data-i="">OFF</button><span style="margin-left:8px">휠 = 1캔들 이동 · 오른쪽 드래그 = 확대 · 왼쪽 드래그 = 전체 보기 · 더블클릭 = 처음 보기 · 국면 카드 클릭 = 그 시점 직전 90 · 이후 30봉</span></div>'
+      + '<div class="ohlc-bar" id="' + P + '-sub"><b style="color:#f0f6fc">후속주</b> <span style="color:#8b949e">' + (d.subLabel || '잡주 대장(분위기 메이커)') + '</span>: ' + comps.map((c, i) => (d.groups && d.groups[c] !== d.groups[comps[i - 1]] ? '<span style="margin:0 4px 0 ' + (i ? '10px' : '2px') + ';color:#e3b341;font-weight:700">[' + d.groups[c] + ']</span>' : '') + '<button data-c="' + c + '"' + (i === 0 ? ' class="on"' : '') + '>' + d.names[c] + '</button>').join('') + '<button data-c="">OFF</button></div>'
+      + '<div class="cstack" id="' + P + '-stack"><div class="ohlc" id="' + P + '-idx" style="height:170px"></div><div class="ohlc lead" id="' + P + '-chart" style="height:340px"></div><div class="ohlc" id="' + P + '-chart2" style="height:260px"></div>' + (P === 'ind' ? '<div class="ohlc" id="' + P + '-theme" style="height:170px"></div>' : '') + '</div><div class="ohlc-info" id="' + P + '-info"></div>'
+      + '<div class="flt">표 필터: <label><input type="radio" name="' + P + 'f" value="all" checked> 전체</label><label><input type="radio" name="' + P + 'f" value="e"> 뉴스·법원·규제 이벤트 있는 날</label><label><input type="radio" name="' + P + 'f" value="big"> 큰 날(±8% 또는 핵심 이벤트)</label> · 행 클릭 = 그날 기사 원문 헤드라인·공시 원문 펼치기 / 다시 클릭 = 닫기</div>'
+      + '<div class="evt-wrap"><table class="evt"><tr><th class="l">반응일</th><th>등락</th><th>종가</th><th>거래대금(억)</th><th class="l">이벤트 (주체 · 구분 · 시점)</th></tr>' + rows + '</table></div>'
+      + '<div class="lesson">' + (CF.lesson[key] || []).map(s => '<div>' + s + '</div>').join('') + '</div>'
+      + (P === 'ind' ? '<div id="ind-detail"></div>' : '')
+      + '</div>';
+    const PHC = ['#a371f7', '#f85149', '#e3b341', '#3fb950'];
+    if (P === 'ind') renderDetail(key); if (P === 'ind') renderDecision(key);
+    const bgFn = day => { if (d.pre && d.pre.s && day >= d.pre.s && day <= d.pre.e) return '#0969da38'; const i = d.phases.findIndex(p => day >= p.s && day <= p.e); return i < 0 ? null : PHC[i % PHC.length] + '24'; };
+    const evMk = (withText) => Object.entries(evBy).map(([day, evs]) => { const main = evs.find(e => e.m) || evs[0];
+      return { time: tD(day), position: 'aboveBar', color: MKC[main.a], shape: 'circle', text: withText ? evs.filter(e => e.m).map(e => e.m).join('·') : '' }; });
+    const info = document.getElementById(P + '-info');
+    const selRow = day => { const tr = body.querySelector('tr[data-d="' + day + '"]'); if (!tr) return; body.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel');
+      // 페이지는 그대로 두고 표 상자 안에서만 스크롤 (차트가 화면 위로 밀려나지 않게)
+      const wrap = tr.closest('.evt-wrap'); if (wrap) { const y0 = window.scrollY; wrap.scrollTop = wrap.scrollTop + tr.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 34; if (window.scrollY !== y0) window.scrollTo(0, y0); } };
+    const hover = day => { const ev = day ? (evBy[day] || []).map(e => '[' + d.actors[e.a] + '] ' + e.x).join(' / ') : ''; info.textContent = ev; };
+    // 차트 좌상단 = 그날 뉴스 요약 (2026-12-09, 시고저종은 툴팁에 있으므로 범례는 뉴스로)
+    const escN = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const newsFn = day => { const evs = evBy[day] || [], dc = d.disc[day] || [];
+      if (evs.length) return evs.slice(0, 3).map(e => '<span style="background:' + MKC[e.a] + ';color:#fff;border-radius:3px;padding:0 4px;margin-right:4px;font-size:10.5px">' + escN(d.actors[e.a]) + '</span>' + escN(e.x)).join('<br>') + (evs.length > 3 ? '<br><span style="color:#666">외 ' + (evs.length - 3) + '건</span>' : '');
+      if (dc.length) return '<span style="color:#555">공시: ' + escN(dc.map(x => x.t || x).join(' · ')) + '</span>';
+      return '<span style="color:#888">이날 뉴스 없음</span>'; };
+    const vf = d.viewFrom || k[0][0], vt = d.viewTo || k[k.length - 1][0];
+    const top = mkCandle(document.getElementById(P + '-chart'), k, { title: '[' + (d.leadLabel || '거래대금 대장') + '] ' + d.names[d.lead], hideTime: true, from: vf, to: vt, markers: evMk(true).concat(alertMk(d.lead)), bgFn, onClick: selRow, onHover: hover, newsFn });
+    CUR[P] = top;
+    { const stk = document.getElementById(P + '-stack'); if (top.box._sb && stk) stk.after(top.box._sb); }
+    // 지수 차트 (2026-12-06): 종목과 같은 거래일만 골라 봉 수를 맞춰 연동
+    const IDXN = { KS11: '코스피', KQ11: '코스닥' };
+    const drawIdx = code => { const box = document.getElementById(P + '-idx'); if (!box) return;
+      document.querySelectorAll('#' + P + '-idxbar button').forEach(x => x.classList.toggle('on', x.dataset.i === code));
+      if (!code) { if (box._ch) { box._ch.dead = true; (box._ch.vchart && box._ch.vchart.remove(), box._ch.chart.remove()); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; return; }
+      box.style.display = '';
+      const go2 = D => { if (CUR[P] !== top) return; const m = {}; (D.data[code] || []).forEach(r => m[r[0].replace(/-/g, '')] = r);
+        let last = null; const rows = k.map(r => { const x = m[r[0]]; if (x) last = x; const y = x || last; return y ? [r[0], y[1], y[2], y[3], y[4], 0] : null; }).filter(Boolean);
+        if (rows.length !== k.length) { box.innerHTML = '<div style="padding:12px;color:#8b949e">이 기간의 ' + IDXN[code] + ' 데이터가 없습니다</div>'; return; }
+        const r = top.chart.timeScale().getVisibleRange();
+        const ic = mkCandle(box, rows, { title: '[지수] ' + IDXN[code], noVal: true, hideTime: true, noSB: true, from: vf, to: vt, markers: [], bgFn, onClick: selRow, onHover: hover });
+        if (box._sb) box._sb.style.display = 'none';
+        linkCharts(top, ic); if (r) ic.chart.timeScale().setVisibleRange(r); };
+      if (window._IDXD) go2(window._IDXD); else fetch('data/market_timing_ohlc.json').then(x => x.json()).then(D => { window._IDXD = D; go2(D); }).catch(() => { box.innerHTML = '<div style="padding:12px;color:#8b949e">지수 데이터를 불러오지 못했습니다</div>'; }); };
+    document.querySelectorAll('#' + P + '-idxbar button').forEach(b => b.onclick = () => drawIdx(b.dataset.i));
+    drawIdx(d.market || (['041510'].includes(d.lead) ? 'KQ11' : 'KS11'));
+    let sub = null;
+    const drawSub = code => { const box = document.getElementById(P + '-chart2');
+      if (!code) { if (box._ch) { box._ch.dead = true; (box._ch.vchart && box._ch.vchart.remove(), box._ch.chart.remove()); box._ch = null; } box.style.display = 'none'; if (box._sb) box._sb.style.display = 'none'; sub = null; return; }
+      box.style.display = '';
+      const r = top.chart.timeScale().getVisibleRange();
+      sub = mkCandle(box, d.ohlc[code], { title: '[후속주] ' + d.names[code], hideTime: P === 'ind', noSB: true, from: vf, to: vt, markers: evMk(false).concat(alertMk(code)), bgFn, onClick: selRow, onHover: hover, newsFn });
+      linkCharts(top, sub); if (r) sub.chart.timeScale().setVisibleRange(r); };
+    drawSub(comps[0]);
+    document.querySelectorAll('#' + P + '-sub button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + P + '-sub button').forEach(x => x.classList.toggle('on', x === b)); drawSub(b.dataset.c); });
+    body.querySelectorAll('.phase').forEach(p => { if (p.dataset.s) p.onclick = () => top.around(p.dataset.s); });
+    // 4단: 테마 합산 거래대금(바) + 시장 거래대금 대비 비중(선) — 산업 테마만
+    if (P === 'ind') { const tb = document.getElementById(P + '-theme'); const gT = TV => { if (CUR[P] !== top || !tb) return; const r = top.chart.timeScale().getVisibleRange(); const tc = mkTheme(tb, k, TV[key], bgFn); linkCharts(top, tc); if (r) tc.chart.timeScale().setVisibleRange(r); };
+      if (window._THEMEV) gT(window._THEMEV); else fetch('data/ind_theme_val.json', { cache: 'no-store' }).then(x => x.json()).then(T => { window._THEMEV = T; gT(T); }).catch(() => {}); }
+    // 표 행 클릭 = 그날 뉴스(원문 헤드라인·부제·매체·시각·링크)와 공시 원문을 행 아래에 펼침 (차트 이동 없음)
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const host = u => { try { return new URL(u).hostname.replace(/^www\.|^m\.|^mobile\./, ''); } catch (e) { return u; } };
+    const detailHTML = day => {
+      const evs = evBy[day] || [], dc = d.disc[day] || [], N = d.news || {};
+      let s = '<div class="dt-wrap">';
+      if (evs.length) { s += '<div class="dt-h">뉴스 · 법원 · 규제 — 페이지 요약 vs 기사 원문 헤드라인</div>';
+        evs.forEach(e => { s += '<div class="dt-ev"><div class="dt-sum"><span class="act" style="background:' + ACOL[e.a] + '">' + d.actors[e.a] + '</span><span class="tm">' + e.k + ' · ' + e.t + ' · 발생 ' + fd(e.d) + '</span> <span class="dt-my">요약: ' + esc(e.x) + '</span></div>';
+          if (!e.u.length) s += '<div class="dt-none">원문 링크 없음 (기사 미확인 또는 공시·법원 사건 목록 기준)</div>';
+          e.u.forEach(u => { const m = N[u] || {};
+            s += '<a class="dt-news" href="' + esc(u) + '" target="_blank" rel="noopener"><div class="dt-meta">' + esc(m.media || host(u)) + (m.time ? ' · ' + esc(m.time) : '') + ' ↗</div><div class="dt-title">' + esc(m.title || u) + '</div>' + (m.sub ? '<div class="dt-sub">' + esc(m.sub) + '</div>' : '') + '</a>'; });
+          s += '</div>'; }); }
+      if (dc.length) { s += '<div class="dt-h">공시 (DART · 네이버 KOSCOM) — 제목을 누르면 원문 펼침 · 원문 미수록 공시는 DART 링크</div>';
+        dc.forEach(x => { s += '<details class="dt-dc"><summary>' + esc(x.t || x) + '</summary>' + (x.u ? '<a class="dt-dart" style="display:inline-block;margin:4px 0" href="' + esc(x.u) + '" target="_blank" rel="noopener">DART 원문 ↗</a>' : '') + (x.x ? '<pre>' + esc(x.x) + '</pre>' : '') + '</details>'; });
+        s += '<a class="dt-dart" href="https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpNm=' + encodeURIComponent(d.names[d.lead]) + '" target="_blank" rel="noopener">DART에서 ' + esc(d.names[d.lead]) + ' 공시 검색 ↗</a>'; }
+      if (!evs.length && !dc.length) s += '<div class="dt-none">이 날짜에 수집된 뉴스·공시가 없습니다 (주가 원인 미확인).</div>';
+      s += '<div class="dt-foot"><button class="dt-go">차트에서 이 날짜 보기</button></div></div>';
+      return s; };
+    body.querySelectorAll('.evt tr[data-d]').forEach(tr => tr.onclick = ev => {
+      if (ev.target.closest('a')) return;   // 표 안 [1][2] 링크는 그대로 열기
+      const nx = tr.nextElementSibling, open = nx && nx.classList.contains('detail');
+      body.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel'));
+      if (open) { nx.remove(); return; }
+      tr.classList.add('sel');
+      const dr = document.createElement('tr'); dr.className = 'detail'; dr.innerHTML = '<td colspan="5">' + detailHTML(tr.dataset.d) + '</td>'; tr.after(dr);
+      dr.querySelector('.dt-go').onclick = () => { const i = idx[tr.dataset.d]; top.chart.timeScale().setVisibleLogicalRange({ from: i - 25, to: i + 25 }); document.getElementById(P + '-chart').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    });
+    body.querySelectorAll('input[name=' + P + 'f]').forEach(r => r.onchange = () => { const v = r.value; body.querySelectorAll('.evt tr.detail').forEach(x => x.remove());
+      body.querySelectorAll('.evt tr[data-d]').forEach(tr => tr.style.display = v === 'all' || (v === 'e' && tr.dataset.f.includes('e')) || (v === 'big' && tr.classList.contains('big')) ? '' : 'none'); });
+  };
+  if (ALERTS === null) { setTimeout(() => renderCase(key, P), 150); return; }
+  const ck = P + ':' + key; if (MNA[ck]) return go(MNA[ck]);
+  body.innerHTML = '<div class="card">불러오는 중…</div>';
+  fetch('data/' + CF.file + key + '.json', { cache: 'no-store' }).then(r => r.json()).then(d => { MNA[ck] = d; go(d); })
+    .catch(e => { body.innerHTML = '<div class="card">데이터를 불러오지 못했습니다: ' + e + '</div>'; });
+}
+['mna', 'ind'].forEach(P => document.querySelectorAll('#' + P + '-cases button[data-k]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#' + P + '-cases button').forEach(x => x.classList.toggle('on', x === b));
+  ['-idx', '-chart', '-chart2'].forEach(id => { const el = document.getElementById(P + id); if (el && el._ch) { el._ch.dead = true; try { (el._ch.vchart && el._ch.vchart.remove(), el._ch.chart.remove()); } catch (e) {} el._ch = null; } });
+  CUR[P] = null; renderCase(b.dataset.k, P);
+}));
+document.querySelectorAll('.sub-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.sub-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + b.dataset.v));
+  if (b.dataset.v === 'type') renderType();
+  if (b.dataset.v === 'mna' && !CUR.mna) renderCase('hanjinkal', 'mna');
+  if (b.dataset.v === 'ind') showIndTab((location.hash.match(/^#ind-(full|cases)$/) || [])[1] || (document.querySelector('#ind-tabs button.on') || {}).dataset?.t);
+  if (b.dataset.v !== 'ind' && location.hash.slice(1) !== b.dataset.v) history.replaceState(null, '', '#' + b.dataset.v);
+});
+if (['#mna', '#type', '#ind', '#ind-full', '#ind-cases'].includes(location.hash)) setTimeout(() => { const b = document.querySelector('.sub-btn[data-v="' + location.hash.slice(1).split('-')[0] + '"]'); if (b && DATA) b.click(); else if (b) { const iv = setInterval(() => { if (DATA) { clearInterval(iv); b.click(); } }, 200); } }, 0);
+fetch('data/theme_episodes.json', { cache: 'no-store' }).then(r => r.json()).then(d => { DATA = d; renderTime(); })
+  .catch(e => { document.getElementById('time-list').innerHTML = '<div class="card">데이터를 불러오지 못했습니다: ' + e + '</div>'; });
+</script>
+</body>
+</html>

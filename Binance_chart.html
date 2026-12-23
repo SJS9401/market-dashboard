@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바이낸스 차트</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; font-size: 13px; display: flex; flex-direction: column; overflow: hidden; }
+.tab-bar { display: flex; gap: 0; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; flex: 0 0 auto; }
+.tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-bar a:hover { color: #f0f6fc; } .tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+#app { flex: 1 1 auto; width: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<div class="tab-bar" data-active="binance_chart"></div>
+<!-- 차트 본체: binance_chart/coin_chart.html (바이낸스 USDT-M 선물 · RSI 신호 · ICT) -->
+<iframe id="app" src="binance_chart/coin_chart.html" title="바이낸스 차트" allow="clipboard-write; screen-wake-lock; fullscreen" allowfullscreen></iframe>
+</body>
+</html>

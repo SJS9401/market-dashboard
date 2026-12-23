@@ -1,0 +1,3901 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>멀티에셋 사이클</title>
+<!-- 브라우저 cache 영구 차단 (2026-05-28). GitHub Pages max-age=600 override.
+     매 새로고침 시 fresh download. JSON/JS 자산은 별도라 영향 작음. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #0d1117; color: #e6edf3; }
+.header { padding: 16px 28px; background: #161b22; border-bottom: 2px solid #F39C12; }
+.header h1 { font-size: 20px; color: #fff; margin-bottom: 2px; }
+.header p { font-size: 11px; color: #484f58; }
+
+/* 페이지 간 네비게이션 (마켓 대시보드 ↔ 시장 사이클 ↔ 주도주 사이클) */
+.global-nav { display: flex; gap: 0; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; }
+.global-nav a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.global-nav a:hover { color: #f0f6fc; }
+.global-nav a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+
+.tab-bar { display: flex; gap: 0; background: #161b22; border-bottom: 1px solid #30363d; padding: 0 28px; }
+.tab-btn { padding: 10px 20px; font-size: 13px; font-weight: 600; color: #8b949e; cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.tab-btn:hover { color: #e6edf3; }
+.tab-btn.active { color: #F39C12; border-bottom-color: #F39C12; }
+
+.nav-section { padding: 10px 28px; background: #0d1117; }
+.nav-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; flex-wrap: wrap; }
+.stock-btn { padding: 4px 11px; border: 1px solid #30363d; border-radius: 14px; background: transparent; color: #8b949e; font-size: 11px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.stock-btn:hover { border-color: #F39C12; color: #e6edf3; }
+.stock-btn.on { border-color: #FF6B6B; color: #fff; background: #FF6B6B; }
+.cycle-btn { padding: 4px 11px; border: 1px solid #30363d; border-radius: 14px; background: transparent; color: #8b949e; font-size: 11px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.cycle-btn:hover { border-color: #58a6ff; color: #e6edf3; }
+.cycle-btn.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+.ctrl-row { display: flex; gap: 6px; align-items: center; padding: 6px 28px; flex-wrap: wrap; }
+.ctrl-label { font-size: 11px; color: #484f58; margin-right: 2px; }
+.ctrl-btn { padding: 3px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; border: 1px solid #30363d; background: transparent; color: #8b949e; transition: all 0.15s; }
+.ctrl-btn.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.expand-btn { padding: 3px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; border: 1px solid #F39C12; background: transparent; color: #F39C12; transition: all 0.15s; margin-left: 12px; }
+.expand-btn.active { background: #F39C12; color: #000; }
+
+.main { padding: 10px 28px 24px; position: relative; }
+.chart-info { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.chart-title { font-size: 16px; font-weight: 700; color: #e6edf3; }
+.chart-badge { padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.chart-meta { font-size: 11px; color: #484f58; margin-bottom: 8px; }
+
+/* 4단 스택 차트 박스 — 키움 HTS 회색 테마 */
+.stack-wrap { background: #C0C0C0; border-radius: 8px; border: 1px solid #707070; padding: 10px 12px 14px; position: relative; }
+.panel { display: flex; flex-direction: column; position: relative; }
+.panel-us { height: 220px; }
+.panel-price { height: 220px; }
+.panel-stock { height: 320px; }
+.panel-volume { height: 120px; }
+/* 미국 지수 / 한국 지수 / 종목 영역 진입 시 강한 가로 구분선 (거래대금은 제외) */
+.panel-price { border-top: 2px solid #707070; padding-top: 4px; margin-top: 4px; }
+.panel-stock { border-top: 2px solid #707070; padding-top: 4px; margin-top: 4px; }
+/* 패널 헤더: 라벨 + 토글 (캔버스 위 별도 행, absolute 아님) */
+.panel-header { display: flex; align-items: center; gap: 10px; height: 22px; flex: 0 0 auto; padding: 0 0 2px 70px; }
+.panel-label { font-size: 11px; font-weight: 700; color: #1c2128; }
+.panel-canvas-wrap { flex: 1 1 auto; position: relative; min-height: 0; }
+
+/* 토글 버튼 행 (패널 라벨 바로 옆) */
+.panel-toggle-row { display: flex; gap: 6px; }
+.toggle-btn { padding: 3px 10px; border-radius: 4px; font-size: 10px; cursor: pointer; border: 1px solid #707070; background: #E8E8E8; color: #1c2128; transition: all 0.15s; white-space: nowrap; }
+.toggle-btn:hover { border-color: #1f6feb; color: #1f6feb; }
+.toggle-btn.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+/* HTS 스타일 툴팁 (흰 배경 + 키움 톤) */
+.hts-tooltip { position: absolute; top: 14px; left: 16px; background: rgba(255, 255, 255, 0.97); border: 1px solid #707070; border-radius: 6px; padding: 9px 13px; font-size: 13px; color: #1c2128; z-index: 20; pointer-events: none; min-width: 240px; line-height: 1.7; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.hts-date { font-weight: 700; color: #1c2128; margin-bottom: 5px; font-size: 14px; border-bottom: 1px solid #B0B0B0; padding-bottom: 4px; }
+.hts-section { margin-top: 5px; }
+.hts-section-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.hts-row { display: flex; justify-content: space-between; gap: 14px; font-family: 'Menlo', monospace; font-size: 12px; }
+.hts-row .k { color: #1c2128; }
+.hts-row .v { color: #1c2128; }
+.hts-up { color: #C9302C; }
+.hts-down { color: #1565C0; }
+
+/* 줌/드래그 */
+.drag-overlay { position: absolute; top: 0; bottom: 0; background: rgba(31,111,235,0.12); border-left: 1px solid rgba(31,111,235,0.4); border-right: 1px solid rgba(31,111,235,0.4); pointer-events: none; z-index: 10; display: none; }
+.zoom-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+.zoom-reset-btn { padding: 4px 12px; border-radius: 4px; font-size: 11px; cursor: pointer; border: 1px solid #1f6feb; background: #1f6feb22; color: #58a6ff; transition: all 0.15s; }
+.zoom-reset-btn:hover { background: #1f6feb44; }
+.zoom-hint { font-size: 11px; color: #484f58; }
+/* X축 스크롤바 */
+.xscroll-wrap { margin: 6px 50px 0 70px; position: relative; height: 18px; display: none; }
+.xscroll-wrap.active { display: block; }
+.xscroll-track { position: absolute; top: 7px; left: 0; right: 0; height: 4px; background: #21262d; border-radius: 2px; }
+.xscroll-thumb { position: absolute; top: 2px; height: 14px; background: #30363d; border: 1px solid #484f58; border-radius: 3px; cursor: grab; transition: background 0.1s; }
+.xscroll-thumb:hover { background: #484f58; }
+.xscroll-thumb.dragging { cursor: grabbing; background: #58a6ff; border-color: #58a6ff; }
+
+.legend-row { display: flex; gap: 14px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8b949e; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.legend-line { width: 14px; height: 2px; border-radius: 1px; }
+
+/* === Multi-asset Dropdown Selector === */
+.ma-selector-wrap { position: relative; padding: 10px 28px; background: #0d1117; }
+.ma-selector-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; min-width: 360px; max-width: 520px; }
+.ma-selector-btn:hover { border-color: #58a6ff; }
+.ma-selector-btn .ma-sel-icon { margin-left: auto; color: #8b949e; transition: transform 0.15s; font-size: 10px; }
+.ma-selector-btn.open .ma-sel-icon { transform: rotate(180deg); }
+.ma-selector-current { color: #f0f6fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-selector-placeholder { color: #8b949e; font-weight: 500; }
+
+.ma-popup { position: absolute; top: calc(100% + 4px); left: 28px; min-width: 480px; max-width: 600px; max-height: 540px; overflow-y: auto; background: #161b22; border: 1px solid #30363d; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 100; padding: 6px 0; display: none; }
+.ma-popup.open { display: block; }
+.ma-popup::-webkit-scrollbar { width: 10px; }
+.ma-popup::-webkit-scrollbar-track { background: #0d1117; }
+.ma-popup::-webkit-scrollbar-thumb { background: #30363d; border-radius: 5px; }
+.ma-popup::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+.ma-group-header { display: flex; align-items: center; gap: 8px; padding: 9px 14px 5px; font-size: 11px; font-weight: 700; color: #c9d1d9; letter-spacing: 0.04em; border-top: 1px solid #21262d; margin-top: 4px; }
+.ma-popup > .ma-group-header:first-of-type { border-top: none; margin-top: 0; }
+.ma-group-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.ma-group-count { color: #484f58; font-weight: 500; margin-left: auto; }
+
+.ma-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 32px; cursor: pointer; font-size: 12.5px; color: #c9d1d9; transition: background 0.1s; border-left: 3px solid transparent; }
+.ma-item:hover { background: #21262d; }
+.ma-item.selected { background: #1f6feb22; border-left-color: #1f6feb; color: #f0f6fc; }
+.ma-item .ma-era { color: #8b949e; font-weight: 600; min-width: 92px; font-size: 11px; }
+.ma-item .ma-name { flex: 1; font-weight: 500; }
+.ma-item .ma-mag { color: #6e7681; font-size: 10.5px; font-family: 'Menlo', monospace; margin-left: 4px; white-space: nowrap; }
+.ma-item .ma-star { color: #F39C12; font-size: 11px; font-weight: 700; margin-left: 4px; }
+.ma-item .ma-bt-badge { background: #F39C12; color: #000; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; letter-spacing: 0.04em; }
+
+/* === Stack 5 — Macro Driver Panel === */
+.panel-macro { height: 200px; border-top: 2px solid #707070; padding-top: 4px; margin-top: 4px; }
+
+/* === Macro Series ON/OFF Toggle === */
+.macro-toggle-btn { background: #E8E8E8; border: 1px solid #707070; color: #1c2128; padding: 2px 8px; border-radius: 3px; font-size: 10px; cursor: pointer; margin-right: 6px; transition: opacity 0.15s; display: inline-flex; align-items: center; gap: 4px; }
+.macro-toggle-btn:hover { border-color: #1f6feb; }
+.macro-toggle-btn.off { opacity: 0.35; background: #F0F0F0; }
+.macro-toggle-btn .macro-swatch { display: inline-block; width: 12px; height: 2px; }
+
+/* === Multi-asset Inline Buttons === */
+.ma-btn { padding: 4px 11px; border: 1px solid var(--ma-color, #30363d); border-radius: 14px; background: transparent; color: #c9d1d9; font-size: 11px; cursor: pointer; transition: all 0.15s; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.ma-btn:hover { color: #fff; background: var(--ma-color-soft, rgba(31,111,235,0.1)); }
+.ma-btn.active { background: var(--ma-color, #1f6feb); border-color: var(--ma-color, #1f6feb); color: #fff; }
+.ma-btn .ma-btn-star { color: #F39C12; font-size: 10px; }
+.ma-btn.active .ma-btn-star { color: #FFE066; }
+.ma-btn .ma-btn-bt { background: #F39C12; color: #000; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px; letter-spacing: 0.04em; }
+
+/* === Group row for 개별 사이클 view === */
+#v2-ma-grouped { padding: 6px 0; background: #0d1117; }
+.ma-group-row { display: flex; align-items: flex-start; gap: 12px; padding: 5px 28px; flex-wrap: nowrap; }
+.ma-group-row + .ma-group-row { padding-top: 4px; }
+.ma-group-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; padding: 5px 10px; border-radius: 4px; flex-shrink: 0; min-width: 92px; text-align: center; color: white; }
+.ma-group-buttons { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+
+
+.view-panel { display: none; }
+.view-panel.active { display: block; }
+
+/* === Phase 2c-2W: 자산군별 특성 학습 탭 === */
+.v3-wrap { padding: 18px 28px 30px; max-width: 1280px; margin: 0 auto; }
+.v3-intro { background: linear-gradient(135deg, #161b22 0%, #1c2128 100%); border: 1px solid #30363d; border-left: 4px solid #F39C12; border-radius: 8px; padding: 16px 20px; margin-bottom: 22px; }
+.v3-intro h2 { font-size: 16px; color: #f0f6fc; margin-bottom: 6px; }
+.v3-intro p { font-size: 13px; color: #c9d1d9; line-height: 1.7; }
+.v3-intro p + p { margin-top: 6px; }
+.v3-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; transition: border-color 0.15s; }
+.v3-card:hover { border-color: #58a6ff; }
+.v3-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #21262d; }
+.v3-card-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.v3-card-title { font-size: 17px; font-weight: 700; color: #f0f6fc; }
+.v3-card-sub { font-size: 12px; color: #8b949e; margin-left: auto; font-family: 'Menlo', monospace; }
+.v3-section { margin-top: 12px; }
+.v3-section-label { font-size: 12px; font-weight: 700; color: #F39C12; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 5px; }
+.v3-section-body { font-size: 13px; color: #c9d1d9; line-height: 1.75; }
+.v3-section-body b { color: #f0f6fc; font-weight: 600; }
+.v3-section-body code { background: #0d1117; color: #79c0ff; padding: 1px 6px; border-radius: 3px; font-size: 12px; font-family: 'Menlo', monospace; border: 1px solid #21262d; }
+.v3-list { margin-top: 4px; padding-left: 18px; }
+.v3-list li { font-size: 13px; color: #c9d1d9; line-height: 1.7; margin-bottom: 2px; }
+.v3-list li b { color: #f0f6fc; }
+.v3-callout { background: #0d1117; border: 1px solid #21262d; border-left: 3px solid #58a6ff; border-radius: 4px; padding: 8px 12px; margin-top: 6px; font-size: 12.5px; color: #c9d1d9; line-height: 1.65; }
+.v3-callout-warn { border-left-color: #f85149; }
+.v3-callout-good { border-left-color: #3fb950; }
+.v3-callout b { color: #f0f6fc; }
+.v3-summary { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 18px 22px; margin-top: 24px; }
+.v3-summary h3 { font-size: 15px; color: #f0f6fc; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #21262d; }
+.v3-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.v3-table th { text-align: left; padding: 8px 10px; background: #0d1117; color: #F39C12; font-weight: 700; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid #30363d; }
+.v3-table td { padding: 8px 10px; color: #c9d1d9; border-bottom: 1px solid #21262d; vertical-align: top; }
+.v3-table tr:hover td { background: #1c2128; }
+.v3-table .v3-td-asset { font-weight: 700; color: #f0f6fc; min-width: 110px; }
+.v3-table .v3-td-asset-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.v3-meta-row { display: flex; gap: 16px; font-size: 11.5px; color: #8b949e; margin-top: 8px; flex-wrap: wrap; }
+.v3-meta-row span { display: inline-flex; align-items: center; gap: 4px; }
+.v3-meta-row b { color: #c9d1d9; font-weight: 600; }
+.v3-glossary { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
+.v3-glossary h3 { font-size: 14px; color: #f0f6fc; margin-bottom: 10px; }
+.v3-glossary dl { display: grid; grid-template-columns: 160px 1fr; gap: 8px 18px; font-size: 12.5px; }
+.v3-glossary dt { color: #79c0ff; font-weight: 700; font-family: 'Menlo', monospace; }
+.v3-glossary dd { color: #c9d1d9; line-height: 1.65; }
+
+/* === Phase G: 시대별 그룹 (전체 사이클 탭 v1) === */
+.ma-era-group { padding: 8px 28px 6px; }
+.ma-era-group + .ma-era-group { border-top: 1px solid #21262d; margin-top: 2px; padding-top: 8px; }
+.ma-era-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; flex-wrap: wrap; }
+.ma-era-label { font-size: 12px; font-weight: 700; color: #f0f6fc; letter-spacing: 0.02em; }
+.ma-era-range { font-size: 11px; color: #8b949e; font-family: 'Menlo', monospace; }
+.ma-era-desc { font-size: 11px; color: #6e7681; font-weight: 400; }
+.ma-era-buttons { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0; }
+.v3-indicator { background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 11px 14px; margin-top: 8px; border-left: 3px solid #58a6ff; }
+.v3-indicator-name { font-size: 13.5px; font-weight: 700; color: #58a6ff; margin-bottom: 5px; }
+.v3-indicator-body { font-size: 12.5px; color: #c9d1d9; line-height: 1.75; }
+.v3-indicator-body b { color: #f0f6fc; font-weight: 600; }
+.v3-indicator-body code { background: #161b22; color: #79c0ff; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; font-family: 'Menlo', monospace; border: 1px solid #21262d; }
+.v3-indicator-body + .v3-indicator-body { margin-top: 4px; }
+
+</style>
+</head>
+<body>
+
+<div class="global-nav" data-active="multiasset"></div>
+<script src="nav-loader.js" defer></script>
+
+<div class="header">
+  <h1>멀티에셋 사이클</h1>
+  <p>Multi-asset Big Move + Climax Run | 5단 스택 (SP500/자산군 벤치마크/메인 자산/거래량·OI/매크로 드라이버) | 한국식 캔들 | MA 5·10·20·60·120 | HTS 툴팁 | 드래그 줌 · 휠 1캔들 팬 · X축 스크롤바</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchView(event,'v1')">전체 사이클</button>
+  <button class="tab-btn" onclick="switchView(event,'v2')">개별 사이클</button>
+  <button class="tab-btn" onclick="switchView(event,'v3')">자산군별 특성</button>
+</div>
+
+<!-- VIEW 1 -->
+<div class="view-panel active" id="view-v1">
+  <div class="nav-section"><div class="nav-row" id="v1-ma-btns"></div></div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">스케일:</span>
+    <button class="ctrl-btn active" id="v1-linear" onclick="setV1Scale('linear')">Linear</button>
+    <button class="ctrl-btn" id="v1-log" onclick="setV1Scale('log')">Log</button>
+    <span class="ctrl-label" style="margin-left:12px;">주기:</span>
+    <button class="ctrl-btn active" id="v1-daily" onclick="setV1Interval('daily')">일봉</button>
+    <button class="ctrl-btn" id="v1-weekly" onclick="setV1Interval('weekly')">주봉</button>
+    <button class="ctrl-btn" id="v1-monthly" onclick="setV1Interval('monthly')">월봉</button>
+    <span class="ctrl-label" style="margin-left:12px;">구간:</span>
+    <button class="ctrl-btn active" id="v1-win-event" onclick="setMaWindow('v1','event')">이벤트</button>
+    <button class="ctrl-btn" id="v1-win-all" onclick="setMaWindow('v1','all')">전체</button>
+    <span class="ctrl-label" style="margin-left:12px;">큰 파동 음영:</span>
+    <button class="ctrl-btn active" id="v1-bm-on" onclick="setBigMoveShade(true)">표시</button>
+    <button class="ctrl-btn" id="v1-bm-off" onclick="setBigMoveShade(false)">해제</button>
+    <span class="ctrl-label" id="v1-bm-info" style="margin-left:10px;color:#6e7681;font-weight:400;"></span>
+  </div>
+  <div class="main">
+    <div class="chart-info">
+      <span class="chart-title" id="v1-title">KOSPI 전체 + 주도주를 선택하세요</span>
+      <span class="chart-badge" style="background:#27AE6022;color:#27AE60;border:1px solid #27AE6044;">주봉</span>
+    </div>
+    <div class="chart-meta" id="v1-meta"></div>
+    <div class="stack-wrap">
+      <div class="hts-tooltip" id="v1-tooltip" style="display:none;"></div>
+      <div class="panel panel-us">
+        <div class="panel-header">
+          <span class="panel-label">미국 지수</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v1-us-nasdaq" onclick="toggleUSIndex('v1','nasdaq')">NASDAQ</button>
+            <button class="toggle-btn" id="v1-us-sp500" onclick="toggleUSIndex('v1','sp500')">S&P500</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v1-us-price"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v1-us-price"></div>
+        </div>
+      </div>
+      <div class="panel panel-price">
+        <div class="panel-header">
+          <span class="panel-label">한국 지수</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v1-kr-kospi" onclick="toggleKRIndex('v1','kospi')">KOSPI</button>
+            <button class="toggle-btn" id="v1-kr-kosdaq" onclick="toggleKRIndex('v1','kosdaq')">KOSDAQ</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v1-price"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v1-price"></div>
+        </div>
+      </div>
+      <div class="panel panel-stock">
+        <div class="panel-header">
+          <span class="panel-label" id="v1-stock-label">주도주</span>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v1-stock"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v1-stock"></div>
+        </div>
+      </div>
+      <div class="panel panel-volume">
+        <div class="panel-header">
+          <span class="panel-label">거래대금 (억원)</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v1-vol-mode-vol" onclick="toggleVolMode('v1','vol')">거래량</button>
+            <button class="toggle-btn" id="v1-vol-mode-oi" onclick="toggleVolMode('v1','oi')" style="display:none;">미결제약정(OI)</button>
+            <button class="toggle-btn" id="v1-vol-mode-spec" onclick="toggleVolMode('v1','spec')" style="display:none;">투기자산 순포지션(Spec Net)</button>
+            <button class="toggle-btn" id="v1-vol-mode-fund" onclick="toggleVolMode('v1','fund')" style="display:none;">펀딩비(Funding)</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v1-volume"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v1-volume"></div>
+        </div>
+      </div>
+      <div class="panel panel-macro">
+        <div class="panel-header">
+          <span class="panel-label">매크로 드라이버</span>
+          <div class="panel-toggle-row" id="v1-macro-toggles" style="font-size:10px;color:#484f58;">(Phase 2c 에서 Type별 활성화)</div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v1-macro"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v1-macro"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend-row" id="v1-legend"></div>
+    <div class="xscroll-wrap" id="v1-xscroll">
+      <div class="xscroll-track"></div>
+      <div class="xscroll-thumb" id="v1-xscroll-thumb"></div>
+    </div>
+    <div class="zoom-controls" id="v1-zoom" style="display:none;">
+      <button class="zoom-reset-btn" onclick="resetZoom('v1')">줌 리셋</button>
+      <span class="zoom-hint" id="v1-zoom-hint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 2 -->
+<div class="view-panel" id="view-v2">
+  <div id="v2-ma-grouped"></div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">스케일:</span>
+    <button class="ctrl-btn active" id="v2-linear" onclick="setV2Scale('linear')">Linear</button>
+    <button class="ctrl-btn" id="v2-log" onclick="setV2Scale('log')">Log</button>
+    <span class="ctrl-label" style="margin-left:12px;">주기:</span>
+    <button class="ctrl-btn active" id="v2-daily" onclick="setV2Interval('daily')">일봉</button>
+    <button class="ctrl-btn" id="v2-weekly" onclick="setV2Interval('weekly')">주봉</button>
+    <button class="ctrl-btn" id="v2-monthly" onclick="setV2Interval('monthly')">월봉</button>
+    <span class="ctrl-label" style="margin-left:12px;">구간:</span>
+    <button class="ctrl-btn active" id="v2-win-event" onclick="setMaWindow('v2','event')">이벤트</button>
+    <button class="ctrl-btn" id="v2-win-all" onclick="setMaWindow('v2','all')">전체</button>
+    <span class="ctrl-label" style="margin-left:12px;">큰 파동 음영:</span>
+    <button class="ctrl-btn active" id="v2-bm-on" onclick="setBigMoveShade(true)">표시</button>
+    <button class="ctrl-btn" id="v2-bm-off" onclick="setBigMoveShade(false)">해제</button>
+    <span class="ctrl-label" id="v2-bm-info" style="margin-left:10px;color:#6e7681;font-weight:400;"></span>
+    <button class="expand-btn" id="v2-expand" onclick="toggleExpand()">전체차트 보기</button>
+  </div>
+  <div class="main">
+    <div class="chart-info">
+      <span class="chart-title" id="v2-title">사이클을 선택하세요</span>
+    </div>
+    <div class="chart-meta" id="v2-meta"></div>
+    <div class="stack-wrap">
+      <div class="hts-tooltip" id="v2-tooltip" style="display:none;"></div>
+      <div class="panel panel-us">
+        <div class="panel-header">
+          <span class="panel-label">미국 지수</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v2-us-nasdaq" onclick="toggleUSIndex('v2','nasdaq')">NASDAQ</button>
+            <button class="toggle-btn" id="v2-us-sp500" onclick="toggleUSIndex('v2','sp500')">S&P500</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v2-us-price"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v2-us-price"></div>
+        </div>
+      </div>
+      <div class="panel panel-price">
+        <div class="panel-header">
+          <span class="panel-label">한국 지수</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v2-kr-kospi" onclick="toggleKRIndex('v2','kospi')">KOSPI</button>
+            <button class="toggle-btn" id="v2-kr-kosdaq" onclick="toggleKRIndex('v2','kosdaq')">KOSDAQ</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v2-price"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v2-price"></div>
+        </div>
+      </div>
+      <div class="panel panel-stock">
+        <div class="panel-header">
+          <span class="panel-label" id="v2-stock-label">주도주</span>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v2-stock"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v2-stock"></div>
+        </div>
+      </div>
+      <div class="panel panel-volume">
+        <div class="panel-header">
+          <span class="panel-label">거래대금 (억원)</span>
+          <div class="panel-toggle-row">
+            <button class="toggle-btn active" id="v2-vol-mode-vol" onclick="toggleVolMode('v2','vol')">거래량</button>
+            <button class="toggle-btn" id="v2-vol-mode-oi" onclick="toggleVolMode('v2','oi')" style="display:none;">미결제약정(OI)</button>
+            <button class="toggle-btn" id="v2-vol-mode-spec" onclick="toggleVolMode('v2','spec')" style="display:none;">투기자산 순포지션(Spec Net)</button>
+            <button class="toggle-btn" id="v2-vol-mode-fund" onclick="toggleVolMode('v2','fund')" style="display:none;">펀딩비(Funding)</button>
+          </div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v2-volume"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v2-volume"></div>
+        </div>
+      </div>
+      <div class="panel panel-macro">
+        <div class="panel-header">
+          <span class="panel-label">매크로 드라이버</span>
+          <div class="panel-toggle-row" id="v2-macro-toggles" style="font-size:10px;color:#484f58;">(Phase 2c 에서 Type별 활성화)</div>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="v2-macro"></canvas>
+          <div class="drag-overlay" id="drag-overlay-v2-macro"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend-row" id="v2-legend"></div>
+    <div class="xscroll-wrap" id="v2-xscroll">
+      <div class="xscroll-track"></div>
+      <div class="xscroll-thumb" id="v2-xscroll-thumb"></div>
+    </div>
+    <div class="zoom-controls" id="v2-zoom" style="display:none;">
+      <button class="zoom-reset-btn" onclick="resetZoom('v2')">줌 리셋</button>
+      <span class="zoom-hint" id="v2-zoom-hint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 3 — 자산군별 특성 학습 -->
+<div class="view-panel" id="view-v3">
+  <div class="v3-wrap">
+
+    <div class="v3-intro">
+      <h2>왜 자산군마다 다른 거래량 지표를 봐야 하는가</h2>
+      <p>자산군마다 "돈이 얼마나 들어왔는지" 측정하는 표준 지표가 다르다. 잘못된 지표를 보면 climax 신호를 놓치거나 노이즈에 속는다. 핵심 차이는 시장 구조에 있다.</p>
+      <p><b>주식</b>은 발행주식이 유한하고 거래소 집중 시장이라 <b>거래대금</b>이 기관 자금 가시화의 직접 척도다. <b>선물</b>은 contracts 가 무한 생성되는 derivatives 라 거래량은 단순 회전이고 <b>Open Interest (미결제약정)</b> 가 신규 자금 진입의 진짜 척도다. <b>FX</b> 는 OTC 분산 시장이라 공식 거래량 자체가 없어 <b>CFTC COT Speculator positioning</b> 으로 대체한다. <b>크립토</b> 는 현물 거래대금만으론 부족하고 <b>파생 OI</b> 가 더 명확한 climax 시그널이다. <b>채권</b> 은 <b>MOVE Index</b> (채권 VIX) 가 panic 가시화 표준이다.</p>
+    </div>
+
+    <!-- ====== Card 1: 주식 (eq-gl + eq-kr) ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#1f6feb;"></span>
+        <span class="v3-card-dot" style="background:#3fb950;margin-left:-8px;"></span>
+        <span class="v3-card-title">주식 (Stocks)</span>
+        <span class="v3-card-sub">eq-gl / eq-kr</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — 거래대금 (Turnover)</div>
+        <div class="v3-section-body">
+          공식: <code>Price × Volume = 거래대금</code><br>
+          단위: 한국 = <b>억원</b>, 미국 = <b>USD 백만</b><br>
+          <span style="color:#8b949e;font-size:12px;">왜 거래량(shares) 가 아니라 거래대금인가 — 액면분할·주가 변동으로 거래량 절대값의 의미가 변형됨. 거래대금이 "실제 자금 유입"을 직접 반영한다.</span>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">사용 근거 — 트레이더 references</div>
+        <ul class="v3-list">
+          <li><b>William O'Neil (CAN SLIM)</b>: 돌파일 거래대금이 평균 대비 <b>+50% 이상</b>이어야 institutional accumulation 신호.</li>
+          <li><b>Mark Minervini (VCP, Volatility Contraction Pattern)</b>: 돌파일 <b>+40~50% 이상</b>, contraction 구간에서는 dry-up.</li>
+          <li><b>Wyckoff</b>: Buying Climax 정점에서 거래대금이 역사적 극값.</li>
+        </ul>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">Climax 패턴</div>
+        <div class="v3-callout">가격 정점 ±5~10 거래일 내에 <b>역사적 최대 거래대금</b> 동반.<br>대표 케이스: 2021 BBIG, 2023 에코프로, 2021 GME, 2018 TLRY</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 거래대금 (Turnover)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 기관 자금의 실제 유입 측정. 거래량(shares) 이 아닌 금액 기반이라 액면분할·주가 변동 무관. 시가총액 큰 종목이 climax 시 거래대금 절대값 자체가 시장 전체의 일부 차지 (예: 2023 에코프로 코스닥 거래대금 1위 장기 유지).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>2021 GME</b> ($20→$483, 24x) climax 시 일일 거래대금 시장 1위. <b>2023 에코프로</b> 38x. <b>2020-21 BBIG</b> 카카오 5x. <b>2018 TLRY</b> 캐나비스 climax 15x. 모두 가격 peak ±5거래일 내 역대 최대 거래대금 동반.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>거래량</code> 모드 (default). KR 단위 = 억원, US = USD M.
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> Yahoo (Close × Volume 자동 계산)</span>
+        <span><b>가용:</b> ✅ 한국 8종 운영 중 · 미국 5종 normalize 작업 예정</span>
+      </div>
+    </div>
+
+    <!-- ====== Card 2: 원자재 선물 (cm) ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#d29922;"></span>
+        <span class="v3-card-title">원자재 선물 (Commodity Futures)</span>
+        <span class="v3-card-sub">cm — WTI / Gold / Silver / Lumber / Uranium</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — Open Interest (미결제약정)</div>
+        <div class="v3-section-body">
+          공식: 종가 시점에 <b>미결제된 contracts 수</b> (CFTC 가 매주 수요일 종가 기준, 금요일 발표)<br>
+          <span style="color:#8b949e;font-size:12px;">왜 OI 인가 — 선물 거래량은 단순 손바뀜(롱→롱 회전) 포함이라 신규 자금 진입 여부를 구분 못 한다. OI 가 증가해야 진짜 신규 자금이다.</span>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">3가지 해석 패턴</div>
+        <ul class="v3-list">
+          <li><b>가격↑ + OI↑</b> = 신규 매수 자금 유입 (<span style="color:#3fb950;">강한 상승 추세</span>)</li>
+          <li><b>가격↑ + OI↓</b> = 숏커버 rally (<span style="color:#f85149;">추세 약함, climax 가능성</span>)</li>
+          <li><b>가격↓ + OI↑</b> = 신규 매도 진입 (<span style="color:#f85149;">하락 추세 시작</span>)</li>
+        </ul>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">사용 근거</div>
+        <ul class="v3-list">
+          <li><b>Peter Brandt (50년차 commodity trader)</b>: "expanded volume during a breakout is far more critical in stocks than it is in futures markets." 선물에서는 OI 가 결정적.</li>
+          <li><b>Wyckoff</b>: OI 의 climactic peak 가 distribution 시작점.</li>
+        </ul>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">Climax 패턴</div>
+        <div class="v3-callout v3-callout-good">2007-08 Crude $147, 1979-80 Gold/Silver, 2022-23 Uranium 모두 <b>OI peak ≈ 가격 peak</b> (시차 1~2주 이내).</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 미결제약정 OI (Open Interest)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 선물에서 거래량은 매수/매도 회전(롱 → 롱 손바뀜) 포함이라 신규 자금 진입 여부 구분 불가. <b>OI 가 증가해야 진짜 신규 자금이 contracts 를 만든 것</b>. 가격↑ + OI↑ = 강한 추세, 가격↑ + OI 정체 = 숏커버 rally (climax 가능성).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>2007-08 Crude $147</b> — OI 역대 최대 ~3.5M contracts, 가격 peak 1주 이내 동기화 = textbook demand climax. <b>반례: 2022 WTI $130 Russia 침공</b> — OI 오히려 -25% 감소 = supply shock spike (climax 아님, 가격이 빠르게 $90 회귀). 이 차이가 demand-climax vs supply-shock 의 본질적 구분.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>미결제약정(OI)</code> 토글 (WTI 등 CFTC COT 등록 자산). 색은 prev 주 OI 대비 증감.
+          </div>
+        </div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 투기자산 순포지션 Spec Net</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 전체 OI 중 헤지펀드·CTA 같은 투기 자금이 net long 인지 short 인지 측정. <b>역대 극값 = 한쪽 쏠림 = 반대 베팅 기회</b>. CFTC 가 매주 화요일 종가 기준 금요일 발표. Commercial(헤지) 과 거울 관계 (Spec long ↔ Commercial short).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: 2007-08 Crude 직전 spec net long 역대급 (헤지펀드 일제 long → reversal). 1979-80 Gold/Silver 광기 직전 동일. Hunt 형제 Silver corner 의 mirror. 향후 FX 사이클 (1992 GBP Soros, 2022 USDJPY) 분석에 핵심.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>투기자산 순포지션(Spec Net)</code> 토글. 양수 = 빨강 (롱 우세), 음수 = 파랑 (숏 우세).
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> CFTC COT (무료 CSV, weekly)</span>
+        <span><b>가용:</b> ⏳ Phase B 작업 예정 (fetch_cftc.py 신규)</span>
+      </div>
+    </div>
+
+    <!-- ====== Card 3: 원자재 ETF ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#d29922;border:2px solid #fff;"></span>
+        <span class="v3-card-title">원자재 ETF</span>
+        <span class="v3-card-sub">GLD · SLV · URA · DBC</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — USD 거래대금</div>
+        <div class="v3-section-body">
+          ETF 는 선물이 아니라 <b>주식 형태</b> → OI 개념 없음. 거래대금이 표준 (주식 카테고리와 동일 원리).<br>
+          <span style="color:#8b949e;font-size:12px;">단, ETF 의 진짜 강력한 보조 지표는 <b>AUM 변화</b>다. GLD inflow = 실물 금 매입, SLV inflow = 실물 은 매입을 의미하므로 spot 시장에 직접 영향을 미친다.</span>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">Climax 패턴</div>
+        <div class="v3-callout">2011 SLV (은 광기): AUM 이 역사적 최대 후 5주 내에 가격 -40% 폭락. AUM peak 가 가격 peak 보다 약간 선행.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ USD 거래대금</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: ETF 는 주식 형태 (선물 아님) 이라 OI 개념 없음. USD 거래대금이 표준 (주식 카테고리와 동일 원리). 보조 지표 <b>AUM 변화</b> 가 더 강력하지만 (GLD inflow = 실물 금 매입) 별도 데이터 source 필요 — 우리 인프라엔 미연결.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>2011 SLV 은 광기</b> — ETF 거래대금 + AUM 역대 최대 후 5주 내 가격 -40% 폭락. <b>2008-11 GLD QE climax</b>. <b>2022-23 URA</b> 원자력 부활 후반부.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>거래량</code> 모드 (USD M 단위).
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> Yahoo (거래대금) · 별도 (AUM)</span>
+        <span><b>가용:</b> ✅ 거래대금 즉시 가능 · AUM 은 future work</span>
+      </div>
+    </div>
+
+    <!-- ====== Card 4: 크립토 (cr) ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#f78166;"></span>
+        <span class="v3-card-title">크립토 (Crypto)</span>
+        <span class="v3-card-sub">cr — BTC / ETH</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — 현물 USD 거래대금 + 파생 OI</div>
+        <div class="v3-section-body">
+          <b>현물 거래대금</b>: 이미 USD 단위로 fetch (BTC-USD, ETH-USD volume)<br>
+          <b>파생 OI</b> (가장 강력한 climax 시그널): 무기한 선물 + 옵션의 미결제약정.<br>
+          <span style="color:#8b949e;font-size:12px;">크립토에서는 현물 거래대금만으론 부족하다. 파생(perpetual futures) 가 spot 보다 훨씬 큰 비중이라 파생 OI 가 진짜 자금 위치를 보여준다.</span>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">3-Trio Climax 패턴</div>
+        <ul class="v3-list">
+          <li><b>Funding rate 극단</b>: 롱 funding 이 연환산 100%+ 도달</li>
+          <li><b>OI 역대급</b>: 무기한 OI 가 역사적 최대 갱신</li>
+          <li><b>김프 / 현물 프리미엄</b>: 한국·미국 거래소 간 프리미엄 5%+</li>
+        </ul>
+        <div class="v3-callout v3-callout-warn">3가지가 동시에 켜지면 climax 임박. 2017 BTC $20k, 2021 BTC $69k 둘 다 정확히 이 패턴.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">중요 — OI 가 가격에 선행</div>
+        <div class="v3-callout v3-callout-good">2017/2021 BTC 정점에서 <b>파생 OI peak 가 가격 peak 보다 1~3일 먼저</b> 등장. 이는 다른 자산군에서 보기 힘든 크립토 고유 특성. 파생이 spot 을 선도한다.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 현물 거래대금 (USD)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: Coinbase/Kraken/Bithumb/Binance 현물 의 USD 거래대금. 단 크립토 시장은 파생 거래가 현물의 5-10배 더 크므로 OI 와 같이 봐야 정확한 자금 위치 파악.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>거래량</code> 모드 (Yahoo native USD).
+          </div>
+        </div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 미결제약정 OI (4-거래소 합산)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 무기한 선물의 미결제 contracts 합. <b>크립토 시장의 진짜 자금 위치</b>. Binance + Bybit + OKX + Huobi 4 거래소 합산 (시장 ~70% 점유). 단위 = BTC/ETH contracts (price 곱하면 USD).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>2021-04-14 BTC $64k 1차 climax</b> — OI peak 56K BTC (4/13), 가격 peak (4/14) 1일 선행 → 4/18 OI 43K BTC (-23%) long liquidation cascade. <b>2021-11-10 BTC $69k 2차 climax</b> 동일 패턴. 둘 다 textbook demand climax. 2020-21 ETH DeFi+NFT climax 동일.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>미결제약정(OI)</code> 토글. 2020-01 부터 가용 (2017 climax 는 source 한계로 미커버 — BitMEX archive 폐쇄).
+          </div>
+        </div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ 펀딩비 Funding Rate (% per 8h)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 무기한 선물 ↔ 현물 가격 anchor 메커니즘. 8h 마다 한쪽이 다른 쪽에 비용 지불. <b>양수</b> = 롱이 지불 (롱 과열), <b>음수</b> = 숏이 지불 (숏 과열). 평소 0.01~0.05%/8h 정상, 0.1%+ 과열, 0.3%+ 광기. <b>시장 심리 가장 직접 측정 지표</b>.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: 2021 BTC 두 climax 모두 funding 양수 폭증 (연환산 100%+) → 비싼 비용 감수하고도 롱 진입 = climax 임박 → long squeeze cascade. 통상 OI peak 보다 funding 이 1~3일 더 선행. capitulation 직전엔 funding 음수 극단 (역포지셔닝 기회).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: <code>펀딩비(Funding)</code> 토글. 양수 빨강 (롱 우세), 음수 파랑 (숏 우세).
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> Yahoo (현물) + Coinalyze (파생 OI + Funding, 4-exch 합산)</span>
+        <span><b>가용:</b> ✅ 현물 운영 중 · ⏳ 파생 OI 는 Phase C 작업 (단 2018 이전 sparse)</span>
+      </div>
+    </div>
+
+    <!-- ====== Card 5: FX ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#a371f7;"></span>
+        <span class="v3-card-title">FX (외환)</span>
+        <span class="v3-card-sub">fx — GBPUSD · USDJPY · DXY</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">중요 — FX 는 거래량이 없다</div>
+        <div class="v3-callout v3-callout-warn"><b>OTC 분산 시장이라 공식 거래량 자체가 존재하지 않는다.</b> 은행간 거래의 통합 데이터가 없어서 다른 자산군 방식이 적용 불가능.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — CFTC COT Speculator Net Position</div>
+        <div class="v3-section-body">
+          CME (시카고상품거래소) 의 FX 선물 부분만 공식 데이터로 잡힌다. 전체 FX 거래의 일부지만 <b>투기 자금의 positioning proxy</b> 로 충분.<br>
+          공식: <code>Non-Commercial Long − Non-Commercial Short = Speculator Net Position</code>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">보조 지표 — CME FX Options Implied Volatility</div>
+        <div class="v3-section-body">위기 climax 때 IV 폭증. 1992 GBP 위기 때 GBP IV 정점이 영국은행 항복 직전 등장.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">Climax 패턴</div>
+        <div class="v3-callout v3-callout-good">Speculator net long/short 가 <b>역대 99 percentile</b> + IV peak → reversal 임박.<br>대표 케이스: <b>Soros 1992 GBP shorts</b> 직전 spec short 역대급 · <b>2022 USD/JPY ¥150</b> climax 직전 spec long 역대급.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ CFTC Spec Net Position (인프라 준비 완료, FX symbol 등록 대기)</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: FX 는 OTC 분산 시장이라 통합 거래량 자체가 존재하지 않음. CME (시카고상품거래소) 의 FX 선물 부분만 공식 데이터로 잡힘 — 전체 FX 거래의 일부지만 <b>투기 자금의 positioning proxy 로 충분</b>. 사실상 FX 유일한 표준 지표.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>1992 GBP Soros 공매도</b> 직전 spec net short 역대급 (Soros 가 반대 진입 → 영국은행 항복). <b>2022 USDJPY ¥150 divergence</b> climax 직전 spec long 역대급 (BOJ 개입 후 reversal). <b>1995-98 USDJPY carry bubble</b>. <b>2014-15 USD strength</b> climax. 모두 spec net 극값이 reversal 1~3주 선행.
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: FX deep-dive 시점에 <code>multiasset_cot.py</code> 에 GBP/JPY contract code 추가 → <code>투기자산 순포지션(Spec Net)</code> 토글 자동 활성화 (WTI 와 동일 source, 코드 추가 5분).
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> CFTC COT (FX 부분 포함, 무료)</span>
+        <span><b>가용:</b> ⏳ Phase B (원자재 COT 와 동일 source — 1번에 해결)</span>
+      </div>
+    </div>
+
+    <!-- ====== Card 6: 채권 ====== -->
+    <div class="v3-card">
+      <div class="v3-card-header">
+        <span class="v3-card-dot" style="background:#db6d28;"></span>
+        <span class="v3-card-title">채권 (Bonds)</span>
+        <span class="v3-card-sub">bd — TLT · 미국채 선물</span>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">표준 지표 — MOVE Index ("채권의 VIX")</div>
+        <div class="v3-section-body">
+          옵션 implied vol 기반 <b>채권 변동성 지수</b>. BofA Merrill Lynch 가 산출.<br>
+          <span style="color:#8b949e;font-size:12px;">왜 MOVE 인가 — TLT ETF 거래대금은 회전 노이즈가 너무 크다. MOVE 가 채권 시장의 panic 을 가장 명확하게 시각화한다.</span>
+        </div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">사용 근거 — 2022 채권 폭락의 결정적 시그널</div>
+        <div class="v3-callout v3-callout-warn">2022년 MOVE 가 <b>2008 위기 이후 처음으로 160 돌파</b> → 채권 climax 시그널. TLT 가격보다 훨씬 명확한 panic 가시화였다.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">보조 지표 — 선물 OI (ZN/ZB)</div>
+        <div class="v3-section-body">10년 국채 (ZN) / 30년 국채 (ZB) 선물의 OI. CFTC COT 동일 source.</div>
+      </div>
+
+      <div class="v3-section">
+        <div class="v3-section-label">📚 우리 대시보드 셋팅 지표 활용</div>
+
+        <div class="v3-indicator">
+          <div class="v3-indicator-name">▶ MOVE Index ("채권의 VIX")</div>
+          <div class="v3-indicator-body">
+            <b>이론적 의미</b>: 미국채 옵션 implied volatility 기반 채권 변동성 지수. BofA Merrill Lynch 산출. <b>"채권 시장의 VIX"</b>. TLT 같은 채권 ETF 가격보다 채권 panic 을 명확하게 가시화 (옵션 IV 는 향후 변동성 기대치라 panic 즉시 반영).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대표 활용 시기</b>: <b>2022-01-10 TLT -34% 채권 폭락</b> — MOVE 가 2008 위기 이후 처음으로 160 돌파 = 채권 climax 시그널. Fed 50bp 인상 cycle 진입 직전. 평소 80~100 정상, 130+ 긴장, 160+ panic (2008/2020/2022 만 도달).
+          </div>
+          <div class="v3-indicator-body" style="margin-top:6px;">
+            <b>대시보드</b>: MOVE 자산 직접 선택 → 자체 가격 차트 (캔들). TLT 사이클 분석 시 매크로 패널에 비교 표시 검토.
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-meta-row">
+        <span><b>데이터 source:</b> Yahoo <code>^MOVE</code> · CFTC COT (선물 OI)</span>
+        <span><b>가용:</b> ⏳ MOVE 는 즉시 가능 (Phase A) · OI 는 Phase B</span>
+      </div>
+    </div>
+
+    <!-- ====== 한눈에 보는 요약표 ====== -->
+    <div class="v3-summary">
+      <h3>한눈에 보는 자산군별 거래량 지표 요약</h3>
+      <table class="v3-table">
+        <thead>
+          <tr>
+            <th>자산군</th>
+            <th>1순위 지표</th>
+            <th>2순위 지표</th>
+            <th>데이터 source</th>
+            <th>대표 케이스</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#3fb950;"></span>주식 (KR)</td>
+            <td><b>거래대금</b> (억원)</td>
+            <td>—</td>
+            <td>Yahoo</td>
+            <td>2023 에코프로</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#1f6feb;"></span>주식 (US)</td>
+            <td><b>거래대금</b> (USD M)</td>
+            <td>—</td>
+            <td>Yahoo</td>
+            <td>2021 GME</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#d29922;"></span>원자재 선물</td>
+            <td><b>Open Interest</b></td>
+            <td>거래량 (contracts)</td>
+            <td>CFTC COT</td>
+            <td>2022 WTI · 1979 Gold</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#d29922;border:1.5px solid #fff;"></span>원자재 ETF</td>
+            <td><b>USD 거래대금</b></td>
+            <td>AUM 변화 (inflow)</td>
+            <td>Yahoo</td>
+            <td>2011 SLV</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#f78166;"></span>크립토</td>
+            <td><b>현물 USD 거래대금</b></td>
+            <td>파생 OI + Funding</td>
+            <td>Yahoo + Coinglass</td>
+            <td>2017 / 2021 BTC</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#a371f7;"></span>FX</td>
+            <td><b>CFTC Spec Net Position</b></td>
+            <td>Implied Vol (1M IV)</td>
+            <td>CFTC COT</td>
+            <td>1992 GBP · 2022 USDJPY</td>
+          </tr>
+          <tr>
+            <td class="v3-td-asset"><span class="v3-td-asset-dot" style="background:#db6d28;"></span>채권</td>
+            <td><b>MOVE Index</b></td>
+            <td>국채 선물 OI</td>
+            <td>Yahoo + CFTC</td>
+            <td>2022 Bond crash</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ====== 용어집 ====== -->
+    <div class="v3-glossary">
+      <h3>용어집 (Glossary)</h3>
+      <dl>
+        <dt>거래대금</dt>
+        <dd>Price × Volume. 실제 자금 유입 척도. 한국은 억원, 미국은 USD 백만 단위.</dd>
+        <dt>Open Interest (OI)</dt>
+        <dd>미결제약정. 선물·옵션에서 종가 시점 결제 안 된 contracts 수. 신규 자금 진입 척도.</dd>
+        <dt>CFTC COT</dt>
+        <dd>Commitments of Traders. 미국 선물 시장의 참가자별 (Commercial/Non-Commercial/Retail) positioning 보고서. 매주 금요일 발표 (수요일 종가 기준).</dd>
+        <dt>Non-Commercial</dt>
+        <dd>= Speculator. 헤지 목적 아닌 투기 자금. positioning 극값이 reversal 시그널.</dd>
+        <dt>MOVE Index</dt>
+        <dd>Merrill Lynch Option Volatility Estimate. 미국채 옵션 implied vol 기반. "채권의 VIX".</dd>
+        <dt>Funding Rate</dt>
+        <dd>크립토 perpetual futures 에서 롱/숏 균형 맞추는 8시간 단위 수수료. 양수 = 롱 우세, 극단 값 = climax 시그널.</dd>
+        <dt>AUM (Assets Under Management)</dt>
+        <dd>ETF 의 운용자산. GLD 의 AUM 증가 = 실물 금 매입을 의미. spot 시장 직접 영향.</dd>
+        <dt>VCP (Volatility Contraction Pattern)</dt>
+        <dd>Minervini 의 베이스 패턴. 변동성 수축 + 거래량 dry-up + 돌파일 거래량 폭증.</dd>
+      </dl>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+// Phase 2c-2A: 인라인 데이터 제거 - data/multiasset_data_v1.json 외부 로드로 대체.
+// 기존 chart 인프라 호환을 위해 빈 변수만 유지 (renderV1/V2 가 호출되어도 ReferenceError 방지).
+let KOSPI_RAW = [];
+let KOSDAQ_RAW = [];
+let SP500_RAW = [];
+let NASDAQ_RAW = [];
+let STOCKS_RAW = {};
+let META = {};
+let UNIQUE_STOCKS = [];
+let ALL_STOCK_ENTRIES = [];
+let CYCLES = [];
+const STOCK_COLORS = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#DDA0DD"];
+let STOCK_ZONES = [];
+let US_MARKET_CYCLES = [];
+
+// 멀티에셋 외부 JSON 로드용 글로벌 데이터
+let MA_DATA = null;
+
+// base(역사, 18MB, 갱신 드묾) + live(트레일링 윈도우, 매일 자동 갱신) 2-파일 merge.
+// 겹치는 구간은 live 가 이긴다 — 수정주가 계수 변화가 자동 반영된다.
+// live 가 없거나 깨져도 base 만으로 동작한다 (하위호환).
+function maMergeRows(baseRows, liveRows) {
+  if (!Array.isArray(liveRows) || !liveRows.length) return baseRows || [];
+  if (!Array.isArray(baseRows) || !baseRows.length) return liveRows;
+  const cut = liveRows[0][0];
+  const head = [];
+  for (let i = 0; i < baseRows.length; i++) {
+    if (baseRows[i][0] < cut) head.push(baseRows[i]); else break;
+  }
+  return head.concat(liveRows);
+}
+
+function maApplyLive(base, live) {
+  if (!live) return 0;
+  let n = 0;
+  ['assets', 'macros', 'cot'].forEach(function (grp) {
+    const L = live[grp] || {};
+    base[grp] = base[grp] || {};
+    Object.keys(L).forEach(function (k) {
+      base[grp][k] = maMergeRows(base[grp][k], L[k]); n++;
+    });
+  });
+  const LX = live.crypto || {};
+  base.crypto = base.crypto || {};
+  Object.keys(LX).forEach(function (k) {
+    const b = base.crypto[k] || {}, l = LX[k] || {};
+    base.crypto[k] = { oi: maMergeRows(b.oi, l.oi), funding: maMergeRows(b.funding, l.funding) };
+    n++;
+  });
+  // meta 의 end/count 를 live 기준으로 갱신 (desc 등 base 필드는 보존)
+  Object.keys(live.meta || {}).forEach(function (k) {
+    base.meta[k] = Object.assign({}, base.meta[k] || {}, { end: (live.meta[k] || {}).end });
+  });
+  base.live_cutoff = live.cutoff;
+  base.live_generated_at = live.generated_at;
+  return n;
+}
+
+async function loadMaData() {
+  try {
+    const [rb, rl] = await Promise.all([
+      fetch('data/multiasset_data_v1.json', { cache: 'no-store' }),
+      fetch('data/multiasset_live_v1.json', { cache: 'no-store' }).catch(function () { return null; })
+    ]);
+    if (!rb || !rb.ok) throw new Error('base fetch failed: ' + (rb && rb.status));
+    MA_DATA = await rb.json();
+
+    let live = null;
+    if (rl && rl.ok) {
+      try { live = await rl.json(); } catch (e) { console.warn('[multiasset] live parse failed:', e); }
+    }
+    const nMerged = maApplyLive(MA_DATA, live);
+
+    const nA = Object.keys(MA_DATA.assets || {}).length;
+    const nM = Object.keys(MA_DATA.macros || {}).length;
+    const nC = Object.keys(MA_DATA.cot    || {}).length;
+    const nX = Object.keys(MA_DATA.crypto || {}).length;
+    console.log('[multiasset] data loaded:', nA, 'assets,', nM, 'macros,', nC, 'COT,', nX, 'crypto',
+                live ? ('| live merged: ' + nMerged + ' series, cutoff ' + live.cutoff + ', gen ' + live.generated_at)
+                     : '| live 없음 — base 만 사용');
+    return true;
+  } catch (e) {
+    console.error('[multiasset] data fetch failed:', e);
+    return false;
+  }
+}
+
+// ===== MULTI-ASSET CYCLES (Phase 2b skeleton — 41 events) =====
+const MA_ASSET_CLASS = {
+  "eq-gl": { label: "주식·글로벌", color: "#2563eb" },
+  "eq-kr": { label: "주식·한국",   color: "#0ea5e9" },
+  "cm":    { label: "원자재",      color: "#ea580c" },
+  "cr":    { label: "크립토",      color: "#7c3aed" },
+  "fx":    { label: "FX",          color: "#059669" },
+  "bd":    { label: "채권",        color: "#dc2626" },
+};
+const MA_CLASS_ORDER = ["eq-gl", "eq-kr", "cm", "cr", "fx", "bd"];
+
+// Phase G: 전체 사이클 탭 — 시대별 그룹 분류 (변곡점 기반 6개)
+const MA_ERA_GROUPS = [
+  { id: 'classical',     label: '고전기',           range: '1900-1970', desc: '금본위제·양차세계대전' },
+  { id: 'stagflation',   label: '스태그플레이션',    range: '1970-1985', desc: 'Bretton Woods 종료·Oil shock 인플레' },
+  { id: 'disinflation',  label: '디스인플레·버블',   range: '1985-2000', desc: 'Volcker 후 Japan/Tech 광기' },
+  { id: 'globalization', label: '글로벌화·GFC',      range: '2000-2010', desc: 'China commodity supercycle·Subprime' },
+  { id: 'qe',            label: 'QE 시대',           range: '2010-2020', desc: '무한 양적완화·크립토 등장' },
+  { id: 'covid_ai',      label: 'COVID·AI 시대',     range: '2020-2026', desc: '무한 QE·디지털 전환·AI 혁명' },
+];
+
+function maEraGroup(event) {
+  // 수동 override (climax 시점이 era 시작 시점과 시대가 다른 case)
+  if (event.eraGroup) return event.eraGroup;
+  // 자동 — sortKey (YYYYMM) 기반
+  const key = maEraSortKey(event.era);
+  if (key < 197001) return 'classical';
+  if (key < 198501) return 'stagflation';
+  if (key < 200001) return 'disinflation';
+  if (key < 201001) return 'globalization';
+  if (key < 202001) return 'qe';
+  return 'covid_ai';
+}
+
+const MULTIASSET_EVENTS = [
+  // === 주식·글로벌 (11) ===
+  { id: "1907_panic",          ac: "eq-gl", era: "1907",       name: "US Equities Panic (Livermore)",    asset: "SPX_SHILLER",         mag: "~-45% climax bear",            rec: false },
+  { id: "1915_bethlehem",      ac: "eq-gl", era: "1914-16",    name: "Bethlehem Steel WW1",              asset: "SPX_SHILLER",   mag: "$46→$700 (15x)",          rec: false },
+  { id: "1924_29_roaring20s",  ac: "eq-gl", era: "1924-29",    name: "Roaring 20s climax",               asset: "SPX",         mag: "Dow 3x, RCA $11→$549",    rec: false },
+  { id: "1985_89_nikkei",      ac: "eq-gl", era: "1985-89",    name: "Japan Nikkei 38915",               asset: "N225_LONG",   mag: "13k→38.9k (3x)",          rec: true  },
+  { id: "1998_2000_nasdaq",    ac: "eq-gl", era: "1998-2000",  name: "Dot-com NASDAQ climax",            asset: "NASDAQ",      mag: "1500→5132 (3.4x)",        rec: true  },
+  { id: "2018_tilray",         ac: "eq-gl", era: "2018",       name: "Tilray Cannabis climax",           asset: "TLRY",        mag: "$20→$300 (15x in 3개월)", rec: false },
+  { id: "2020_covid_v",        ac: "eq-gl", era: "2020.03-06", name: "COVID V-recovery",                 asset: "SPX",         mag: "-34%→+40% in 2개월",      rec: false },
+  { id: "2020_21_tesla",       ac: "eq-gl", era: "2019-21",    name: "Tesla EV climax",                  asset: "TSLA",        mag: "$30→$300+ (10x)",         rec: true,  eraGroup: "covid_ai" },
+  { id: "2020_21_arkk",        ac: "eq-gl", era: "2020-21",    name: "ARKK/Zoom/Peloton",                asset: "ARKK",        mag: "ARKK 2x, Peloton 6x",          rec: false },
+  { id: "2021_gamestop",       ac: "eq-gl", era: "2021.01-02", name: "GameStop short squeeze",           asset: "GME",         mag: "$20→$483 (24x in 2주)",   rec: false },
+  { id: "2023_24_nvda",        ac: "eq-gl", era: "2023-24",    name: "NVDA AI 1차 climax",               asset: "NVDA",        mag: "$140→$1240 (8.8x)",       rec: true  },
+
+  // === 주식·한국 (10) ===
+  { id: "2005_08_posco",       ac: "eq-kr", era: "2005-08",    name: "POSCO/현대중공업 (China)",         asset: "POSCO",       mag: "POSCO 3.8x, 현중 9x",          rec: false },
+  { id: "2009_kr_china_2nd",   ac: "eq-kr", era: "2008-09",    name: "두산인프라/현대중공업 2차",        asset: "DOOSAN_INFRA",mag: "두산인프라 10x V-recovery",     rec: false },
+  { id: "2020_21_bbig",        ac: "eq-kr", era: "2020-21",    name: "BBIG + 2차전지 1차",               asset: "KAKAO",       mag: "카카오 5x, 삼성SDI 2.7x",      rec: false },
+  { id: "2022_23_ecopro",      ac: "eq-kr", era: "2022-23",    name: "에코프로 2차전지 정점",            asset: "ECOPRO",      mag: "₩4만→₩153만 (38x)", rec: true  },
+  { id: "2024_25_shipbuilding",ac: "eq-kr", era: "2024-25",    name: "한국 조선 1차",                    asset: "HD_HEAVY",    mag: "HD현대중공업 4x",              rec: false },
+  { id: "2025_q1_hanwha",      ac: "eq-kr", era: "2025.Q1",    name: "한화오션 (BT)",                    asset: "HANWHA_OCEAN",mag: "BT 매매 검증 #1",              rec: true,  bt: true },
+  { id: "2025_q2_doosan",      ac: "eq-kr", era: "2025.Q2",    name: "두산에너빌리티 SMR (BT)",          asset: "DOOSAN_E",    mag: "BT 매매 검증 #2",              rec: true,  bt: true },
+  { id: "2025_q3_skhynix",     ac: "eq-kr", era: "2025.Q3-Q4", name: "SK하이닉스 HBM (BT)",              asset: "SK_HYNIX",    mag: "BT 매매 검증 #3",              rec: true,  bt: true },
+  { id: "2026_q1_samsung",     ac: "eq-kr", era: "2026.Q1",    name: "삼성전자 HBM3E (BT)",              asset: "SAMSUNG_ELEC",mag: "BT 매매 검증 #4",              rec: true,  bt: true },
+  { id: "2026_q2_skhynix",     ac: "eq-kr", era: "2026.Q2",    name: "SK하이닉스 재진입 (BT)",           asset: "SK_HYNIX",    mag: "BT 매매 검증 #5",              rec: true,  bt: true },
+
+  // === 원자재 (10) ===
+  { id: "1979_80_gold",        ac: "cm",    era: "1978-80",    name: "Gold $850 인플레 climax",          asset: "GLD_MANUAL",    mag: "$200→$850 (4.3x)",        rec: false },
+  { id: "1979_80_silver",      ac: "cm",    era: "1979-80",    name: "Silver Hunt corner",               asset: "SLV_MANUAL",    mag: "$5→$50 (10x)",            rec: true  },
+  { id: "2003_07_supercycle",  ac: "cm",    era: "2003-07",    name: "China commodity supercycle",       asset: "BCOM",        mag: "Copper 5x, Crude 6x",          rec: false },
+  { id: "2007_08_crude",       ac: "cm",    era: "2007-08",    name: "Crude $147 peak oil",              asset: "WTI",         mag: "$60→$147 (2.5x)",         rec: true  },
+  { id: "2008_11_gold_qe",     ac: "cm",    era: "2008-11",    name: "Gold $1920 QE climax",             asset: "GLD",         mag: "$700→$1920 (2.7x)",       rec: false, eraGroup: "qe" },
+  { id: "2010_11_silver_qe2",  ac: "cm",    era: "2010-11",    name: "Silver $50 QE2",                   asset: "SLV",         mag: "$17→$50 (3x)",            rec: false },
+  { id: "2014_16_oil_crash",   ac: "cm",    era: "2014-16",    name: "Oil crash $26 (short)",            asset: "WTI",         mag: "$107→$26 (-75%)",         rec: false },
+  { id: "2020_21_lumber",      ac: "cm",    era: "2020-21",    name: "Lumber supply chain",              asset: "LBR",         mag: "$260→$1733 (6.5x)",       rec: false },
+  { id: "2022_wti_russia",     ac: "cm",    era: "2022.01-06", name: "WTI $130 Russia 침공",             asset: "WTI",         mag: "$66→$130 (2x)",           rec: true  },
+  { id: "2022_23_uranium",     ac: "cm",    era: "2022-24",    name: "Uranium 원자력 부활",              asset: "URA",         mag: "U3O8 $30→$107 (3.6x)",    rec: false },
+
+  // === 크립토 (4) ===
+  { id: "2013_btc",            ac: "cr",    era: "2013",       name: "BTC first major run",              asset: "BTC",         mag: "$13→$1163 (90x)",         rec: false },
+  { id: "2017_btc",            ac: "cr",    era: "2017",       name: "BTC $20k retail FOMO",             asset: "BTC",         mag: "$1k→$19783 (20x)",        rec: true  },
+  { id: "2020_21_btc",         ac: "cr",    era: "2020-21",    name: "BTC $69k 기관 채택",               asset: "BTC",         mag: "$10k→$69k (7x)",          rec: true  },
+  { id: "2020_21_eth",         ac: "cr",    era: "2020-21",    name: "ETH DeFi+NFT climax",              asset: "ETH",         mag: "$350→$4878 (14x)",        rec: false },
+
+  // === FX (4) ===
+  { id: "1992_gbp",            ac: "fx",    era: "1992.09",    name: "GBP Soros 공매도",                 asset: "GBPUSD_LONG",      mag: "-15% 일주일",                  rec: false },
+  { id: "1995_98_usdjpy",      ac: "fx",    era: "1995-98",    name: "USDJPY carry bubble",              asset: "USDJPY_LONG",      mag: "¥80→¥147 (+84%)",  rec: false },
+  { id: "2014_15_usd",         ac: "fx",    era: "2014-15",    name: "USD strength (DXY)",               asset: "DXY",         mag: "79→100 (+27%)",           rec: false },
+  { id: "2022_usdjpy",         ac: "fx",    era: "2022.01-10", name: "USDJPY ¥150 divergence",      asset: "USDJPY",      mag: "¥115→¥152 (+32%)", rec: false },
+
+  // === 채권 (2) ===
+  { id: "2007_09_subprime",    ac: "bd",    era: "2007-09",    name: "Subprime CDS short",               asset: "ABX",         mag: "ABX -80%, 금융주 -90%",        rec: false },
+  { id: "2022_bond_crash",     ac: "bd",    era: "2022.01-10", name: "TLT -34% 채권 붕괴",               asset: "TLT",         mag: "TLT -34% (역대 최악)",         rec: false },
+];
+
+// View 1 — 자산 단위 그룹 (한 자산이 여러 cycle 가질 수 있음)
+const MA_ASSETS = (function() {
+  const grouped = {};
+  MULTIASSET_EVENTS.forEach(e => {
+    if (!grouped[e.asset]) {
+      grouped[e.asset] = { id: e.asset, ac: e.ac, name: e.asset, events: [] };
+    }
+    grouped[e.asset].events.push(e.id);
+  });
+  return Object.values(grouped);
+})();
+
+// Dropdown 선택 상태
+const maSelection = { v1: null, v2: null };
+const maPopupOpen = { v1: false, v2: false };
+
+// ===== 토글 상태 =====
+const toggleStates = {
+  v1: { us_nasdaq: true, us_sp500: false, kr_kospi: true, kr_kosdaq: false },
+  v2: { us_nasdaq: true, us_sp500: false, kr_kospi: true, kr_kosdaq: false },
+};
+
+// 라벨 포맷: "연도 종목명(키워드)" — 차트 타이틀과 동일
+function formatStockLabel(s) {
+  const era = s.era || '';
+  const name = s.name || '';
+  const sp = era.indexOf(' ');
+  if (sp < 0) return era + ' ' + name;
+  return era.substring(0, sp) + ' ' + name + '(' + era.substring(sp + 1) + ')';
+}
+
+// 한국식 캔들 컬러
+const CANDLE_UP = '#DC0000';   // 양봉 = 진한 빨강 (회색 배경 대비 강화)
+const CANDLE_DN = '#003CC8';   // 음봉 = 진한 파랑
+const VOL_UP = 'rgba(220, 0, 0, 0.7)';
+const VOL_DN = 'rgba(0, 60, 200, 0.7)';
+
+// MA 컬러
+// 이평선 색상 (2026-05-15 swap — BT 선호: MA60 보라 / MA120 초록)
+//   MA5  검정 (0,0,0) / MA10 파랑 (0,0,255) / MA20 노랑 (255,255,0)
+//   MA60 보라 (153,0,204) / MA120 초록 (0,128,0)
+const MA_COLORS = { ma5: '#000000', ma10: '#0000FF', ma20: '#FFFF00', ma60: '#9900CC', ma120: '#008000' };
+
+// ===== HELPERS =====
+function parseDate(d) {
+  return new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8));
+}
+// 라벨 포맷: "연도 종목명(키워드)"
+function fmtStockLabel(era, name) {
+  if (!era) return name || '';
+  const i = era.indexOf(' ');
+  if (i < 0) return era + ' ' + name;
+  return era.substring(0, i) + ' ' + name + '(' + era.substring(i + 1) + ')';
+}
+function toDaily(raw) {
+  return raw.map(r => ({ x: parseDate(r[0]).getTime(), y: r[4], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] || 0 }));
+}
+function toWeekly(raw) {
+  if (!raw || !raw.length) return [];
+  const weeks = [];
+  let week = null;
+  for (const r of raw) {
+    const d = parseDate(r[0]);
+    const mon = new Date(d);
+    mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const monKey = mon.toISOString().slice(0,10);
+    if (!week || week.key !== monKey) {
+      if (week) weeks.push(week);
+      week = { key: monKey, x: mon.getTime(), y: r[4], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] || 0 };
+    } else {
+      week.h = Math.max(week.h, r[2]);
+      week.l = Math.min(week.l, r[3]);
+      week.c = r[4];
+      week.y = r[4];
+      week.v += (r[5] || 0);
+    }
+  }
+  if (week) weeks.push(week);
+  return weeks;
+}
+function toMonthly(raw) {
+  if (!raw || !raw.length) return [];
+  const months = [];
+  let m = null;
+  for (const r of raw) {
+    const d = parseDate(r[0]);
+    const monKey = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2, '0');
+    if (!m || m.key !== monKey) {
+      if (m) months.push(m);
+      const first = new Date(d.getFullYear(), d.getMonth(), 1);
+      m = { key: monKey, x: first.getTime(), y: r[4], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] || 0 };
+    } else {
+      m.h = Math.max(m.h, r[2]);
+      m.l = Math.min(m.l, r[3]);
+      m.c = r[4];
+      m.y = r[4];
+      m.v += (r[5] || 0);
+    }
+  }
+  if (m) months.push(m);
+  return months;
+}
+function computeMA(data, period) {
+  const out = [];
+  let sum = 0;
+  for (let i = 0; i < data.length; i++) {
+    sum += data[i].c;
+    if (i >= period) sum -= data[i - period].c;
+    if (i >= period - 1) out.push({ x: data[i].x, y: sum / period });
+    else out.push({ x: data[i].x, y: null });
+  }
+  return out;
+}
+function filterByDate(data, start, end) {
+  const s = start ? new Date(start).getTime() : 0;
+  const e = end ? new Date(end).getTime() : Infinity;
+  return data.filter(r => { const t = parseDate(r[0]).getTime(); return t >= s && t <= e; });
+}
+function fmt(n, dec) {
+  if (n == null || isNaN(n)) return '-';
+  if (dec === 0) return Math.round(n).toLocaleString();
+  return n.toLocaleString(undefined, { maximumFractionDigits: dec || 0 });
+}
+function findRowAtTime(arr, t) {
+  // Binary search for closest row at time t (on/before)
+  if (!arr.length) return null;
+  let lo = 0, hi = arr.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (arr[mid].x <= t) lo = mid;
+    else hi = mid - 1;
+  }
+  return arr[lo];
+}
+// Multi-asset: 매크로 series 의 nearest 검색용 binary search (linear scan -> O(log N))
+function _maBinFindLE(arr, target) {
+  // arr: number[] sorted ascending. target 이하 가장 큰 index 반환 (없으면 -1)
+  if (!arr.length || arr[0] > target) return -1;
+  let lo = 0, hi = arr.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (arr[mid] <= target) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+function _maBinFindClosest(arr, target) {
+  // arr: {x,y}[] sorted by x. target 에 가장 가까운 index 반환
+  if (!arr.length) return -1;
+  let lo = 0, hi = arr.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid].x < target) lo = mid + 1;
+    else hi = mid;
+  }
+  if (lo > 0 && Math.abs(arr[lo-1].x - target) < Math.abs(arr[lo].x - target)) return lo - 1;
+  return lo;
+}
+function _dayKey(t) {
+  const d = new Date(t);
+  return d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+}
+function findRowAtTimeExact(arr, t) {
+  // 정확한 같은 날짜의 row 만 반환. 없으면 null. (휴장일/공휴일 처리용)
+  if (!arr || !arr.length) return null;
+  const tKey = _dayKey(t);
+  let lo = 0, hi = arr.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const mKey = _dayKey(arr[mid].x);
+    if (mKey === tKey) return arr[mid];
+    if (mKey < tKey) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return null;
+}
+function _fmtDateDow(t) {
+  // 외부 괄호 포함 — top label 용 ("2026-04-30 (목)")
+  const d = new Date(t);
+  const dow = ['일','월','화','수','목','금','토'][d.getDay()];
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' ('+dow+')';
+}
+function _fmtDateDowPlain(t) {
+  // 외부 괄호 없이 — 섹션 제목의 (날짜 요일) 안쪽에 들어갈 때 중복 괄호 방지
+  const d = new Date(t);
+  const dow = ['일','월','화','수','목','금','토'][d.getDay()];
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+dow;
+}
+// 토글된(visible) 캔들 dataset 정보 추출 — 휴장 섹션 렌더링용
+function _visibleCandleInfo(chart) {
+  const out = [];
+  if (!chart) return out;
+  for (let i = 0; i < chart.data.datasets.length; i++) {
+    const ds = chart.data.datasets[i];
+    if (!ds._candle) continue;
+    if (!chart.isDatasetVisible(i)) continue;
+    out.push({ ds, label: ds.label, indexId: ds._indexId });
+  }
+  return out;
+}
+
+// ===== Y-AXIS WIDTH FIX (크로스헤어 Y축폭 일치용) =====
+// 고정 너비로 강제 → 차트마다 y-axis 라벨 폭이 달라도 chartArea.left 가 동일해져
+// 같은 시점(time) 이 같은 캔버스 픽셀 위치에 그려짐 (크로스헤어 정렬 보장)
+const _FIXED_Y_AXIS_W = 82;
+const scaleFixPlugin = {
+  id: 'scaleFix',
+  beforeLayout(chart) {
+    for (const key of Object.keys(chart.options.scales)) {
+      if (key.startsWith('y')) {
+        const ax = chart.options.scales[key];
+        ax.afterFit = function(axis) {
+          axis.width = _FIXED_Y_AXIS_W;
+        };
+      }
+    }
+  }
+};
+Chart.register(scaleFixPlugin);
+
+// ===== CROSSHAIR PLUGIN (dateValue 기반 교차 동기화) =====
+const crosshairState = { x: null, y: null, sourceChart: null, activeView: null };
+const crosshairPlugin = {
+  id: 'crosshair',
+  afterEvent(chart, args) {
+    if (!chart.$view) return;
+    const evt = args.event;
+    if (evt.type === 'mousemove') {
+      const area = chart.chartArea;
+      if (evt.x >= area.left && evt.x <= area.right && evt.y >= area.top && evt.y <= area.bottom) {
+        crosshairState.x = evt.x;
+        crosshairState.y = evt.y;
+        crosshairState.sourceChart = chart;
+        crosshairState.activeView = chart.$view;
+        updateHTSTooltip(chart.$view, evt.x, evt, chart);
+        getChartsForView(chart.$view).forEach(ch => { if (ch && ch !== chart) ch.draw(); });
+      }
+    } else if (evt.type === 'mouseout') {
+      crosshairState.x = null; crosshairState.y = null; crosshairState.sourceChart = null;
+      const view = chart.$view;
+      hideHTSTooltip(view);
+      getChartsForView(view).forEach(ch => { if (ch) ch.draw(); });
+    }
+  },
+  afterDraw(chart) {
+    if (crosshairState.x == null || !chart.$view) return;
+    if (crosshairState.activeView !== chart.$view) return;
+    const ctx = chart.ctx;
+    const area = chart.chartArea;
+    let xPx = crosshairState.x;
+    const _srcChart = crosshairState.sourceChart;
+    if (_srcChart && _srcChart !== chart) {
+      const xScale = _srcChart.scales.x;
+      const val = xScale.getValueForPixel(crosshairState.x);
+      xPx = chart.scales.x.getPixelForValue(val);
+    }
+    if (xPx < area.left || xPx > area.right) return;
+
+    // 호버 시점의 timestamp (모든 패널 공유 — 황금점 exact-match 용)
+    let xValMark = null;
+    if (_srcChart) {
+      xValMark = _srcChart.scales.x.getValueForPixel(crosshairState.x);
+    }
+
+    ctx.save();
+    // 실선 + 다크 마젠타 (회색 배경 + 캔들 빨/파와 충돌 X)
+    ctx.beginPath();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(194, 24, 91, 0.9)';
+    ctx.moveTo(xPx, area.top);
+    ctx.lineTo(xPx, area.bottom);
+    ctx.stroke();
+    // === 같은 날짜 캔들 위에 굵은 점 (시계열 정렬 확인용) — exact match 만 ===
+    if (xValMark != null) {
+      ctx.setLineDash([]);
+      // candle datasets — close 위에 마커
+      chart.data.datasets.forEach((ds, i) => {
+        if (!ds._candle) return;
+        if (!chart.isDatasetVisible(i)) return;
+        const row = findRowAtTimeExact(ds.data, xValMark);
+        if (!row || row.c == null) return;
+        const xS = chart.scales.x; const yS = chart.scales[ds.yAxisID || 'y'];
+        const rxPx = xS.getPixelForValue(row.x);
+        const ryPx = yS.getPixelForValue(row.c);
+        if (rxPx < area.left || rxPx > area.right) return;
+        if (ryPx < area.top || ryPx > area.bottom) return;
+        ctx.beginPath();
+        ctx.fillStyle = '#FFD700';
+        ctx.strokeStyle = '#0d1117';
+        ctx.lineWidth = 1.5;
+        ctx.arc(rxPx, ryPx, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      // volume dataset — 막대 끝에 마커
+      chart.data.datasets.forEach((ds, i) => {
+        if (!ds._volume) return;
+        if (!chart.isDatasetVisible(i)) return;
+        const row = findRowAtTimeExact(ds.data, xValMark);
+        if (!row || row.v == null) return;
+        const xS = chart.scales.x; const yS = chart.scales[ds.yAxisID || 'y'];
+        const rxPx = xS.getPixelForValue(row.x);
+        const ryPx = yS.getPixelForValue(row.v);
+        if (rxPx < area.left || rxPx > area.right) return;
+        if (ryPx < area.top || ryPx > area.bottom) return;
+        ctx.beginPath();
+        ctx.fillStyle = '#FFD700';
+        ctx.strokeStyle = '#0d1117';
+        ctx.lineWidth = 1.5;
+        ctx.arc(rxPx, ryPx, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      // === Multi-asset 매크로 line dataset — native timestamp 기준 황금원 (월별 점프) ===
+      // 최적화: linear scan -> binary search (전체 zoom 시 lag 완화)
+      chart.data.datasets.forEach((ds, i) => {
+        if (!ds._macroDot) return;
+        if (!chart.isDatasetVisible(i)) return;
+        const nativeTs = ds._nativeTs || [];
+        if (!nativeTs.length) return;
+        const niIdx = _maBinFindLE(nativeTs, xValMark);
+        if (niIdx < 0) return;
+        const nearestNative = nativeTs[niIdx];
+        const ptIdx = _maBinFindClosest(ds.data, nearestNative);
+        if (ptIdx < 0) return;
+        const nearest = ds.data[ptIdx];
+        if (!nearest || nearest.y == null) return;
+        const xS = chart.scales.x; const yS = chart.scales[ds.yAxisID || 'y'];
+        const rxPx = xS.getPixelForValue(nearest.x);
+        const ryPx = yS.getPixelForValue(nearest.y);
+        if (rxPx < area.left || rxPx > area.right) return;
+        if (ryPx < area.top || ryPx > area.bottom) return;
+        ctx.beginPath();
+        ctx.fillStyle = '#FFD700';
+        ctx.strokeStyle = '#0d1117';
+        ctx.lineWidth = 1.5;
+        ctx.arc(rxPx, ryPx, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+    // horizontal solid only on hovered chart
+    if (_srcChart === chart && crosshairState.y >= area.top && crosshairState.y <= area.bottom) {
+      ctx.beginPath();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(194, 24, 91, 0.7)';
+      ctx.moveTo(area.left, crosshairState.y);
+      ctx.lineTo(area.right, crosshairState.y);
+      ctx.stroke();
+    }
+    // date label at bottom of volume chart only (since volume is last)
+    // 차트 area 안쪽 하단에 그려서 캔버스/패널 경계로 잘리지 않도록
+    if (chart.$role === 'volume') {
+      const xScale = chart.scales.x;
+      const dateVal = xScale.getValueForPixel(xPx);
+      if (dateVal) {
+        const dt = new Date(dateVal);
+        const label = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+        ctx.setLineDash([]);
+        ctx.font = '10px -apple-system, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const lx = Math.max(area.left, Math.min(xPx - tw/2 - 4, area.right - tw - 8));
+        const lblH = 16;
+        const lblY = area.bottom - lblH - 1;  // chart area 안쪽 하단
+        ctx.fillStyle = 'rgba(48, 54, 61, 0.95)';
+        ctx.fillRect(lx, lblY, tw + 8, lblH);
+        ctx.fillStyle = '#e6edf3';
+        ctx.fillText(label, lx + 4, lblY + 11);
+      }
+    }
+    ctx.restore();
+  }
+};
+Chart.register(crosshairPlugin);
+
+// ===== CANDLESTICK PLUGIN =====
+// ===== Big Move 구간 음영 (2026-08-08) =====
+// 상승 스윙 중 '되돌림 임계를 넘지 않고 최소 배율 이상 오른 구간'을 Big Move 로 본다.
+// 그 밖의 구간은 어둡게 덮어 시각적으로 죽인다.
+//
+// ★ 사후 표시다. 차트 오른쪽 끝(현재)에서는 그 구간이 Big Move 로 남을지 알 수 없다.
+//   진입 시점 판단에 쓰는 것이 아니라, 지나간 구간의 모양을 눈에 익히는 용도다.
+const MA_BM = { snap: 6, on: true };   // snap: 경계를 몇 개월 단위로 뭉갤지 (6 = 반기)
+
+// 큰 파동 영역 = 저점 → 정점 → 저점.
+// 기술적 임계로 잘게 쪼개면 오히려 안 보인다. 창 안의 지배적인 파동 하나만 잡고
+// 경계는 반기 단위로 뭉갠다 (정확한 날짜가 아니라 '대략 이 구간'을 보는 용도).
+//
+// ★ 사후 표시다. 오른쪽 끝에서는 그 파동이 어디서 끝날지 알 수 없다.
+function maSnapDown(dt) {
+  const y = +dt.slice(0,4), m = +dt.slice(4,6);
+  const mm = Math.floor((m - 1) / MA_BM.snap) * MA_BM.snap + 1;
+  return String(y) + String(mm).padStart(2,'0') + '01';
+}
+function maSnapUp(dt) {
+  const y = +dt.slice(0,4), m = +dt.slice(4,6);
+  let mm = (Math.floor((m - 1) / MA_BM.snap) + 1) * MA_BM.snap + 1, yy = y;
+  if (mm > 12) { mm -= 12; yy += 1; }
+  return String(yy) + String(mm).padStart(2,'0') + '01';
+}
+
+function maBigMoveSegments(rows) {
+  if (!rows || rows.length < 40) return [];
+  // 1) 창 안 최고가 = 정점
+  let pI = 0;
+  for (let i = 1; i < rows.length; i++) if (rows[i][2] > rows[pI][2]) pI = i;
+  // 2) 정점 이전 최저가 = 시작 저점
+  let aI = 0;
+  for (let i = 0; i <= pI; i++) if (rows[i][3] > 0 && (rows[aI][3] <= 0 || rows[i][3] < rows[aI][3])) aI = i;
+  // 3) 정점 이후 최저가 = 종료 저점 (정점이 끝에 붙어 있으면 마지막 봉)
+  let bI = rows.length - 1;
+  if (pI < rows.length - 1) {
+    bI = pI + 1;
+    for (let i = pI + 1; i < rows.length; i++) if (rows[i][3] > 0 && rows[i][3] < rows[bI][3]) bI = i;
+  }
+  if (pI <= aI) return [];
+  return [[maSnapDown(rows[aI][0]), maSnapUp(rows[bI][0]), rows[pI][0],
+           Math.round((rows[pI][2] / rows[aI][3] - 1) * 100)]];
+}
+
+const bigMoveShadePlugin = {
+  id: 'bigMoveShade',
+  beforeDatasetsDraw(chart) {
+    if (!MA_BM.on) return;
+    const segs = chart.$bmSegs;
+    if (!segs || !segs.length) return;
+    const a = chart.chartArea, xs = chart.scales.x;
+    if (!a || !xs) return;
+    const toT = d => new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)).getTime();
+    // Big Move 구간의 x 픽셀 범위
+    const lit = segs.map(sg => [xs.getPixelForValue(toT(sg[0])), xs.getPixelForValue(toT(sg[1]))])
+                    .map(p => [Math.max(a.left, Math.min(p[0], p[1])), Math.min(a.right, Math.max(p[0], p[1]))])
+                    .filter(p => p[1] > p[0])
+                    .sort((x, y) => x[0] - y[0]);
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+    // 비-Big Move 구간을 어둡게
+    ctx.fillStyle = 'rgba(20,24,30,0.34)';
+    let cur = a.left;
+    lit.forEach(p => {
+      if (p[0] > cur) ctx.fillRect(cur, a.top, p[0] - cur, a.bottom - a.top);
+      cur = Math.max(cur, p[1]);
+    });
+    if (cur < a.right) ctx.fillRect(cur, a.top, a.right - cur, a.bottom - a.top);
+    // 파동 경계선
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1;
+    lit.forEach(p => {
+      ctx.beginPath(); ctx.moveTo(p[0], a.top); ctx.lineTo(p[0], a.bottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p[1], a.top); ctx.lineTo(p[1], a.bottom); ctx.stroke();
+    });
+    // 정점 표시 (저점-정점-저점 읽기용)
+    ctx.setLineDash([4,4]); ctx.strokeStyle = 'rgba(242,201,76,0.55)'; ctx.lineWidth = 1.2;
+    segs.forEach(sg => {
+      if (!sg[2]) return;
+      const px = xs.getPixelForValue(toT(sg[2]));
+      if (px < a.left || px > a.right) return;
+      ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+};
+Chart.register(bigMoveShadePlugin);
+
+function setBigMoveShade(on) {
+  MA_BM.on = on;
+  ['v1','v2'].forEach(v => {
+    const b1 = document.getElementById(v + '-bm-on'), b2 = document.getElementById(v + '-bm-off');
+    if (b1) b1.classList.toggle('active', on);
+    if (b2) b2.classList.toggle('active', !on);
+  });
+  ['v1','v2'].forEach(v => getChartsForView(v).forEach(ch => { if (ch) ch.update('none'); }));
+}
+
+const candlestickPlugin = {
+  id: 'candlestick',
+  afterDatasetDraw(chart, args) {
+    const ds = chart.data.datasets[args.index];
+    if (!ds._candle) return;
+    if (!chart.isDatasetVisible(args.index)) return;
+    const ctx = chart.ctx;
+    const xScale = chart.scales.x;
+    const yScale = chart.scales[ds.yAxisID || 'y'];
+    const data = ds.data;
+    if (!data || !data.length) return;
+
+    const area = chart.chartArea;
+    let visCount = 0;
+    for (const d of data) {
+      const px = xScale.getPixelForValue(d.x);
+      if (px >= area.left && px <= area.right) visCount++;
+    }
+    const barWidth = Math.max(1.2, Math.min(10, (area.right - area.left) / Math.max(visCount, 1) * 0.62));
+    // Phase B-2e: FX 자산은 전일 종가 대비로 색 결정 (yfinance FX OHLC 의 open ≈ close 한계 보정)
+    const useByPrevC = chart.$colorByPrevClose === true;
+    if (useByPrevC && data.length > 0 && data[0]._prevCCached !== true) {
+      let lastC = null;
+      for (let j = 0; j < data.length; j++) {
+        data[j]._prevC = lastC;
+        data[j]._prevCCached = true;
+        if (data[j].c != null) lastC = data[j].c;
+      }
+    }
+    ctx.save();
+    for (let i = 0; i < data.length; i++) {
+      const d = data[i];
+      if (d.o == null || d.c == null) continue;
+      const xPx = xScale.getPixelForValue(d.x);
+      if (xPx < area.left - barWidth || xPx > area.right + barWidth) continue;
+      const oY = yScale.getPixelForValue(d.o);
+      const cY = yScale.getPixelForValue(d.c);
+      const hY = yScale.getPixelForValue(d.h);
+      const lY = yScale.getPixelForValue(d.l);
+      const isUp = (useByPrevC && d._prevC != null) ? (d.c >= d._prevC) : (d.c >= d.o);
+      const color = isUp ? (ds._candleUp || CANDLE_UP) : (ds._candleDown || CANDLE_DN);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.moveTo(xPx, hY);
+      ctx.lineTo(xPx, lY);
+      ctx.stroke();
+      const top = Math.min(oY, cY);
+      const bodyH = Math.max(1, Math.abs(oY - cY));
+      ctx.fillStyle = color;
+      ctx.fillRect(xPx - barWidth/2, top, barWidth, bodyH);
+    }
+    ctx.restore();
+  }
+};
+Chart.register(candlestickPlugin);
+
+// ===== VOLUME BAR PLUGIN =====
+const volumeBarPlugin = {
+  id: 'volumeBar',
+  afterDatasetDraw(chart, args) {
+    const ds = chart.data.datasets[args.index];
+    if (!ds._volume) return;
+    const ctx = chart.ctx;
+    const xScale = chart.scales.x;
+    const yScale = chart.scales[ds.yAxisID || 'y'];
+    const data = ds.data;
+    if (!data || !data.length) return;
+    const area = chart.chartArea;
+    let visCount = 0;
+    for (const d of data) {
+      const px = xScale.getPixelForValue(d.x);
+      if (px >= area.left && px <= area.right) visCount++;
+    }
+    const barWidth = Math.max(1.2, Math.min(10, (area.right - area.left) / Math.max(visCount, 1) * 0.62));
+    const zeroY = yScale.getPixelForValue(0);
+    ctx.save();
+    for (const d of data) {
+      if (d.y == null || d.v == null) continue;
+      const xPx = xScale.getPixelForValue(d.x);
+      if (xPx < area.left - barWidth || xPx > area.right + barWidth) continue;
+      const yPx = yScale.getPixelForValue(d.v);
+      const h = Math.max(1, Math.abs(zeroY - yPx));
+      ctx.fillStyle = d.up ? VOL_UP : VOL_DN;
+      ctx.fillRect(xPx - barWidth/2, Math.min(zeroY, yPx), barWidth, h);
+    }
+    ctx.restore();
+  }
+};
+Chart.register(volumeBarPlugin);
+
+// ===== HTS TOOLTIP =====
+// 헬퍼: 호버 위치가 실제 캔들 "위"인지 판정 (빈 공간이면 false)
+// row.x 와 xVal 을 source chart 의 x-scale 에서 픽셀로 환산한 뒤,
+// 두 픽셀 간 거리가 반 bar 이내인 경우에만 "캔들 위" 로 판정
+// hoverY 가 주어지면 세로 방향도 체크 (캔들의 고가~저가 범위 안에 있어야 함).
+function _isOnCandle(chart, row, xVal, hoverY) {
+  if (!chart || !row) return false;
+  const xScale = chart.scales.x;
+  const rowPx = xScale.getPixelForValue(row.x);
+  const hoverPx = xScale.getPixelForValue(xVal);
+  // bar width 추정 (인접 캔들 간격)
+  const arr = chart.data.datasets.find(d => d._candle || d._volume);
+  let barW = 6;
+  if (arr && arr.data && arr.data.length) {
+    const idx = arr.data.indexOf(row);
+    if (idx >= 0) {
+      if (idx + 1 < arr.data.length) {
+        barW = Math.abs(xScale.getPixelForValue(arr.data[idx + 1].x) - rowPx);
+      } else if (idx > 0) {
+        barW = Math.abs(rowPx - xScale.getPixelForValue(arr.data[idx - 1].x));
+      }
+    }
+  }
+  if (Math.abs(hoverPx - rowPx) > Math.max(barW * 0.6, 3)) return false;
+  // 세로 방향 체크 (hoverY 주어졌을 때만)
+  if (hoverY != null) {
+    const yScale = chart.scales.y;
+    if (!yScale) return false;
+    const pad = 2;  // 픽셀 여유
+    if (row.h != null && row.l != null) {
+      // 캔들: 고가~저가 픽셀 범위 (y축은 반전 — 고가가 더 작은 픽셀값)
+      const hPx = yScale.getPixelForValue(row.h);
+      const lPx = yScale.getPixelForValue(row.l);
+      const top = Math.min(hPx, lPx) - pad;
+      const bot = Math.max(hPx, lPx) + pad;
+      if (hoverY < top || hoverY > bot) return false;
+    } else if (row.v != null) {
+      // 거래대금 바: 0 ~ v 픽셀 범위
+      const zeroPx = yScale.getPixelForValue(0);
+      const vPx = yScale.getPixelForValue(row.v);
+      const top = Math.min(zeroPx, vPx) - pad;
+      const bot = Math.max(zeroPx, vPx) + pad;
+      if (hoverY < top || hoverY > bot) return false;
+    }
+  }
+  return true;
+}
+
+function updateHTSTooltip(view, px, evt, sourceChart) {
+  const box = document.getElementById(view + '-tooltip');
+  if (!box) return;
+  const charts = getChartsForView(view);
+  if (!charts.length) return;
+  const src = crosshairState.sourceChart || charts[0];
+  const xVal = src.scales.x.getValueForPixel(px);
+  if (xVal == null) { box.style.display = 'none'; return; }
+
+  // === Multi-asset: 매크로 분기 제거 (통합 툴팁 — 자산+매크로 동시 표시) ===
+
+  const usIndexChart = charts.find(c => c.$role === 'us-price');
+  const priceChart = charts.find(c => c.$role === 'price');
+  const stockChart = charts.find(c => c.$role === 'stock');
+  const volChart = charts.find(c => c.$role === 'volume');
+
+  // 1차 판정: 호버 위치가 "어느 차트의 캔들" 위에 있는지 검사.
+  // 보이는(hidden=false) candle dataset 을 찾아 그 시점의 row 반환.
+  // === EXACT-MATCH 만 채택: 휴장일 패널은 자연스럽게 null → 섹션 누락 ===
+  function nearestVisibleCandle(chart) {
+    if (!chart) return null;
+    for (let i = 0; i < chart.data.datasets.length; i++) {
+      const ds = chart.data.datasets[i];
+      if (!ds._candle) continue;
+      if (!chart.isDatasetVisible(i)) continue;
+      const r = findRowAtTimeExact(ds.data, xVal);
+      if (r) return { ds, row: r, dsIndex: i };
+    }
+    return null;
+  }
+  const usHit = nearestVisibleCandle(usIndexChart);
+  const krHit = nearestVisibleCandle(priceChart);
+  const stockHit = nearestVisibleCandle(stockChart);
+
+  // source chart 기준으로 캔들 위 판정 (우선)
+  // hoverY 를 넘겨 x 뿐만 아니라 세로 방향(캔들 실제 범위)도 체크
+  // 지수 패널은 visible candle 가 여러 개일 수 있으므로 ANY-hit 채택
+  const hoverY = crosshairState.y;
+  let hoveredOnCandle = false;
+  function anyHitOnCandle(chart, hit) {
+    return !!(hit && _isOnCandle(chart, hit.row, xVal, hoverY));
+  }
+  function anyVisibleOnCandle(chart) {
+    if (!chart) return false;
+    for (let i = 0; i < chart.data.datasets.length; i++) {
+      const ds = chart.data.datasets[i];
+      if (!ds._candle) continue;
+      if (!chart.isDatasetVisible(i)) continue;
+      const r = findRowAtTimeExact(ds.data, xVal);
+      if (r && _isOnCandle(chart, r, xVal, hoverY)) return true;
+    }
+    return false;
+  }
+  if (src.$role === 'us-price') {
+    hoveredOnCandle = anyVisibleOnCandle(src);
+  } else if (src.$role === 'price') {
+    hoveredOnCandle = anyVisibleOnCandle(src);
+  } else if (src.$role === 'stock' && stockHit) {
+    hoveredOnCandle = anyHitOnCandle(src, stockHit);
+  } else if (src.$role === 'volume') {
+    const vds = volChart ? volChart.data.datasets.find(d => d._volume) : null;
+    const vrow = vds ? findRowAtTimeExact(vds.data, xVal) : null;
+    hoveredOnCandle = !!(vrow && _isOnCandle(src, vrow, xVal, hoverY));
+  } else if (src.$role === 'macro') {
+    hoveredOnCandle = true;  // 매크로 panel 안 어디에 hover 해도 통합 툴팁 표시
+  }
+  if (!hoveredOnCandle) {
+    box.style.display = 'none';
+    return;
+  }
+
+  const dateLabel = _fmtDateDow(xVal);
+
+  let html = '<div class="hts-date">' + dateLabel + '</div>';
+
+  function renderSection(title, chart, color, hit) {
+    if (!chart || !hit || !hit.row) return '';
+    const cds = hit.ds;
+    if (!cds || !cds.data.length) return '';
+    const row = hit.row;
+    // 해당 차트에서도 캔들 위 판정 — 아니면 이 섹션은 비움
+    if (!_isOnCandle(chart, row, xVal)) return '';
+    const idx = cds.data.indexOf(row);
+    const prev = idx > 0 ? cds.data[idx - 1] : null;
+    const prevC = prev ? prev.c : null;
+    function pctOf(val) {
+      if (prevC == null || !prevC) return null;
+      return (val - prevC) / prevC * 100;
+    }
+    function pctSpan(pct) {
+      if (pct == null) return '';
+      const up = pct >= 0;
+      const cls = up ? 'hts-up' : 'hts-down';
+      const sign = up ? '+' : '';
+      return ' <span class="' + cls + '" style="font-size:11px;">(' + sign + fmt(pct, 2) + '%)</span>';
+    }
+    const oP = pctOf(row.o), hP = pctOf(row.h), lP = pctOf(row.l), cP = pctOf(row.c);
+    const cCls = (cP != null && cP >= 0) ? 'hts-up' : 'hts-down';
+    // 섹션 실제 데이터 날짜 (xVal 과 다를 수 있음 — 정합성 검증용)
+    const _rowDateLbl = _fmtDateDowPlain(row.x);
+    let s = '<div class="hts-section">';
+    s += '<div class="hts-section-title" style="color:' + (color || '#8b949e') + ';">' + title + ' <span style="color:#8b949e;font-size:11px;font-weight:normal;">(' + _rowDateLbl + ')</span></div>';
+    s += '<div class="hts-row"><span class="k">시가</span><span class="v">' + fmt(row.o) + pctSpan(oP) + '</span></div>';
+    s += '<div class="hts-row"><span class="k">고가</span><span class="v">' + fmt(row.h) + pctSpan(hP) + '</span></div>';
+    s += '<div class="hts-row"><span class="k">저가</span><span class="v">' + fmt(row.l) + pctSpan(lP) + '</span></div>';
+    s += '<div class="hts-row"><span class="k">종가</span><span class="v ' + cCls + '">' + fmt(row.c) + pctSpan(cP) + '</span></div>';
+    // MA values with 이격도 (당일종가 기준)
+    // 정책: (1) 토글 OFF (hidden) dataset 절대 표시 안 함
+    //        (2) 같은 _indexId 의 MA 만 매칭 (지수 패널 멀티 시리즈 분리)
+    chart.data.datasets.forEach((ds, i) => {
+      if (!ds._isMa) return;
+      if (!chart.isDatasetVisible(i)) return;
+      if (cds._indexId && ds._indexId && cds._indexId !== ds._indexId) return;
+      const mp = findRowAtTimeExact(ds.data, row.x);
+      if (mp && mp.y != null) {
+        const disparity = ((row.c - mp.y) / mp.y) * 100;
+        const dUp = disparity >= 0;
+        const dCls = dUp ? 'hts-up' : 'hts-down';
+        const dSign = dUp ? '+' : '';
+        // MA 라벨은 일반 색 (큰 카테고리만 색을 유지). 등락 % 만 빨/파.
+        s += '<div class="hts-row"><span class="k">' + ds.label + '</span><span class="v">' + fmt(mp.y) + ' <span class="' + dCls + '" style="font-size:11px;">(' + dSign + fmt(disparity, 2) + '%)</span></span></div>';
+      }
+    });
+    s += '</div>';
+    return s;
+  }
+
+  // 모든 visible candle 수집 (지수 패널은 NASDAQ+S&P500 또는 KOSPI+KOSDAQ 동시 표시 가능)
+  // === EXACT-MATCH: 정확히 같은 날짜의 캔들만 — 휴장일은 빈 배열 반환 ===
+  function allVisibleHits(chart) {
+    if (!chart) return [];
+    const out = [];
+    for (let i = 0; i < chart.data.datasets.length; i++) {
+      const ds = chart.data.datasets[i];
+      if (!ds._candle) continue;
+      if (!chart.isDatasetVisible(i)) continue;
+      const r = findRowAtTimeExact(ds.data, xVal);
+      if (r) out.push({ ds, row: r, dsIndex: i });
+    }
+    return out;
+  }
+  const usHits = allVisibleHits(usIndexChart);
+  const krHits = allVisibleHits(priceChart);
+
+  // 휴장 섹션 — 제목 + (날짜 요일) - 휴장 표시만
+  function renderClosedSection(title, color) {
+    return '<div class="hts-section">'
+      + '<div class="hts-section-title" style="color:' + (color || '#8b949e') + ';">'
+      + title + ' <span style="color:#8b949e;font-size:11px;font-weight:normal;">'
+      + '(' + _fmtDateDowPlain(xVal) + ') - 휴장</span></div>'
+      + '</div>';
+  }
+
+  // US 지수 섹션 (NASDAQ / S&P500 토글된 항목만)
+  const _usColors = { nasdaq: '#FF6B6B', sp500: '#4ECDC4' };
+  let usSection = '';
+  if (usHits.length > 0) {
+    usHits.forEach(h => {
+      const lbl = h.ds.label;
+      const color = _usColors[h.ds._indexId] || '#8b949e';
+      usSection += renderSection(lbl, usIndexChart, color, h);
+    });
+  } else {
+    // 미장 휴장 — visible candle dataset 라벨로 휴장 섹션 생성
+    _visibleCandleInfo(usIndexChart).forEach(info => {
+      const color = _usColors[info.indexId] || '#8b949e';
+      usSection += renderClosedSection(info.label, color);
+    });
+  }
+  // KR 지수 섹션 (KOSPI / KOSDAQ)
+  const _krColors = { kospi: '#F39C12', kosdaq: '#4ECDC4' };
+  let krSection = '';
+  if (krHits.length > 0) {
+    krHits.forEach(h => {
+      const lbl = h.ds.label;
+      const color = _krColors[h.ds._indexId] || '#8b949e';
+      krSection += renderSection(lbl, priceChart, color, h);
+    });
+  } else {
+    _visibleCandleInfo(priceChart).forEach(info => {
+      const color = _krColors[info.indexId] || '#8b949e';
+      krSection += renderClosedSection(info.label, color);
+    });
+  }
+  // 종목 섹션
+  let stockSection = '';
+  if (stockHit) {
+    stockSection = renderSection(stockChart && stockChart.$stockName ? stockChart.$stockName : '주도주', stockChart, stockChart && stockChart.$stockColor || '#58a6ff', stockHit);
+  } else if (stockChart) {
+    // 종목 휴장 — 종목명+휴장 표시
+    const stockColor = stockChart.$stockColor || '#58a6ff';
+    const stockName = stockChart.$stockName || '주도주';
+    stockSection = renderClosedSection(stockName, stockColor);
+  }
+  html += usSection + krSection + stockSection;
+
+  // 거래대금/OI — volume 섹션은 stock 캔들과 동일한 시점이므로 stock 이 캔들 위일 때만 표시
+  // Phase B-2a/2b: COT 모드(OI) 일 때 라벨/단위 자동 변경 + Spec positioning 정보 추가
+  if (volChart && stockSection) {
+    const vds = volChart.data.datasets.find(d => d._volume);
+    if (vds) {
+      const row = findRowAtTimeExact(vds.data, xVal);
+      if (row && row.v != null) {
+        const mode = volChart.$volMode || 'vol';
+        let volLabel, volUnit, valueColor = '';
+        if (mode === 'oi') {
+          volLabel = '미결제약정';
+          volUnit = volChart.$cryptoAvailable ? ' BTC/ETH' : ' contracts';
+        }
+        else if (mode === 'spec') {
+          volLabel = '투기자산 순포지션';
+          volUnit = ' contracts';
+          valueColor = row.v >= 0 ? '#C9302C' : '#1565C0';
+        }
+        else if (mode === 'fund') {
+          volLabel = '펀딩비';
+          volUnit = '% per 8h';
+          valueColor = row.v >= 0 ? '#C9302C' : '#1565C0';
+        }
+        else                      { volLabel = '거래대금';            volUnit = ' 억'; }
+        const valSign = (mode === 'spec' && row.v > 0) ? '+' : '';
+        let volBlock = '<div class="hts-section">';
+        volBlock += '<div class="hts-row"><span class="k">' + volLabel + '</span><span class="v"' + (valueColor ? ' style="color:' + valueColor + ';font-weight:700;"' : '') + '>' + valSign + fmt(row.v, 0) + volUnit + '</span></div>';
+        // OI / Spec mode 둘 다 Spec positioning 보조 정보 표시 (한 화면 비교)
+        const showSpecDetail = (mode === 'oi' || mode === 'spec');
+        if (showSpecDetail && row.cnl != null && row.cns != null && row.ncnet != null) {
+          const netColor = row.ncnet >= 0 ? '#C9302C' : '#1565C0';
+          const netSign  = row.ncnet >= 0 ? '+' : '';
+          volBlock += '<div class="hts-row"><span class="k" style="color:#6e7681;">└ Spec Long</span><span class="v" style="color:#C9302C;">' + fmt(row.cnl, 0) + '</span></div>';
+          volBlock += '<div class="hts-row"><span class="k" style="color:#6e7681;">└ Spec Short</span><span class="v" style="color:#1565C0;">' + fmt(row.cns, 0) + '</span></div>';
+          volBlock += '<div class="hts-row"><span class="k" style="color:#6e7681;">└ Spec Net</span><span class="v" style="color:' + netColor + ';font-weight:700;">' + netSign + fmt(row.ncnet, 0) + '</span></div>';
+        }
+        volBlock += '</div>';
+        html += volBlock;
+      }
+    }
+  }
+
+  // === Multi-asset: 매크로 section 추가 (자산 sections 다음에 동시 표시) ===
+  const macroChart = charts.find(c => c.$role === 'macro');
+  let macroSection = '';
+  if (macroChart) {
+    let macroHtml = '<div class="hts-section"><div class="hts-section-title" style="color:#F39C12;">매크로 드라이버</div>';
+    let macroAny = false;
+    macroChart.data.datasets.forEach((ds, i) => {
+      if (!ds._macroDot) return;
+      if (!macroChart.isDatasetVisible(i)) return;
+      // 최적화: binary search 로 hover 시점 nearest point
+      const ptIdx = _maBinFindClosest(ds.data, xVal);
+      const pt = ptIdx >= 0 ? ds.data[ptIdx] : null;
+      const val = (pt && pt.y != null) ? pt.y : null;
+      const c = ds.borderColor;
+      const u = ds._unit || '';
+      macroHtml += '<div class="hts-row"><span class="k" style="color:' + c + ';">' + ds.label + '</span><span class="v">' + (val != null ? fmt(val, 2) + (u ? ' ' + u : '') : '-') + '</span></div>';
+      macroAny = true;
+    });
+    macroHtml += '</div>';
+    if (macroAny) {
+      macroSection = macroHtml;
+      html += macroHtml;
+    }
+  }
+
+  // 결과: 어떤 섹션도 렌더되지 않으면 숨김 (edge case 방어)
+  if (!usSection && !krSection && !stockSection && !macroSection) {
+    box.style.display = 'none';
+    return;
+  }
+
+  box.innerHTML = html;
+  box.style.display = 'block';
+
+  // === HTS-style positioning: follow cursor, flip when near right edge ===
+  if (evt && evt.native && sourceChart) {
+    const container = box.parentElement; // .stack-wrap
+    if (container) {
+      const cRect = container.getBoundingClientRect();
+      const mx = evt.native.clientX - cRect.left;
+      const my = evt.native.clientY - cRect.top;
+      const bw = box.offsetWidth || 240;
+      const bh = box.offsetHeight || 200;
+      const pad = 16;
+      // Flip horizontally when cursor is on right half of container
+      let left = (mx < cRect.width / 2) ? (mx + pad) : (mx - bw - pad);
+      // Clamp within container
+      left = Math.max(4, Math.min(cRect.width - bw - 4, left));
+      let top = my + pad;
+      // If tooltip would overflow bottom, show above cursor
+      if (top + bh > cRect.height - 4) top = Math.max(4, my - bh - pad);
+      box.style.left = left + 'px';
+      box.style.top = top + 'px';
+      box.style.right = 'auto';
+    }
+  }
+}
+function hideHTSTooltip(view) {
+  const box = document.getElementById(view + '-tooltip');
+  if (box) box.style.display = 'none';
+}
+
+// ===== CHART REGISTRY =====
+const chartRegistry = { v1: [], v2: [] };
+function getChartsForView(view) { return chartRegistry[view] || []; }
+function destroyView(view) {
+  chartRegistry[view].forEach(c => { try { c.destroy(); } catch(e){} });
+  chartRegistry[view] = [];
+}
+
+// ===== DRAG-ZOOM & WHEEL-PAN =====
+const zoomStates = { v1: {zoomed:false}, v2: {zoomed:false} };
+let dragState = { active: false, startX: null, startPx: null, chart: null, view: null };
+
+function getOverlayForChart(chart) {
+  if (!chart.$view || !chart.$role) return null;
+  return document.getElementById('drag-overlay-' + chart.$view + '-' + chart.$role);
+}
+function hideAllOverlays(view) {
+  ['us-price','price','stock','volume'].forEach(r => {
+    const el = document.getElementById('drag-overlay-' + view + '-' + r);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function applyZoomRange(view, minVal, maxVal) {
+  const st = zoomStates[view];
+  st.zoomed = true;
+  st.curMin = minVal;
+  st.curMax = maxVal;
+  const isoMin = new Date(minVal).toISOString();
+  const isoMax = new Date(maxVal).toISOString();
+  getChartsForView(view).forEach(ch => {
+    ch.options.scales.x.min = isoMin;
+    ch.options.scales.x.max = isoMax;
+    ch.update('none');
+  });
+  document.getElementById(view + '-zoom').style.display = 'flex';
+  const d1 = new Date(minVal), d2 = new Date(maxVal);
+  const f = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  document.getElementById(view + '-zoom-hint').textContent = f(d1) + ' ~ ' + f(d2);
+  updateScrollbar(view);
+}
+
+// ===== X축 스크롤바 =====
+function getFullDataRange(view) {
+  const charts = getChartsForView(view);
+  for (const ch of charts) {
+    const cds = ch.data.datasets.find(d => d._candle || d._volume);
+    if (cds && cds.data.length) {
+      return { min: cds.data[0].x, max: cds.data[cds.data.length-1].x, data: cds.data };
+    }
+  }
+  return null;
+}
+function getAvgCandleSpacing(view) {
+  const r = getFullDataRange(view);
+  if (!r || r.data.length < 2) return 86400000; // 1 day fallback
+  const data = r.data;
+  const sample = Math.min(data.length - 1, 60);
+  let total = 0;
+  for (let i = data.length - sample; i < data.length; i++) {
+    total += data[i].x - data[i-1].x;
+  }
+  return total / sample;
+}
+function updateScrollbar(view) {
+  const wrap = document.getElementById(view + '-xscroll');
+  const thumb = document.getElementById(view + '-xscroll-thumb');
+  if (!wrap || !thumb) return;
+  const st = zoomStates[view];
+  if (!st.zoomed) { wrap.classList.remove('active'); return; }
+  const r = getFullDataRange(view);
+  if (!r) { wrap.classList.remove('active'); return; }
+  const fullRange = r.max - r.min;
+  if (fullRange <= 0) { wrap.classList.remove('active'); return; }
+  const viewRange = st.curMax - st.curMin;
+  const leftPct = Math.max(0, Math.min(100, ((st.curMin - r.min) / fullRange) * 100));
+  const widthPct = Math.max(3, Math.min(100, (viewRange / fullRange) * 100));
+  wrap.classList.add('active');
+  thumb.style.left = leftPct + '%';
+  thumb.style.width = widthPct + '%';
+}
+function attachScrollbar(view) {
+  const wrap = document.getElementById(view + '-xscroll');
+  const thumb = document.getElementById(view + '-xscroll-thumb');
+  if (!wrap || !thumb) return;
+  let drag = null;
+  const onDown = e => {
+    const r = getFullDataRange(view);
+    if (!r) return;
+    const st = zoomStates[view];
+    if (!st.zoomed) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    drag = {
+      offsetX: e.clientX - thumbRect.left,
+      wrapLeft: wrapRect.left,
+      wrapWidth: wrapRect.width,
+      fullMin: r.min, fullMax: r.max,
+      viewRange: st.curMax - st.curMin,
+    };
+    thumb.classList.add('dragging');
+    e.preventDefault();
+  };
+  const onMove = e => {
+    if (!drag) return;
+    const px = e.clientX - drag.wrapLeft - drag.offsetX;
+    const thumbWidthPx = drag.wrapWidth * (drag.viewRange / (drag.fullMax - drag.fullMin));
+    const maxLeft = drag.wrapWidth - thumbWidthPx;
+    const clamped = Math.max(0, Math.min(maxLeft, px));
+    const pct = clamped / drag.wrapWidth;
+    const newMin = drag.fullMin + pct * (drag.fullMax - drag.fullMin);
+    const newMax = newMin + drag.viewRange;
+    applyZoomRange(view, newMin, newMax);
+  };
+  const onUp = () => {
+    if (drag) { thumb.classList.remove('dragging'); drag = null; }
+  };
+  thumb.addEventListener('mousedown', onDown);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+  // Click on track to jump
+  wrap.addEventListener('mousedown', e => {
+    if (e.target === thumb) return;
+    const r = getFullDataRange(view);
+    if (!r) return;
+    const st = zoomStates[view];
+    if (!st.zoomed) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const viewRange = st.curMax - st.curMin;
+    const thumbWidthPx = wrapRect.width * (viewRange / (r.max - r.min));
+    const clickPx = e.clientX - wrapRect.left - thumbWidthPx / 2;
+    const maxLeft = wrapRect.width - thumbWidthPx;
+    const clamped = Math.max(0, Math.min(maxLeft, clickPx));
+    const pct = clamped / wrapRect.width;
+    const newMin = r.min + pct * (r.max - r.min);
+    const newMax = newMin + viewRange;
+    applyZoomRange(view, newMin, newMax);
+  });
+}
+// 초기화 (DOM 로드 후 한 번만)
+window.addEventListener('DOMContentLoaded', () => {
+  attachScrollbar('v1');
+  attachScrollbar('v2');
+});
+function resetZoom(view) {
+  const st = zoomStates[view];
+  st.zoomed = false;
+  getChartsForView(view).forEach(ch => {
+    if (st.origMin != null) {
+      ch.options.scales.x.min = st.origMin;
+      ch.options.scales.x.max = st.origMax;
+    } else {
+      delete ch.options.scales.x.min;
+      delete ch.options.scales.x.max;
+    }
+    ch.update('none');
+  });
+  document.getElementById(view + '-zoom').style.display = 'none';
+  const wrap = document.getElementById(view + '-xscroll');
+  if (wrap) wrap.classList.remove('active');
+}
+
+function attachZoomEvents(canvas, getChart, view) {
+  canvas.addEventListener('mousedown', e => {
+    const chart = getChart();
+    if (!chart) return;
+    const area = chart.chartArea;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (x < area.left || x > area.right || y < area.top || y > area.bottom) return;
+    dragState = { active: true, startPx: x, startX: chart.scales.x.getValueForPixel(x), chart, view };
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!dragState.active || dragState.view !== view) return;
+    const chart = getChart();
+    if (!chart) return;
+    const area = chart.chartArea;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(area.left, Math.min(e.clientX - rect.left, area.right));
+    const left = Math.min(dragState.startPx, x);
+    const width = Math.abs(x - dragState.startPx);
+    // Show overlay on all charts for this view
+    getChartsForView(view).forEach(ch => {
+      const ov = getOverlayForChart(ch);
+      if (!ov) return;
+      const srcArea = dragState.chart.chartArea;
+      const ratio1 = (left - srcArea.left) / (srcArea.right - srcArea.left);
+      const ratio2 = (left + width - srcArea.left) / (srcArea.right - srcArea.left);
+      const ca = ch.chartArea;
+      const cL = ca.left + ratio1 * (ca.right - ca.left);
+      const cR = ca.left + ratio2 * (ca.right - ca.left);
+      ov.style.display = 'block';
+      ov.style.left = cL + 'px';
+      ov.style.width = (cR - cL) + 'px';
+    });
+  });
+
+  canvas.addEventListener('wheel', e => {
+    const st = zoomStates[view];
+    if (!st.zoomed) return;
+    e.preventDefault();
+    // 휠 1틱 = 캔들 1개 이동 (deltaY 음수 = 우측으로, 양수 = 좌측으로)
+    const spacing = getAvgCandleSpacing(view);
+    const pan = spacing;  // 1 candle
+    const r = getFullDataRange(view);
+    let newMin, newMax;
+    if (e.deltaY < 0) { newMin = st.curMin + pan; newMax = st.curMax + pan; }
+    else { newMin = st.curMin - pan; newMax = st.curMax - pan; }
+    // Clamp to data bounds
+    if (r) {
+      const vr = newMax - newMin;
+      if (newMin < r.min) { newMin = r.min; newMax = newMin + vr; }
+      if (newMax > r.max) { newMax = r.max; newMin = newMax - vr; }
+    }
+    applyZoomRange(view, newMin, newMax);
+  }, { passive: false });
+}
+
+// Document-level mouseup
+document.addEventListener('mouseup', e => {
+  if (!dragState.active) return;
+  const chart = dragState.chart;
+  const view = dragState.view;
+  if (!chart || !view) { dragState.active = false; return; }
+  const canvas = chart.canvas;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const area = chart.chartArea;
+  hideAllOverlays(view);
+  const dx = x - dragState.startPx;
+  dragState.active = false;
+
+  if (dx > 5 || x > area.right) {
+    // Right drag (or exit right edge) → zoom in. Clamp to data max.
+    let endVal;
+    if (x >= area.right) {
+      // Pan to most recent data
+      const cds = chart.data.datasets.find(d => d._candle || d._volume);
+      if (cds && cds.data.length) endVal = cds.data[cds.data.length - 1].x;
+      else endVal = chart.scales.x.getValueForPixel(area.right);
+    } else {
+      endVal = chart.scales.x.getValueForPixel(Math.min(x, area.right));
+    }
+    const minVal = Math.min(dragState.startX, endVal);
+    const maxVal = Math.max(dragState.startX, endVal);
+    const st = zoomStates[view];
+    if (!st.zoomed) {
+      st.origMin = chart.options.scales.x.min || null;
+      st.origMax = chart.options.scales.x.max || null;
+    }
+    applyZoomRange(view, minVal, maxVal);
+  } else if (dx < -5) {
+    if (zoomStates[view].zoomed) resetZoom(view);
+  }
+});
+
+// ===== CHART BUILDERS =====
+function makePriceChart(canvasId, ohlcData, title, color, extraAnn, scaleType, view, role) {
+  const datasets = [];
+  datasets.push({
+    label: title, data: ohlcData,
+    borderColor: color + '00', backgroundColor: color + '00',
+    pointRadius: 0, yAxisID: 'y', order: 10,
+    _candle: true, _candleUp: CANDLE_UP, _candleDown: CANDLE_DN,
+  });
+  // MA 5/10/20/60/120
+  [5, 10, 20, 60, 120].forEach(p => {
+    const ma = computeMA(ohlcData, p);
+    datasets.push({
+      label: 'MA' + p, data: ma,
+      borderColor: MA_COLORS['ma' + p], backgroundColor: 'transparent',
+      borderWidth: 1.2, pointRadius: 0, fill: false, yAxisID: 'y', order: 20,
+      tension: 0, _isMa: true,
+      spanGaps: true,
+    });
+  });
+
+  const annotations = extraAnn || {};
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const ch = new Chart(ctx, {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: { display: false },
+        annotation: { annotations },
+        tooltip: { enabled: false }
+      },
+      scales: {
+        x: {
+          type: 'timeseries',
+          time: { unit: 'year', displayFormats: { year: 'yyyy', month: 'yyyy-MM', day: 'yyyy-MM-dd' } },
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, maxTicksLimit: 14, autoSkip: true,
+            // 줌 윈도우 시간 범위 기준 분기 (4년):
+            //   - 4년 이상: 연도 변경 tick 만 yyyy, 같은 연도 중복은 빈 라벨
+            //   - 4년 미만: 매 tick에 라벨. 1월(또는 첫 tick)은 yyyy, 그 외는 'M월'
+            // autoSkip:false 로 chart.js 자동 hide 방지 — 빈 라벨도 자리만 차지하고 그 외는 모두 표시.
+            callback: function(value, index, ticks) {
+              if (!ticks || !ticks.length) return '';
+              const winYears = (ticks[ticks.length - 1].value - ticks[0].value) / (365.25 * 86400000);
+              const d = new Date(value);
+              const yr = d.getFullYear();
+              const mo = d.getMonth() + 1;
+              if (winYears >= 4) return yr;
+              if (mo === 1 || index === 0) return yr;
+              return mo + '월';
+            }
+          },
+          display: false
+        },
+        y: {
+          type: scaleType === 'log' ? 'logarithmic' : 'linear',
+          position: 'left',
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, callback: v => v.toLocaleString() }
+        }
+      }
+    }
+  });
+  ch.$view = view; ch.$role = role; ch.$stockName = title; ch.$stockColor = color;
+  return ch;
+}
+
+function makeIndexChart(canvasId, data1, data2, scaleType, view, role, annotations) {
+  // 한국식 캔들 차트 (양봉=빨강 / 음봉=파랑) — 종목 패널과 동일 스타일
+  // data1, data2 는 항상 전달 (full OHLC). 표시 여부는 hidden 으로 토글.
+  // MA 5/10/20/60/120 동봉. 사이클 박스는 annotations 로 전달.
+  const isUS = role === 'us-price';
+  const id1 = isUS ? 'nasdaq' : 'kospi';
+  const id2 = isUS ? 'sp500'  : 'kosdaq';
+  const lbl1 = isUS ? 'NASDAQ' : 'KOSPI';
+  const lbl2 = isUS ? 'S&P500' : 'KOSDAQ';
+  const k1 = (isUS ? 'us_' : 'kr_') + id1;
+  const k2 = (isUS ? 'us_' : 'kr_') + id2;
+  const hidden1 = !toggleStates[view][k1];
+  const hidden2 = !toggleStates[view][k2];
+
+  const datasets = [
+    {
+      label: lbl1, data: data1 || [],
+      borderColor: 'transparent', backgroundColor: 'transparent',
+      pointRadius: 0, yAxisID: 'y', order: 10,
+      _candle: true, _candleUp: CANDLE_UP, _candleDown: CANDLE_DN,
+      _indexId: id1,
+      hidden: hidden1,
+    },
+  ];
+  // MA for dataset 1
+  [5, 10, 20, 60, 120].forEach(p => {
+    const ma = (data1 && data1.length) ? computeMA(data1, p) : [];
+    datasets.push({
+      label: 'MA' + p, data: ma,
+      borderColor: MA_COLORS['ma' + p], backgroundColor: 'transparent',
+      borderWidth: 1.0, pointRadius: 0, fill: false, yAxisID: 'y', order: 20,
+      tension: 0, _isMa: true, _indexId: id1, spanGaps: true,
+      hidden: hidden1,
+    });
+  });
+  datasets.push({
+    label: lbl2, data: data2 || [],
+    borderColor: 'transparent', backgroundColor: 'transparent',
+    pointRadius: 0, yAxisID: 'y', order: 10,
+    _candle: true, _candleUp: CANDLE_UP, _candleDown: CANDLE_DN,
+    _indexId: id2,
+    hidden: hidden2,
+  });
+  // MA for dataset 2
+  [5, 10, 20, 60, 120].forEach(p => {
+    const ma = (data2 && data2.length) ? computeMA(data2, p) : [];
+    datasets.push({
+      label: 'MA' + p, data: ma,
+      borderColor: MA_COLORS['ma' + p], backgroundColor: 'transparent',
+      borderWidth: 1.0, pointRadius: 0, fill: false, yAxisID: 'y', order: 20,
+      tension: 0, _isMa: true, _indexId: id2, spanGaps: true,
+      hidden: hidden2,
+    });
+  });
+
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const ch = new Chart(ctx, {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: { display: false },
+        annotation: { annotations: annotations || {} },
+        tooltip: { enabled: false }
+      },
+      scales: {
+        x: {
+          type: 'timeseries',
+          time: { unit: 'year', displayFormats: { year: 'yyyy', month: 'yyyy-MM', day: 'yyyy-MM-dd' } },
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, maxTicksLimit: 14, autoSkip: true,
+            // 줌 윈도우 시간 범위 기준 분기 (4년):
+            //   - 4년 이상: 연도 변경 tick 만 yyyy, 같은 연도 중복은 빈 라벨
+            //   - 4년 미만: 매 tick에 라벨. 1월(또는 첫 tick)은 yyyy, 그 외는 'M월'
+            // autoSkip:false 로 chart.js 자동 hide 방지 — 빈 라벨도 자리만 차지하고 그 외는 모두 표시.
+            callback: function(value, index, ticks) {
+              if (!ticks || !ticks.length) return '';
+              const winYears = (ticks[ticks.length - 1].value - ticks[0].value) / (365.25 * 86400000);
+              const d = new Date(value);
+              const yr = d.getFullYear();
+              const mo = d.getMonth() + 1;
+              if (winYears >= 4) return yr;
+              if (mo === 1 || index === 0) return yr;
+              return mo + '월';
+            }
+          },
+          display: false
+        },
+        y: {
+          type: scaleType === 'log' ? 'logarithmic' : 'linear',
+          position: 'left',
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, callback: v => v.toLocaleString() }
+        }
+      }
+    }
+  });
+  ch.$view = view; ch.$role = role;
+  return ch;
+}
+
+// ===== INDEX ANNOTATION BUILDERS =====
+// 토글 OFF 시 같이 숨기 위해 display 콜백 사용 (toggleStates 평가).
+function _idxToggleKey(idxId) {
+  if (idxId === 'nasdaq' || idxId === 'sp500') return 'us_' + idxId;
+  return 'kr_' + idxId;
+}
+
+// 미국 사이클 = bull/bear 에 따라 색상 구분
+//   bull: 인디고 (강세장)
+//   bear: 진한 빨강 톤 (약세장 — 회색 배경 대비 강한 대비)
+function _usCycleColor(category) {
+  if (category === 'bear') {
+    return { bg: 'rgba(176, 0, 32, 0.07)', border: 'rgba(176, 0, 32, 0.75)', text: '#B00020' };
+  }
+  // bull / 그 외
+  return { bg: 'rgba(40, 53, 147, 0.07)', border: 'rgba(40, 53, 147, 0.75)', text: '#283593' };
+}
+
+// V1 전체 히스토리: 모든 사이클의 박스를 누적 표시 (지수별)
+//   - 미국 지수 (nasdaq/sp500): US_MARKET_CYCLES (Market_cycle 정의 기반)
+//   - 한국 지수 (kospi/kosdaq):  CYCLES.indexZones (LEADING_STOCKS 기반)
+function buildAllCyclesIndexAnn(idxId, view) {
+  const ann = {};
+  const k = _idxToggleKey(idxId);
+  const isUS = (idxId === 'nasdaq' || idxId === 'sp500');
+  if (isUS) {
+    // 주도주 사이클 차트는 상승장 위주 — 약세장(bear) 박스는 제외
+    US_MARKET_CYCLES.forEach((c, i) => {
+      if (!c.start || !c.end) return;
+      if (c.category === 'bear') return;
+      const col = _usCycleColor(c.category);
+      ann['us_' + i] = {
+        type: 'box',
+        xMin: new Date(c.start).getTime(),
+        xMax: new Date(c.end).getTime(),
+        backgroundColor: col.bg,
+        borderColor: col.border,
+        borderWidth: 1,
+        // 개별 사이클 탭과 동일하게 박스마다 사이클 이름 표시
+        label: { display: true, content: c.name, position: 'start', color: col.text, font: { size: 9, weight: 'bold' } },
+        // US 박스는 NASDAQ 또는 S&P500 둘 중 하나라도 ON 이면 표시
+        display: () => !!(toggleStates[view].us_nasdaq || toggleStates[view].us_sp500),
+      };
+    });
+  } else {
+    CYCLES.forEach((c, i) => {
+      const z = c.indexZones && c.indexZones[idxId];
+      if (!z || !z.start || !z.end) return;
+      const closed = z.status === '종료';
+      const lbl = c.name + (z.status ? ' [' + z.status + ']' : '');
+      ann['c_' + idxId + '_' + i] = {
+        type: 'box',
+        xMin: new Date(z.start).getTime(),
+        xMax: new Date(z.end).getTime(),
+        backgroundColor: 'rgba(40, 53, 147, 0.07)',
+        borderColor: 'rgba(40, 53, 147, 0.75)',
+        borderWidth: 1,
+        borderDash: closed ? undefined : [4, 4],
+        // 개별 사이클 탭과 동일하게 박스마다 사이클 이름 표시
+        label: { display: true, content: lbl, position: 'start', color: '#283593', font: { size: 9, weight: 'bold' } },
+        display: () => !!toggleStates[view][k],
+      };
+    });
+  }
+  return ann;
+}
+
+// V2 사이클 단위: 현재 사이클의 박스 (지수별)
+//   - 한국 지수: 선택된 KR 사이클 박스 1개 (현재 로직)
+//   - 미국 지수: cycle 의 시간 윈도우와 겹치는 US 사이클들 모두 (각각 미국 사이클명 라벨)
+function buildCycleIndexAnn(cycle, idxId, view) {
+  const k = _idxToggleKey(idxId);
+  const isUS = (idxId === 'nasdaq' || idxId === 'sp500');
+
+  if (isUS) {
+    // cycle ±2년 범위와 overlap 되는 US 사이클들
+    const winStart = (cycle && cycle.manualStart) ? new Date(cycle.manualStart) : (cycle && cycle.start ? new Date(cycle.start) : null);
+    const winEnd   = (cycle && cycle.manualEnd)   ? new Date(cycle.manualEnd)   : (cycle && cycle.end   ? new Date(cycle.end)   : null);
+    if (!winStart || !winEnd) return {};
+    const ws = new Date(winStart); ws.setFullYear(ws.getFullYear() - 2);
+    const we = new Date(winEnd);   we.setFullYear(we.getFullYear() + 2);
+    const wsMs = ws.getTime(), weMs = we.getTime();
+    const ann = {};
+    US_MARKET_CYCLES.forEach((c, i) => {
+      if (!c.start || !c.end) return;
+      // 주도주 사이클 차트는 상승장 위주 — 약세장(bear) 박스는 제외
+      if (c.category === 'bear') return;
+      const cs = new Date(c.start).getTime();
+      const ce = new Date(c.end).getTime();
+      if (ce < wsMs || cs > weMs) return;  // overlap 없음
+      const col = _usCycleColor(c.category);
+      ann['us_' + i] = {
+        type: 'box',
+        xMin: cs, xMax: ce,
+        backgroundColor: col.bg,
+        borderColor: col.border,
+        borderWidth: 1,
+        label: { display: true, content: c.name, position: 'start', color: col.text, font: { size: 10, weight: 'bold' } },
+        display: () => !!(toggleStates[view].us_nasdaq || toggleStates[view].us_sp500),
+      };
+    });
+    return ann;
+  }
+
+  // KR 패널 — 기존 로직
+  const z = cycle && cycle.indexZones && cycle.indexZones[idxId];
+  if (!z || !z.start || !z.end) return {};
+  const closed = z.status === '종료';
+  const lbl = cycle.name + (z.status ? ' [' + z.status + ']' : '');
+  return {
+    cycleZoneIdx: {
+      type: 'box',
+      xMin: new Date(z.start).getTime(),
+      xMax: new Date(z.end).getTime(),
+      backgroundColor: 'rgba(40, 53, 147, 0.07)',
+      borderColor: 'rgba(40, 53, 147, 0.75)',
+      borderWidth: 1,
+      borderDash: closed ? undefined : [4, 4],
+      label: { display: true, content: lbl, position: 'start', color: '#283593', font: { size: 10, weight: 'bold' } },
+      display: () => !!toggleStates[view][k],
+    }
+  };
+}
+
+// Phase B-2a: weekly COT 데이터 -> daily OHLC.v=OI forward-fill 변환
+// cotData: [[YYYYMMDD, OI, ncl, ncs, ncnet, cl, cs, cnet, nrl, nrs], ...]
+// ohlcData: [{x, o, h, l, c, v, ...}, ...] (asset daily/weekly OHLC, .x = ms timestamp)
+// 반환: ohlcData 와 같은 길이 + 같은 X. .v 만 OI 로 교체. .oi/.ncnet 도 부착 (툴팁용).
+// .up 은 OI 가 prev OI 대비 증가했는지로 재계산 (가격 up/down 이 아님 — OI 가 자체 색 로직).
+function coalesceCotOiToOhlc(cotData, ohlcData) {
+  if (!cotData || !cotData.length || !ohlcData || !ohlcData.length) return ohlcData;
+  // COT date 문자열 -> ms timestamp 배열 (binary search 용)
+  const cotTs = cotData.map(r => {
+    const s = String(r[0]);
+    const y = parseInt(s.slice(0, 4));
+    const m = parseInt(s.slice(4, 6)) - 1;
+    const d = parseInt(s.slice(6, 8));
+    return new Date(y, m, d).getTime();
+  });
+  const out = new Array(ohlcData.length);
+  // OI 색: prev weekly OI 대비 증감. ci 변할 때만 up 재계산 (같은 주의 일봉들 = 같은 색).
+  let prevCi = -1, prevOi = null, cachedUp = true;
+  for (let i = 0; i < ohlcData.length; i++) {
+    const dp = ohlcData[i];
+    const ts = dp.x;
+    const ci = _maBinFindLE(cotTs, ts);
+    if (ci < 0) {
+      out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: 0,
+                 oi: null, ncnet: null, cnl: null, cns: null, up: true };
+      continue;
+    }
+    const cot = cotData[ci];
+    const oi = cot[1], ncl = cot[2], ncs = cot[3], ncnet = cot[4];
+    if (ci !== prevCi) {
+      cachedUp = (prevOi === null) ? true : (oi >= prevOi);
+      prevOi = oi;
+      prevCi = ci;
+    }
+    out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: oi,
+               oi: oi, ncnet: ncnet, cnl: ncl, cns: ncs, up: cachedUp };
+  }
+  return out;
+}
+
+// Phase B-2c: weekly COT -> daily Spec Net forward-fill 변환
+// .v = ncnet (Speculator Net Position, 음수 가능)
+// .up = 부호 기반 (양수 = 빨강 = long 우세, 음수 = 파랑 = short 우세)
+function coalesceCotSpecToOhlc(cotData, ohlcData) {
+  if (!cotData || !cotData.length || !ohlcData || !ohlcData.length) return ohlcData;
+  const cotTs = cotData.map(r => {
+    const s = String(r[0]);
+    const y = parseInt(s.slice(0, 4));
+    const m = parseInt(s.slice(4, 6)) - 1;
+    const d = parseInt(s.slice(6, 8));
+    return new Date(y, m, d).getTime();
+  });
+  const out = new Array(ohlcData.length);
+  // Spec Net 색: prev weekly Spec Net 대비 증감 (롱/숏 포지션 변화 방향)
+  let prevCi = -1, prevNc = null, cachedUp = true;
+  for (let i = 0; i < ohlcData.length; i++) {
+    const dp = ohlcData[i];
+    const ts = dp.x;
+    const ci = _maBinFindLE(cotTs, ts);
+    if (ci < 0) {
+      out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: 0,
+                 oi: null, ncnet: null, cnl: null, cns: null, up: true };
+      continue;
+    }
+    const cot = cotData[ci];
+    const oi = cot[1], ncl = cot[2], ncs = cot[3], ncnet = cot[4];
+    if (ci !== prevCi) {
+      cachedUp = (prevNc === null) ? true : (ncnet >= prevNc);
+      prevNc = ncnet;
+      prevCi = ci;
+    }
+    out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: ncnet,
+               oi: oi, ncnet: ncnet, cnl: ncl, cns: ncs, up: cachedUp };
+  }
+  return out;
+}
+
+// Phase C-3: 크립토 OI/Funding 데이터 → ohlcData 와 X축 정렬
+// crypto 데이터는 daily cadence 이라 forward-fill 거의 불필요 (assetWeekly 와 동일 시점)
+// .v = OI 또는 funding 값. .up = prev value 대비 증감 (OI) 또는 부호 (funding)
+
+function _maBinFindLEByX(arr, target) {
+  // arr: [[YYYYMMDD, value], ...] 또는 [{x, v}] — string date 기반 가정 X. ts 기반.
+  // 단순 binary search 헬퍼 — string 비교 X, ts 비교만.
+  if (!arr.length) return -1;
+  let lo = 0, hi = arr.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (arr[mid][0] <= target) lo = mid;
+    else hi = mid - 1;
+  }
+  return arr[lo][0] <= target ? lo : -1;
+}
+
+function coalesceCryptoOiToOhlc(oiData, ohlcData) {
+  // oiData: [[YYYYMMDD_str, oi_value], ...]
+  // ohlcData: [{x: ms, o, h, l, c, v}, ...]
+  // 반환: ohlcData 와 같은 길이. .v = OI. .up = prev OI 대비 증감.
+  if (!oiData || !oiData.length || !ohlcData || !ohlcData.length) return ohlcData;
+  // YYYYMMDD -> oi value map (O(1) lookup)
+  const oiMap = new Map();
+  oiData.forEach(r => oiMap.set(r[0], r[1]));
+  // 정렬 + forward-fill 준비
+  const sortedKeys = oiData.map(r => r[0]).sort();
+
+  const out = new Array(ohlcData.length);
+  let prevOi = null;
+  let lastSeen = null;  // forward-fill 용
+  for (let i = 0; i < ohlcData.length; i++) {
+    const dp = ohlcData[i];
+    const dt = new Date(dp.x);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    const key = '' + y + m + d;
+    let oi = oiMap.get(key);
+    if (oi === undefined) {
+      // forward-fill: 이전에 본 가장 가까운 OI
+      oi = lastSeen;
+    } else {
+      lastSeen = oi;
+    }
+    if (oi === undefined || oi === null) {
+      out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: 0,
+                 oi: null, fund: null, up: true };
+      continue;
+    }
+    const up = (prevOi === null) ? true : (oi >= prevOi);
+    prevOi = oi;
+    out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: oi,
+               oi: oi, fund: null, up: up };
+  }
+  return out;
+}
+
+function coalesceCryptoFundingToOhlc(fundData, ohlcData) {
+  // fundData: [[YYYYMMDD_str, funding_rate], ...]
+  // .v = funding. .up = 부호 기반 (양수 빨강 = 롱 우세, 음수 파랑 = 숏 우세)
+  if (!fundData || !fundData.length || !ohlcData || !ohlcData.length) return ohlcData;
+  const fmap = new Map();
+  fundData.forEach(r => fmap.set(r[0], r[1]));
+  const out = new Array(ohlcData.length);
+  let lastSeen = null;
+  for (let i = 0; i < ohlcData.length; i++) {
+    const dp = ohlcData[i];
+    const dt = new Date(dp.x);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    const key = '' + y + m + d;
+    let fr = fmap.get(key);
+    if (fr === undefined) fr = lastSeen;
+    else lastSeen = fr;
+    if (fr === undefined || fr === null) {
+      out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: 0,
+                 oi: null, fund: null, up: true };
+      continue;
+    }
+    const up = (fr >= 0);
+    out[i] = { x: dp.x, o: dp.o, h: dp.h, l: dp.l, c: dp.c, v: fr,
+               oi: null, fund: fr, up: up };
+  }
+  return out;
+}
+
+function makeVolumeChart(canvasId, ohlcData, view) {
+  // Volume/OI data with 'up' flag — 캔들 색과 정확 일치 (당일 open vs close).
+  // OI 모드에선 ohlcData 의 d.up 이 coalesceCotOiToOhlc 에서 동일 로직으로 미리 설정됨.
+  const data = ohlcData.map((d, i) => {
+    const up = (d.up !== undefined && d.up !== null) ? d.up : (d.c >= d.o);
+    // OI 모드용 보조 필드 부착 (Phase B-2b 툴팁 확장용 예약)
+    return { x: d.x, y: d.v, v: d.v, up,
+             oi: d.oi, ncnet: d.ncnet, cnl: d.cnl, cns: d.cns };
+  });
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const ch = new Chart(ctx, {
+    type: 'line',
+    data: { datasets: [{
+      label: '거래대금', data, pointRadius: 0,
+      borderColor: 'transparent', backgroundColor: 'transparent',
+      yAxisID: 'y', _volume: true
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: {
+          type: 'timeseries',
+          time: { unit: 'year', displayFormats: { year: 'yyyy', month: 'yyyy-MM', day: 'yyyy-MM-dd' } },
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, maxTicksLimit: 14, autoSkip: true,
+            callback: function(value, index, ticks) {
+              if (!ticks || !ticks.length) return '';
+              const winYears = (ticks[ticks.length - 1].value - ticks[0].value) / (365.25 * 86400000);
+              const d = new Date(value);
+              const yr = d.getFullYear();
+              const mo = d.getMonth() + 1;
+              if (winYears >= 4) return yr;
+              if (mo === 1 || index === 0) return yr;
+              return mo + '월';
+            }
+          }
+        },
+        y: {
+          type: 'linear', position: 'left', beginAtZero: true,
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, callback: v => v.toLocaleString() }
+        }
+      }
+    }
+  });
+  ch.$view = view; ch.$role = 'volume';
+  return ch;
+}
+
+// ===== MULTI-ASSET INLINE BUTTONS (Phase 2b revised) =====
+// era 문자열에서 정렬 키 추출 (yyyy*100 + month/quarter)
+function maEraSortKey(era) {
+  let m = era.match(/^(\d{4})\.Q(\d)/);
+  if (m) return parseInt(m[1]) * 100 + (parseInt(m[2]) - 1) * 3 + 1;
+  m = era.match(/^(\d{4})\.(\d{2})/);
+  if (m) return parseInt(m[1]) * 100 + parseInt(m[2]);
+  m = era.match(/^(\d{4})/);
+  if (m) return parseInt(m[1]) * 100 + 1;
+  return 0;
+}
+
+function createMaBtn(event, view) {
+  const meta = MA_ASSET_CLASS[event.ac];
+  const btn = document.createElement('button');
+  btn.className = 'ma-btn';
+  btn.style.setProperty('--ma-color', meta.color);
+  btn.style.setProperty('--ma-color-soft', meta.color + '22');
+  btn.dataset.eventId = event.id;
+  btn.dataset.view = view;
+  let html = event.era + ' ' + event.name;
+  if (event.rec) html += ' <span class="ma-btn-star">\u2605</span>';
+  if (event.bt) html += ' <span class="ma-btn-bt">BT</span>';
+  btn.innerHTML = html;
+  btn.onclick = () => selectMaButton(view, event);
+  return btn;
+}
+
+// View 1 = 전체 사이클 — 시대별 그룹 + 그룹 내 시계열 정렬 (Phase G)
+function renderMaButtonsChrono(view) {
+  const container = document.getElementById(view + '-ma-btns');
+  if (!container) return;
+  container.innerHTML = '';
+
+  // 그룹별 분류
+  const byGroup = {};
+  MULTIASSET_EVENTS.forEach(e => {
+    const g = maEraGroup(e);
+    if (!byGroup[g]) byGroup[g] = [];
+    byGroup[g].push(e);
+  });
+
+  // 정의된 시대 순서대로 그룹 row 생성
+  MA_ERA_GROUPS.forEach(grp => {
+    const items = byGroup[grp.id];
+    if (!items || items.length === 0) return;
+    items.sort((a, b) => maEraSortKey(a.era) - maEraSortKey(b.era));
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'ma-era-group';
+
+    const header = document.createElement('div');
+    header.className = 'ma-era-header';
+    header.innerHTML =
+      '<span class="ma-era-label">' + grp.label + '</span>' +
+      '<span class="ma-era-range">' + grp.range + '</span>' +
+      '<span class="ma-era-desc">· ' + grp.desc + '</span>';
+    groupEl.appendChild(header);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'ma-era-buttons';
+    items.forEach(e => btnRow.appendChild(createMaBtn(e, view)));
+    groupEl.appendChild(btnRow);
+
+    container.appendChild(groupEl);
+  });
+}
+
+// View 2 = 개별 사이클 — 자산군별 grouping, row per asset class
+function renderMaButtonsGrouped(view) {
+  const container = document.getElementById(view + '-ma-grouped');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const byAc = {};
+  MULTIASSET_EVENTS.forEach(e => {
+    if (!byAc[e.ac]) byAc[e.ac] = [];
+    byAc[e.ac].push(e);
+  });
+
+  MA_CLASS_ORDER.forEach(ac => {
+    const items = byAc[ac];
+    if (!items || items.length === 0) return;
+    items.sort((a, b) => maEraSortKey(a.era) - maEraSortKey(b.era));
+    const meta = MA_ASSET_CLASS[ac];
+
+    const row = document.createElement('div');
+    row.className = 'ma-group-row';
+
+    const label = document.createElement('div');
+    label.className = 'ma-group-label';
+    label.style.background = meta.color;
+    label.textContent = meta.label;
+    row.appendChild(label);
+
+    const btnsWrap = document.createElement('div');
+    btnsWrap.className = 'ma-group-buttons';
+    items.forEach(e => btnsWrap.appendChild(createMaBtn(e, view)));
+    row.appendChild(btnsWrap);
+
+    container.appendChild(row);
+  });
+}
+
+function selectMaButton(view, event) {
+  maSelection[view] = event;
+  const root = view === 'v1' ? document.getElementById('v1-ma-btns') : document.getElementById('v2-ma-grouped');
+  if (root) {
+    root.querySelectorAll('.ma-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.eventId === event.id);
+    });
+  }
+  const titleEl = document.getElementById(view + '-title');
+  const metaEl = document.getElementById(view + '-meta');
+  const hasData = MA_DATA && MA_DATA.assets && MA_DATA.assets[event.asset] && MA_DATA.assets[event.asset].length > 0;
+  if (titleEl) titleEl.textContent = event.era + ' \u00B7 ' + event.name;
+  // chart-badge 동적 업데이트 (주봉/일봉)
+  const intervalForView = view === 'v1' ? v1Interval : v2Interval;
+  const badgeEl = document.querySelector('#view-' + view + ' .chart-badge');
+  if (badgeEl) badgeEl.textContent = intervalForView === 'monthly' ? '월봉' : (intervalForView === 'weekly' ? '주봉' : '일봉');
+  if (metaEl) {
+    const acMeta = MA_ASSET_CLASS[event.ac];
+    const statusHTML = hasData ? '' : ' \u00B7 <span style="color:#F85149;">(' + event.asset + ' 데이터 미연결)</span>';
+    metaEl.innerHTML = '<span style="color:' + acMeta.color + ';font-weight:600;">[' + acMeta.label + ']</span> ' +
+      '자산: ' + event.asset + ' \u00B7 변동폭: ' + event.mag +
+      (event.rec ? ' \u00B7 <span style="color:#F39C12;">\u2605 추천</span>' : '') +
+      (event.bt  ? ' \u00B7 <span style="color:#F39C12;">BT 매매</span>' : '') +
+      statusHTML;
+  }
+  // Phase 2c-2B: 차트 렌더링
+  renderMaChart(view, event);
+}
+
+// 자산군별 벤치마크 매핑 (Python registry BENCHMARKS 와 동기화)
+const MA_BENCH_MAP = {
+  'eq-gl': 'SPX',   // 글로벌 주식 -> SP500
+  'eq-kr': 'KOSPI', // 한국 주식 -> KOSPI (KOSDAQ 은 second series)
+  'cm':    'BCOM',  // 원자재 -> BCOM (DBC ETF proxy)
+  'cr':    'BTC',   // 크립토 -> BTC (dominance proxy)
+  'fx':    'DXY',   // FX -> DXY
+  'bd':    'TLT'    // 채권 -> TLT
+};
+
+// === 매크로 드라이버 5-Type 매핑 (Python multiasset_macros.py 와 동기화) ===
+const MA_MACRO_TYPE_PANELS = {
+  'A': ['M2', 'WALCL', 'FEDFUNDS', 'DFII10'],
+  'B': ['CPI', 'FEDFUNDS', 'DFII10', 'DTWEXBGS'],
+  'C': ['FEDFUNDS', 'DGS10', 'VIXCLS', 'T10Y2Y'],
+  'D': ['DGS10', 'VIXCLS', 'BAMLH0A0HYM2', 'DTWEXBGS'],
+  'E': ['T10Y2Y', 'DTWEXBGS', 'FEDFUNDS', 'DGS10']
+};
+const MA_MACRO_TYPE_LABEL = {
+  'A': 'A. 유동성/QE',
+  'B': 'B. 인플레/공급 충격',
+  'C': 'C. 기술/사이클',
+  'D': 'D. 위기/정책 충격',
+  'E': 'E. 통화/캐리'
+};
+const MA_MACRO_COLOR = ['#1f6feb', '#27AE60', '#F39C12', '#9B59B6'];
+
+// 이벤트별 macroType 명시 매핑 (41 events)
+function getMacroTypeFor(event) {
+  const explicit = {
+    '1907_panic': 'D',           '1915_bethlehem': 'C',         '1924_29_roaring20s': 'C',
+    '1985_89_nikkei': 'C',       '1998_2000_nasdaq': 'C',       '2018_tilray': 'C',
+    '2020_covid_v': 'A',         '2020_21_tesla': 'A',          '2020_21_arkk': 'A',
+    '2021_gamestop': 'A',        '2023_24_nvda': 'C',
+    '1978_80_gold': 'B',         '1979_80_silver': 'B',         '2003_07_supercycle': 'B',
+    '2007_08_crude': 'B',        '2008_11_gold_qe': 'A',        '2010_11_silver_qe2': 'A',
+    '2014_16_oil_crash': 'B',    '2020_21_lumber': 'A',         '2022_wti_russia': 'B',
+    '2022_23_uranium': 'B',
+    '2005_08_posco': 'B',        '2009_kr_china_2nd': 'A',      '2020_21_bbig': 'A',
+    '2022_23_ecopro': 'C',       '2024_25_shipbuilding': 'C',
+    '2025_q1_hanwha': 'C',       '2025_q2_doosan': 'C',         '2025_q3_skhynix': 'C',
+    '2026_q1_samsung': 'C',      '2026_q2_skhynix': 'C',
+    '2013_btc': 'A',             '2017_btc': 'A',               '2020_21_btc': 'A',
+    '2020_21_eth': 'A',
+    '1992_gbp': 'E',             '1995_98_usdjpy': 'E',         '2014_15_usd': 'E',
+    '2022_usdjpy': 'E',
+    '2007_09_subprime': 'D',     '2022_bond_crash': 'D'
+  };
+  return explicit[event.id] || 'C';
+}
+
+// 매크로 line chart (multi-series, close-only [date,V,V,V,V,0] 데이터)
+function makeMacroChart(canvasId, seriesList, view) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  const ctx = canvas.getContext('2d');
+  if (typeof Chart === 'undefined') return null;
+  const datasets = seriesList.map((s, i) => ({
+    label: s.key,
+    data: s.data.map(row => ({
+      x: new Date(+row[0].slice(0,4), +row[0].slice(4,6)-1, +row[0].slice(6,8)).getTime(),
+      y: row[1]
+    })),
+    borderColor: MA_MACRO_COLOR[i % MA_MACRO_COLOR.length],
+    backgroundColor: 'transparent',
+    pointRadius: 0,
+    borderWidth: 1.5,
+    fill: false,
+    spanGaps: true,
+    tension: 0.1,
+    _macroDot: true,  // crosshair afterDraw 의 황금원 처리 대상
+    _nativeTs: s._nativeTs || [],  // native timestamp 배열 (월별 점프용)
+    _unit: s.unit || ''  // 툴팁 표시용 단위 (%, pt 등)
+  }));
+  const ch = new Chart(ctx, {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
+      hover: { mode: 'index', intersect: false, axis: 'x' },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: {
+          type: 'timeseries',
+          display: true,
+          time: { unit: 'year', displayFormats: { year: 'yyyy', month: 'yyyy-MM', day: 'yyyy-MM-dd' } },
+          grid: { color: '#9A9A9A' },
+          ticks: { color: '#1c2128', font: { size: 10 }, maxTicksLimit: 14, autoSkip: true, maxRotation: 0,
+            callback: function(value, index, ticks) {
+              if (!ticks || !ticks.length) return '';
+              const winYears = (ticks[ticks.length - 1].value - ticks[0].value) / (365.25 * 86400000);
+              const d = new Date(value);
+              const yr = d.getFullYear();
+              const mo = d.getMonth() + 1;
+              if (winYears >= 4) return yr;
+              if (mo === 1 || index === 0) return yr;
+              return mo + '월';
+            }
+          }
+        },
+        y: { display: true, position: 'left', ticks: { font: { size: 9 }, color: '#1c2128' } }
+      }
+    }
+  });
+  ch.$role = 'macro';  // updateHTSTooltip 의 src.$role === 'macro' 분기 활성화
+  ch.$view = view;     // crosshair plugin 매크로 chart 활성화 (vertical line + 황금원 마커)
+  return ch;
+}
+
+// View-1/2 공통 멀티에셋 차트 빌더 (4-stack: SP500/벤치마크/메인자산/거래량)
+// ===== Phase 2c-2C: 이벤트 구간 윈도잉 =====
+// 전체 역사(SPX 는 1927년부터 24,767행)를 매번 그리면 climax run 이 보이지 않고
+// 렌더도 수십 초 멈춘다. era 문자열에서 구간을 뽑아 앞뒤로 패딩해 자른다.
+// 명시 지정이 필요하면 이벤트에 win: ['YYYYMMDD','YYYYMMDD'] 를 넣으면 그쪽이 우선한다.
+const MA_WIN_PAD_PRE_Y  = 3;   // 사건 시작 전 (상승 runway 확인용)
+const MA_WIN_PAD_POST_Y = 3;   // 사건 종료 후 (distribution 확인용)
+
+function maEraWindow(event) {
+  if (event.win && event.win.length === 2) return { from: event.win[0], to: event.win[1] };
+  const m = String(event.era || '').match(/(\d{4})(?:\s*[-~]\s*(\d{2,4}))?/);
+  if (!m) return null;
+  const y0 = parseInt(m[1], 10);
+  let y1 = y0;
+  if (m[2]) {
+    const t = m[2];
+    y1 = t.length === 4 ? parseInt(t, 10)
+                        : Math.floor(y0 / 100) * 100 + parseInt(t, 10);
+    if (y1 < y0) y1 += 100;   // 세기 경계 (예: 1998-00 -> 2000)
+  }
+  return { from: String(y0 - MA_WIN_PAD_PRE_Y) + '0101',
+           to:   String(y1 + MA_WIN_PAD_POST_Y) + '1231' };
+}
+
+function maSlice(rows, win) {
+  if (!win || !Array.isArray(rows) || !rows.length) return rows || [];
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const d = rows[i][0];
+    if (d >= win.from && d <= win.to) out.push(rows[i]);
+  }
+  // 창 안에 데이터가 없으면 빈 배열을 준다.
+  // 원본 전체를 fallback 으로 주면 1907 이벤트의 '미국 지수' 패널에 1927~2026 이 그려져
+  // 데이터가 있는 것처럼 보이고(오독), 렌더도 4초 이상 걸린다. 비우는 쪽이 정직하고 빠르다.
+  return out;
+}
+
+const maWindowMode = { v1: 'event', v2: 'event' };
+
+function setMaWindow(view, mode) {
+  maWindowMode[view] = mode;
+  const be = document.getElementById(view + '-win-event');
+  const ba = document.getElementById(view + '-win-all');
+  if (be) be.classList.toggle('active', mode === 'event');
+  if (ba) ba.classList.toggle('active', mode === 'all');
+  if (maSelection[view]) renderMaChart(view, maSelection[view]);
+}
+
+function renderMaChart(view, event) {
+  if (typeof destroyView === 'function') destroyView(view);
+  if (typeof zoomStates !== 'undefined') zoomStates[view] = { zoomed: false };
+  const zoomEl = document.getElementById(view + '-zoom');
+  if (zoomEl) zoomEl.style.display = 'none';
+
+  if (!MA_DATA || !MA_DATA.assets) {
+    console.warn('[multiasset] MA_DATA not loaded yet');
+    const legend = document.getElementById(view + '-legend');
+    if (legend) legend.innerHTML = '<div class="legend-item" style="color:#8b949e;">데이터 로딩 중...</div>';
+    return;
+  }
+  const assetData = MA_DATA.assets[event.asset];
+  if (!assetData || assetData.length === 0) {
+    const legend = document.getElementById(view + '-legend');
+    if (legend) legend.innerHTML = '<div class="legend-item" style="color:#F85149;">이 이벤트의 자산 데이터 미연결 (' + event.asset + ')</div>';
+    return;
+  }
+
+  // 데이터 추출 + toWeekly 변환 (Leading_stocks 인프라 재사용)
+  const spxRaw    = MA_DATA.assets.SPX    || [];
+  const nasdaqRaw = MA_DATA.assets.NASDAQ || [];
+  const benchKey  = MA_BENCH_MAP[event.ac] || 'SPX';
+  const benchRaw  = MA_DATA.assets[benchKey] || [];
+
+  // 한국 주식 이벤트는 KOSPI(=benchKey) + KOSDAQ 둘 다 표시
+  const isKrEquity = event.ac === 'eq-kr';
+  const kosdaqRaw = isKrEquity ? (MA_DATA.assets.KOSDAQ || []) : [];
+
+  // 일봉/주봉 분기 (view 별 interval state)
+  const interval = view === 'v1' ? v1Interval : v2Interval;
+  const convert = interval === 'monthly' ? toMonthly : (interval === 'weekly' ? toWeekly : toDaily);
+
+  // Phase 2c-2C: 이벤트 구간으로 먼저 자른 뒤 변환한다 (변환 비용도 같이 줄인다)
+  const win = maWindowMode[view] === 'all' ? null : maEraWindow(event);
+  const cut = rows => maSlice(rows, win);
+
+  const spxWeekly    = convert(cut(spxRaw));
+  const nasdaqWeekly = convert(cut(nasdaqRaw));
+  const benchWeekly  = convert(cut(benchRaw));
+  const kosdaqWeekly = convert(cut(kosdaqRaw));
+  const assetWeekly  = convert(cut(assetData));
+
+  const acColor = MA_ASSET_CLASS[event.ac].color;
+
+  // 4-stack 차트 생성 — Linear/Log scale 동적
+  const scale = view === 'v1' ? v1Scale : v2Scale;
+  const usCh    = makeIndexChart(view + '-us-price', nasdaqWeekly, spxWeekly, scale, view, 'us-price', {});
+  // Stack 2: 한국 주식 = KOSPI + KOSDAQ, 그 외 = 벤치마크 단일 (data2 fallback 동일 데이터)
+  const benchCh = makeIndexChart(view + '-price', benchWeekly, isKrEquity ? kosdaqWeekly : benchWeekly, scale, view, 'price', {});
+  // 자산군 벤치마크 라벨 동적 — KR equity 면 KOSPI/KOSDAQ 유지, 그 외엔 benchKey (BCOM/DXY/TLT/BTC) 로 변경
+  // 한국 주식이 아니면 두 번째 dataset (KOSDAQ slot) 은 중복이므로 hidden 처리 (툴팁 중복 방지)
+  if (benchCh && benchCh.data && benchCh.data.datasets) {
+    benchCh.data.datasets.forEach(ds => {
+      if (ds._indexId === 'kospi') {
+        if (ds._candle) ds.label = isKrEquity ? 'KOSPI' : benchKey;
+      } else if (ds._indexId === 'kosdaq') {
+        if (ds._candle) ds.label = isKrEquity ? 'KOSDAQ' : benchKey;
+        if (!isKrEquity) ds.hidden = true;
+      }
+    });
+    benchCh.update('none');
+  }
+  const mainCh  = makePriceChart(view + '-stock', assetWeekly, event.asset, acColor, {}, scale, view, 'stock');
+  // Phase B-2a-2: 거래량/OI 토글 — default = 거래량 (HTS 표준), OI 는 옵션 swap
+  const cotRaw = MA_DATA.cot && MA_DATA.cot[event.asset];
+  const volCh   = makeVolumeChart(view + '-volume', assetWeekly, view);
+  // 두 source 모두 chart 객체에 보관 → toggleVolMode 에서 ds.data swap
+  // Phase C-3: 크립토 데이터 (BTC/ETH) — cot 와 배타적 source
+  const cryptoData = MA_DATA.crypto && MA_DATA.crypto[event.asset];
+  if (volCh) {
+    volCh.$volMode = 'vol';
+    volCh.$volOhlc  = assetWeekly;
+    // OI: COT 자산이면 COT OI, Crypto 자산이면 Crypto OI
+    if (cotRaw) {
+      volCh.$oiOhlc   = coalesceCotOiToOhlc(cotRaw, assetWeekly);
+      volCh.$specOhlc = coalesceCotSpecToOhlc(cotRaw, assetWeekly);
+    } else if (cryptoData && cryptoData.oi) {
+      volCh.$oiOhlc   = coalesceCryptoOiToOhlc(cryptoData.oi, assetWeekly);
+      volCh.$specOhlc = null;
+    } else {
+      volCh.$oiOhlc   = null;
+      volCh.$specOhlc = null;
+    }
+    // Funding: crypto 자산만
+    volCh.$fundOhlc = (cryptoData && cryptoData.funding)
+      ? coalesceCryptoFundingToOhlc(cryptoData.funding, assetWeekly)
+      : null;
+    volCh.$cotAvailable    = !!cotRaw;
+    volCh.$cryptoAvailable = !!cryptoData;
+  }
+
+  // Phase B-2e: FX 자산이면 메인 + 자산군 벤치마크 캔들 색을 전일 종가 대비로
+  if (event.ac === 'fx') {
+    if (benchCh) { benchCh.$colorByPrevClose = true; benchCh.update('none'); }
+    if (mainCh)  { mainCh.$colorByPrevClose  = true; mainCh.update('none'); }
+  }
+
+  if (typeof chartRegistry !== 'undefined') chartRegistry[view] = [usCh, benchCh, mainCh, volCh];
+
+  // === Leading_stocks 패턴 — 줌/팬/툴팁 인터랙션 활성화 (4 main panels) ===
+  if (typeof attachZoomEvents === 'function') {
+    attachZoomEvents(document.getElementById(view + '-us-price'), () => usCh, view);
+    attachZoomEvents(document.getElementById(view + '-price'), () => benchCh, view);
+    attachZoomEvents(document.getElementById(view + '-stock'), () => mainCh, view);
+    attachZoomEvents(document.getElementById(view + '-volume'), () => volCh, view);
+  }
+
+  // X축 동기화 (Leading_stocks 패턴 — 합집합 ghost dataset 으로 4 panel 정확 정렬)
+  const allArrs = [spxWeekly, nasdaqWeekly, benchWeekly, kosdaqWeekly, assetWeekly].filter(a => a.length);
+  let xMin = null, xMax = null;
+  if (allArrs.length > 0) {
+    xMin = Math.min(...allArrs.map(a => a[0].x));
+    xMax = Math.max(...allArrs.map(a => a[a.length-1].x));
+    // 합집합 X 좌표 ghost dataset (모든 chart 가 동일 X 범위에 동일 tick 갖도록)
+    const unionSet = new Set();
+    allArrs.forEach(a => a.forEach(d => unionSet.add(d.x)));
+    const unionX = Array.from(unionSet).sort((a,b)=>a-b);
+    const ghostData = unionX.map(t => ({ x: t, y: null }));
+    [usCh, benchCh, mainCh, volCh].forEach(ch => {
+      if (!ch) return;
+      ch.options.scales.x.min = xMin;
+      ch.options.scales.x.max = xMax;
+      ch.data.datasets.push({
+        label: '_xunion', data: ghostData,
+        borderColor: 'transparent', backgroundColor: 'transparent',
+        pointRadius: 0, fill: false, _xunion: true, order: 999,
+        yAxisID: ch.options.scales.y ? 'y' : undefined
+      });
+      ch.update('none');
+    });
+  }
+
+  // 라벨 업데이트
+  const stockLabel = document.getElementById(view + '-stock-label');
+  if (stockLabel) stockLabel.textContent = event.asset;
+
+  // 거래대금/거래량 panel 라벨 동적 (자산군별 단위)
+  const volPanelLabel = document.querySelector('#view-' + view + ' .panel-volume .panel-label');
+  if (volPanelLabel) {
+    // Phase A-1: asset 별 정밀 라벨 (자산군 단위로는 부족 — 같은 ac 에 다른 단위 존재)
+    //   eq-gl: 개별주식·ETF = USD M, 지수 = shares
+    //   cm:    선물 = contracts, ETF = USD M
+    //   bd:    TLT(ETF) = USD M, MOVE(index) = points
+    const ASSET_VOL_UNIT = {
+      // 한국 주식 — 거래대금 억원
+      'POSCO': '거래대금 (억원)', 'KAKAO': '거래대금 (억원)', 'ECOPRO': '거래대금 (억원)',
+      'HD_HEAVY': '거래대금 (억원)', 'HANWHA_OCEAN': '거래대금 (억원)',
+      'DOOSAN_E': '거래대금 (억원)', 'SK_HYNIX': '거래대금 (억원)', 'SAMSUNG_ELEC': '거래대금 (억원)',
+      // 미국 개별 주식 + 주식형 ETF — 거래대금 USD 백만
+      'TSLA': '거래대금 (USD M)', 'NVDA': '거래대금 (USD M)', 'GME': '거래대금 (USD M)',
+      'TLRY': '거래대금 (USD M)', 'ARKK': '거래대금 (USD M)',
+      // 원자재 ETF — 거래대금 USD 백만
+      'GLD': '거래대금 (USD M)', 'SLV': '거래대금 (USD M)', 'URA': '거래대금 (USD M)', 'DBC': '거래대금 (USD M)',
+      // 채권 ETF — 거래대금 USD 백만
+      'TLT': '거래대금 (USD M)',
+      // 채권 변동성 지수 — points
+      'MOVE': '지수 (points)',
+      // 미국·한국·일본 지수 — Yahoo estimate shares
+      'SPX': '거래량 (shares, 참고)', 'NASDAQ': '거래량 (shares, 참고)',
+      'DJI': '거래량 (shares, 참고)', 'N225': '거래량 (shares, 참고)',
+      'KOSPI': '거래량 (shares, 참고)', 'KOSDAQ': '거래량 (shares, 참고)',
+      // 원자재 선물 — contracts
+      'WTI': '거래량 (contracts)', 'LBR': '거래량 (contracts)',
+      'NATGAS': '거래량 (contracts)', 'WHEAT': '거래량 (contracts)',
+      // 크립토 — USD 거래대금 (Yahoo native)
+      'BTC': '거래대금 (USD)', 'ETH': '거래대금 (USD)',
+      // FX — Yahoo volume 의미 미약 (참고용)
+      'GBPUSD': '거래량 (참고)', 'USDJPY': '거래량 (참고)', 'DXY': '거래량 (참고)',
+    };
+    // fallback: 자산군 매핑 (asset 미등록 시)
+    const volLabelMap = {
+      'eq-kr': '거래대금 (억원)',
+      'eq-gl': '거래대금/거래량',
+      'cm':    '거래량 (contracts)',
+      'cr':    '거래대금 (USD)',
+      'fx':    '거래량 (참고)',
+      'bd':    '거래대금/지수'
+    };
+    // Phase B-2a-2: 기본 라벨은 거래량 (HTS 표준). OI 토글 시 동적 변경 (toggleVolMode 가 책임).
+    volPanelLabel.textContent = ASSET_VOL_UNIT[event.asset] || volLabelMap[event.ac] || '거래량';
+  }
+  // Phase B-2a-2 / B-2c / C-3: 자산군별 OI/Spec/Fund 토글 visibility + 거래량 reset
+  {
+    const cotAvail    = !!(MA_DATA && MA_DATA.cot    && MA_DATA.cot[event.asset]);
+    const cryptoAvail = !!(MA_DATA && MA_DATA.crypto && MA_DATA.crypto[event.asset]);
+    const oiAvail     = cotAvail || cryptoAvail;  // OI 는 COT 또는 Crypto 어느 쪽이든 있으면
+    const volBtn  = document.getElementById(view + '-vol-mode-vol');
+    const oiBtn   = document.getElementById(view + '-vol-mode-oi');
+    const specBtn = document.getElementById(view + '-vol-mode-spec');
+    const fundBtn = document.getElementById(view + '-vol-mode-fund');
+    if (oiBtn)   oiBtn.style.display   = oiAvail    ? '' : 'none';
+    if (specBtn) specBtn.style.display = cotAvail   ? '' : 'none';  // Spec Net 은 COT 만
+    if (fundBtn) fundBtn.style.display = cryptoAvail ? '' : 'none'; // Funding 은 Crypto 만
+    // 새 이벤트 선택 시 항상 거래량 mode 로 reset
+    if (volBtn)  volBtn.classList.add('active');
+    if (oiBtn)   oiBtn.classList.remove('active');
+    if (specBtn) specBtn.classList.remove('active');
+    if (fundBtn) fundBtn.classList.remove('active');
+  }
+  const benchLabelEl = document.querySelector('#view-' + view + ' .panel-price .panel-label');
+  if (benchLabelEl) {
+    benchLabelEl.textContent = isKrEquity
+      ? '자산군 벤치마크: ' + MA_ASSET_CLASS[event.ac].label + ' (KOSPI + KOSDAQ)'
+      : '자산군 벤치마크: ' + MA_ASSET_CLASS[event.ac].label + ' (' + benchKey + ')';
+  }
+  // 한국 주식이 아니면 KOSPI/KOSDAQ 토글 행 숨김
+  const benchToggleRow = document.querySelector('#view-' + view + ' .panel-price .panel-toggle-row');
+  if (benchToggleRow) benchToggleRow.style.display = isKrEquity ? '' : 'none';
+
+  // Legend
+  const legend = document.getElementById(view + '-legend');
+  if (legend) {
+    const acLabel = MA_ASSET_CLASS[event.ac].label;
+    legend.innerHTML =
+      '<div class="legend-item"><div class="legend-dot" style="background:#ffa500"></div>NASDAQ</div>' +
+      '<div class="legend-item"><div class="legend-dot" style="background:#00aa44"></div>S&P500</div>' +
+      '<div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div>' + benchKey + ' (' + acLabel + ' 벤치마크)</div>' +
+      '<div class="legend-item"><div class="legend-dot" style="background:' + acColor + '"></div>' + event.asset + '</div>';
+  }
+
+  // Stack 5: 매크로 드라이버 패널
+  const macroType = getMacroTypeFor(event);
+  const macroKeys = MA_MACRO_TYPE_PANELS[macroType] || [];
+  const macroSeriesRaw = macroKeys.map(k => ({
+    key: k,
+    data: (MA_DATA.macros && MA_DATA.macros[k]) || [],
+    unit: (MA_DATA.meta && MA_DATA.meta[k] && MA_DATA.meta[k].unit) || ''
+  })).filter(s => s.data.length > 0);
+  // X축 완전 정렬: 매크로 series 의 timestamp 를 자산 union 에 forward-fill 매핑
+  // (timeseries X 축이 dataset unique date 로 결정되므로 위 4 panels 와 완전 일치)
+  const _maUnionSet = new Set();
+  allArrs.forEach(a => a.forEach(d => _maUnionSet.add(d.x)));
+  const _maUnionX = Array.from(_maUnionSet).sort((a,b)=>a-b);
+  const _pad = (n) => String(n).padStart(2,'0');
+  const macroSeries = macroSeriesRaw.map(s => {
+    const sorted = s.data.slice().sort((a,b) => a[0].localeCompare(b[0]));
+    // native timestamp 배열 — 황금원이 월별/주별 점프하도록 별도 보관
+    const nativeTs = sorted.map(r =>
+      new Date(+r[0].slice(0,4), +r[0].slice(4,6)-1, +r[0].slice(6,8)).getTime()
+    );
+    const aligned = [];
+    let idx = 0, lastY = null;
+    for (const t of _maUnionX) {
+      while (idx < sorted.length) {
+        const r = sorted[idx];
+        const rts = new Date(+r[0].slice(0,4), +r[0].slice(4,6)-1, +r[0].slice(6,8)).getTime();
+        if (rts <= t) { lastY = r[1]; idx++; } else break;
+      }
+      if (lastY != null) {
+        const d = new Date(t);
+        const key = '' + d.getFullYear() + _pad(d.getMonth()+1) + _pad(d.getDate());
+        aligned.push([key, lastY, lastY, lastY, lastY, 0]);
+      }
+    }
+    return Object.assign({}, s, { data: aligned, _nativeTs: nativeTs });
+  });
+
+  const macroCh = makeMacroChart(view + '-macro', macroSeries, view);
+
+  // Big Move 음영 — 메인 자산 기준으로 구간을 잡아 5개 패널에 동일 적용
+  // (패널마다 따로 잡으면 축이 어긋나 비교가 안 된다)
+  // 주의: assetWeekly 는 {x,y,o,h,l,c} 객체 배열이다. 구간 탐지는 원본 [date,o,h,l,c,v] 로 해야 한다.
+  // 또 주봉/월봉 토글과 무관하게 일봉 기준으로 잡아야 구간이 흔들리지 않는다.
+  const bmSegs = maBigMoveSegments(cut(assetData));
+  [usCh, benchCh, mainCh, volCh, macroCh].forEach(c => { if (c) { c.$bmSegs = bmSegs; c.update('none'); } });
+  const bmEl = document.getElementById(view + '-bm-info');
+  if (bmEl) {
+    bmEl.textContent = bmSegs.length
+      ? '큰 파동 ' + bmSegs[0][0].slice(0,4) + '.' + bmSegs[0][0].slice(4,6) + ' ~ ' +
+        bmSegs[0][1].slice(0,4) + '.' + bmSegs[0][1].slice(4,6) +
+        ' · 정점 ' + bmSegs[0][2].slice(0,4) + '.' + bmSegs[0][2].slice(4,6) +
+        ' (저점→정점 +' + bmSegs[0][3] + '%)'
+      : '파동 미검출';
+  }
+  if (macroCh) {
+    if (xMin !== null && xMax !== null && allArrs.length > 0) {
+      macroCh.options.scales.x.min = xMin;
+      macroCh.options.scales.x.max = xMax;
+      // timeseries 타입은 dataset 의 unique date 만 X 축 등록 -> 합집합 unionX 전체를 ghost 로 추가
+      const unionSet2 = new Set();
+      allArrs.forEach(a => a.forEach(d => unionSet2.add(d.x)));
+      const unionX2 = Array.from(unionSet2).sort((a,b)=>a-b);
+      const macroGhostFull = unionX2.map(t => ({x: t, y: null}));
+      macroCh.data.datasets.push({
+        label: '_xunion', data: macroGhostFull,
+        borderColor: 'transparent', backgroundColor: 'transparent',
+        pointRadius: 0, fill: false, _xunion: true, order: 999
+      });
+      macroCh.update('none');
+    }
+    if (typeof chartRegistry !== 'undefined' && chartRegistry[view]) {
+      chartRegistry[view].push(macroCh);
+    }
+    if (typeof attachZoomEvents === 'function') {
+      attachZoomEvents(document.getElementById(view + '-macro'), () => macroCh, view);
+    }
+  }
+  // 스크롤바 업데이트 (Leading_stocks 패턴)
+  if (typeof updateScrollbar === 'function') updateScrollbar(view);
+
+  // 매크로 패널 라벨 + 토글 행 (4 series 색상 범례)
+  const macroPanelLabel = document.querySelector('#view-' + view + ' .panel-macro .panel-label');
+  if (macroPanelLabel) macroPanelLabel.textContent = '매크로 드라이버 [' + MA_MACRO_TYPE_LABEL[macroType] + ']';
+  const macroTogglesEl = document.getElementById(view + '-macro-toggles');
+  if (macroTogglesEl) {
+    macroTogglesEl.innerHTML = macroSeries.map((s, i) =>
+      '<button class="macro-toggle-btn active" data-series-idx="' + i + '" onclick="toggleMacroSeries(\'' + view + '\', ' + i + ')">' +
+      '<span class="macro-swatch" style="background:' + MA_MACRO_COLOR[i] + ';"></span>' +
+      s.key + (s.unit ? ' (' + s.unit + ')' : '') +
+      '</button>'
+    ).join('');
+  }
+}
+
+// 매크로 series ON/OFF — 클릭 시 해당 dataset 의 hidden 토글
+function toggleMacroSeries(view, idx) {
+  if (typeof chartRegistry === 'undefined') return;
+  const charts = chartRegistry[view] || [];
+  const macroCh = charts.find(c => c && c.$role === 'macro');
+  if (!macroCh) return;
+  const ds = macroCh.data.datasets[idx];
+  if (!ds) return;
+  ds.hidden = !ds.hidden;
+  macroCh.update();
+  const btn = document.querySelector('#' + view + '-macro-toggles button[data-series-idx="' + idx + '"]');
+  if (btn) btn.classList.toggle('off', ds.hidden);
+}
+
+// ===== VIEW 1 =====
+let v1Scale = 'linear';
+let v1CurrentStock = null;  // single-select
+
+function initV1() {
+  // Multiasset Phase 2b revised: 전체 사이클 = 시계열 inline buttons
+  renderMaButtonsChrono('v1');
+}
+
+function setV1Scale(scale) {
+  v1Scale = scale;
+  document.getElementById('v1-linear').classList.toggle('active', scale === 'linear');
+  document.getElementById('v1-log').classList.toggle('active', scale === 'log');
+  if (maSelection.v1) renderMaChart('v1', maSelection.v1);
+}
+
+// V1 일봉/주봉 토글 (V1 default = daily, BT 선호)
+let v1Interval = 'daily';
+function setV1Interval(interval) {
+  v1Interval = interval;
+  document.getElementById('v1-weekly').classList.toggle('active', interval === 'weekly');
+  document.getElementById('v1-daily').classList.toggle('active', interval === 'daily');
+  const mBtn = document.getElementById('v1-monthly');
+  if (mBtn) mBtn.classList.toggle('active', interval === 'monthly');
+  if (maSelection.v1) renderMaChart('v1', maSelection.v1);
+}
+
+function renderV1() {
+  destroyView('v1');
+  zoomStates.v1 = { zoomed: false };
+  document.getElementById('v1-zoom').style.display = 'none';
+
+  if (!v1CurrentStock) {
+    document.getElementById('v1-legend').innerHTML = '<div class="legend-item" style="color:#8b949e;">종목을 선택하면 3단 차트가 표시됩니다</div>';
+    return;
+  }
+
+  const stock = v1CurrentStock;
+  const color = stockColorMap[stock.id];
+  const stockMeta = META[stock.id];
+  const stockRaw = STOCKS_RAW[stock.id] || [];
+  const kospiWeekly = toWeekly(KOSPI_RAW);
+  const stockWeekly = toWeekly(stockRaw);
+
+  document.getElementById('v1-title').textContent = fmtStockLabel(stock.era, stock.name) + ' × KOSPI 전체';
+  document.getElementById('v1-meta').textContent =
+    'KOSPI ' + (kospiWeekly.length ? (new Date(kospiWeekly[0].x).toISOString().slice(0,10) + ' ~ 현재') : '') +
+    ' | ' + stock.name + ' ' + (stockWeekly.length ? new Date(stockWeekly[0].x).toISOString().slice(0,10) : '?') +
+    ' ~ | 주봉 | ' + (v1Scale === 'log' ? '로그' : '리니어');
+  document.getElementById('v1-stock-label').textContent = stock.name;
+
+  // Build longterm (outer) + lifecycle (inner) zones for this stock
+  const zoneAnn = {};
+  STOCK_ZONES.forEach((z, i) => {
+    if (z.stockId !== stock.id) return;
+    if (stock.cycleId && z.cycleId && z.cycleId !== stock.cycleId) return;
+    // Outer 중장기 박스 — 인디고 톤 (지수 사이클 박스와 동일 시각 언어)
+    if (z.longterm && z.longterm.start && z.longterm.end) {
+      const lt = z.longterm;
+      const closed = lt.status === '종료';
+      let statusSuffix = lt.status;
+      if (lt.rs_recovery) statusSuffix += ' • RS ' + lt.rs_recovery.slice(2);
+      const ltLabel = z.label + ' [' + statusSuffix + ']';
+      zoneAnn['lt_' + i] = {
+        type: 'box',
+        xMin: new Date(lt.start).getTime(),
+        xMax: new Date(lt.end).getTime(),
+        backgroundColor: 'rgba(40, 53, 147, 0.07)',
+        borderColor: 'rgba(40, 53, 147, 0.75)',
+        borderWidth: 1,
+        borderDash: closed ? undefined : [6, 4],
+        label: { display: true, content: ltLabel, position: { x: 'center', y: 'start' }, color: '#283593', font: { size: 11, weight: 'bold' }, backgroundColor: 'transparent' }
+      };
+    }
+    // Inner lifecycle box (관성~전고점 트라이) — 보라 점선
+    if (z.lifecycle && z.lifecycle.box_start && z.lifecycle.box_end) {
+      zoneAnn['lc_' + i] = {
+        type: 'box',
+        xMin: new Date(z.lifecycle.box_start).getTime(),
+        xMax: new Date(z.lifecycle.box_end).getTime(),
+        backgroundColor: 'rgba(155, 89, 182, 0.08)',
+        borderColor: 'rgba(155, 89, 182, 0.55)',
+        borderWidth: 1,
+        borderDash: [3, 3],
+        label: { display: true, content: 'LC', position: 'start', color: '#9B59B6', font: { size: 9 }, backgroundColor: 'transparent' }
+      };
+    }
+  });
+
+  // 전체 데이터를 항상 전달 — 토글은 dataset.hidden 으로 제어
+  const nasdaqWeekly = toWeekly(NASDAQ_RAW);
+  const sp500Weekly = toWeekly(SP500_RAW);
+  const kosdaqWeekly = toWeekly(KOSDAQ_RAW);
+
+  // 미국 박스는 US_MARKET_CYCLES 기반 — nasdaq/sp500 공통이므로 한 번만 호출
+  const usAnn = buildAllCyclesIndexAnn('nasdaq', 'v1');
+  const krAnn = Object.assign({}, buildAllCyclesIndexAnn('kospi',  'v1'), buildAllCyclesIndexAnn('kosdaq', 'v1'));
+  const usIndexCh = makeIndexChart('v1-us-price', nasdaqWeekly, sp500Weekly, v1Scale, 'v1', 'us-price', usAnn);
+  const priceCh = makeIndexChart('v1-price', kospiWeekly, kosdaqWeekly, v1Scale, 'v1', 'price', krAnn);
+  const stockCh = makePriceChart('v1-stock', stockWeekly, stock.name, color, zoneAnn, v1Scale, 'v1', 'stock');
+  const volCh = makeVolumeChart('v1-volume', stockWeekly, 'v1');
+
+  chartRegistry.v1 = [usIndexCh, priceCh, stockCh, volCh];
+
+  // === 합집합 X축 padding — 4 패널 시점 sync (한국 영업일 ∪ 미국 영업일) ===
+  const _v1UnionXSet = new Set();
+  kospiWeekly.forEach(d => _v1UnionXSet.add(d.x));
+  nasdaqWeekly.forEach(d => _v1UnionXSet.add(d.x));
+  const _v1UnionX = Array.from(_v1UnionXSet).sort((a, b) => a - b);
+  const _v1GhostData = _v1UnionX.map(t => ({ x: t, y: null }));
+  [usIndexCh, priceCh, stockCh, volCh].forEach(ch => {
+    ch.data.datasets.push({
+      label: '_xunion', data: _v1GhostData,
+      borderColor: 'transparent', backgroundColor: 'transparent',
+      pointRadius: 0, fill: false, _xunion: true,
+      yAxisID: ch.options.scales.y ? 'y' : undefined,
+      order: 999
+    });
+    ch.update('none');
+  });
+
+  // x-축 정렬: 4개 패널 모두 동일 구간 강제
+  const allDataArrays = [nasdaqWeekly, sp500Weekly, kospiWeekly, kosdaqWeekly, stockWeekly].filter(a => a.length);
+  if (allDataArrays.length > 0) {
+    const xMinMs = Math.min(...allDataArrays.map(a => a[0].x));
+    const xMaxMs = Math.max(...allDataArrays.map(a => a[a.length-1].x));
+    [usIndexCh, priceCh, stockCh, volCh].forEach(ch => {
+      ch.options.scales.x.min = xMinMs;
+      ch.options.scales.x.max = xMaxMs;
+      ch.update('none');
+    });
+  }
+
+  // Legend
+  let legendHTML = '<div class="legend-item"><div class="legend-dot" style="background:#ffa500"></div>NASDAQ</div>';
+  legendHTML += '<div class="legend-item"><div class="legend-dot" style="background:#00aa44"></div>S&P500</div>';
+  legendHTML += '<div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div>KOSPI</div>';
+  legendHTML += '<div class="legend-item"><div class="legend-dot" style="background:#4ECDC4"></div>KOSDAQ</div>';
+  legendHTML += '<div class="legend-item"><div class="legend-dot" style="background:' + color + '"></div>' + stock.name + '</div>';
+  ['5','10','20','60','120'].forEach(p => {
+    legendHTML += '<div class="legend-item"><div class="legend-line" style="background:' + MA_COLORS['ma' + p] + '"></div>MA' + p + '</div>';
+  });
+  legendHTML += '<div class="legend-item"><div class="legend-line" style="background:' + VOL_UP + '"></div>거래대금 ▲</div>';
+  legendHTML += '<div class="legend-item"><div class="legend-line" style="background:' + VOL_DN + '"></div>거래대금 ▼</div>';
+  document.getElementById('v1-legend').innerHTML = legendHTML;
+
+  attachZoomEvents(document.getElementById('v1-us-price'), () => usIndexCh, 'v1');
+  attachZoomEvents(document.getElementById('v1-price'), () => priceCh, 'v1');
+  attachZoomEvents(document.getElementById('v1-stock'), () => stockCh, 'v1');
+  attachZoomEvents(document.getElementById('v1-volume'), () => volCh, 'v1');
+}
+
+// ===== 토글 함수 =====
+function _setIndexVisibility(ch, indexId, visible) {
+  // _indexId가 일치하는 모든 dataset (캔들 + MA5/10/20/60/120) 일괄 hide/show
+  if (!ch) return;
+  ch.data.datasets.forEach((ds, i) => {
+    if (ds._indexId === indexId) {
+      ds.hidden = !visible;
+      if (typeof ch.setDatasetVisibility === 'function') {
+        ch.setDatasetVisibility(i, visible);
+      } else {
+        const m = ch.getDatasetMeta(i);
+        if (m) m.hidden = !visible;
+      }
+    }
+  });
+  ch.update('none');
+}
+
+function toggleUSIndex(view, index) {
+  const btn = document.getElementById(view + '-us-' + index);
+  const key = 'us_' + index;
+  toggleStates[view][key] = !toggleStates[view][key];
+  if (btn) btn.classList.toggle('active', toggleStates[view][key]);
+  if (chartRegistry[view] && chartRegistry[view][0]) {
+    _setIndexVisibility(chartRegistry[view][0], index, toggleStates[view][key]);
+  }
+}
+
+function toggleKRIndex(view, index) {
+  const btn = document.getElementById(view + '-kr-' + index);
+  const key = 'kr_' + index;
+  toggleStates[view][key] = !toggleStates[view][key];
+  if (btn) btn.classList.toggle('active', toggleStates[view][key]);
+  if (chartRegistry[view] && chartRegistry[view][1]) {
+    _setIndexVisibility(chartRegistry[view][1], index, toggleStates[view][key]);
+  }
+}
+
+// ===== VIEW 2 =====
+let v2Scale = 'linear';
+let v2Interval = 'daily';
+let v2CurrentCycle = null;
+let v2CurrentStock = null;
+let v2Expanded = false;
+
+function initV2() {
+  // Multiasset Phase 2b revised: 개별 사이클 = 자산군별 grouped buttons
+  renderMaButtonsGrouped('v2');
+}
+
+function selectCycle(cycleId, btn) {
+  document.querySelectorAll('#v2-cycle-btns .cycle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  v2CurrentCycle = CYCLES.find(c => c.id === cycleId);
+  v2Expanded = false;
+  document.getElementById('v2-expand').classList.remove('active');
+
+  const sb = document.getElementById('v2-stock-btns');
+  sb.innerHTML = '';
+  v2CurrentCycle.stocks.forEach((s, i) => {
+    const color = stockColorMap[s.id];
+    const b = document.createElement('button');
+    b.className = 'stock-btn';
+    b.style.setProperty('--sc', color);
+    b.textContent = formatStockLabel(s);
+    if (i === 0) { b.classList.add('on'); v2CurrentStock = s; }
+    b.onclick = () => {
+      document.querySelectorAll('#v2-stock-btns .stock-btn').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      v2CurrentStock = s;
+      renderV2();
+    };
+    sb.appendChild(b);
+  });
+  if (v2CurrentCycle.stocks.length > 0) v2CurrentStock = v2CurrentCycle.stocks[0];
+  renderV2();
+}
+
+function setV2Scale(scale) {
+  v2Scale = scale;
+  document.getElementById('v2-linear').classList.toggle('active', scale === 'linear');
+  document.getElementById('v2-log').classList.toggle('active', scale === 'log');
+  if (maSelection.v2) renderMaChart('v2', maSelection.v2);
+}
+function setV2Interval(interval) {
+  v2Interval = interval;
+  document.getElementById('v2-daily').classList.toggle('active', interval === 'daily');
+  const v2mBtn = document.getElementById('v2-monthly');
+  if (v2mBtn) v2mBtn.classList.toggle('active', interval === 'monthly');
+  document.getElementById('v2-weekly').classList.toggle('active', interval === 'weekly');
+  if (maSelection.v2) renderMaChart('v2', maSelection.v2);
+}
+function toggleExpand() {
+  v2Expanded = !v2Expanded;
+  document.getElementById('v2-expand').classList.toggle('active');
+  renderV2();
+}
+
+function renderV2() {
+  if (!v2CurrentCycle || !v2CurrentStock) return;
+  destroyView('v2');
+  zoomStates.v2 = { zoomed: false };
+  document.getElementById('v2-zoom').style.display = 'none';
+
+  const cycle = v2CurrentCycle;
+  const stock = v2CurrentStock;
+  const color = stockColorMap[stock.id];
+  const stockRaw = STOCKS_RAW[stock.id];
+  const stockMeta = META[stock.id];
+  if (!stockRaw) return;
+
+  let rangeStart, rangeEnd;
+  if (v2Expanded && stockMeta) {
+    rangeStart = stockMeta.start;
+    const endD = new Date(cycle.end); endD.setFullYear(endD.getFullYear() + 2);
+    rangeEnd = endD.toISOString().slice(0,10);
+  } else {
+    const startD = new Date(cycle.start); startD.setFullYear(startD.getFullYear() - 2);
+    rangeStart = startD.toISOString().slice(0,10);
+    const endD = new Date(cycle.end); endD.setFullYear(endD.getFullYear() + 2);
+    rangeEnd = endD.toISOString().slice(0,10);
+  }
+
+  const kospiF = filterByDate(KOSPI_RAW, rangeStart, rangeEnd);
+  const kosdaqF = filterByDate(KOSDAQ_RAW, rangeStart, rangeEnd);
+  const nasdaqF = filterByDate(NASDAQ_RAW, rangeStart, rangeEnd);
+  const sp500F = filterByDate(SP500_RAW, rangeStart, rangeEnd);
+  const stockF = filterByDate(stockRaw, rangeStart, rangeEnd);
+
+  // 전체 데이터를 항상 전달 — 토글은 dataset.hidden 으로 제어
+  const nasdaqProc = v2Interval === 'weekly' ? toWeekly(nasdaqF) : toDaily(nasdaqF);
+  const sp500Proc = v2Interval === 'weekly' ? toWeekly(sp500F) : toDaily(sp500F);
+  const kospiProc = v2Interval === 'weekly' ? toWeekly(kospiF) : toDaily(kospiF);
+  const kosdaqProc = v2Interval === 'weekly' ? toWeekly(kosdaqF) : toDaily(kosdaqF);
+  const stockProc = v2Interval === 'weekly' ? toWeekly(stockF) : toDaily(stockF);
+
+  document.getElementById('v2-title').textContent = cycle.name + ' — ' + stock.name;
+  const expandLabel = v2Expanded ? ('상장일(' + (stockMeta ? stockMeta.start : '?') + ')부터') : '사이클 ±2년';
+  document.getElementById('v2-meta').textContent =
+    '사이클 구간: ' + cycle.start + ' ~ ' + cycle.end + ' | ' + expandLabel + ' | ' +
+    (v2Interval === 'daily' ? '일봉' : '주봉') + ' | ' + (v2Scale === 'log' ? '로그' : '리니어');
+  document.getElementById('v2-stock-label').textContent = stock.name;
+
+  // Cycle zone annotation (KOSPI 자동 탐지: 3-Step Cascade + 2단계 휩쏘)
+  // status 종료 = 실선, 조정중/진행중 = 점선
+  const cycClosed = cycle.status === '종료';
+  const cycLabel = cycle.name + (cycle.status ? ' [' + cycle.status + ']' : '');
+  const ann = {
+    cycleZone: {
+      type: 'box',
+      xMin: new Date(cycle.start).getTime(), xMax: new Date(cycle.end).getTime(),
+      backgroundColor: 'rgba(40, 53, 147, 0.07)',
+      borderColor: 'rgba(40, 53, 147, 0.75)', borderWidth: 1,
+      borderDash: cycClosed ? undefined : [4, 4],
+      label: { display: true, content: cycLabel, position: 'start', color: '#283593', font: { size: 10, weight: 'bold' } }
+    }
+  };
+  const stockAnn = {};
+  // Outer 중장기 박스 — 지수 사이클 박스와 동일 인디고 톤 (시각 언어 통일)
+  if (stock.longterm && stock.longterm.start && stock.longterm.end) {
+    const lt = stock.longterm;
+    const closed = lt.status === '종료';
+    stockAnn.longtermZone = {
+      type: 'box',
+      xMin: new Date(lt.start).getTime(), xMax: new Date(lt.end).getTime(),
+      backgroundColor: 'rgba(40, 53, 147, 0.07)',
+      borderColor: 'rgba(40, 53, 147, 0.75)',
+      borderWidth: 1,
+      borderDash: closed ? undefined : [6, 4],
+      label: { display: true, content: fmtStockLabel(stock.era, stock.name) + ' [' + lt.status + ']', position: 'end', color: '#283593', font: { size: 11, weight: 'bold' }, backgroundColor: 'transparent' }
+    };
+  }
+  // Lifecycle box (관성~전고점 트라이)
+  if (stock.lifecycle && stock.lifecycle.box_start && stock.lifecycle.box_end) {
+    const lc = stock.lifecycle;
+    stockAnn.lifecycleZone = {
+      type: 'box',
+      xMin: new Date(lc.box_start).getTime(), xMax: new Date(lc.box_end).getTime(),
+      backgroundColor: 'rgba(155, 89, 182, 0.08)', borderColor: 'rgba(155, 89, 182, 0.55)',
+      borderWidth: 1, borderDash: [3, 3],
+      label: { display: true, content: 'Lifecycle', position: 'start', color: '#9B59B6', font: { size: 9 }, backgroundColor: 'transparent' }
+    };
+    // F marker
+    if (lc.F) {
+      stockAnn.lifecycleF = {
+        type: 'line', scaleID: 'x',
+        value: new Date(lc.F).getTime(),
+        borderColor: 'rgba(231, 76, 60, 0.55)', borderWidth: 1, borderDash: [2, 2],
+        label: { display: true, content: 'F', position: 'start', color: '#E74C3C', font: { size: 9, weight: 'bold' }, backgroundColor: 'transparent', yAdjust: 10 }
+      };
+    }
+    // peak_try marker
+    if (lc.peak_try) {
+      stockAnn.lifecyclePT = {
+        type: 'line', scaleID: 'x',
+        value: new Date(lc.peak_try).getTime(),
+        borderColor: 'rgba(155, 89, 182, 0.55)', borderWidth: 1, borderDash: [2, 2],
+        label: { display: true, content: '전고점 트라이', position: 'start', color: '#9B59B6', font: { size: 9, weight: 'bold' }, backgroundColor: 'transparent', yAdjust: 25 }
+      };
+    }
+  }
+
+  // 미국 박스: US_MARKET_CYCLES 와 cycle 의 ±2년 윈도우 overlap 사이클들 — 한 번 호출
+  const usAnn = buildCycleIndexAnn(cycle, 'nasdaq', 'v2');
+  // 한국 박스: KOSPI/KOSDAQ 각각의 indexZones 별도
+  const krAnn = Object.assign({}, buildCycleIndexAnn(cycle, 'kospi', 'v2'));
+  const _kqAnn = buildCycleIndexAnn(cycle, 'kosdaq', 'v2');
+  if (_kqAnn.cycleZoneIdx) krAnn.cycleZoneIdxKq = _kqAnn.cycleZoneIdx;
+  const usIndexCh = makeIndexChart('v2-us-price', nasdaqProc, sp500Proc, v2Scale, 'v2', 'us-price', usAnn);
+  const priceCh = makeIndexChart('v2-price', kospiProc, kosdaqProc, v2Scale, 'v2', 'price', krAnn);
+  const stockCh = makePriceChart('v2-stock', stockProc, stock.name, color, stockAnn, v2Scale, 'v2', 'stock');
+  const volCh = makeVolumeChart('v2-volume', stockProc, 'v2');
+  chartRegistry.v2 = [usIndexCh, priceCh, stockCh, volCh];
+
+  // === 합집합 X축 padding — 4 패널 시점 sync (한국 영업일 ∪ 미국 영업일) ===
+  // chart.js timeseries 는 모든 dataset 의 X 값 union 을 X축 카테고리로 사용.
+  // ghost dataset 을 모든 패널에 동일하게 주입하면 4 패널이 같은 X 시퀀스를 가짐.
+  const _unionXSet = new Set();
+  kospiProc.forEach(d => _unionXSet.add(d.x));
+  nasdaqProc.forEach(d => _unionXSet.add(d.x));
+  const unionX = Array.from(_unionXSet).sort((a, b) => a - b);
+  const ghostData = unionX.map(t => ({ x: t, y: null }));
+  [usIndexCh, priceCh, stockCh, volCh].forEach(ch => {
+    ch.data.datasets.push({
+      label: '_xunion', data: ghostData,
+      borderColor: 'transparent', backgroundColor: 'transparent',
+      pointRadius: 0, fill: false, _xunion: true,
+      yAxisID: ch.options.scales.y ? 'y' : undefined,
+      order: 999
+    });
+    ch.update('none');
+  });
+
+  // x-축 정렬: 4개 패널 모두 동일한 [rangeStart, rangeEnd]로 강제
+  const xMinMs = new Date(rangeStart).getTime();
+  const xMaxMs = new Date(rangeEnd).getTime();
+  [usIndexCh, priceCh, stockCh, volCh].forEach(ch => {
+    ch.options.scales.x.min = xMinMs;
+    ch.options.scales.x.max = xMaxMs;
+    ch.update('none');
+  });
+
+  // Legend
+  let lg = '<div class="legend-item"><div class="legend-dot" style="background:#ffa500"></div>NASDAQ</div>';
+  lg += '<div class="legend-item"><div class="legend-dot" style="background:#00aa44"></div>S&P500</div>';
+  lg += '<div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div>KOSPI</div>';
+  lg += '<div class="legend-item"><div class="legend-dot" style="background:#4ECDC4"></div>KOSDAQ</div>';
+  lg += '<div class="legend-item"><div class="legend-dot" style="background:' + color + '"></div>' + stock.name + '</div>';
+  ['5','10','20','60','120'].forEach(p => {
+    lg += '<div class="legend-item"><div class="legend-line" style="background:' + MA_COLORS['ma' + p] + '"></div>MA' + p + '</div>';
+  });
+  lg += '<div class="legend-item"><div class="legend-line" style="background:' + VOL_UP + '"></div>거래대금 ▲</div>';
+  lg += '<div class="legend-item"><div class="legend-line" style="background:' + VOL_DN + '"></div>거래대금 ▼</div>';
+  document.getElementById('v2-legend').innerHTML = lg;
+
+  attachZoomEvents(document.getElementById('v2-us-price'), () => usIndexCh, 'v2');
+  attachZoomEvents(document.getElementById('v2-price'), () => priceCh, 'v2');
+  attachZoomEvents(document.getElementById('v2-stock'), () => stockCh, 'v2');
+  attachZoomEvents(document.getElementById('v2-volume'), () => volCh, 'v2');
+}
+
+// ===== TAB SWITCHING =====
+// Phase B-2a-2: 거래량 ↔ OI 토글 (mutually exclusive)
+function toggleVolMode(view, mode) {
+  if (typeof chartRegistry === 'undefined') return;
+  const charts = chartRegistry[view] || [];
+  // chartRegistry index 3 = volCh (renderMaChart 에서 [usCh, benchCh, mainCh, volCh] 순서)
+  const volCh = charts[3];
+  if (!volCh) return;
+  // Phase C-3: oi 는 COT 또는 Crypto 둘 다 가능. spec 은 COT. fund 는 Crypto.
+  if (mode === 'oi'   && !volCh.$cotAvailable && !volCh.$cryptoAvailable) return;
+  if (mode === 'spec' && !volCh.$cotAvailable) return;
+  if (mode === 'fund' && !volCh.$cryptoAvailable) return;
+
+  let ohlc;
+  if (mode === 'oi')        ohlc = volCh.$oiOhlc;
+  else if (mode === 'spec') ohlc = volCh.$specOhlc;
+  else if (mode === 'fund') ohlc = volCh.$fundOhlc;
+  else                      ohlc = volCh.$volOhlc;
+  if (!ohlc) return;
+
+  // dataset.data 를 새 ohlc 로 재변환
+  const ds = volCh.data.datasets.find(d => d._volume);
+  if (!ds) return;
+  ds.data = ohlc.map((d, i) => {
+    // Spec Net mode: .up 이 coalesceCotSpecToOhlc 에서 ncnet>=0 부호 기반으로 미리 설정됨
+    // 거래량/OI mode: 캔들과 정확 일치 (당일 open vs close)
+    const up = (d.up !== undefined && d.up !== null) ? d.up : (d.c >= d.o);
+    return { x: d.x, y: d.v, v: d.v, up,
+             oi: d.oi, ncnet: d.ncnet, cnl: d.cnl, cns: d.cns };
+  });
+  volCh.$volMode = mode;
+
+  // Y scale: beginAtZero true → zeroY 기준 양수↑/음수↓ 둘 다 표시 (Spec Net 음수도 OK)
+  if (volCh.scales && volCh.scales.y) {
+    volCh.scales.y.options.beginAtZero = true;
+  }
+  volCh.update('none');
+
+  // 버튼 active 상태 swap (4-way: vol/oi/spec/fund)
+  ['vol', 'oi', 'spec', 'fund'].forEach(m => {
+    const btn = document.getElementById(view + '-vol-mode-' + m);
+    if (btn) btn.classList.toggle('active', m === mode);
+  });
+
+  // 패널 라벨 swap
+  const lbl = document.querySelector('#view-' + view + ' .panel-volume .panel-label');
+  if (lbl) {
+    if (mode === 'oi') {
+      // OI 단위: COT = contracts, Crypto = BTC/ETH base
+      const unit = volCh.$cryptoAvailable ? 'BTC/ETH contracts (base)' : 'contracts';
+      lbl.textContent = '미결제약정 OI (' + unit + ')';
+    } else if (mode === 'spec') {
+      lbl.textContent = '투기자산 순포지션 Spec Net (contracts, +long/-short)';
+    } else if (mode === 'fund') {
+      lbl.textContent = '펀딩비 Funding Rate (% per 8h, +long/-short)';
+    } else {
+      // 거래량 라벨 = selectMaButton 이 설정한 ASSET_VOL_UNIT 기준 — re-derive
+      const evt = (typeof maSelection !== 'undefined' && maSelection[view]) ? maSelection[view] : null;
+      if (evt) {
+        const fallbackMap = {
+          'eq-kr': '거래대금 (억원)', 'eq-gl': '거래대금/거래량', 'cm': '거래량 (contracts)',
+          'cr': '거래대금 (USD)', 'fx': '거래량 (참고)', 'bd': '거래대금/지수'
+        };
+        const assetMap = {
+          'POSCO':'거래대금 (억원)','KAKAO':'거래대금 (억원)','ECOPRO':'거래대금 (억원)',
+          'HD_HEAVY':'거래대금 (억원)','HANWHA_OCEAN':'거래대금 (억원)','DOOSAN_E':'거래대금 (억원)',
+          'SK_HYNIX':'거래대금 (억원)','SAMSUNG_ELEC':'거래대금 (억원)',
+          'TSLA':'거래대금 (USD M)','NVDA':'거래대금 (USD M)','GME':'거래대금 (USD M)',
+          'TLRY':'거래대금 (USD M)','ARKK':'거래대금 (USD M)',
+          'GLD':'거래대금 (USD M)','SLV':'거래대금 (USD M)','URA':'거래대금 (USD M)','DBC':'거래대금 (USD M)',
+          'TLT':'거래대금 (USD M)','MOVE':'지수 (points)',
+          'SPX':'거래량 (shares, 참고)','NASDAQ':'거래량 (shares, 참고)','DJI':'거래량 (shares, 참고)',
+          'N225':'거래량 (shares, 참고)','KOSPI':'거래량 (shares, 참고)','KOSDAQ':'거래량 (shares, 참고)',
+          'WTI':'거래량 (contracts)','LBR':'거래량 (contracts)','NATGAS':'거래량 (contracts)','WHEAT':'거래량 (contracts)',
+          'BTC':'거래대금 (USD)','ETH':'거래대금 (USD)',
+          'GBPUSD':'거래량 (참고)','USDJPY':'거래량 (참고)','DXY':'거래량 (참고)',
+        };
+        lbl.textContent = assetMap[evt.asset] || fallbackMap[evt.ac] || '거래량';
+      } else {
+        lbl.textContent = '거래량';
+      }
+    }
+  }
+}
+
+function switchView(evt, viewId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('view-' + viewId).classList.add('active');
+  evt.target.classList.add('active');
+}
+
+// ===== INIT =====
+loadMaData().then(() => {
+  initV1();
+  initV2();
+  // Leading_stocks 패턴 — X축 스크롤바 attach (페이지 로드 시 한 번만)
+  if (typeof attachScrollbar === 'function') {
+    attachScrollbar('v1');
+    attachScrollbar('v2');
+  }
+});
+</script>
+</body>
+</html>
