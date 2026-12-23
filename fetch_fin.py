@@ -1,5 +1,5 @@
 import json,gzip,os,re,time,requests,html
-S=requests.Session();S.headers={'User-Agent':'SJS9401 market-dashboard (personal research; contact: https://github.com/SJS9401/market-dashboard/issues)','Accept-Encoding':'gzip, deflate'}
+S=requests.Session();S.headers={'User-Agent':'SJS9401 market-dashboard '+os.environ['SEC_CONTACT'],'Accept-Encoding':'gzip, deflate'}
 last=0
 def get(u,js=False):
     global last
@@ -65,5 +65,6 @@ for t in L['old']:
                         if len(w)>=3: break
                     O[t].append(dict(fm=fm,fd=fd,rp=rp,ac=ac,ex=ex,cov=cov,seg=[p[max(0,a-300):a+5000] for a in w]))
     print(t,len(O[t]),flush=True)
+    gzip.open('out_fin/old.json.gz','wt').write(json.dumps(O))
 gzip.open('out_fin/old.json.gz','wt').write(json.dumps(O))
 gzip.open('out_fin/facts.json.gz','wt').write(json.dumps(F,separators=(',',':')))

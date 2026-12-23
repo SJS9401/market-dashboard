@@ -8,31 +8,20 @@ permissions:
 jobs:
   f:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install requests yfinance
-      - run: python fetch_fin.py
-      - run: |
-          python - <<'E'
-          import json,yfinance as yf,time
-          o={}
-          for t in json.load(open('fin_list.json'))['all']:
-              for k in range(3):
-                  try:
-                      y=yf.Ticker(t);o[t]={'sp':[[i.strftime('%Y-%m-%d'),float(v)] for i,v in y.splits.items()]}
-                      try: o[t]['mc']=y.fast_info['marketCap'];o[t]['px']=y.fast_info['lastPrice'];o[t]['cur']=y.fast_info['currency']
-                      except Exception: pass
-                      try:
-                          q=y.quarterly_income_stmt;o[t]['q']={str(c.date()):{r:float(q.loc[r,c]) for r in ('Total Revenue','Operating Income','Net Income') if r in q.index and q.loc[r,c]==q.loc[r,c]} for c in q.columns}
-                      except Exception: pass
-                      break
-                  except Exception as e: print(t,e);time.sleep(20)
-              time.sleep(.6)
-          json.dump(o,open('out_fin/yf.json','w'));print(len(o))
-          E
+      - run: pip install -q requests
+      - name: fetch
+        run: |
+          git fetch -q --filter=tree:0 --unshallow origin main:refs/remotes/origin/main || git fetch -q --filter=tree:0 origin main:refs/remotes/origin/main
+          SEC_CONTACT=$(git log origin/main --format=%ae | grep -m1 '@gmail.com$' || true)
+          [ -n "$SEC_CONTACT" ] || { echo "no contact found"; exit 1; }
+          echo "::add-mask::$SEC_CONTACT"
+          export SEC_CONTACT
+          python fetch_fin.py
       - if: always()
         run: |
           git config user.name "github-actions[bot]"
