@@ -49,3 +49,4 @@ for i in range(0,len(ks),100):
     n+=1
 with gzip.open('out/monthly_dv.json.gz','wt') as f: json.dump(mon,f)
 json.dump({'src':{t:sorted(s) for t,s in U.items()},'fail':fail,'best':best},open('out/meta.json','w'))
+# rerun 1
