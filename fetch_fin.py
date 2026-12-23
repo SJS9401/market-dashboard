@@ -7,3 +7,4 @@ for u in ('https://www.sec.gov/files/company_tickers.json','https://data.sec.gov
     b=re.sub(r'\s+',' ',re.sub(r'<style.*?</style>|<[^>]+>',' ',r.text,flags=re.S))
     o+=f'{u} {r.status_code} {len(r.text)} {b[:1500] if r.status_code!=200 else "ok"}\n\n';time.sleep(2)
 open('out_fin/diag.txt','w').write(o);print(o)
+# run 2
