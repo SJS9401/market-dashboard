@@ -1,0 +1,3746 @@
+{
+ "generated_at": "2026-12-24T06:18:21.381607+09:00",
+ "base_date": "2026-12-23",
+ "base_date_source": "computed(weekday-only, 휴장일 미반영)",
+ "base_date_note": "미국 직전 영업일 데이터 (휴장일엔 그 전 영업일 스냅샷 — 데일리는 base_date + staleness_probe 를 함께 확인)",
+ "staleness_probe": [
+  {
+   "symbol": "NVDA",
+   "change_rate": "+4.15"
+  },
+  {
+   "symbol": "ANT",
+   "change_rate": "+11.30"
+  },
+  {
+   "symbol": "MU",
+   "change_rate": "-0.46"
+  }
+ ],
+ "units": {
+  "trading_amount": "USD(tamt 원시값 — probe 검증)",
+  "volume": "주"
+ },
+ "notes": [
+  "new-high NYS: NDAY=0/GUBN2=1 채택 (100건)",
+  "new-high NAS: NDAY=0/GUBN2=1 채택 (100건)",
+  "new-high AMS: NDAY=0/GUBN2=1 채택 (100건)",
+  "new-high 전수 보존 300건 (NYS 100, NAS 100, AMS 100) — tamt 미제공으로 정렬·컷 불가, 거래소당 100건은 API 1페이지 상한",
+  "new_highs = KIS 장중 신고가(최근 N분 돌파) — 52주 신고가 아님, 52주 판정에 쓰지 않는다"
+ ],
+ "rank_value": [
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA CORP",
+   "price": "140.5300",
+   "change_rate": "+4.15",
+   "volume": "139245873",
+   "tamt": 19190331755,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 1
+  },
+  {
+   "symbol": "ANT",
+   "name": "ANTHROPIC PBC",
+   "price": "153.4300",
+   "change_rate": "+11.30",
+   "volume": "109739385",
+   "tamt": 16445511095,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 2
+  },
+  {
+   "symbol": "MU",
+   "name": "MICRON TECHNOLOGY INC",
+   "price": "770.3300",
+   "change_rate": "-0.46",
+   "volume": "17361543",
+   "tamt": 13324062331,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 3
+  },
+  {
+   "symbol": "SPY",
+   "name": "STATE STREET SPDR S&P 500 ETF",
+   "price": "734.7048",
+   "change_rate": "+0.82",
+   "volume": "17070109",
+   "tamt": 12496892523,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 4
+  },
+  {
+   "symbol": "SPCX",
+   "name": "SPACE EXPLORATION TECHNOLOGIES CORP",
+   "price": "155.0719",
+   "change_rate": "+3.14",
+   "volume": "77353421",
+   "tamt": 12113819561,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 5
+  },
+  {
+   "symbol": "QQQ",
+   "name": "INVESCO QQQ TRUST UNIT SER 1",
+   "price": "677.6800",
+   "change_rate": "+1.27",
+   "volume": "15137925",
+   "tamt": 10198000147,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 6
+  },
+  {
+   "symbol": "VOO",
+   "name": "VANGUARD INDEX FUNDS S&P 500 ETF USD",
+   "price": "675.5550",
+   "change_rate": "+0.84",
+   "volume": "11317512",
+   "tamt": 7629853622,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 7
+  },
+  {
+   "symbol": "AAPL",
+   "name": "APPLE INC",
+   "price": "342.2300",
+   "change_rate": "+0.20",
+   "volume": "19031921",
+   "tamt": 6513416514,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 8
+  },
+  {
+   "symbol": "TSLA",
+   "name": "TESLA INC",
+   "price": "394.1500",
+   "change_rate": "+0.51",
+   "volume": "15289942",
+   "tamt": 5982278341,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 9
+  },
+  {
+   "symbol": "AVGO",
+   "name": "BROADCOM INC",
+   "price": "400.6650",
+   "change_rate": "+3.01",
+   "volume": "14311702",
+   "tamt": 5661533014,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 10
+  },
+  {
+   "symbol": "AMD",
+   "name": "ADVANCED MICRO DEVICES INC",
+   "price": "487.2900",
+   "change_rate": "+2.45",
+   "volume": "11686723",
+   "tamt": 5604724759,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 11
+  },
+  {
+   "symbol": "AMZN",
+   "name": "AMAZON COM INC",
+   "price": "273.3500",
+   "change_rate": "+0.19",
+   "volume": "17081436",
+   "tamt": 4652932325,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 12
+  },
+  {
+   "symbol": "MSFT",
+   "name": "MICROSOFT CORP",
+   "price": "460.4025",
+   "change_rate": "+0.33",
+   "volume": "9574550",
+   "tamt": 4392873169,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 13
+  },
+  {
+   "symbol": "META",
+   "name": "META PLATFORMS INC",
+   "price": "730.1537",
+   "change_rate": "-0.26",
+   "volume": "5886536",
+   "tamt": 4296602083,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 14
+  },
+  {
+   "symbol": "GOOGL",
+   "name": "ALPHABET INC",
+   "price": "289.6500",
+   "change_rate": "-0.09",
+   "volume": "14290842",
+   "tamt": 4129854259,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 15
+  },
+  {
+   "symbol": "SOXL",
+   "name": "DIREXION DAILY SEMICONDUCTOR BULL 3X ETF",
+   "price": "40.0300",
+   "change_rate": "+4.93",
+   "volume": "100922440",
+   "tamt": 3830652776,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 16
+  },
+  {
+   "symbol": "SNDK",
+   "name": "SANDISK CORP",
+   "price": "87.5201",
+   "change_rate": "+1.37",
+   "volume": "44049123",
+   "tamt": 3783217049,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 17
+  },
+  {
+   "symbol": "IVV",
+   "name": "ISHARES CORE S&P 500 ETF",
+   "price": "737.4600",
+   "change_rate": "+0.83",
+   "volume": "4623695",
+   "tamt": 3399070665,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 18
+  },
+  {
+   "symbol": "CSCO",
+   "name": "CISCO SYSTEMS INC",
+   "price": "131.3043",
+   "change_rate": "+0.52",
+   "volume": "20704654",
+   "tamt": 2717870528,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 19
+  },
+  {
+   "symbol": "INTC",
+   "name": "INTEL CORP",
+   "price": "57.8172",
+   "change_rate": "+1.67",
+   "volume": "44786196",
+   "tamt": 2548722010,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 20
+  },
+  {
+   "symbol": "GOOG",
+   "name": "ALPHABET INC",
+   "price": "285.7200",
+   "change_rate": "-0.10",
+   "volume": "8787203",
+   "tamt": 2505223546,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 21
+  },
+  {
+   "symbol": "IWM",
+   "name": "ISHARES TRUST RUSSELL 2000 ETF",
+   "price": "267.0500",
+   "change_rate": "+0.55",
+   "volume": "8497146",
+   "tamt": 2260957669,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 22
+  },
+  {
+   "symbol": "TQQQ",
+   "name": "PROSHARES TRUST ULTRAPRO QQQ USD",
+   "price": "53.8200",
+   "change_rate": "+3.73",
+   "volume": "41784664",
+   "tamt": 2199376144,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 23
+  },
+  {
+   "symbol": "SOXS",
+   "name": "DIREXION DAILY SEMICONDUCTOR BEAR 3X ETF",
+   "price": "35.9100",
+   "change_rate": "-4.90",
+   "volume": "54975280",
+   "tamt": 2107135555,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 24
+  },
+  {
+   "symbol": "SGOV",
+   "name": "ISHARES 0-3 MONTH TREASURY BOND ETF",
+   "price": "100.3300",
+   "change_rate": "+0.03",
+   "volume": "20886217",
+   "tamt": 2095322815,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 25
+  },
+  {
+   "symbol": "PLTR",
+   "name": "PALANTIR TECH INC",
+   "price": "207.7084",
+   "change_rate": "+0.95",
+   "volume": "9831653",
+   "tamt": 2035332008,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 26
+  },
+  {
+   "symbol": "MUB",
+   "name": "ISHARES TRUST NATIONAL MUNI BOND ETF",
+   "price": "101.4900",
+   "change_rate": "+0.09",
+   "volume": "19798185",
+   "tamt": 2008093001,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 27
+  },
+  {
+   "symbol": "CRWV",
+   "name": "COREWEAVE INC",
+   "price": "55.9722",
+   "change_rate": "+7.08",
+   "volume": "31218181",
+   "tamt": 1699586881,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 28
+  },
+  {
+   "symbol": "SMH",
+   "name": "VANECK ETF TR SEMICONDUCTOR ETF",
+   "price": "452.7500",
+   "change_rate": "+2.01",
+   "volume": "3777202",
+   "tamt": 1685117151,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 29
+  },
+  {
+   "symbol": "VTEB",
+   "name": "VANGUARD MUNICIPAL BOND FUNDS TAX-EXEMPT BOND IN",
+   "price": "47.4800",
+   "change_rate": "+0.06",
+   "volume": "35340073",
+   "tamt": 1676831304,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 30
+  },
+  {
+   "symbol": "NFLX",
+   "name": "NETFLIX INC",
+   "price": "64.7049",
+   "change_rate": "+2.38",
+   "volume": "24682048",
+   "tamt": 1592153762,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 31
+  },
+  {
+   "symbol": "APP",
+   "name": "APPLOVIN CORP",
+   "price": "495.5000",
+   "change_rate": "-0.42",
+   "volume": "3191311",
+   "tamt": 1583293248,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 32
+  },
+  {
+   "symbol": "SOXX",
+   "name": "ISHARES TRUST ISHARES SEMICONDUCTOR ETF",
+   "price": "143.1300",
+   "change_rate": "+1.79",
+   "volume": "11102466",
+   "tamt": 1564177899,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 33
+  },
+  {
+   "symbol": "WMT",
+   "name": "WALMART INC",
+   "price": "123.2500",
+   "change_rate": "+0.25",
+   "volume": "12189749",
+   "tamt": 1502822080,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 34
+  },
+  {
+   "symbol": "PANW",
+   "name": "PALO ALTO NETWORKS INC",
+   "price": "496.7000",
+   "change_rate": "+0.78",
+   "volume": "2984064",
+   "tamt": 1481458907,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 35
+  },
+  {
+   "symbol": "MRVL",
+   "name": "MARVELL TECHNOLOGY INC",
+   "price": "164.6400",
+   "change_rate": "+1.93",
+   "volume": "9011256",
+   "tamt": 1457117563,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 36
+  },
+  {
+   "symbol": "TSM",
+   "name": "TAIWAN SEMICONDUCTOR MANUFACTURING SPON ADS EACH",
+   "price": "350.8500",
+   "change_rate": "+1.08",
+   "volume": "4033138",
+   "tamt": 1392575965,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 37
+  },
+  {
+   "symbol": "TLT",
+   "name": "ISHARES TRUST 20+ YR TREAS BD ETF",
+   "price": "79.8792",
+   "change_rate": " -0.00",
+   "volume": "16922229",
+   "tamt": 1350158400,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 38
+  },
+  {
+   "symbol": "WDC",
+   "name": "WESTERN DIGITAL CORP",
+   "price": "364.6800",
+   "change_rate": "+3.75",
+   "volume": "3763021",
+   "tamt": 1346857021,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 39
+  },
+  {
+   "symbol": "MSTR",
+   "name": "STRATEGY INC",
+   "price": "61.4400",
+   "change_rate": "-0.11",
+   "volume": "21230418",
+   "tamt": 1283160593,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 40
+  },
+  {
+   "symbol": "MP",
+   "name": "MP MATERIALS CORP",
+   "price": "38.7731",
+   "change_rate": "-5.04",
+   "volume": "29577329",
+   "tamt": 1279482971,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 41
+  },
+  {
+   "symbol": "AMAT",
+   "name": "APPLIED MATERIALS INC",
+   "price": "302.9488",
+   "change_rate": "+1.00",
+   "volume": "4183007",
+   "tamt": 1247258538,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 42
+  },
+  {
+   "symbol": "STX",
+   "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
+   "price": "607.1464",
+   "change_rate": "+3.22",
+   "volume": "2074235",
+   "tamt": 1241345629,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 43
+  },
+  {
+   "symbol": "AGG",
+   "name": "ISHARES TRUST CORE US AGGREGATE BD ETF",
+   "price": "95.3800",
+   "change_rate": "+0.05",
+   "volume": "12708759",
+   "tamt": 1211347918,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 44
+  },
+  {
+   "symbol": "LRCX",
+   "name": "LAM RESEARCH CORP",
+   "price": "181.8900",
+   "change_rate": "+1.01",
+   "volume": "6668824",
+   "tamt": 1194481651,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 45
+  },
+  {
+   "symbol": "VIG",
+   "name": "VANGUARD SPECIALIZED FUNDS VANGUARD DIVIDEND APP",
+   "price": "242.8000",
+   "change_rate": "+0.55",
+   "volume": "4838846",
+   "tamt": 1175627260,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 46
+  },
+  {
+   "symbol": "BE",
+   "name": "BLOOM ENERGY CORPORATION",
+   "price": "217.5800",
+   "change_rate": "+5.11",
+   "volume": "5490533",
+   "tamt": 1161385629,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 47
+  },
+  {
+   "symbol": "JPM",
+   "name": "JPMORGAN CHASE & CO.",
+   "price": "308.8320",
+   "change_rate": "+0.43",
+   "volume": "3617922",
+   "tamt": 1116951694,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 48
+  },
+  {
+   "symbol": "CRWD",
+   "name": "CROWDSTRIKE HOLDINGS INC",
+   "price": "256.5000",
+   "change_rate": "+1.20",
+   "volume": "4209729",
+   "tamt": 1078874078,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 49
+  },
+  {
+   "symbol": "VTI",
+   "name": "VANGUARD INDEX FUNDS MORNINGSTAR TOTAL STK MARKE",
+   "price": "362.2800",
+   "change_rate": "+0.88",
+   "volume": "2892941",
+   "tamt": 1047147273,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 50
+  },
+  {
+   "symbol": "IEFA",
+   "name": "ISHARES TRUST CORE MSCI EAFE ETF",
+   "price": "90.2500",
+   "change_rate": "-2.20",
+   "volume": "10979196",
+   "tamt": 1017322951,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 51
+  },
+  {
+   "symbol": "MRNA",
+   "name": "MODERNA INC",
+   "price": "251.0000",
+   "change_rate": "+0.68",
+   "volume": "4059588",
+   "tamt": 1003326420,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 52
+  },
+  {
+   "symbol": "GLD",
+   "name": "SPDR GOLD TRUST GOLD SHARES NPV",
+   "price": "331.3300",
+   "change_rate": "+0.50",
+   "volume": "2980784",
+   "tamt": 989945362,
+   "excd": "AMS",
+   "is_etf": true,
+   "rank": 53
+  },
+  {
+   "symbol": "ASML",
+   "name": "ASML HOLDING NV EUR0.09 NY REGISTRY SHS 2012",
+   "price": "1369.5100",
+   "change_rate": "+1.45",
+   "volume": "727969",
+   "tamt": 985134612,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 54
+  },
+  {
+   "symbol": "SQQQ",
+   "name": "PROSHARES ULTRAPRO SHORT QQQ",
+   "price": "38.5500",
+   "change_rate": "-3.76",
+   "volume": "24530833",
+   "tamt": 969946900,
+   "excd": "NAS",
+   "is_etf": true,
+   "rank": 55
+  },
+  {
+   "symbol": "LLY",
+   "name": "ELI LILLY AND COMPANY",
+   "price": "1330.1293",
+   "change_rate": "+0.64",
+   "volume": "729747",
+   "tamt": 969777044,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 56
+  },
+  {
+   "symbol": "SHOP",
+   "name": "SHOPIFY INC",
+   "price": "178.3900",
+   "change_rate": "+1.35",
+   "volume": "5164023",
+   "tamt": 917377256,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 57
+  },
+  {
+   "symbol": "COST",
+   "name": "COSTCO WHOLESALE CORP",
+   "price": "1047.0000",
+   "change_rate": "-0.07",
+   "volume": "832221",
+   "tamt": 871774924,
+   "excd": "NAS",
+   "is_etf": false,
+   "rank": 58
+  },
+  {
+   "symbol": "IEMG",
+   "name": "ISHARES INC CORE MSCI EMERGING MKTS ETF",
+   "price": "69.4100",
+   "change_rate": "+0.43",
+   "volume": "12617302",
+   "tamt": 869987498,
+   "excd": "AMS",
+   "is_etf": false,
+   "rank": 59
+  },
+  {
+   "symbol": "COHR",
+   "name": "COHERENT CORP",
+   "price": "262.8800",
+   "change_rate": "+5.73",
+   "volume": "3353354",
+   "tamt": 852509371,
+   "excd": "NYS",
+   "is_etf": false,
+   "rank": 60
+  }
+ ],
+ "stocks": {
+  "NVDA": {
+   "last": "140.5394",
+   "rate": "+4.16",
+   "diff": null,
+   "tvol": "139246001",
+   "tamt": "19190349779",
+   "high": "141.3300",
+   "low": "133.6065",
+   "open": "133.9050",
+   "h52p": "242.9816",
+   "l52p": "118.2500",
+   "excd": "NAS"
+  },
+  "AMD": {
+   "last": "487.6350",
+   "rate": "+2.52",
+   "diff": null,
+   "tvol": "11686729",
+   "tamt": "5604727683",
+   "high": "490.2100",
+   "low": "467.3965",
+   "open": "470.0000",
+   "h52p": "658.5200",
+   "l52p": "188.2200",
+   "excd": "NAS"
+  },
+  "AVGO": {
+   "last": "400.5641",
+   "rate": "+2.99",
+   "diff": null,
+   "tvol": "14311767",
+   "tamt": "5661558992",
+   "high": "400.7588",
+   "low": "384.0000",
+   "open": "385.3100",
+   "h52p": "492.4112",
+   "l52p": "277.4882",
+   "excd": "NAS"
+  },
+  "MRVL": {
+   "last": "164.5480",
+   "rate": "+1.87",
+   "diff": null,
+   "tvol": "9011261",
+   "tamt": "1457118385",
+   "high": "164.8800",
+   "low": "157.1301",
+   "open": "158.0010",
+   "h52p": "329.7266",
+   "l52p": "70.6168",
+   "excd": "NAS"
+  },
+  "ALAB": {
+   "last": "212.3002",
+   "rate": "+1.89",
+   "diff": null,
+   "tvol": "1838603",
+   "tamt": "383686199",
+   "high": "213.0000",
+   "low": "202.4300",
+   "open": "204.4200",
+   "h52p": "499.4762",
+   "l52p": "97.8900",
+   "excd": "NAS"
+  },
+  "CRDO": {
+   "last": "97.2500",
+   "rate": "+4.22",
+   "diff": null,
+   "tvol": "3952641",
+   "tamt": "374277805",
+   "high": "97.9600",
+   "low": "90.9036",
+   "open": "91.7000",
+   "h52p": "308.6699",
+   "l52p": "83.5200",
+   "excd": "NAS"
+  },
+  "MU": {
+   "last": "770.3533",
+   "rate": "-0.46",
+   "diff": null,
+   "tvol": "17361717",
+   "tamt": "13324196490",
+   "high": "778.6500",
+   "low": "755.5000",
+   "open": "760.9700",
+   "h52p": "1254.6097",
+   "l52p": "267.9856",
+   "excd": "NAS"
+  },
+  "SNDK": {
+   "last": "87.5203",
+   "rate": "+1.37",
+   "diff": null,
+   "tvol": "44049149",
+   "tamt": "3783219319",
+   "high": "87.9100",
+   "low": "84.1600",
+   "open": "84.8850",
+   "h52p": "294.2987",
+   "l52p": "28.3250",
+   "excd": "NAS"
+  },
+  "WDC": {
+   "last": "364.6800",
+   "rate": "+3.75",
+   "diff": null,
+   "tvol": "3763021",
+   "tamt": "1346857021",
+   "high": "365.0000",
+   "low": "349.9800",
+   "open": "351.2200",
+   "h52p": "799.1886",
+   "l52p": "170.9877",
+   "excd": "NAS"
+  },
+  "STX": {
+   "last": "607.1200",
+   "rate": "+3.22",
+   "diff": null,
+   "tvol": "2074237",
+   "tamt": "1241346842",
+   "high": "608.6600",
+   "low": "582.6000",
+   "open": "584.1500",
+   "h52p": "1141.7918",
+   "l52p": "273.2234",
+   "excd": "NAS"
+  },
+  "SKHY": {
+   "last": "127.4600",
+   "rate": "+1.69",
+   "diff": null,
+   "tvol": "6368348",
+   "tamt": "800910464",
+   "high": "128.0500",
+   "low": "122.7000",
+   "open": "123.4000",
+   "h52p": "199.8650",
+   "l52p": "101.9100",
+   "excd": "NAS"
+  },
+  "INTC": {
+   "last": "57.8170",
+   "rate": "+1.67",
+   "diff": null,
+   "tvol": "44786254",
+   "tamt": "2548725374",
+   "high": "58.3850",
+   "low": "55.3600",
+   "open": "55.9500",
+   "h52p": "142.3500",
+   "l52p": "34.9500",
+   "excd": "NAS"
+  },
+  "ARM": {
+   "last": "187.8657",
+   "rate": "+0.39",
+   "diff": null,
+   "tvol": "2274745",
+   "tamt": "423058513",
+   "high": "188.3600",
+   "low": "183.0195",
+   "open": "184.2200",
+   "h52p": "452.7000",
+   "l52p": "100.0200",
+   "excd": "NAS"
+  },
+  "TSM": {
+   "last": "351.0000",
+   "rate": "+1.13",
+   "diff": null,
+   "tvol": "4033289",
+   "tamt": "1392628793",
+   "high": "351.0000",
+   "low": "338.9700",
+   "open": "339.5300",
+   "h52p": "485.9564",
+   "l52p": "288.0406",
+   "excd": "NYS"
+  },
+  "GFS": {
+   "last": "38.0400",
+   "rate": "+0.85",
+   "diff": null,
+   "tvol": "1954912",
+   "tamt": "73752433",
+   "high": "38.5000",
+   "low": "36.9504",
+   "open": "37.3100",
+   "h52p": "91.9054",
+   "l52p": "33.9466",
+   "excd": "NAS"
+  },
+  "UMC": {
+   "last": "12.7600",
+   "rate": "-0.00",
+   "diff": null,
+   "tvol": "3502376",
+   "tamt": "44348897",
+   "high": "12.9100",
+   "low": "12.3400",
+   "open": "12.4600",
+   "h52p": "28.4590",
+   "l52p": "7.5619",
+   "excd": "NYS"
+  },
+  "AMAT": {
+   "last": "302.9500",
+   "rate": "+1.00",
+   "diff": null,
+   "tvol": "4183088",
+   "tamt": "1247283020",
+   "high": "303.7400",
+   "low": "290.6000",
+   "open": "295.9000",
+   "h52p": "737.7688",
+   "l52p": "254.6673",
+   "excd": "NAS"
+  },
+  "LRCX": {
+   "last": "181.8900",
+   "rate": "+1.01",
+   "diff": null,
+   "tvol": "6668824",
+   "tamt": "1194481651",
+   "high": "182.4800",
+   "low": "175.3000",
+   "open": "177.3000",
+   "h52p": "437.3370",
+   "l52p": "169.9835",
+   "excd": "NAS"
+  },
+  "KLAC": {
+   "last": "141.8515",
+   "rate": "+2.50",
+   "diff": null,
+   "tvol": "4511452",
+   "tamt": "628085288",
+   "high": "142.0000",
+   "low": "135.1200",
+   "open": "136.0000",
+   "h52p": "306.5637",
+   "l52p": "120.7774",
+   "excd": "NAS"
+  },
+  "ASML": {
+   "last": "1370.4627",
+   "rate": "+1.52",
+   "diff": null,
+   "tvol": "727971",
+   "tamt": "985137342",
+   "high": "1373.4100",
+   "low": "1333.7300",
+   "open": "1339.8300",
+   "h52p": "1994.7155",
+   "l52p": "1043.5874",
+   "excd": "NAS"
+  },
+  "TXN": {
+   "last": "294.3800",
+   "rate": "+0.86",
+   "diff": null,
+   "tvol": "2906483",
+   "tamt": "850785230",
+   "high": "295.1600",
+   "low": "287.7000",
+   "open": "288.0800",
+   "h52p": "330.7143",
+   "l52p": "169.7424",
+   "excd": "NAS"
+  },
+  "ADI": {
+   "last": "364.2000",
+   "rate": "+2.13",
+   "diff": null,
+   "tvol": "1741698",
+   "tamt": "627139968",
+   "high": "365.0000",
+   "low": "351.3100",
+   "open": "352.0250",
+   "h52p": "443.1590",
+   "l52p": "267.2205",
+   "excd": "NAS"
+  },
+  "NXPI": {
+   "last": "269.7597",
+   "rate": "+1.78",
+   "diff": null,
+   "tvol": "1646702",
+   "tamt": "441515584",
+   "high": "271.0900",
+   "low": "260.0000",
+   "open": "261.7600",
+   "h52p": "335.9421",
+   "l52p": "182.5027",
+   "excd": "NAS"
+  },
+  "ON": {
+   "last": "69.3700",
+   "rate": "+1.92",
+   "diff": null,
+   "tvol": "4947412",
+   "tamt": "339710636",
+   "high": "69.9000",
+   "low": "66.9400",
+   "open": "67.2300",
+   "h52p": "134.9200",
+   "l52p": "53.5000",
+   "excd": "NAS"
+  },
+  "MPWR": {
+   "last": "1447.8400",
+   "rate": "+2.09",
+   "diff": null,
+   "tvol": "417149",
+   "tamt": "598779658",
+   "high": "1462.0000",
+   "low": "1385.0200",
+   "open": "1390.0000",
+   "h52p": "1708.9549",
+   "l52p": "901.8121",
+   "excd": "NAS"
+  },
+  "AMKR": {
+   "last": "30.7173",
+   "rate": "+1.54",
+   "diff": null,
+   "tvol": "2327748",
+   "tamt": "70721635",
+   "high": "30.9626",
+   "low": "29.6000",
+   "open": "29.8900",
+   "h52p": "96.2455",
+   "l52p": "28.9400",
+   "excd": "NAS"
+  },
+  "ENTG": {
+   "last": "146.1400",
+   "rate": "+0.98",
+   "diff": null,
+   "tvol": "3036642",
+   "tamt": "441931839",
+   "high": "148.7800",
+   "low": "141.4000",
+   "open": "141.5700",
+   "h52p": "186.6575",
+   "l52p": "83.7405",
+   "excd": "NAS"
+  },
+  "LITE": {
+   "last": "645.7200",
+   "rate": "+2.03",
+   "diff": null,
+   "tvol": "1335176",
+   "tamt": "844731751",
+   "high": "647.7464",
+   "low": "615.0000",
+   "open": "619.0450",
+   "h52p": "1143.0000",
+   "l52p": "317.4400",
+   "excd": "NAS"
+  },
+  "COHR": {
+   "last": "262.7000",
+   "rate": "+5.66",
+   "diff": null,
+   "tvol": "3353760",
+   "tamt": "852615633",
+   "high": "263.5000",
+   "low": "239.4501",
+   "open": "243.1900",
+   "h52p": "440.0000",
+   "l52p": "160.2310",
+   "excd": "NYS"
+  },
+  "AAOI": {
+   "last": "32.4309",
+   "rate": "+2.47",
+   "diff": null,
+   "tvol": "4909810",
+   "tamt": "154566130",
+   "high": "32.6700",
+   "low": "30.4600",
+   "open": "31.0900",
+   "h52p": "233.6700",
+   "l52p": "30.0600",
+   "excd": "NAS"
+  },
+  "FN": {
+   "last": "355.7700",
+   "rate": "+1.38",
+   "diff": null,
+   "tvol": "185077",
+   "tamt": "64604923",
+   "high": "355.7700",
+   "low": "341.8450",
+   "open": "345.7100",
+   "h52p": "748.8900",
+   "l52p": "264.2450",
+   "excd": "NYS"
+  },
+  "CIEN": {
+   "last": "274.3800",
+   "rate": "+0.89",
+   "diff": null,
+   "tvol": "1094132",
+   "tamt": "296418403",
+   "high": "275.4900",
+   "low": "267.4800",
+   "open": "269.1500",
+   "h52p": "650.5286",
+   "l52p": "216.8700",
+   "excd": "NYS"
+  },
+  "NOK": {
+   "last": "8.2898",
+   "rate": "+1.59",
+   "diff": null,
+   "tvol": "13511392",
+   "tamt": "110940479",
+   "high": "8.3300",
+   "low": "8.0900",
+   "open": "8.1200",
+   "h52p": "17.2967",
+   "l52p": "5.9484",
+   "excd": "NYS"
+  },
+  "ERIC": {
+   "last": "10.6000",
+   "rate": "+1.34",
+   "diff": null,
+   "tvol": "4187990",
+   "tamt": "44741932",
+   "high": "10.7200",
+   "low": "10.5000",
+   "open": "10.6000",
+   "h52p": "13.5392",
+   "l52p": "8.9241",
+   "excd": "NAS"
+  },
+  "ANET": {
+   "last": "232.8000",
+   "rate": "+2.87",
+   "diff": null,
+   "tvol": "2489914",
+   "tamt": "573352385",
+   "high": "233.0000",
+   "low": "223.8800",
+   "open": "224.0500",
+   "h52p": "233.0000",
+   "l52p": "115.4200",
+   "excd": "NYS"
+  },
+  "CSCO": {
+   "last": "131.3043",
+   "rate": "+0.52",
+   "diff": null,
+   "tvol": "20704654",
+   "tamt": "2717870528",
+   "high": "132.4000",
+   "low": "129.9000",
+   "open": "130.3600",
+   "h52p": "132.4000",
+   "l52p": "71.8592",
+   "excd": "NAS"
+  },
+  "CRWV": {
+   "last": "55.9704",
+   "rate": "+7.08",
+   "diff": null,
+   "tvol": "31218703",
+   "tamt": "1699615977",
+   "high": "56.2600",
+   "low": "50.8800",
+   "open": "51.8800",
+   "h52p": "138.2500",
+   "l52p": "37.4000",
+   "excd": "NAS"
+  },
+  "NBIS": {
+   "last": "95.5500",
+   "rate": "+2.71",
+   "diff": null,
+   "tvol": "7931666",
+   "tamt": "743491904",
+   "high": "95.7000",
+   "low": "90.7150",
+   "open": "91.9100",
+   "h52p": "299.8600",
+   "l52p": "73.5200",
+   "excd": "NAS"
+  },
+  "ORCL": {
+   "last": "118.0522",
+   "rate": "-0.01",
+   "diff": null,
+   "tvol": "6784547",
+   "tamt": "798011228",
+   "high": "118.5000",
+   "low": "115.6100",
+   "open": "117.1500",
+   "h52p": "248.4634",
+   "l52p": "92.2700",
+   "excd": "NYS"
+  },
+  "IBM": {
+   "last": "280.0000",
+   "rate": "-0.27",
+   "diff": null,
+   "tvol": "1573260",
+   "tamt": "440543159",
+   "high": "282.4699",
+   "low": "278.5300",
+   "open": "281.5000",
+   "h52p": "327.8255",
+   "l52p": "196.4133",
+   "excd": "NYS"
+  },
+  "SNOW": {
+   "last": "293.2000",
+   "rate": "-0.47",
+   "diff": null,
+   "tvol": "950666",
+   "tamt": "279797513",
+   "high": "297.5100",
+   "low": "292.1800",
+   "open": "293.3000",
+   "h52p": "384.5600",
+   "l52p": "118.3000",
+   "excd": "NYS"
+  },
+  "MDB": {
+   "last": "282.0000",
+   "rate": "-0.19",
+   "diff": null,
+   "tvol": "874217",
+   "tamt": "246286005",
+   "high": "283.5700",
+   "low": "278.0200",
+   "open": "281.2400",
+   "h52p": "473.1000",
+   "l52p": "215.6800",
+   "excd": "NAS"
+  },
+  "DELL": {
+   "last": "360.2830",
+   "rate": "+3.32",
+   "diff": null,
+   "tvol": "2233317",
+   "tamt": "791763070",
+   "high": "361.8000",
+   "low": "340.3400",
+   "open": "341.9500",
+   "h52p": "594.6864",
+   "l52p": "109.5470",
+   "excd": "NYS"
+  },
+  "SMCI": {
+   "last": "27.4385",
+   "rate": "+5.61",
+   "diff": null,
+   "tvol": "16075024",
+   "tamt": "433058471",
+   "high": "27.5050",
+   "low": "25.7650",
+   "open": "25.8400",
+   "h52p": "51.4000",
+   "l52p": "19.4800",
+   "excd": "NAS"
+  },
+  "HPE": {
+   "last": "50.0500",
+   "rate": "+3.13",
+   "diff": null,
+   "tvol": "4996850",
+   "tamt": "247932158",
+   "high": "50.1000",
+   "low": "47.9600",
+   "open": "48.1600",
+   "h52p": "73.2950",
+   "l52p": "19.5360",
+   "excd": "NYS"
+  },
+  "MSFT": {
+   "last": "460.4900",
+   "rate": "+0.34",
+   "diff": null,
+   "tvol": "9574718",
+   "tamt": "4392950484",
+   "high": "460.8600",
+   "low": "454.6000",
+   "open": "458.5800",
+   "h52p": "558.0720",
+   "l52p": "347.8719",
+   "excd": "NAS"
+  },
+  "AMZN": {
+   "last": "273.1000",
+   "rate": "+0.10",
+   "diff": null,
+   "tvol": "17081789",
+   "tamt": "4653028779",
+   "high": "273.5000",
+   "low": "270.0100",
+   "open": "273.1000",
+   "h52p": "287.2000",
+   "l52p": "196.0000",
+   "excd": "NAS"
+  },
+  "GOOGL": {
+   "last": "289.6700",
+   "rate": "-0.09",
+   "diff": null,
+   "tvol": "14290973",
+   "tamt": "4129892173",
+   "high": "290.2500",
+   "low": "286.8900",
+   "open": "289.6900",
+   "h52p": "407.7892",
+   "l52p": "259.0000",
+   "excd": "NAS"
+  },
+  "GOOG": {
+   "last": "285.7500",
+   "rate": "-0.09",
+   "diff": null,
+   "tvol": "8787255",
+   "tamt": "2505238392",
+   "high": "286.5000",
+   "low": "283.0800",
+   "open": "285.8450",
+   "h52p": "403.6491",
+   "l52p": "255.8254",
+   "excd": "NAS"
+  },
+  "META": {
+   "last": "730.0700",
+   "rate": "-0.27",
+   "diff": null,
+   "tvol": "5886573",
+   "tamt": "4296629101",
+   "high": "737.0000",
+   "low": "722.7600",
+   "open": "735.0300",
+   "h52p": "779.2234",
+   "l52p": "518.9713",
+   "excd": "NAS"
+  },
+  "PLTR": {
+   "last": "207.6600",
+   "rate": "+0.93",
+   "diff": null,
+   "tvol": "9831923",
+   "tamt": "2035388122",
+   "high": "208.5300",
+   "low": "203.3300",
+   "open": "205.5850",
+   "h52p": "212.9399",
+   "l52p": "106.3700",
+   "excd": "NAS"
+  },
+  "NFLX": {
+   "last": "64.7000",
+   "rate": "+2.37",
+   "diff": null,
+   "tvol": "24682610",
+   "tamt": "1592190151",
+   "high": "64.9100",
+   "low": "63.4000",
+   "open": "63.4800",
+   "h52p": "108.9450",
+   "l52p": "56.5600",
+   "excd": "NAS"
+  },
+  "CRM": {
+   "last": "154.0000",
+   "rate": "-0.45",
+   "diff": null,
+   "tvol": "3620878",
+   "tamt": "557108169",
+   "high": "155.2333",
+   "low": "153.1000",
+   "open": "154.8000",
+   "h52p": "267.0472",
+   "l52p": "145.6531",
+   "excd": "NYS"
+  },
+  "NOW": {
+   "last": "78.2500",
+   "rate": "-0.82",
+   "diff": null,
+   "tvol": "5759753",
+   "tamt": "451187155",
+   "high": "78.9920",
+   "low": "77.6300",
+   "open": "78.7300",
+   "h52p": "159.5000",
+   "l52p": "74.2400",
+   "excd": "NYS"
+  },
+  "ADBE": {
+   "last": "204.8500",
+   "rate": "-0.51",
+   "diff": null,
+   "tvol": "2521119",
+   "tamt": "515920241",
+   "high": "206.8800",
+   "low": "203.2300",
+   "open": "205.3200",
+   "h52p": "359.6699",
+   "l52p": "190.1200",
+   "excd": "NAS"
+  },
+  "CRWD": {
+   "last": "256.6500",
+   "rate": "+1.26",
+   "diff": null,
+   "tvol": "4209797",
+   "tamt": "1078891559",
+   "high": "258.1999",
+   "low": "250.7217",
+   "open": "253.1950",
+   "h52p": "286.9899",
+   "l52p": "85.6800",
+   "excd": "NAS"
+  },
+  "PANW": {
+   "last": "496.1162",
+   "rate": "+0.66",
+   "diff": null,
+   "tvol": "2984081",
+   "tamt": "1481467349",
+   "high": "501.0000",
+   "low": "490.0100",
+   "open": "494.7200",
+   "h52p": "503.5000",
+   "l52p": "139.5706",
+   "excd": "NAS"
+  },
+  "ZS": {
+   "last": "286.7475",
+   "rate": "+1.42",
+   "diff": null,
+   "tvol": "596893",
+   "tamt": "170866991",
+   "high": "288.1300",
+   "low": "280.9100",
+   "open": "283.2750",
+   "h52p": "309.5800",
+   "l52p": "114.6250",
+   "excd": "NAS"
+  },
+  "MSTR": {
+   "last": "61.4000",
+   "rate": "-0.18",
+   "diff": null,
+   "tvol": "21233185",
+   "tamt": "1283330515",
+   "high": "61.8000",
+   "low": "58.4430",
+   "open": "60.9000",
+   "h52p": "197.0000",
+   "l52p": "51.6500",
+   "excd": "NAS"
+  },
+  "MARA": {
+   "last": "4.7400",
+   "rate": "+4.18",
+   "diff": null,
+   "tvol": "17231232",
+   "tamt": "79541961",
+   "high": "4.7900",
+   "low": "4.4700",
+   "open": "4.5100",
+   "h52p": "16.4300",
+   "l52p": "4.0400",
+   "excd": "NAS"
+  },
+  "RIOT": {
+   "last": "17.7080",
+   "rate": "+2.71",
+   "diff": null,
+   "tvol": "6578642",
+   "tamt": "115060265",
+   "high": "17.8500",
+   "low": "16.9000",
+   "open": "17.0700",
+   "h52p": "30.3200",
+   "l52p": "11.5000",
+   "excd": "NAS"
+  },
+  "CLSK": {
+   "last": "4.9800",
+   "rate": "+4.18",
+   "diff": null,
+   "tvol": "12452693",
+   "tamt": "60262058",
+   "high": "5.0200",
+   "low": "4.6700",
+   "open": "4.7100",
+   "h52p": "19.1700",
+   "l52p": "4.0500",
+   "excd": "NAS"
+  },
+  "COIN": {
+   "last": "98.1800",
+   "rate": "+1.13",
+   "diff": null,
+   "tvol": "4188038",
+   "tamt": "409514805",
+   "high": "98.4500",
+   "low": "95.1901",
+   "open": "97.0000",
+   "h52p": "263.0700",
+   "l52p": "84.7000",
+   "excd": "NAS"
+  },
+  "HOOD": {
+   "last": "75.8000",
+   "rate": "+0.65",
+   "diff": null,
+   "tvol": "8686851",
+   "tamt": "656649340",
+   "high": "76.3600",
+   "low": "74.1550",
+   "open": "75.8350",
+   "h52p": "126.7400",
+   "l52p": "61.2600",
+   "excd": "NAS"
+  },
+  "IREN": {
+   "last": "12.6900",
+   "rate": "+2.84",
+   "diff": null,
+   "tvol": "39254197",
+   "tamt": "483864213",
+   "high": "12.8000",
+   "low": "11.8400",
+   "open": "12.2100",
+   "h52p": "70.7066",
+   "l52p": "11.0700",
+   "excd": "NAS"
+  },
+  "APLD": {
+   "last": "11.5600",
+   "rate": "+8.24",
+   "diff": null,
+   "tvol": "15877242",
+   "tamt": "175654268",
+   "high": "11.7033",
+   "low": "10.3700",
+   "open": "10.5100",
+   "h52p": "50.7250",
+   "l52p": "10.1200",
+   "excd": "NAS"
+  },
+  "WULF": {
+   "last": "10.4300",
+   "rate": "+5.14",
+   "diff": null,
+   "tvol": "28180487",
+   "tamt": "285587765",
+   "high": "10.5700",
+   "low": "9.6500",
+   "open": "9.8000",
+   "h52p": "29.8400",
+   "l52p": "8.2600",
+   "excd": "NAS"
+  },
+  "CORZ": {
+   "last": "11.4000",
+   "rate": "+4.40",
+   "diff": null,
+   "tvol": "5566664",
+   "tamt": "62185833",
+   "high": "11.4600",
+   "low": "10.7000",
+   "open": "10.8400",
+   "h52p": "30.4600",
+   "l52p": "9.9600",
+   "excd": "NAS"
+  },
+  "CIFR": {
+   "last": "6.8800",
+   "rate": "+3.46",
+   "diff": null,
+   "tvol": "18482489",
+   "tamt": "123023551",
+   "high": "6.9100",
+   "low": "6.3450",
+   "open": "6.5450",
+   "h52p": "30.1400",
+   "l52p": "4.8900",
+   "excd": "NAS"
+  },
+  "TSLA": {
+   "last": "394.1500",
+   "rate": "+0.51",
+   "diff": null,
+   "tvol": "15292171",
+   "tamt": "5983156611",
+   "high": "395.0000",
+   "low": "385.1600",
+   "open": "391.6350",
+   "h52p": "498.8300",
+   "l52p": "297.3800",
+   "excd": "NAS"
+  },
+  "AAPL": {
+   "last": "342.2900",
+   "rate": "+0.22",
+   "diff": null,
+   "tvol": "19032033",
+   "tamt": "6513454853",
+   "high": "343.1079",
+   "low": "340.3800",
+   "open": "342.4700",
+   "h52p": "360.8300",
+   "l52p": "242.5750",
+   "excd": "NAS"
+  },
+  "SPCX": {
+   "last": "155.0766",
+   "rate": "+3.14",
+   "diff": null,
+   "tvol": "77368960",
+   "tamt": "12116226708",
+   "high": "159.9000",
+   "low": "152.0100",
+   "open": "153.9350",
+   "h52p": "225.6400",
+   "l52p": "104.8300",
+   "excd": "NAS"
+  },
+  "CBRS": {
+   "last": "130.4700",
+   "rate": "+2.02",
+   "diff": null,
+   "tvol": "3147956",
+   "tamt": "409316857",
+   "high": "131.7500",
+   "low": "124.6400",
+   "open": "125.0400",
+   "h52p": "386.3400",
+   "l52p": "77.8411",
+   "excd": "NAS"
+  }
+ },
+ "new_highs": [
+  {
+   "symbol": "AUNA",
+   "name": "AUNA S A",
+   "change_rate": "+26.31",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UP",
+   "name": "WHEELS UP EXPERIENCE INC",
+   "change_rate": "+18.35",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SA",
+   "name": "SEABRIDGE GOLD INC",
+   "change_rate": "+11.52",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AP",
+   "name": "AMPCO-PITTSBURGH CORP",
+   "change_rate": "+5.87",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BGSF",
+   "name": "BGSF INC",
+   "change_rate": "+8.03",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ANVS",
+   "name": "ANNOVIS BIO INC",
+   "change_rate": "+8.02",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DBI",
+   "name": "DESIGNER BRANDS INC",
+   "change_rate": "+11.90",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CLF",
+   "name": "CLEVELAND CLIFFS INC",
+   "change_rate": "+4.41",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "KEN",
+   "name": "KENON HLDGS LTD",
+   "change_rate": "+5.30",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NXRT",
+   "name": "NEXPOINT RESIDENTIAL TRUST INC",
+   "change_rate": "+5.12",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BIP",
+   "name": "BROOKFIELD INFRASTRUCTURE PARTNERS INC",
+   "change_rate": "+3.64",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MSGK",
+   "name": "MSG KNICKERBOCKERS CORPORATION",
+   "change_rate": "+3.56",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EMBJ",
+   "name": "EMBRAER SA SPON ADS EACH REP 1 ORD SHS",
+   "change_rate": "+3.78",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PACK",
+   "name": "RANPAK HOLDINGS CORP",
+   "change_rate": "+7.14",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XPO",
+   "name": "XPO INC",
+   "change_rate": "+3.36",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UHT",
+   "name": "UNIVERSAL HEALTH REALTY",
+   "change_rate": "+3.38",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XYF",
+   "name": "X FINANCIAL SPON ADS EACH REP 6 ORD SHS CL A(R/S",
+   "change_rate": "+4.41",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CALX",
+   "name": "CALIX INC",
+   "change_rate": "+2.92",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ATI",
+   "name": "ATI INC",
+   "change_rate": "+3.13",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NAT",
+   "name": "NORDIC AMERICAN TANKERS LIMITED",
+   "change_rate": "+2.71",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DCH",
+   "name": "DAUCH CORPORATION",
+   "change_rate": "+2.41",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "VGNT",
+   "name": "VERSIGENT PLC",
+   "change_rate": "+2.96",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LBRT",
+   "name": "LIBERTY ENERGY INC",
+   "change_rate": "+5.19",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HCA",
+   "name": "HCA HEALTHCARE INC",
+   "change_rate": "+2.70",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SXC",
+   "name": "SUNCOKE ENERGY INC",
+   "change_rate": "+2.53",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "REXR",
+   "name": "REXFORD INDUSTRIAL REALTY INC",
+   "change_rate": "+2.60",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EFC/C",
+   "name": "ELLINGTON FINANCIAL INC CUMULATIVE PFD REMBLE FX",
+   "change_rate": "+2.56",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "WF",
+   "name": "WOORI FINANCIAL GROUP INC SPON ADS EACH REP 3 OR",
+   "change_rate": "+2.63",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMC",
+   "name": "SUMMIT MIDSTREAM CORPORATION",
+   "change_rate": "+2.37",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "COLD",
+   "name": "AMERICOLD REALTY TRUST INC",
+   "change_rate": "+5.78",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ONL",
+   "name": "ORION PPTYS INC",
+   "change_rate": "+4.08",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "WTTR",
+   "name": "SELECT WATER SOLUTIONS INC",
+   "change_rate": "+2.57",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TV",
+   "name": "GRUPO TELEVISA SAB ADR-REPR 5 ORD PTG CERTS(BNY)",
+   "change_rate": "+2.02",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NC",
+   "name": "NACCO INDUSTRIES INC",
+   "change_rate": "+2.58",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HPE/C",
+   "name": "HEWLETT PACKARD ENTERPRISE CO 7.625% SERIES C MA",
+   "change_rate": "+2.41",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LEA",
+   "name": "LEAR CORP",
+   "change_rate": "+2.19",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ANF",
+   "name": "ABERCROMBIE & FITCH CO",
+   "change_rate": "+3.90",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HPE",
+   "name": "HEWLETT PACKARD ENTERPRISE CO",
+   "change_rate": "+3.03",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BKD",
+   "name": "BROOKDALE SENIOR LIVING INC",
+   "change_rate": "+5.17",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GNL/A",
+   "name": "GLOBAL NET LEASE INC 7.25% CUM RED PFRD STOCK SE",
+   "change_rate": "+2.12",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MSA",
+   "name": "MSA SAFETY INC",
+   "change_rate": "+2.31",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CMI",
+   "name": "CUMMINS INC",
+   "change_rate": "+1.85",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DIS",
+   "name": "WALT DISNEY COMPANY (THE)",
+   "change_rate": "+2.03",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NEXA",
+   "name": "NEXA RESOURCES S A",
+   "change_rate": "+3.34",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SRI",
+   "name": "STONERIDGE INC",
+   "change_rate": "+5.15",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FR",
+   "name": "FIRST INDUSTRIAL REALTY TRUST",
+   "change_rate": "+1.98",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TEO",
+   "name": "TELECOM ARGENTINA SA ADR EACH REP 5 B (MGT)",
+   "change_rate": "+2.26",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AKO/A",
+   "name": "EMBOTELLADORA ANDINA SA SPON ADR-EACH REPR 6 SER",
+   "change_rate": "+1.73",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UNM",
+   "name": "UNUM GROUP",
+   "change_rate": "+1.84",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MLM",
+   "name": "MARTIN MARIETTA MATERIALS INC",
+   "change_rate": "+2.60",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SRV",
+   "name": "NXG CUSHING ENERGY INFRASTRUCTURE FUND",
+   "change_rate": "+1.81",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AIIA/UN",
+   "name": "AI INFRSTR ACQUISITION CORP UNIT 1 COM & 1 RT",
+   "change_rate": "+1.68",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DAN",
+   "name": "DANA INCORPORATED",
+   "change_rate": "+3.05",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "STAG",
+   "name": "STAG INDUSTRIAL INC",
+   "change_rate": "+1.89",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PKX",
+   "name": "POSCO HOLDINGS INC ADR EACH REP 1/4 ORD KRW5000",
+   "change_rate": "+2.55",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SGHC",
+   "name": "SUPER GROUP SGHC LTD",
+   "change_rate": "+3.10",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AEG",
+   "name": "AEGON LIMITED AMER REGD CERT(1 SH EUR0.12)",
+   "change_rate": "+1.78",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CP",
+   "name": "CANADIAN PAC KANS CITY LTD",
+   "change_rate": "+1.90",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IRT",
+   "name": "INDEPENDENCE REALTY TRUST INC",
+   "change_rate": "+2.00",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EGP",
+   "name": "EASTGROUP PROPERTIES INC",
+   "change_rate": "+1.67",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GEL",
+   "name": "GENESIS ENERGY L.P.",
+   "change_rate": "+2.20",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GE",
+   "name": "GE AEROSPACE",
+   "change_rate": "+2.19",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SVV",
+   "name": "SAVERS VALUE VILLAGE INC",
+   "change_rate": "+4.62",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TSQ",
+   "name": "TOWNSQUARE MEDIA INC",
+   "change_rate": "+5.79",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "WS",
+   "name": "WORTHINGTON STEEL INC",
+   "change_rate": "+5.24",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GPK",
+   "name": "GRAPHIC PACKAGING HOLDING COMPANY",
+   "change_rate": "+5.27",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SLG",
+   "name": "SL GREEN RLTY CORP",
+   "change_rate": "+2.03",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "R",
+   "name": "RYDER SYSTEM INC",
+   "change_rate": "+1.63",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DNOW",
+   "name": "DNOW INC",
+   "change_rate": "+2.65",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TXT",
+   "name": "TEXTRON INC",
+   "change_rate": "+1.57",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MFA/C",
+   "name": "MFA FINANCIAL INC 6.50% SER C FIX TO FLOAT CUM P",
+   "change_rate": "+2.24",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MTUS",
+   "name": "METALLUS INC",
+   "change_rate": "+1.82",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DLR/K",
+   "name": "DIGITAL REALTY TRUST INC 5.850% CUM RED PREF STK",
+   "change_rate": "+1.86",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ALLY",
+   "name": "ALLY FINANCIAL INC",
+   "change_rate": "+1.59",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SFBS",
+   "name": "SERVISFIRST BANCSHARES INC",
+   "change_rate": "+1.54",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BFS/E",
+   "name": "SAUL CENTERS INC 6% DEP SHS REPSTG 1/100TH PFD S",
+   "change_rate": "+1.88",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "KB",
+   "name": "KB FINANCIAL GROUP INC ADR EACH REPR 1 ORD SHS",
+   "change_rate": "+1.52",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PUK",
+   "name": "PRUDENTIAL PLC ADR EACH REPR 2 ORD GBP0.05",
+   "change_rate": "+1.49",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AGCO",
+   "name": "AGCO CORP",
+   "change_rate": "+1.71",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IRM",
+   "name": "IRON MOUNTAIN INC",
+   "change_rate": "+1.64",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CMRE",
+   "name": "COSTAMARE INC",
+   "change_rate": "+1.75",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CRL",
+   "name": "CHARLES RIVER LABORATORIES",
+   "change_rate": "+3.27",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CSR",
+   "name": "CENTERSPACE",
+   "change_rate": "+2.18",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CNK",
+   "name": "CINEMARK HOLDINGS INC",
+   "change_rate": "+1.82",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "URI",
+   "name": "UNITED RENTALS INC",
+   "change_rate": "+2.46",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CNI",
+   "name": "CANADIAN NATIONAL RAILWAYS CO",
+   "change_rate": "+1.74",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CMTG",
+   "name": "CLAROS MORTGAGE TRUST INC",
+   "change_rate": "+3.52",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NYC",
+   "name": "AMERICAN STRATEGIC INVESTMENT CO",
+   "change_rate": "+5.95",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DLR/J",
+   "name": "DIGITAL REALTY TRUST INC CUMULATIVE RED PREF SHA",
+   "change_rate": "+1.54",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CR",
+   "name": "CRANE COMPANY",
+   "change_rate": "+1.38",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PS",
+   "name": "PERSHING SQUARE INC",
+   "change_rate": "+1.71",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HRI",
+   "name": "HERC HOLDINGS INC",
+   "change_rate": "+3.44",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TRNO",
+   "name": "TERRENO REALTY CORP",
+   "change_rate": "+1.32",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "KMPR",
+   "name": "KEMPER CORP",
+   "change_rate": "+1.32",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DE",
+   "name": "DEERE & CO",
+   "change_rate": "+1.46",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CNH",
+   "name": "CNH INDUSTRIAL NV",
+   "change_rate": "+1.43",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NGVT",
+   "name": "INGEVITY CORPORATION",
+   "change_rate": "+2.77",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MAA",
+   "name": "MID-AMERICA APARTMENT COMMUNITIES",
+   "change_rate": "+1.40",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ATEN",
+   "name": "A10 NETWORKS INC",
+   "change_rate": "+2.58",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GTN/A",
+   "name": "GRAY MEDIA INC",
+   "change_rate": "+6.19",
+   "exchange": "NYS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FLD",
+   "name": "FOLD HOLDINGS INC",
+   "change_rate": "+12.30",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XXII",
+   "name": "22ND CENTURY GROUP INC",
+   "change_rate": "+4.31",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HTCR",
+   "name": "HEARTCORE ENTERPRISES INC",
+   "change_rate": "+139.61",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EHGO",
+   "name": "ESHALLGO INTERNATIONAL INC",
+   "change_rate": "+117.36",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HIHO",
+   "name": "HIGHWAY HLDGS",
+   "change_rate": "+62.04",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GPRO",
+   "name": "GOPRO INC.",
+   "change_rate": "+63.02",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CLRO",
+   "name": "CLEARONE INC",
+   "change_rate": "+36.02",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GRSD",
+   "name": "GRANDSTAND LTD",
+   "change_rate": "+33.81",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AVXL",
+   "name": "ANAVEX LIFE SCIENCES CORPORATION",
+   "change_rate": "+29.11",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "VS",
+   "name": "VERSUS SYSTEMS INC",
+   "change_rate": "+40.00",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XCUR",
+   "name": "EXICURE INC",
+   "change_rate": "+21.09",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ATCX",
+   "name": "ATLAS CRITICAL MINERALS CORPOR",
+   "change_rate": "+31.21",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AOMC",
+   "name": "AMERICAN OCEAN MINERALS CORP",
+   "change_rate": "+22.16",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RGP",
+   "name": "RESOURCES CONNECTION INC",
+   "change_rate": "+26.03",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NCI",
+   "name": "NEO-CONCEPT INTL GRP HLDGS LTD",
+   "change_rate": "+16.36",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MDXG",
+   "name": "MIMEDX GROUP INC",
+   "change_rate": "+19.86",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ATYR",
+   "name": "ATYR PHARMA INC",
+   "change_rate": "+23.31",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LBGJ",
+   "name": "LI BANG INTERNATIONAL CORPORATION I",
+   "change_rate": "+17.56",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BFRI",
+   "name": "BIOFRONTERA INC",
+   "change_rate": "+11.76",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EVGO",
+   "name": "EVGO INC",
+   "change_rate": "+16.94",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "METCB",
+   "name": "RAMACO RESOURCES INC",
+   "change_rate": "+9.20",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BENF",
+   "name": "BENEFICIENT",
+   "change_rate": "+26.61",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RAIL",
+   "name": "FREIGHTCAR AMERICA INC",
+   "change_rate": "+11.81",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NKLR",
+   "name": "TERRA INNOVATUM GLOBAL NV",
+   "change_rate": "+17.30",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LGO",
+   "name": "LARGO INC",
+   "change_rate": "+8.72",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DFSC",
+   "name": "DEFSEC TECHNOLOGIES INC",
+   "change_rate": "+9.97",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "YXT",
+   "name": "YXT.COM GROUP HOLDING LIMITED SPON ADS EA REP 30",
+   "change_rate": "+16.07",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CYPH",
+   "name": "CYPHERPUNK TECHS INC",
+   "change_rate": "+10.61",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BAERW",
+   "name": "BRIDGER AEROSPACE GROUP HOLDIGS INC C/WTS 24/01/",
+   "change_rate": "+47.22",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "THRY",
+   "name": "THRYV HOLDINGS INC",
+   "change_rate": "+15.89",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SEAT",
+   "name": "VIVID SEATS INC",
+   "change_rate": "+11.07",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PLAY",
+   "name": "DAVE & BUSTER S ENTERTAINMENT INC",
+   "change_rate": "+9.50",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GAIA",
+   "name": "GAIA INC NEW",
+   "change_rate": "+10.24",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "KNDI",
+   "name": "KANDI TECHNOLGIES GROUP INC (VI)",
+   "change_rate": "+12.93",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PROK",
+   "name": "PROKIDNEY CORP",
+   "change_rate": "+7.56",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CUVL",
+   "name": "CLINUVEL PHARMACEUTICALS LTD SPON ADS EA REP 1 O",
+   "change_rate": "+6.20",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LXEH",
+   "name": "LIXIANG EDUCATION HOLDING CO LTD SPON ADS EACH R",
+   "change_rate": "+9.57",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MREO",
+   "name": "MEREO BIOPHARMA GROUP PLC SPON ADS EACH REP 5 OR",
+   "change_rate": "+9.20",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SHMD",
+   "name": "SCHMID GROUP N.V.",
+   "change_rate": "+14.47",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "INTZ",
+   "name": "INTRUSION INC",
+   "change_rate": "+7.83",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HTLM",
+   "name": "HOMESTOLIFE LTD",
+   "change_rate": "+10.00",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ZBAO",
+   "name": "ZHIBAO TECHNOLOGY INC",
+   "change_rate": "+10.34",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "OMSE",
+   "name": "OMS ENERGY TECHNOLOGIES INC",
+   "change_rate": "+8.92",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HCWB",
+   "name": "HCW BIOLOGICS INC",
+   "change_rate": "+18.75",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LULG",
+   "name": "LEVERAGE SHARES 2X LONG LULU DAILY ETF",
+   "change_rate": "+7.55",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ALOY",
+   "name": "REALLOYS INC",
+   "change_rate": "+8.10",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PLSM",
+   "name": "PULSENMORE LTD",
+   "change_rate": "+14.60",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CIGL",
+   "name": "CONCORDE INTERNATIONAL GROUP LTD",
+   "change_rate": "+7.04",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PYPD",
+   "name": "POLYPID LTD",
+   "change_rate": "+10.10",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PRENW",
+   "name": "PRENETICS GLOBAL LIMITED C/WTS 18/05/2027 (TO PU",
+   "change_rate": "+8.93",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PSIX",
+   "name": "POWER SOLUTIONS INTL INC",
+   "change_rate": "+13.30",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BNC",
+   "name": "BNB STANDARD CORPORATION",
+   "change_rate": "+5.86",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMCL",
+   "name": "GRANITESHARES ETF TRUST 2X LONG SMCI DAILY ETF (",
+   "change_rate": "+11.33",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BCTX",
+   "name": "BRIACELL THERAPEUTICS CORP",
+   "change_rate": "+9.00",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PBM",
+   "name": "PSYENCE BIOMEDICAL LTD",
+   "change_rate": "+15.53",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMCX",
+   "name": "DEFIANCE DAILY TARGET 2X LONG SMCI ETF",
+   "change_rate": "+11.27",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UMMA",
+   "name": "LISTED FUND TRUST WAHED DOW JONES ISLAMIC WORLD",
+   "change_rate": "+5.89",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CING",
+   "name": "CINGULATE INC",
+   "change_rate": "+6.85",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CMCT",
+   "name": "CREATIVE MEDIA & COMMUNITY TR CORP",
+   "change_rate": "+21.31",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PHUN",
+   "name": "PHUNWARE INC",
+   "change_rate": "+8.54",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "GFUZ",
+   "name": "GENERAL FUSION GROUP LTD",
+   "change_rate": "+14.10",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ASST",
+   "name": "STRIVE INC",
+   "change_rate": "+4.54",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CLIK",
+   "name": "CLICK HOLDINGS LIMITED",
+   "change_rate": "+6.27",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IVF",
+   "name": "INVO Fertility Inc",
+   "change_rate": "+4.10",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TLWR",
+   "name": "TALAWAR TX INC",
+   "change_rate": "+9.36",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "JSPR",
+   "name": "JASPER THERAPEUTICS INC",
+   "change_rate": "+11.54",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RACC",
+   "name": "RESEARCH ALLIANCE CORPORATION III",
+   "change_rate": "+13.01",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AREC",
+   "name": "AMERICAN RESOURCES CORPORATION",
+   "change_rate": "+9.83",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BRBI",
+   "name": "BRBI BR PARTNERS SA SPON ADR EACH REP 4 UNITS",
+   "change_rate": "+3.96",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AMTX",
+   "name": "AEMETIS INC",
+   "change_rate": "+7.43",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FRD",
+   "name": "FRIEDMAN INDUSTRIES INC",
+   "change_rate": "+4.57",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SNOA",
+   "name": "SONOMA PHARMACEUTICALS INC",
+   "change_rate": "+3.67",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TLN",
+   "name": "TALEN ENERGY CORPORATION",
+   "change_rate": "+4.31",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ESOA",
+   "name": "ENERGY SERVICES OF AMERICA CORPORAT",
+   "change_rate": "+8.29",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MDXH",
+   "name": "MDXHEALTH",
+   "change_rate": "+13.33",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ZOOZ",
+   "name": "ZOOZ STRATEGY LTD",
+   "change_rate": "+6.51",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "STRD",
+   "name": "STRATEGY INC 10% NON CUM PREF SER A PERP STRIDE",
+   "change_rate": "+4.56",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NYAX",
+   "name": "NAYAX LTD",
+   "change_rate": "+5.14",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HKPD",
+   "name": "CELLYAN BIOTECH CO LTD",
+   "change_rate": "+14.29",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CHKP",
+   "name": "CHECK POINT SOFTWARE TECHNOLOGIES",
+   "change_rate": "+3.45",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DRK",
+   "name": "DARKHORSE TECHNOLOGIES INC",
+   "change_rate": "+15.00",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMTI",
+   "name": "SANARA MEDTECH INC",
+   "change_rate": "+3.77",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ALM",
+   "name": "ALMONTY INDUSTRIES INC",
+   "change_rate": "+9.10",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SND",
+   "name": "SMART SAND INC",
+   "change_rate": "+5.12",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "THH",
+   "name": "TRYHARD HLDGS LTD",
+   "change_rate": "+3.91",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LFMD",
+   "name": "LIFEMD INC",
+   "change_rate": "+12.44",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PUL",
+   "name": "GRANITESHARES 2X LONG P DAILY ETF",
+   "change_rate": "+3.81",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ADMA",
+   "name": "ADMA BIOLOGICS INC",
+   "change_rate": "+5.02",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "STRK",
+   "name": "STRATEGY INC 8.00% SERIES A PERPETUAL STRIKE PFD",
+   "change_rate": "+3.35",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RNTX",
+   "name": "REIN THERAPEUTICS INC",
+   "change_rate": "+3.26",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "LULU",
+   "name": "LULULEMON ATHLETICA INC",
+   "change_rate": "+3.58",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SCA",
+   "name": "GRANITESHARES AUTOCALLABLE SMCI ETF",
+   "change_rate": "+4.14",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RTXG",
+   "name": "LEVERAGE SHARES 2X LONG RTX DAILY ETF",
+   "change_rate": "+2.56",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FRMM",
+   "name": "FORUM MARKETS INC",
+   "change_rate": "+5.21",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "INGN",
+   "name": "INOGEN INC",
+   "change_rate": "+2.68",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMCI",
+   "name": "SUPER MICRO COMPUTER INC",
+   "change_rate": "+5.61",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MDWD",
+   "name": "MEDIWOUND LTD",
+   "change_rate": "+2.80",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PTEN",
+   "name": "PATTERSON UTI ENERGY INC",
+   "change_rate": "+3.67",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PYPG",
+   "name": "LEVERAGE SHARES 2X LONG PYPL DAILY ETF",
+   "change_rate": "+2.67",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NTAL",
+   "name": "GRANITESHARES 2X LONG NTAP DAILY ETF",
+   "change_rate": "+2.37",
+   "exchange": "NAS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IRE",
+   "name": "DEFIANCE DAILY TARGET 2X LONG IREN ETF",
+   "change_rate": "+2.18",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EO",
+   "name": "CORGI EOSE 2X DAILY ETF",
+   "change_rate": "+80.78",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ARMP",
+   "name": "ARMATA PHARMACEUTICALS INC",
+   "change_rate": "+13.81",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EXOD",
+   "name": "EXODUS MOVEMENT INC",
+   "change_rate": "+9.12",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FLYX",
+   "name": "FLYEXCLUSIVE INC",
+   "change_rate": "+14.43",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ASSX",
+   "name": "T-REX 2X LONG ASST DAILY TARGET ETF",
+   "change_rate": "+8.16",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MDRN",
+   "name": "MODERN MNG TECH CORP",
+   "change_rate": "+10.83",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MCRP",
+   "name": "MICROPOLIS AI ROBOTICS",
+   "change_rate": "+6.96",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CKX",
+   "name": "CKX LANDS INC",
+   "change_rate": "+4.92",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HPEL",
+   "name": "LEVERAGE SHARES 2X LONG HPE DAILY ETF",
+   "change_rate": "+5.86",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NFX",
+   "name": "CORGI NFLX 2X DAILY ETF",
+   "change_rate": "+4.60",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "USAS",
+   "name": "AMERICAS GOLD & SILVER CORPORATION",
+   "change_rate": "+7.35",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MITQ",
+   "name": "MOVING IMAGE TECHNOLOGIES INC",
+   "change_rate": "+6.67",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XX",
+   "name": "ROUNDHILL S&P 500 TARGET 10 000 2030 ETF",
+   "change_rate": "+5.74",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TPOR",
+   "name": "DIREXION DAILY TRANSPORTATION BULL 3X ETF",
+   "change_rate": "+3.94",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CTGO",
+   "name": "CONTANGO SILVER & GOLD INC",
+   "change_rate": "+8.11",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DCAP",
+   "name": "T-STRIVE DIGITAL CREDIT PREFERRED INCOME ETF",
+   "change_rate": "+3.98",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SHLA",
+   "name": "GLOBAL X ASIA DEFENSE TECH ETF",
+   "change_rate": "+3.44",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "JETU",
+   "name": "BANK OF MONTREAL MAX AIRLINES 3X LEVERAGED ETN",
+   "change_rate": "+4.63",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "YINN",
+   "name": "DIREXION DAILY FTSE CHINA BULL 3X ETF",
+   "change_rate": "+3.20",
+   "exchange": "AMS",
+   "is_etf": true
+  },
+  {
+   "symbol": "INDZ",
+   "name": "VANECK INDIA SELECT ETF",
+   "change_rate": "+5.41",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CVU",
+   "name": "CPI AEROSTRUCTURES INC",
+   "change_rate": "+5.00",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DUSL",
+   "name": "DIREXION DAILY INDUSTRIALS BULL 3X ETF",
+   "change_rate": "+3.95",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SLI",
+   "name": "STANDARD LITHIUM LTD",
+   "change_rate": "+4.76",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ZONE",
+   "name": "ZONE FRONTIER INC",
+   "change_rate": "+2.69",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "KATT",
+   "name": "T-REX 2X LONG PURR DAILY TARGET ETF",
+   "change_rate": "+2.53",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CRPT",
+   "name": "FIRST TR EXCHANGE TRADED FD VIII SKYBRIDGE CRYPT",
+   "change_rate": "+2.64",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FBUF",
+   "name": "FIDELITY DYNAMIC BUFFERED EQUITY ETF",
+   "change_rate": "+2.67",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BMNU",
+   "name": "T-REX 2X LONG BMNR DAILY TARGET ETF",
+   "change_rate": "+5.54",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SPTE",
+   "name": "SP FUNDS TRUST S&P GLOBAL TECHNOLOGY ETF",
+   "change_rate": "+5.56",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MCHG",
+   "name": "LEVERAGE SHARES 2X LONG MCHP DAILY ETF",
+   "change_rate": "+2.20",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SMCY",
+   "name": "YIELDMAX SMCI OPTION INCOME STRATEGY ETF",
+   "change_rate": "+3.33",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SLON",
+   "name": "PROSHARES ULTRA SOLANA ETF",
+   "change_rate": "+2.20",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UTG",
+   "name": "REAVES UTILITY INCOME FD SBI USD20",
+   "change_rate": "+2.12",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EURL",
+   "name": "DIREXION DAILY FTSE EUROPE BULL 3X ETF",
+   "change_rate": "+2.02",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "WDIG",
+   "name": "WISDOMTREE EFFICIENT RARE EARTH PLUS STRATEGIC M",
+   "change_rate": "+2.05",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AAPY",
+   "name": "KURV YIELD PREMIUM STRATEGY APPLE (AAPL) ETF",
+   "change_rate": "+2.30",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NUKZ",
+   "name": "EXCHANGE TRADED CONCEPTS TRUST RANGE NUCLEAR REN",
+   "change_rate": "+3.46",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ISSB",
+   "name": "INCOMESTKD 1X US STOCKS & 1X BITCOIN PREMIUM ETF",
+   "change_rate": "+1.66",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UXI",
+   "name": "PROSHARES TRUST PSHS ULTRA INDL",
+   "change_rate": "+2.43",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DRN",
+   "name": "DIREXION DAILY REAL ESTATE BULL 3X ETF",
+   "change_rate": "+2.71",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UPLT",
+   "name": "PROSHARES ULTRA PLATINUM K-1 FREE ETF",
+   "change_rate": "+5.01",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EWD",
+   "name": "ISHARES INC MSCI SWEDEN ETF",
+   "change_rate": "+1.55",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CATG",
+   "name": "LEVERAGE SHARES 2X LONG CAT DAILY ETF",
+   "change_rate": "+3.82",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "YBIT",
+   "name": "YIELDMAX BITCOIN OPTION INCOME STRATEGY ETF",
+   "change_rate": "+1.76",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NFLU",
+   "name": "T-REX 2X LONG NFLX DAILY TARGET ETF",
+   "change_rate": "+4.43",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BALI",
+   "name": "ISHARES U.S. LARGE CAP PREMIUM INCOME ACTIVE ETF",
+   "change_rate": "+1.54",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DFEN",
+   "name": "DIREXION DAILY AEROSPACE & DEFENSE BULL 3X ETF",
+   "change_rate": "+3.62",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IDR",
+   "name": "IDAHO STRATEGIC RESOURCES INC",
+   "change_rate": "+6.69",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "TDAX",
+   "name": "TDAQ LIFT ETF",
+   "change_rate": "+3.63",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PPLT",
+   "name": "ABRDN PLATINUM ETF TRUST ABRDN PHYSICAL PLATINUM",
+   "change_rate": "+2.52",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "AV",
+   "name": "CORGI AEROSPACE & COMMERCIAL AVIATION ETF",
+   "change_rate": "+1.35",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PLTM",
+   "name": "GRANITESHARES PLATINUM TRUST SHS BENEFICIARY INV",
+   "change_rate": "+2.38",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IYT",
+   "name": "ISHARES TRUST U.S.TRANSPORTATION ETF",
+   "change_rate": "+1.34",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HSBH",
+   "name": "HSBC HOLDINGS PLC ADRHEDGED",
+   "change_rate": "+1.20",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XLII",
+   "name": "STATE STREET INDUSTRIAL SELECT SECTOR SPDR PREMI",
+   "change_rate": "+1.61",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RSSX",
+   "name": "RETURN STACKED U.S. STOCKS & GOLD/BITCOIN ETF",
+   "change_rate": "+1.17",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XLEI",
+   "name": "STATE STREET ENERGY SELECT SECTOR SPDR PREMIUM I",
+   "change_rate": "+1.33",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EWA",
+   "name": "ISHARES INC MSCI AUSTRALIA ETF",
+   "change_rate": "+1.24",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FXI",
+   "name": "ISHARES TRUST CHINA LARGE-CAP ETF",
+   "change_rate": "+1.19",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FLAU",
+   "name": "FRANKLIN TEMPLETON ETF TR FTSE AUSTRALIA ETF",
+   "change_rate": "+1.32",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RCTR",
+   "name": "FIRST TRUST BLOOMBERG NUCLEAR POWER ETF",
+   "change_rate": "+1.66",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "REZ",
+   "name": "ISHARES TRUST ISHARES RESIDENTIAL AND MULTISECTO",
+   "change_rate": "+1.18",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "DTRE",
+   "name": "FIRST TR FTSE EPRA/NAREIT DEVL ALERIAN DISRUPTIV",
+   "change_rate": "+1.37",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NFGC",
+   "name": "NEW FOUND GOLD CORP",
+   "change_rate": "+3.76",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PYPY",
+   "name": "YIELDMAX PYPL OPTION INCOME STRATEGY ETF",
+   "change_rate": "+1.09",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "MEXX",
+   "name": "DIREXION DAILY MSCI MEXICO BULL 3X ETF",
+   "change_rate": "+1.57",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "UTSL",
+   "name": "DIREXION DAILY UTILITIES BULL 3X ETF",
+   "change_rate": "+1.39",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FAN",
+   "name": "FIRST TRUST EXCH TRADED FUND 2 GLOBAL WIND ENERG",
+   "change_rate": "+1.26",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EZA",
+   "name": "ISHARES INC MSCI SOUTH AFRICA ETF",
+   "change_rate": "+1.74",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "INDS",
+   "name": "PACER FDS TR INDUSTRIAL REAL ESTATE ETF",
+   "change_rate": "+1.07",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EXI",
+   "name": "ISHARES TRUST GLOBAL INDUSTRIALS ETF",
+   "change_rate": "+1.23",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PREI",
+   "name": "PGIM U.S. REAL ESTATE ETF",
+   "change_rate": "+1.05",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SPRE",
+   "name": "TIDAL TRUST I SP FDS &P GLOBAL REIT SHARIA ETF",
+   "change_rate": "+1.38",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XLUX",
+   "name": "CORGI U.S. UTILITIES 2X DAILY ETF",
+   "change_rate": "+1.00",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CSRE",
+   "name": "COHEN & STEERS REAL ESTATE ACTIVE ETF",
+   "change_rate": "+1.17",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "HFXI",
+   "name": "NYLIM FTSE INTERNATIONAL EQUITY CURRENCY NEUTRAL",
+   "change_rate": "+1.11",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BBAX",
+   "name": "JP MORGAN ETF TRUST BETABUILDERS DEVELOPED ASIA",
+   "change_rate": "+1.18",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FDLO",
+   "name": "FIDELITY COVINGTON TRUST LOW VOLATILITY FACTOR E",
+   "change_rate": "+1.25",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IFRA",
+   "name": "ISHARES TRUST U S INFRASTRUCTURE ETF",
+   "change_rate": "+1.08",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PICK",
+   "name": "ISHARES INC MSCI GLBL METALS & MNG PRDCR",
+   "change_rate": "+1.51",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XLVX",
+   "name": "CORGI U.S. HEALTHCARE 2X DAILY ETF",
+   "change_rate": "+1.14",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EPP",
+   "name": "ISHARES INC MSCI PACIFIC EX JAPAN ETF",
+   "change_rate": "+1.06",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "FAS",
+   "name": "DIREXION DAILY FINANCIAL BULL 3X ETF",
+   "change_rate": "+1.36",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IHDG",
+   "name": "WISDOMTREE TRUST INTL HEDGED QLTY DIV GWTH",
+   "change_rate": "+1.05",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "NEWP",
+   "name": "NEW PACIFIC METALS CORP",
+   "change_rate": "+3.39",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "ET/I",
+   "name": "ENERGY TRANSFER LP SER I FXD RT PER PFD UNITS",
+   "change_rate": "+2.61",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EWU",
+   "name": "ISHARES TRUST MSCI UTD KINGDOM ETF NEW",
+   "change_rate": "+0.96",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BEC",
+   "name": "CORGI BE 2X DAILY ETF",
+   "change_rate": "+9.83",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "PAVE",
+   "name": "GLOBAL X FDS US INFRASTRUCTURE DEVELOPMENT ETF",
+   "change_rate": "+1.39",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EWG",
+   "name": "ISHARES INC MSCI GERMANY ETF",
+   "change_rate": "+0.97",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "SCHF",
+   "name": "SCHWAB STRATEGIC TR INTL EQUITY ETF",
+   "change_rate": "+0.91",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "XLI",
+   "name": "SELECT SECTOR SPDR TRUST STATE STREET INDUSTRIAL",
+   "change_rate": "+1.28",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IPAV",
+   "name": "GLOBAL X INFRASTRUCTURE DEVELOPMENT EX-U.S. ETF",
+   "change_rate": "+1.81",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "EWK",
+   "name": "ISHARES INC MSCI BELGIUM ETF",
+   "change_rate": "+0.90",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "RSIT",
+   "name": "RETURN STACKED INTERNATIONAL STOCKS & MANAGED FU",
+   "change_rate": "+0.90",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "OPPE",
+   "name": "WISDOMTREE EUROPEAN OPPORTUNITIES FUND",
+   "change_rate": "+0.92",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "BYRE",
+   "name": "PRINCIPAL EXCHANGE-TRADED FDS REAL ESTATE ACTIVE",
+   "change_rate": "+0.89",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "CVNY",
+   "name": "YIELDMAX CVNA OPTION INCOME STRATEGY ETF",
+   "change_rate": "+0.89",
+   "exchange": "AMS",
+   "is_etf": false
+  },
+  {
+   "symbol": "IYJ",
+   "name": "ISHARES TRUST U.S. INDUSTRIALS ETF",
+   "change_rate": "+1.06",
+   "exchange": "AMS",
+   "is_etf": false
+  }
+ ]
+}
