@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미국 주도주</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script src="nav-loader.js" defer></script>
+<script src="lightweight-charts.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Pretendard', "Segoe UI", "Malgun Gothic", sans-serif; background: #0d1117; color: #c9d1d9; font-size: 13px; }
+.tab-bar { display: flex; background: #010409; border-bottom: 1px solid #21262d; padding: 0 24px; overflow-x: auto; }
+.tab-bar a { display: inline-block; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #8b949e; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-bar a:hover { color: #f0f6fc; } .tab-bar a.active { color: #f0f6fc; border-bottom-color: #1f6feb; }
+.wrap { padding: 12px 24px 50px; }
+button { font: inherit; cursor: pointer; }
+.pills, .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+.pills button { font-weight: 700; padding: 6px 18px; border: 1px solid #30363d; background: #0d1117; border-radius: 16px; color: #8b949e; }
+.pills button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+.row > .k { color: #8b949e; font-size: 12px; width: 52px; flex: none; }
+.row button { padding: 5px 11px; border: 1px solid #30363d; background: #161b22; border-radius: 6px; color: #c9d1d9; font-size: 12.5px; }
+.row button.on { background: #f2cc60; color: #0d1117; border-color: #f2cc60; font-weight: 700; }
+.row button small { color: #8b949e; font-size: 11px; } .row button.on small { color: #3d3000; }
+.row button.t2 { border-style: dashed; }
+.chart { position: relative; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; background: #C0C0C0; touch-action: pan-y; }
+#cI { height: 400px; } #cS { height: 460px; }
+@media (max-width: 900px) { #cI { height: 330px; } #cS { height: 390px; } .wrap { padding: 10px 10px 40px; } }
+.chart canvas.sh { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.bars { position: absolute; top: 6px; left: 8px; z-index: 5; display: flex; gap: 5px; flex-wrap: wrap; }
+.bars button { font-size: 12.5px; padding: 4px 10px; border: 1px solid #808080; background: #d4d4d4; color: #111; border-radius: 4px; }
+.bars button.on { background: #111; color: #fff; }
+.tip { position: absolute; top: 40px; left: 8px; z-index: 4; pointer-events: none; background: rgba(255,255,255,0.88); color: #111; border-radius: 4px; padding: 4px 8px; font-size: 12px; line-height: 1.5; max-width: 70%; }
+.tip:empty { display: none; }
+.now { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 9px 12px; margin: 10px 0 8px; line-height: 1.7; }
+.now b { color: #f0f6fc; }
+.lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; color: #8b949e; }
+.lg i { display: inline-block; width: 16px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tw { overflow-x: auto; }
+th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: right; white-space: nowrap; }
+th { color: #8b949e; font-weight: 600; } td.l, th.l { text-align: left; } td.w { white-space: normal; min-width: 220px; line-height: 1.6; }
+tr[data-i] { cursor: pointer; } tr[data-i]:hover td { background: #1c2333; } tr.sel td { background: #1f6feb22; }
+.up { color: #f85149; } .dn { color: #58a6ff; } .mut { color: #6e7681; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: #21262d; color: #8b949e; }
+.tag.T { background: #3d2b00; color: #f2cc60; } .tag.E { background: #0f2d1a; color: #3fb950; }
+.note { color: #8b949e; font-size: 12px; line-height: 1.8; margin-top: 12px; }
+h2 { font-size: 16px; color: #f0f6fc; margin: 20px 0 8px; } h2:first-child { margin-top: 6px; }
+.tk { display: inline-block; padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 4px; background: #21262d; color: #c9d1d9; font-weight: 600; font-size: 12px; border: 0; }
+button.tk { background: #1f3a5f; color: #a5d0ff; }
+ul { padding-left: 18px; line-height: 1.85; } a { color: #58a6ff; } .src a { margin-right: 10px; }
+details summary { cursor: pointer; color: #8b949e; }
+</style>
+</head>
+<body>
+<div class="tab-bar" data-active="us_leaders"></div>
+<div class="wrap">
+<div class="pills" id="sub"><button data-v="leaders" class="on">지수 - 주도주</button><button data-v="people">인물 참고</button></div>
+
+<div id="v-leaders">
+  <div class="row" id="cy"></div>
+  <div class="row" id="st"></div>
+  <div class="chart" id="cI"><canvas class="sh"></canvas><div class="bars" id="bI"></div><div class="tip" id="tI"></div></div>
+  <div style="height:8px"></div>
+  <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div class="tip" id="tS"></div></div>
+  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>실선 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
+  <div class="now" id="info"></div>
+  <div class="tw"><table id="tb"></table></div>
+  <details style="margin-top:10px"><summary>IBD 신호 설명 (B1~B10 매수 · S1~S14 매도)</summary><div id="defs" style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7;font-size:12px"></div></details>
+  <div class="note" id="note"></div>
+</div>
+
+<div id="v-people" style="display:none"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pct = v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toLocaleString('ko-KR') + '%</span>';
+const KIND = { E: '실적', T: '테마', '?': '미확인' };
+const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
+let IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
+const cache = {};
+function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; a.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); o.push(i >= n - 1 ? e : null); }); return o; }
+function sma(a, n) { const o = []; let s = 0; a.forEach((v, i) => { s += v; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); }); return o; }
+function ptOf(R, E, M) { const out = []; let on = false, a = 0, b = 0, st = 0; for (let i = 1; i < R.length; i++) { if (E[i] == null || M[i - 1] == null) continue; a = R[i][3] > E[i] ? a + 1 : 0; b = E[i] > M[i] ? b + 1 : 0;
+  if (!on) { if (a >= 10 && b >= 5 && M[i] > M[i - 1] && R[i][4] > R[i - 1][4]) { on = true; st = i; } } else if (E[i] < M[i]) { on = false; out.push([st, i]); } } if (on) out.push([st, R.length - 1]); return out; }
+function mk(box, R, zones, log) {
+  const ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: '#111', fontSize: 12 }, grid: { vertLines: { color: '#B0B0B0' }, horzLines: { color: '#B0B0B0' } },
+    rightPriceScale: { borderColor: '#808080', minimumWidth: 74, mode: log ? 1 : 0, scaleMargins: { top: 0.12, bottom: 0.2 } }, timeScale: { borderColor: '#808080', rightOffset: 4, minBarSpacing: 0.2 },
+    crosshair: { mode: 0, vertLine: { color: '#e00000', width: 1, style: 0, labelBackgroundColor: '#e00000' }, horzLine: { color: '#e00000', width: 1, style: 0, labelBackgroundColor: '#e00000' } },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    localization: { locale: 'ko-KR', timeFormatter: t => fmt(t), priceFormatter: p => p.toLocaleString('ko-KR', { maximumFractionDigits: p < 1000 ? 2 : 0 }) } });
+  const el = ch.chartElement(); el.style.position = 'relative'; el.style.zIndex = '1';
+  const C = R.map(r => r[4]), E = ema(C, 21), M = sma(C, 50), L = sma(C, 200);
+  [[E, '#B8A000', 1], [M, '#9900CC', 1], [L, '#FF0000', 2]].forEach(([a, c, w]) => ch.addLineSeries({ color: c, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(R.map((r, i) => a[i] == null ? { time: r[0] } : { time: r[0], value: a[i] })));
+  const cs = ch.addCandlestickSeries({ upColor: '#d61022', downColor: '#1750e0', borderUpColor: '#d61022', borderDownColor: '#1750e0', wickUpColor: '#d61022', wickDownColor: '#1750e0', priceLineVisible: false });
+  cs.setData(R.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] })));
+  const vs = ch.addHistogramSeries({ priceScaleId: 'v', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }); ch.priceScale('v').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+  vs.setData(R.map((r, i) => ({ time: r[0], value: r[4] * r[5], color: i && r[4] < R[i - 1][4] ? 'rgba(23,80,224,.5)' : 'rgba(214,16,34,.5)' })));
+  const o = { ch, cs, R, E, M, pt: ptOf(R, E, M), pos: {} }; R.forEach((r, i) => o.pos[r[0]] = i);
+  const cv = box.querySelector('canvas.sh');
+  o.shade = () => { const ts = ch.timeScale(), W = box.clientWidth, H = box.clientHeight, d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    const vr = ts.getVisibleLogicalRange(); if (!vr) return; c.beginPath(); c.rect(0, 0, W - (ch.priceScale('right').width() || 74), H - (ts.height() || 28)); c.clip();
+    const lo = Math.floor(vr.from) - 1, hi = Math.ceil(vr.to) + 1, bs = ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0);
+    zones(o).forEach(([a, b, col]) => { if (b < lo || a > hi) return; const x0 = ts.logicalToCoordinate(a) - bs / 2, x1 = ts.logicalToCoordinate(b) + bs / 2; c.fillStyle = col; c.fillRect(x0, 0, Math.max(1, x1 - x0), H); }); };
+  o.ro = new ResizeObserver(() => requestAnimationFrame(o.shade)); o.ro.observe(box);
+  ch.timeScale().subscribeVisibleLogicalRangeChange(() => { requestAnimationFrame(o.shade); sync(o); });
+  return o;
+}
+// 두 차트 연동: 미국 거래일이 같으므로 날짜 → 봉 번호 차이만큼 옮긴다
+function off() { return I && S ? I.pos[S.R[0][0]] || 0 : 0; }
+function sync(src) { if (lock || !I || !S) return; const vr = src.ch.timeScale().getVisibleLogicalRange(); if (!vr) return; lock = true; const d = off(), t = src === I ? S : I, k = src === I ? -d : d; t.ch.timeScale().setVisibleLogicalRange({ from: vr.from + k, to: vr.to + k }); setTimeout(() => lock = false, 0); }
+function hover(o, tip, extra) { o.ch.subscribeCrosshairMove(p => { const i = p.time ? o.pos[p.time] : null; const j = i == null ? o.R.length - 1 : i, r = o.R[j], q = o.R[j - 1] || r, c = (r[4] / q[4] - 1) * 100;
+  tip.innerHTML = '<b>' + fmt(r[0]) + '</b> 종가 ' + r[4].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' <b style="color:' + (c >= 0 ? '#c00' : '#03c') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</b>' + extra(r[0], r, j); }); }
+function drawI() {
+  const keep = I && I.ch.timeScale().getVisibleLogicalRange(); if (I) { I.ro.disconnect(); const x = I.ch; I = null; x.remove(); }
+  const R = DATA[KEY].filter(r => r[0] >= '2006-06-01'), box = $('cI'); I = mk(box, R, o => o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
+  const by = {}; ((SIG && SIG[KEY]) ? SIG[KEY].sig : []).forEach(([d, c, t]) => (by[d] = by[d] || []).push([c, t]));
+  const nm = {}; SIG.defs.forEach(x => nm[x[0]] = x[1]);
+  const marks = () => { const m = []; if (SIGM !== 'off') Object.keys(by).sort().forEach(d => { if (I.pos[d] == null) return; const a = by[d].map(x => x[0]).filter(c => SIGM === 'core' ? CORE.has(c) : c !== 'RD' && c !== 'RT'); [['belowBar', '#c00000', 'arrowUp', a.filter(c => c[0] === 'B')], ['aboveBar', '#0033cc', 'arrowDown', a.filter(c => c[0] !== 'B')]].forEach(([p, col, s, l]) => l.length && m.push({ time: d, position: p, color: col, shape: s, text: l.join('·') })); }); I.cs.setMarkers(m); };
+  marks(); hover(I, $('tI'), d => (by[d] || []).map(([c]) => '<br><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#c00' : '#03c') + '">' + c + '</b> ' + (nm[c] || '')).join(''));
+  $('tI').innerHTML = '';
+  $('bI').innerHTML = [['IXIC', '나스닥'], ['GSPC', 'S&amp;P500']].map(([k, t]) => '<button data-k="' + k + '"' + (k === KEY ? ' class="on"' : '') + '>' + t + '</button>').join('') + '<span style="width:8px"></span>' + [['core', 'IBD 핵심'], ['all', 'IBD 전체'], ['off', 'IBD 끄기']].map(([v, t]) => '<button data-s="' + v + '"' + (v === SIGM ? ' class="on"' : '') + '>' + t + '</button>').join('');
+  $('bI').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.k) { KEY = b.dataset.k; drawI(); } else { SIGM = b.dataset.s; marks(); $('bI').querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); } });
+  if (keep) { lock = true; I.ch.timeScale().setVisibleLogicalRange(keep); setTimeout(() => lock = false, 0); }
+}
+let req = 0;
+async function drawS() {
+  const cy = IDX.cycles[cyi], L = cy.L[sti], my = ++req; const R = cache[L.t] || (cache[L.t] = await fetch('data/us_leaders/' + L.t + '.json').then(r => r.json())); if (my !== req) return;
+  if (S) { S.ro.disconnect(); const x = S.ch; S = null; x.remove(); }
+  S = mk($('cS'), R, o => [[o.pos[L.s], o.pos[L.p], 'rgba(255,190,0,0.22)']].concat(o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)'])), true);
+  S.cs.setMarkers([{ time: L.s, position: 'belowBar', color: '#7A5C00', shape: 'arrowUp', text: '조건 충족' }].concat(S.pt.filter(z => S.R[z[0]][0] <= L.p && S.R[z[1]][0] >= L.s).map(z => ({ time: S.R[z[0]][0], position: 'belowBar', color: '#003c9e', shape: 'circle', text: 'PT' })), [{ time: L.p, position: 'aboveBar', color: '#111', shape: 'arrowDown', text: '최고 종가' }]).sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+  hover(S, $('tS'), (d, r) => ' · 거래대금 ' + (r[4] * r[5] / 1e8).toFixed(1) + '억 달러');
+  $('tS').innerHTML = '';
+  $('bS').innerHTML = '<button data-m="-1">◀ 이전 종목</button><button class="on" style="cursor:default">' + L.t + ' ' + L.n + '</button><button data-m="1">다음 종목 ▶</button><button data-m="f">구간 맞춤</button>';
+  $('bS').querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'f' ? fit() : step(+b.dataset.m));
+  $('info').innerHTML = '<b>' + L.n + ' (' + L.t + ')</b> <span class="tag">Tier ' + L.tier + '</span> <span class="tag ' + L.k + '">' + KIND[L.k] + '</span> ' + L.w + '<br>조건 충족 ' + fmt(L.s) + ' → 최고 종가 ' + fmt(L.p) + ' · <b>' + pct(L.g) + '</b> (같은 기간 나스닥 ' + pct(L.nq) + ') · ' + L.d + '거래일 · 거래대금 순위 중앙값 ' + L.rank + '위' +
+    '<br>종목 PT ' + L.pt.length + '번: ' + (L.pt.map(p => fmt(p[0]).slice(2) + '~' + fmt(p[1]).slice(2) + ' ' + pct(p[2]) + ' <span class="mut">(최대 ' + (p[3] >= 0 ? '+' : '') + p[3] + '%)</span>').join(' · ') || '없음'); fit();
+}
+function fit() { const L = IDX.cycles[cyi].L[sti], a = S.pos[L.s], b = S.pos[L.p], p = Math.max(35, (b - a) * .18); lock = true; S.ch.timeScale().setVisibleLogicalRange({ from: a - p, to: b + p }); const d = off(); I.ch.timeScale().setVisibleLogicalRange({ from: a - p + d, to: b + p + d }); setTimeout(() => lock = false, 0); }
+function step(k) { const n = IDX.cycles.length; sti += k; if (sti < 0) { cyi = (cyi + n - 1) % n; sti = IDX.cycles[cyi].L.length - 1; } else if (sti >= IDX.cycles[cyi].L.length) { cyi = (cyi + 1) % n; sti = 0; } menu(); drawS(); }
+function menu() {
+  $('cy').innerHTML = '<span class="k">사이클</span>' + IDX.cycles.map((c, i) => '<button data-i="' + i + '"' + (i === cyi ? ' class="on"' : '') + '>' + c.name + '</button>').join('');
+  const cy = IDX.cycles[cyi];
+  $('st').innerHTML = '<span class="k">주도주</span>' + cy.L.map((l, i) => '<button data-i="' + i + '" class="t' + l.tier + (i === sti ? ' on' : '') + '">' + l.t + ' <small>' + l.n + ' +' + l.g.toLocaleString('ko-KR') + '%</small></button>').join('');
+  $('cy').querySelectorAll('button').forEach(b => b.onclick = () => { cyi = +b.dataset.i; sti = 0; menu(); drawS(); }); $('st').querySelectorAll('button').forEach(b => b.onclick = () => { sti = +b.dataset.i; menu(); drawS(); });
+  $('tb').innerHTML = '<tr><th class="l">종목</th><th class="l">구분</th><th class="l">상승 재료</th><th>조건 충족</th><th>최고 종가</th><th>상승률</th><th>나스닥</th><th>거래일</th><th>거래대금 순위</th><th>종목 PT 수익 (시작 → 종료)</th></tr>' + cy.L.map((l, i) => '<tr data-i="' + i + '"' + (i === sti ? ' class="sel"' : '') + '><td class="l"><b>' + l.t + '</b> ' + l.n + '</td><td class="l"><span class="tag">T' + l.tier + '</span> <span class="tag ' + l.k + '">' + KIND[l.k] + '</span></td><td class="l">' + l.w + '</td><td>' + fmt(l.s) + '</td><td>' + fmt(l.p) + '</td><td>' + pct(l.g) + '</td><td>' + pct(l.nq) + '</td><td>' + l.d + '</td><td>' + l.rank + '위</td><td>' + l.pt.map(p => pct(Math.round(p[2]))).join(' · ') + '</td></tr>').join('');
+  $('tb').querySelectorAll('tr[data-i]').forEach(r => r.onclick = () => { sti = +r.dataset.i; menu(); drawS(); });
+}
+function go(t) { const i = IDX.cycles.length - 1 - IDX.cycles.slice().reverse().findIndex(c => c.L.some(l => l.t === t[0] && (!t[1] || c.id === t[1]))); cyi = i; sti = IDX.cycles[i].L.findIndex(l => l.t === t[0]); show('leaders'); menu(); drawS(); scrollTo(0, 0); }
+function show(v) { document.querySelectorAll('#sub button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('v-leaders').style.display = v === 'leaders' ? '' : 'none'; $('v-people').style.display = v === 'people' ? '' : 'none'; history.replaceState(null, '', '#' + v); }
+document.querySelectorAll('#sub button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+// ---------- 인물 참고 ----------
+// [연도, 부문, 이름, 수익률, 확인된 종목 [[티커, 사이클]], 설명]
+const PPL = [
+  ['2026', '10월까지 (진행 중)', 'Martin Luk', '+2,115.4%', [], '2만 달러 이상 주식 부문 1위. 9월 말 기준 참가 712명 중 수익 85명뿐인 어려운 해'],
+  ['2025', '100만 달러 이상', 'J Law (Law Wai-Sum)', '+252.3%', [], '2년 연속 우승. 개별 종목은 확인하지 못함'],
+  ['2025', '2만 달러 이상', 'Martin Luk', '+969.8%', [['AMD', 'c7'], ['NVDA', 'c7'], ['TSLA', 'c7'], ['QBTS'], ['CSIQ']], 'AMD: 이평선이 모인 자리 돌파에 2배 ETF로 진입, 다음 날 30% 갭 상승. 940건 중 209건 승리. 12월에만 -26% (롱 · 숏을 오가며 과매매)'],
+  ['2025', '100만 달러 이상 2위', 'Christian Flanders', '+167.5%', [['PLTR', 'c7'], ['IREN'], ['ABVX'], ['INSM'], ['USAR'], ['CRNC'], ['IONQ']], '실적 · 뉴스로 크게 뛴 날 시가에 사는 방식. 인터뷰에서 다룬 종목이며 종목별 손익은 미확인. 489건, 승률 30.5%'],
+  ['2024', '100만 달러 이상', 'J Law', '+353.9%', [['SMCI', 'c6'], ['PLTR', 'c6'], ['NVDA', 'c6'], ['MSTR', 'c6'], ['SOFI']], 'PLTR이 최대 수익: 8월 실적 뒤 20달러 부근 매수 → 25% 수익이 난 뒤 그 수익으로 비중 확대. SMCI는 2배에서 매도. 3배 ETF(TNA · TQQQ)도 사용'],
+  ['2024', '2만 달러 이상', 'Judy Lai', '+449.1%', [['SMCI', 'c6']], 'J Law의 아내. SMCI를 더 오래 들고 가 J Law보다 60~70% 더 벌었다고 함'],
+  ['2024', '2만 달러 이상 2위', 'Christian Flanders', '+433.5%', [['SMCI', 'c6']], 'SMCI: 1/19 갭 상승 시가 348달러 → 2/5 무렵 598~621달러 분할 매도, +74% (분할 전 가격)'],
+  ['2024', '2만 달러 이상 3위', 'Leos Mikulka', '+409.6%', [['ARM', 'c6'], ['SMR']], '상장 뒤 첫 베이스 돌파. 11월까지 +960%였다가 12월에 크게 반납'],
+  ['2023', '2만 달러 이상', 'Goverdhan Gajjala', '+805.1%', [], '종목 미확인'],
+  ['2023', '100만 달러 이상', 'Tanmay Khandelwal', '+129%', [], '종목 미확인'],
+  ['2022', '2만 달러 이상', 'Afzal Lokhandwala', '+447%', [], '종목 미확인'],
+  ['2022', '100만 달러 이상', 'Sam Bhatia', '+13.5%', [], '하락장. S&P500 -19.4%인 해의 우승 수익률이 +13.5%'],
+  ['2021', '100만 달러 이상', 'Mark Minervini', '+334.8%', [['ANF'], ['GM'], ['PYPL', 'c5'], ['SCHW']], '본인이 공개한 표본 가운데 글로 확인된 것만 (1/4 ANF · 1/11 GM · 6/9 PYPL · 10/15 SCHW). 돌파 뒤 금방 꺾이는 장이라 빨리 팔았다고 설명'],
+  ['2021', '2만 달러 이상', 'Pavel Sterba', '+222.3%', [], '종목 미확인'],
+  ['2020', '2만 달러 이상', 'Oliver Kell', '+941.1%', [['TSLA', 'c5'], ['LVGO'], ['ZM', 'c5'], ['TTD'], ['SPOT'], ['PTON']], '최대 수익은 테슬라와 리봉고(LVGO · 인수돼 상장폐지). 3월 폭락 때 현금이라 반등을 처음부터 탐'],
+  ['2020', '100만 달러 이상', 'George Tkaczuk', '+119.1%', [], '종목 미확인'],
+  ['2019', '2만 달러 이상', 'Leif Soreide', '+60.9%', [], '종목 미확인'],
+  ['1997', '주식 부문', 'Mark Minervini', '+155%', [], '1998~2018년은 대회가 열리지 않음'],
+];
+const SRC = [['대회 공식 순위', 'https://financial-competitions.com/previousstandings'], ['2025 최종 결과', 'https://www.businesswire.com/news/home/20260202090143/en'], ['2024 최종 결과', 'https://www.businesswire.com/news/home/20250127956815/en/2024-United-States-Investing-Championship-Final-Results'], ['2026 9개월 결과', 'https://www.financialcontent.com/article/bizwire-2026-10-30-united-states-investing-championship-nine-month-results'], ['연도별 우승자 정리', 'https://completetradersedge.com/us-investing-championship/'], ['J Law 인터뷰 (星島)', 'https://www.stheadline.com/investment/3429101/'], ['Flanders 2024', 'https://www.itiger.com/news/2468646457'], ['Flanders 2025', 'https://pocketcasts.com/podcast/the-traderlion-podcast/3d9121b0-f9f0-0139-d50c-0acc26574db2/how-chris-flanders-returned-166-trading-episodic-pivots-in-the-usic/e57b0a58-43ec-4f37-898f-fff922875988'], ['Martin Luk', 'https://www.financialwisdomtv.com/post/martin-luk-s-1358-swing-trading-strategy-from-gamestop-blow-up-to-us-investing-champion'], ['Mikulka', 'https://traderlion.com/?p=429763'], ['Oliver Kell', 'https://completetradersedge.com/oliver-kell-us-investing-championship/'], ['Minervini 2021', 'https://traderlion.com/investing-champions/mark-minervinis-risk-management/']];
+function people() {
+  const has = ([t, c]) => c && IDX.cycles.some(x => x.id === c && x.L.some(l => l.t === t));
+  $('v-people').innerHTML = '<h2>전미 투자 챔피언십(USIC) 우승자와 핵심 종목</h2><div class="note" style="margin:0 0 8px">실계좌 수익률로 겨루는 대회입니다. <button class="tk" style="cursor:default">파란 종목</button>을 누르면 주도주 차트로 이동하고, 회색은 우리 목록에 없는 종목입니다.</div><div class="tw"><table><tr><th class="l">연도</th><th class="l">부문</th><th class="l">이름</th><th>수익률</th><th class="l">확인된 종목</th><th class="l">내용</th></tr>' +
+    PPL.map(p => '<tr><td class="l">' + p[0] + '</td><td class="l">' + p[1] + '</td><td class="l"><b>' + p[2] + '</b></td><td class="up">' + p[3] + '</td><td class="l" style="white-space:normal;min-width:170px">' + (p[4].map(t => has(t) ? '<button class="tk" data-t="' + t.join(',') + '">' + t[0] + '</button>' : '<span class="tk">' + t[0] + '</span>').join('') || '<span class="mut">—</span>') + '</td><td class="l w">' + p[5] + '</td></tr>').join('') + '</table></div>' +
+    '<h2>우승자들의 공통점</h2><ul><li><b>승률이 아니라 손익비로 번다.</b> Luk 2024년: 승률 23%, 평균 수익 +15% · 평균 손실 -3%. Flanders: 승률 약 30%, 평균 수익이 평균 손실의 약 5배</li><li><b>벌고 난 뒤에 비중을 키운다.</b> J Law는 PLTR에서 먼저 25%를 번 다음, 그 수익으로 비중을 늘림</li><li><b>차트로 먼저 거르고 실적 · 뉴스로 확인한다.</b> J Law는 이 순서를 바꾸지 말라고 말함</li><li><b>12월 반납이 반복된다.</b> Luk 2025년 12월 -26%, Mikulka 2024년 11월 +960% → 연말 +410%</li><li><b>큰 계좌일수록 종목이 우리 목록과 겹친다.</b> 100만 달러 부문의 J Law는 SMCI · PLTR · NVDA, 작은 계좌는 양자 · 바이오 같은 소형주가 섞임</li></ul>' +
+    '<div class="note">한계: 수익률은 대회 발표치, 종목은 인터뷰 · 기사에 나온 것만 적었습니다. 전체 매매내역이 아니라 본인이 고른 성공 사례라 좋은 쪽으로 치우쳐 있습니다. 옵션 · 선물을 쓰는 부문은 뺐습니다. 2026/12/23 조사.</div><div class="note src">출처: ' + SRC.map(s => '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>').join('') + '</div>';
+  $('v-people').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t.split(',')));
+}
+const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json')]).then(([a, b, c]) => {
+  DATA = a.data; SIG = b; IDX = c; cyi = c.cycles.length - 1; menu(); people(); drawI(); drawS();
+  $('defs').innerHTML = SIG.defs.map(([x, n, d]) => '<div><b style="color:' + (x[0] === 'B' || x === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + x + '</b> ' + n + ' <span class="mut">— ' + d + '</span></div>').join('');
+  $('note').innerHTML = '<b>뽑은 방법</b> · 미국 대형주 · 과거 급등주 ' + c.n + '개에서, 200일선 위 · 60/120 정배열 · 200일선 상승을 모두 채우고 거래대금(20일 평균)이 80위 안에 든 종목. 순위 중앙값 15위까지 Tier 1(실선), 그 아래 Tier 2(점선). 그중 사이클을 대표하는 종목을 골랐습니다.<br>' +
+    '<b>주의</b> · 상승률의 끝은 최고 종가라 지나고 나서야 아는 값입니다. 실제 매매에 가까운 숫자는 종목 PT 수익(규칙대로 시작 · 종료 종가)입니다. 이미 오른 종목만 모아 놓은 목록이므로 PT 수익을 전략의 기대수익으로 보면 안 됩니다.<br>인수 · 상장폐지된 종목(링크드인, 세엘진, 트위터 등)은 시세가 없어 빠졌습니다. 재료와 실적/테마 구분은 1차 정리이고 실적 숫자로 확인하기 전입니다. 종목 시세 ' + fmt(c.gen) + '까지 · IBD 신호 ' + fmt(SIG.IXIC.gen) + '까지.';
+  if (location.hash === '#people') show('people');
+}).catch(e => { $('info').textContent = '데이터를 불러오지 못했습니다: ' + e; });
+</script>
+</body>
+</html>

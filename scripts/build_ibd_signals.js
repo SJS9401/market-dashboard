@@ -34,7 +34,7 @@ function ftab(R,sig,m,PT,E21){const C=R.map(x=>x[4]),D=R.map(x=>x[0]),n=R.length
 const src=JSON.parse(fs.readFileSync(P('data/market_timing_ohlc.json'),'utf8')).data,save=(f,t)=>{fs.writeFileSync(P(f)+'.tmp',t);fs.renameSync(P(f)+'.tmp',P(f));};
 // 1) 전체 그림
 const js=JSON.parse(fs.readFileSync(P('data/ibd_signals.json'),'utf8')),closed=process.env.KR_DROP;   // KR_DROP=YYYY-MM-DD : 장중 미완성 봉 제외
-for(const [k,us,basis] of [['IXIC',1,'IBD 마켓 스쿨 탭과 같은 신호 (21EMA · 50SMA)'],['KS11',0,'나스닥과 같은 규칙 (21EMA → 20SMA · 50SMA → 60SMA)']]){const R=src[k].filter(x=>x[0]>='1999-06-01'&&!(k==='KS11'&&x[0]===closed));const {out}=signals(R,us);
+for(const [k,us,basis] of [['IXIC',1,'IBD 마켓 스쿨 탭과 같은 신호 (21EMA · 50SMA)'],['KS11',0,'나스닥과 같은 규칙 (21EMA → 20SMA · 50SMA → 60SMA)'],['GSPC',1,'나스닥과 같은 규칙 (21EMA · 50SMA) — 미국 주도주 탭용']]){const R=src[k].filter(x=>x[0]>='1999-06-01'&&!(k==='KS11'&&x[0]===closed));const {out}=signals(R,us);
  js[k]={gen:R[R.length-1][0],basis,sig:out.map(([i,c,t])=>[R[i][0],c,t]).filter(x=>x[0]>='2000-01-01')};}
 save('data/ibd_signals.json',JSON.stringify(js));
 // 2) 마켓 스쿨 탭
@@ -44,4 +44,4 @@ const f='market_school/index.html';let h=fs.readFileSync(P(f),'utf8');const a=h.
  Object.assign(o,{gen:D[D.length-1],bars:R,e21:ema0(C,21).map(r2),s50:s50.map(r2),s200:E.sma(C,200).map(r2),sig:out.map(([i,c,t])=>[D[i],c,t]),dd:m.dds.map(i=>D[i]),ddc:m.ddc,expo:expo(R,out,m,on),pt:PT.map(p=>p.map(i=>D[i])),
   ftd:Object.values(m.fat).map(x=>({i:x.i,d:D[x.i],day:x.day,chg:+x.ch.toFixed(2),rally:D[x.d1],low:D[x.bot],half:!!x.hf})),ftab:ftab(R,out,m,PT,e21),bases:m.BS.map(bz),open_base:m.OB&&{s:D[m.OB.st],lo:D[m.OB.lo],hi:m.OB.hi,low:m.OB.low,n:m.OB.n}});
  h=h.slice(0,a)+JSON.stringify(o)+h.slice(b);h=h.replace(/데이터 \d{4}-\d\d-\d\d까지/,'데이터 '+o.gen+'까지');save(f,h);}
-console.log('IXIC',js.IXIC.gen,js.IXIC.sig.length,'KS11',js.KS11.gen,js.KS11.sig.length);
+console.log('IXIC',js.IXIC.gen,js.IXIC.sig.length,'KS11',js.KS11.gen,js.KS11.sig.length,'GSPC',js.GSPC.gen,js.GSPC.sig.length);
