@@ -1,40 +1,78 @@
 #!/usr/bin/env python3
-"""미국 주도주: 시가총액 · 거래대금 · 실적 → data/us_leaders/fin.json  (실행: python3 scripts/build_us_fin.py <yf.json, yf2.json 폴더>)
-종합 Tier 1 (결과를 보기 전에 고정): ① 거래대금 순위 중앙값 15위 이내 ② 상승률이 같은 기간 나스닥의 1.5배 이상 ③ 매출 +15% 이상 · 영업이익 +25% 이상 · 흑자전환 중 하나
-지금은 야후 연간 실적이 있는 2023년 이후 사이클만 ③을 판정. 시가총액은 발행주식수 이력이 있는 2015-10 이후만(분할 반영). 은행 등 영업이익이 없으면 순이익"""
-import json,sys,os,statistics as S
+"""미국 주도주: 시가총액 · 거래대금 · 분기 실적 → data/us_leaders/fin.json
+실행: python3 scripts/build_us_fin.py <폴더>  (yf.json · yf2.json = 야후, facts.json.gz · old.json.gz = SEC. us-leaders-data 브랜치 out_fin)
+종합 Tier 1 (결과를 보기 전에 고정, 셋 다): ① 거래대금 순위 중앙값 15위 이내 ② 상승률이 같은 기간 나스닥의 1.5배 이상
+③ 실적: 조건 충족일 90일 전 ~ 최고 종가일에 끝난 분기들의 매출 전년비 중앙값 +15% 이상 · 영업이익 전년비 중앙값 +25% 이상 · 흑자전환 분기 있음 중 하나
+분기 공시가 없는 해외기업은 연간(회계연도 말이 충족일 60일 전 ~ 최고 종가 100일 뒤). 영업이익이 없으면 순이익"""
+import json,gzip,sys,os,statistics as S
+from math import log
 from datetime import date,timedelta as TD
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from us_sec_quarters import Sec,shares_cover
 A=sys.argv[1];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','us_leaders')
-Y=json.load(open(A+'/yf.json'));Z=json.load(open(A+'/yf2.json'))['d'];X=json.load(open(O+'/index.json'));D=date.fromisoformat;out={}
+Y=json.load(open(A+'/yf.json'));Z=json.load(open(A+'/yf2.json'))['d'];X=json.load(open(O+'/index.json'));E=Sec(A);D=date.fromisoformat;out={}
+def adj(t,a,n):
+    for s,q in Y[t]['sp']:
+        if s>a: n*=q
+    return n
+# 분기 공시가 없는 해외기업의 연간 매출 · 영업이익 (SEC 40-F · 20-F 원문에서 옮김, 자국 통화)
+FA={'BB':{'2002-03-02':(294053,-58487),'2003-03-01':(306732,-128535),'2004-02-28':(594616,37023),'2005-02-26':(1350447,29065),'2006-03-04':(2065845,415301),'2007-03-03':(3037103,806828),'2008-03-01':(6009395,1731159),'2009-02-28':(11065186,2722096)},
+'BIDU':{'2004-12-31':(106854,11004),'2005-12-31':(307363,35843),'2006-12-31':(828484,262878),'2007-12-31':(1741021,547154),'2008-12-31':(3194461,1096735)},   # 매출은 온라인 광고
+'CHKP':{'1997-12-31':(86352,38031),'1998-12-31':(141941,66837),'1999-12-31':(219567,96923),'2000-12-31':(425283,229297)},
+'NOK':{'1997-12-31':(8849,1422),'1998-12-31':(13326,2489),'1999-12-31':(19772,3908),'2000-12-31':(30376,5776)},
+'ERIC':{'1998-12-31':(184438,19163),'1999-12-31':(215403,17469),'2000-12-31':(273569,30828)}}
+for t,R in json.load(gzip.open(A+'/f40.json.gz')).items(): E.cov[t]=E.cov.get(t,[])+[(x['fd'],n) for x in R if (n:=shares_cover(x))]
+SH={}
+def series(t):
+    """분할 반영 주식수 [(날짜, 주식수)]: 야후(2015-10~) → XBRL 가중평균 → 표지. 표지는 뒤 시점 값에 가장 가까운 후보만 고르고 2.5배 넘게 튀면 버림"""
+    if t in SH: return SH[t]
+    y=[(a,adj(t,a,n)) for a,n in Z[t]['sh']];y0=y[0][0];x=sorted((a,adj(t,a,n)) for a,n in E.x[t]['W'] if a<y0 and n>1e6)
+    m=S.median(v for _,v in y[:3]);g=[]
+    for a,v in reversed(x):
+        k=min((1,1e3,1e6),key=lambda k:abs(log(v*k/m)))
+        if abs(log(v*k/m))<log(2.5): m=v*k;g.append((a,m))
+    x0=min([a for a,_ in g]+[y0])
+    for a,c in sorted(E.cov.get(t,[]),reverse=True):
+        if a>=x0 or not c: continue
+        v=min((adj(t,a,n) for n in c),key=lambda v:abs(log(v/m)))
+        if abs(log(v/m))<log(2.5): m=v;g.append((a,m))
+    SH[t]=sorted(g+y);return SH[t]
 def cap(t,d,px):
-    d=D(d);adj=[]
-    for a,n in Z[t]['sh']:
-        k=1
-        for s,r in Y[t]['sp']:
-            if s>a: k*=r
-        adj.append((abs((D(a)-d).days),n*k))
-    near=[n for g,n in adj if g<=60] or [n for g,n in adj if g<=200]
-    return round(px*S.median(near)/1e8) if near else None
+    L=[(abs((D(a)-D(d)).days),n) for a,n in series(t)]
+    for w in(60,130,200):
+        v=[n for g,n in L if g<=w]
+        if v: v=px*S.median(v)/1e8;return round(v) if v>=100 else round(v,1)
+def yoy(o,p): return None if o is None or p is None else 1e9 if p<=0<o else -1e9 if o<=0 else (o/p-1)*100
 def fin(t,s,p):
-    a={k:v for k,v in Z[t].get('an',{}).items() if v};ks=sorted(a);r=[]
-    for i in range(1,len(ks)):
-        x,y=a[ks[i-1]],a[ks[i]];m='Operating Income' if 'Operating Income' in x and 'Operating Income' in y else 'Net Income'
-        R=lambda k:(y[k]/x[k]-1)*100 if x.get(k,0)>0 and k in y else None
-        if D(s)-TD(60)<=D(ks[i])<=D(p)+TD(100): r.append(dict(e=ks[i][:7],r=R('Total Revenue'),o=R(m),t=x.get(m,1)<=0<y.get(m,-1),neg=y.get(m,1)<=0,m=m[0]))
-    return r
+    q=E.quarters(t,str(D(s)-TD(90)),p);b='q'
+    if len(q)<2:
+        u=E.years(t,str(D(s)-TD(60)),str(D(p)+TD(100)))
+        a=FA.get(t,{});ks=sorted(a);u=u or [(k,(a[k][0]/a[j][0]-1)*100,a[k][1],a[j][1],'O') for j,k in zip(ks,ks[1:]) if D(s)-TD(60)<=D(k)<=D(p)+TD(100)]
+        if not u:      # 야후 연간
+            a={k:v for k,v in Z[t].get('an',{}).items() if v.get('Total Revenue')};ks=sorted(a)
+            u=[(k,(a[k]['Total Revenue']/a[j]['Total Revenue']-1)*100,a[k].get('Operating Income'),a[j].get('Operating Income'),'O') for j,k in zip(ks,ks[1:]) if D(s)-TD(60)<=D(k)<=D(p)+TD(100)]
+        if u and not q: q,b=u,'y'
+    if not q: return {}
+    R=[x[1] for x in q if x[1] is not None];r=S.median(R) if R else None;g=[v for v in(yoy(x[2],x[3]) for x in q) if v is not None];o=S.median(g) if g else None
+    return dict(b=b,q=[[x[0][:7],None if x[1] is None else round(x[1]),(None if (v:=yoy(x[2],x[3])) is None else 'T' if v>1e8 else 'L' if v<-1e8 else round(v))] for x in q],r=None if r is None else round(r),o=None if o is None else 'T' if o>1e8 else 'L' if o<-1e8 else round(o),k=q[-1][4],
+        w=['매출']*bool(r is not None and r>=15)+['이익']*bool(o is not None and 25<=o)+['흑자전환']*bool(any(v>1e8 for v in g)),
+        ok=bool((r is not None and r>=15) or (o is not None and o>=25) or any(v>1e8 for v in g)))
 for c in X['cycles']:
     for l in c['L']:
-        B={r[0]:r for r in json.load(open(f"{O}/{l['t']}.json"))};f=dict(v=round(S.median(r[4]*r[5] for k,r in B.items() if l['s']<=k<=l['p'])/1e8,1))
-        f['m0'],f['m1']=(cap(l['t'],l[k],B[l[k]][4]) if l[k] in B else None for k in('low','p'))
-        if c['a']>='2022-10':
-            F=fin(l['t'],l['s'],l['p']);md=lambda k:(lambda q:round(S.median(q)) if q else None)([x[k] for x in F if x[k] is not None])
-            if F:
-                f.update(fy=[x['e'] for x in F],r=md('r'),o=md('o'),tn=any(x['t'] for x in F),ng=F[-1]['neg'])
-                g=(f['r'] or -9)>=15 or (f['o'] or -9)>=25 or f['tn'];f['c']=[l['rank']<=15,l['g']>=1.5*l['nq'],g];f['T']=1 if all(f['c']) else 2
-        out[c['id']+'|'+l['t']]=f
+        t=l['t'];B={r[0]:r for r in json.load(open(f"{O}/{t}.json"))};f=dict(v=round(S.median(r[4]*r[5] for k,r in B.items() if l['s']<=k<=l['p'])/1e8,1))
+        f['m0'],f['m1']=(cap(t,l[k],B[l[k]][4]) if l[k] in B else None for k in('low','p'))
+        F=fin(t,l['s'],l['p']);ok=F.pop('ok',None);f.update(F);f['c']=[l['rank']<=15,l['g']>=1.5*l['nq'],ok]
+        f['T']=1 if all(f['c']) else None if ok is None and f['c'][0] and f['c'][1] else 2
+        out[c['id']+'|'+t]=f
 json.dump(out,open(O+'/fin.json','w'),separators=(',',':'))
+print('시총 없음',[k for k,v in out.items() if v['m0'] is None or v['m1'] is None]);print('실적 없음',[k for k,v in out.items() if v['c'][2] is None])
 for c in X['cycles']:
     print('##',c['name'])
     for l in c['L']:
         f=out[c['id']+'|'+l['t']]
-        if c['a']>='2015' or l['tier']==1: print(' ',l['t'],l['rank'],f"+{l['g']} nq{l['nq']}",{k:v for k,v in f.items()})
+        if l['rank']<=15 or '-a' in sys.argv: print(f"T{f['T']}",l['t'],l['rank'],f"+{l['g']}/{l['nq']}",f['v'],f['m0'],f['m1'],f['c'],f.get('b'),f.get('k'),'R',f.get('r'),'O',f.get('o'),' '.join(f"{a[2:]}:{b}/{d}" for a,b,d in f.get('q',[])))
+print('검산: 시총 배율이 주가 배율과 40% 넘게 다른 종목')
+for c in X['cycles']:
+    for l in c['L']:
+        f=out[c['id']+'|'+l['t']]
+        if f['m0'] and f['m1'] and not .7<(f['m1']/f['m0'])/(1+l['gl']/100)<1.4: print(' ',c['id'],l['t'],f['m0'],f['m1'],'배율',round(f['m1']/f['m0'],2),'주가',1+l['gl']/100)
