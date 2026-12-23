@@ -19,10 +19,10 @@ button { font: inherit; cursor: pointer; }
 .pills button { font-weight: 700; padding: 6px 18px; border: 1px solid #30363d; background: #0d1117; border-radius: 16px; color: #8b949e; }
 .pills button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
 .row > .k { color: #8b949e; font-size: 12px; width: 52px; flex: none; }
-.row button { padding: 5px 11px; border: 1px solid #30363d; background: #161b22; border-radius: 6px; color: #c9d1d9; font-size: 12.5px; }
+.row button { white-space: nowrap; padding: 5px 11px; border: 1px solid #30363d; background: #161b22; border-radius: 6px; color: #c9d1d9; font-size: 12.5px; }
 .row button.on { background: #f2cc60; color: #0d1117; border-color: #f2cc60; font-weight: 700; }
 .row button small { color: #8b949e; font-size: 11px; } .row button.on small { color: #3d3000; }
-.row button.t2 { border-style: dashed; }
+.row button.t2 { border-style: dashed; padding: 3px 8px; font-size: 12px; }
 .chart { position: relative; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; background: #C0C0C0; touch-action: pan-y; }
 #cI { height: 400px; } #cS { height: 460px; }
 @media (max-width: 900px) { #cI { height: 330px; } #cS { height: 390px; } .wrap { padding: 10px 10px 40px; } }
@@ -59,13 +59,15 @@ details summary { cursor: pointer; color: #8b949e; }
 
 <div id="v-leaders">
   <div class="row" id="cy"></div>
-  <div class="row" id="st"></div>
+  <div class="row" id="st1"></div>
+  <div class="row" id="st2"></div>
   <div class="chart" id="cI"><canvas class="sh"></canvas><div class="bars" id="bI"></div><div class="tip" id="tI"></div></div>
   <div style="height:8px"></div>
   <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div class="tip" id="tS"></div></div>
   <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>실선 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
   <div class="now" id="info"></div>
   <div class="tw"><table id="tb"></table></div>
+  <div class="note" id="miss" style="margin-top:6px"></div>
   <details style="margin-top:10px"><summary>IBD 신호 설명 (B1~B10 매수 · S1~S14 매도)</summary><div id="defs" style="columns:2;column-gap:24px;margin-top:6px;line-height:1.7;font-size:12px"></div></details>
   <div class="note" id="note"></div>
 </div>
@@ -73,10 +75,10 @@ details summary { cursor: pointer; color: #8b949e; }
 <div id="v-people" style="display:none"></div>
 </div>
 <script>
-const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pct = v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toLocaleString('ko-KR') + '%</span>';
+const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pct = v => (v = v || 0, '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toLocaleString('ko-KR') + '%</span>');
 const KIND = { E: '실적', T: '테마', '?': '미확인' };
 const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
-let IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
+let PRE = null, IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
 const cache = {};
 function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; a.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); o.push(i >= n - 1 ? e : null); }); return o; }
 function sma(a, n) { const o = []; let s = 0; a.forEach((v, i) => { s += v; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); }); return o; }
@@ -112,8 +114,8 @@ function hover(o, tip, extra) { o.ch.subscribeCrosshairMove(p => { const i = p.t
   tip.innerHTML = '<b>' + fmt(r[0]) + '</b> 종가 ' + r[4].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' <b style="color:' + (c >= 0 ? '#c00' : '#03c') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</b>' + extra(r[0], r, j); }); }
 function drawI() {
   const keep = I && I.ch.timeScale().getVisibleLogicalRange(); if (I) { I.ro.disconnect(); const x = I.ch; I = null; x.remove(); }
-  const R = DATA[KEY].filter(r => r[0] >= '2006-06-01'), box = $('cI'); I = mk(box, R, o => o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
-  const by = {}; ((SIG && SIG[KEY]) ? SIG[KEY].sig : []).forEach(([d, c, t]) => (by[d] = by[d] || []).push([c, t]));
+  const R = PRE[KEY].bars.concat(DATA[KEY]), box = $('cI'); I = mk(box, R, o => o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
+  const by = {}; PRE[KEY].sig.concat(SIG[KEY].sig).forEach(([d, c, t]) => (by[d] = by[d] || []).push([c, t]));
   const nm = {}; SIG.defs.forEach(x => nm[x[0]] = x[1]);
   const marks = () => { const m = []; if (SIGM !== 'off') Object.keys(by).sort().forEach(d => { if (I.pos[d] == null) return; const a = by[d].map(x => x[0]).filter(c => SIGM === 'core' ? CORE.has(c) : c !== 'RD' && c !== 'RT'); [['belowBar', '#c00000', 'arrowUp', a.filter(c => c[0] === 'B')], ['aboveBar', '#0033cc', 'arrowDown', a.filter(c => c[0] !== 'B')]].forEach(([p, col, s, l]) => l.length && m.push({ time: d, position: p, color: col, shape: s, text: l.join('·') })); }); I.cs.setMarkers(m); };
   marks(); hover(I, $('tI'), d => (by[d] || []).map(([c]) => '<br><b style="color:' + (c[0] === 'B' || c === 'RD' ? '#c00' : '#03c') + '">' + c + '</b> ' + (nm[c] || '')).join(''));
@@ -140,9 +142,10 @@ function step(k) { const n = IDX.cycles.length; sti += k; if (sti < 0) { cyi = (
 function menu() {
   $('cy').innerHTML = '<span class="k">사이클</span>' + IDX.cycles.map((c, i) => '<button data-i="' + i + '"' + (i === cyi ? ' class="on"' : '') + '>' + c.name + '</button>').join('');
   const cy = IDX.cycles[cyi];
-  $('st').innerHTML = '<span class="k">주도주</span>' + cy.L.map((l, i) => '<button data-i="' + i + '" class="t' + l.tier + (i === sti ? ' on' : '') + '">' + l.t + ' <small>' + l.n + ' +' + l.g.toLocaleString('ko-KR') + '%</small></button>').join('');
-  $('cy').querySelectorAll('button').forEach(b => b.onclick = () => { cyi = +b.dataset.i; sti = 0; menu(); drawS(); }); $('st').querySelectorAll('button').forEach(b => b.onclick = () => { sti = +b.dataset.i; menu(); drawS(); });
+  [1, 2].forEach(T => { const h = cy.L.map((l, i) => l.tier !== T ? '' : '<button data-i="' + i + '" title="' + l.t + ' · ' + l.w + '" class="t' + T + (i === sti ? ' on' : '') + '">' + (T === 1 ? l.t + ' <small>' + l.n + ' +' + l.g.toLocaleString('ko-KR') + '%</small>' : l.n.replace(/\(.*/, '') + ' <small>+' + l.g.toLocaleString('ko-KR') + '%</small>') + '</button>').join(''); $('st' + T).innerHTML = '<span class="k">Tier ' + T + '</span>' + (h || '<span class="mut">없음</span>'); });
+  $('cy').querySelectorAll('button').forEach(b => b.onclick = () => { cyi = +b.dataset.i; sti = 0; menu(); drawS(); }); document.querySelectorAll('#st1 button, #st2 button').forEach(b => b.onclick = () => { sti = +b.dataset.i; menu(); drawS(); });
   $('tb').innerHTML = '<tr><th class="l">종목</th><th class="l">구분</th><th class="l">상승 재료</th><th>조건 충족</th><th>최고 종가</th><th>상승률</th><th>나스닥</th><th>거래일</th><th>거래대금 순위</th><th>종목 PT 수익 (시작 → 종료)</th></tr>' + cy.L.map((l, i) => '<tr data-i="' + i + '"' + (i === sti ? ' class="sel"' : '') + '><td class="l"><b>' + l.t + '</b> ' + l.n + '</td><td class="l"><span class="tag">T' + l.tier + '</span> <span class="tag ' + l.k + '">' + KIND[l.k] + '</span></td><td class="l">' + l.w + '</td><td>' + fmt(l.s) + '</td><td>' + fmt(l.p) + '</td><td>' + pct(l.g) + '</td><td>' + pct(l.nq) + '</td><td>' + l.d + '</td><td>' + l.rank + '위</td><td>' + l.pt.map(p => pct(Math.round(p[2]))).join(' · ') + '</td></tr>').join('');
+  $('miss').innerHTML = cy.miss ? '<b>당시 많이 거래됐지만 상장폐지 · 인수 등으로 시세를 못 구한 종목</b> · ' + cy.miss : '';
   $('tb').querySelectorAll('tr[data-i]').forEach(r => r.onclick = () => { sti = +r.dataset.i; menu(); drawS(); });
 }
 function go(t) { const i = IDX.cycles.length - 1 - IDX.cycles.slice().reverse().findIndex(c => c.L.some(l => l.t === t[0] && (!t[1] || c.id === t[1]))); cyi = i; sti = IDX.cycles[i].L.findIndex(l => l.t === t[0]); show('leaders'); menu(); drawS(); scrollTo(0, 0); }
@@ -181,11 +184,11 @@ function people() {
   $('v-people').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t.split(',')));
 }
 const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json')]).then(([a, b, c]) => {
-  DATA = a.data; SIG = b; IDX = c; cyi = c.cycles.length - 1; menu(); people(); drawI(); drawS();
+Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json'), J('data/us_leaders/pre.json')]).then(([a, b, c, d]) => {
+  PRE = d; DATA = a.data; SIG = b; IDX = c; cyi = c.cycles.length - 1; menu(); people(); drawI(); drawS();
   $('defs').innerHTML = SIG.defs.map(([x, n, d]) => '<div><b style="color:' + (x[0] === 'B' || x === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + x + '</b> ' + n + ' <span class="mut">— ' + d + '</span></div>').join('');
-  $('note').innerHTML = '<b>뽑은 방법</b> · 미국 대형주 · 과거 급등주 ' + c.n + '개에서, 200일선 위 · 60/120 정배열 · 200일선 상승을 모두 채우고 거래대금(20일 평균)이 80위 안에 든 종목. 순위 중앙값 15위까지 Tier 1(실선), 그 아래 Tier 2(점선). 그중 사이클을 대표하는 종목을 골랐습니다.<br>' +
-    '<b>주의</b> · 상승률의 끝은 최고 종가라 지나고 나서야 아는 값입니다. 실제 매매에 가까운 숫자는 종목 PT 수익(규칙대로 시작 · 종료 종가)입니다. 이미 오른 종목만 모아 놓은 목록이므로 PT 수익을 전략의 기대수익으로 보면 안 됩니다.<br>인수 · 상장폐지된 종목(링크드인, 세엘진, 트위터 등)은 시세가 없어 빠졌습니다. 재료와 실적/테마 구분은 1차 정리이고 실적 숫자로 확인하기 전입니다. 종목 시세 ' + fmt(c.gen) + '까지 · IBD 신호 ' + fmt(SIG.IXIC.gen) + '까지.';
+  $('note').innerHTML = '<b>뽑은 방법</b> · 미국 대형주 · 과거 급등주 ' + c.n + '개에서, 200일선 위 · 60/120 정배열 · 200일선 상승을 모두 채우고 거래대금(20일 평균)이 80위 안에 든 종목. 순위 중앙값 15위까지 Tier 1, 그 아래 Tier 2. 그중 사이클을 대표하는 종목을 골랐습니다.<br>' +
+    '<b>주의</b> · 상승률의 끝은 최고 종가라 지나고 나서야 아는 값입니다. 실제 매매에 가까운 숫자는 종목 PT 수익(규칙대로 시작 · 종료 종가)입니다. 이미 오른 종목만 모아 놓은 목록이므로 PT 수익을 전략의 기대수익으로 보면 안 됩니다.<br>인수 · 상장폐지된 종목은 시세가 없어 빠졌습니다. 옛날 사이클일수록 많이 빠져 거래대금 순위도 실제보다 조금 높게 나옵니다. 재료와 실적/테마 구분은 1차 정리이고 실적 숫자로 확인하기 전입니다. 종목 시세 ' + fmt(c.gen) + '까지 · IBD 신호 ' + fmt(SIG.IXIC.gen) + '까지.';
   if (location.hash === '#people') show('people');
 }).catch(e => { $('info').textContent = '데이터를 불러오지 못했습니다: ' + e; });
 </script>
