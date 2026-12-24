@@ -13,7 +13,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from us_sec_quarters import Sec,shares_cover
 A=sys.argv[1];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','us_leaders')
 Y=json.load(open(A+'/yf.json'));Z=json.load(open(A+'/yf2.json'))['d'];X=json.load(open(O+'/index.json'));E=Sec(A);D=date.fromisoformat;out={}
-CORE={'c6|NVDA','c7|SNDK','c7|MU'}
+CORE={'d1|QCOM','d2|QCOM','d2|INTC','d3|AAPL','c0|FSLR','c1|AAPL','c2|NFLX','c3|NVDA','c4|TSLA','c5|TSLA','c6|NVDA','c7|SNDK','c7|MU'}   # 2026-12-24 BT 확정
 EXP={   # (거래대금 30위 안 상승률 순위, 당시 뉴스와 이후 실적)
 'c4|AMD':(2,'2019년 1분기 매출은 -23%였지만 시장은 7나노 제품이 나오는 하반기를 봤고, 연말 월가는 2020년 매출을 +26% 이상으로 전망. 실제 2020년 분기 매출 +26~56%'),
 'c6|AMD':(6,'2023년 5월 마이크로소프트 협력 보도, 2024년 1월 바클레이즈가 AI 칩 매출 40억 달러를 근거로 목표가 120→200달러. 실제 2024년 분기 매출은 +2 → +9 → +18 → +24%로 늦게 따라왔고 주가 고점은 3월'),
