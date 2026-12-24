@@ -3,6 +3,8 @@
 실행: python3 scripts/build_us_fin.py <폴더>  (yf.json · yf2.json = 야후, facts.json.gz · old.json.gz = SEC. us-leaders-data 브랜치 out_fin)
 종합 Tier 1 (결과를 보기 전에 고정, 셋 다): ① 거래대금 순위 중앙값 15위 이내 ② 상승률이 같은 기간 나스닥의 1.5배 이상
 ③ 실적: 조건 충족일 90일 전 ~ 최고 종가일에 끝난 분기들의 매출 전년비 중앙값 +15% 이상 · 영업이익 전년비 중앙값 +25% 이상 · 흑자전환 분기 있음 중 하나
+흑자전환만으로 ③을 통과한 종목은 '기대 선반영형'(EXP): ⓐ 성장 전망 상향이 당시 뉴스로 확인 ⓑ 구간 거래대금 상위 30위 안에서 상승률 10위 이내, 둘 다일 때만 Tier 1 (2026-12-24 BT 확정, 결과를 본 뒤 만든 분류용 기준)
+핵심 Tier 1(CORE)은 BT가 직접 지정. 바꿀 때는 이 목록만 고친다
 분기 공시가 없는 해외기업은 연간(회계연도 말이 충족일 60일 전 ~ 최고 종가 100일 뒤). 영업이익이 없으면 순이익"""
 import json,gzip,sys,os,statistics as S
 from math import log
@@ -11,6 +13,11 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from us_sec_quarters import Sec,shares_cover
 A=sys.argv[1];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','us_leaders')
 Y=json.load(open(A+'/yf.json'));Z=json.load(open(A+'/yf2.json'))['d'];X=json.load(open(O+'/index.json'));E=Sec(A);D=date.fromisoformat;out={}
+CORE={'c6|NVDA','c7|SNDK','c7|MU'}
+EXP={   # (거래대금 30위 안 상승률 순위, 당시 뉴스와 이후 실적)
+'c4|AMD':(2,'2019년 1분기 매출은 -23%였지만 시장은 7나노 제품이 나오는 하반기를 봤고, 연말 월가는 2020년 매출을 +26% 이상으로 전망. 실제 2020년 분기 매출 +26~56%'),
+'c6|AMD':(6,'2023년 5월 마이크로소프트 협력 보도, 2024년 1월 바클레이즈가 AI 칩 매출 40억 달러를 근거로 목표가 120→200달러. 실제 2024년 분기 매출은 +2 → +9 → +18 → +24%로 늦게 따라왔고 주가 고점은 3월'),
+'c7|INTC':(4,'2025년 9월은 정부 · 엔비디아 투자에 따른 회생 기대, 2026년 1월부터 AI 서버 CPU 공급 부족으로 성장 기대. 실제 매출은 2026년 2분기 +25%, 3분기 +21%, 주가 고점은 6월')}
 def adj(t,a,n):
     for s,q in Y[t]['sp']:
         if s>a: n*=q
@@ -63,7 +70,14 @@ for c in X['cycles']:
         f['m0'],f['m1']=(cap(t,l[k],B[l[k]][4]) if l[k] in B else None for k in('low','p'))
         F=fin(t,l['s'],l['p']);ok=F.pop('ok',None);f.update(F);f['c']=[l['rank']<=15,l['g']>=1.5*l['nq'],ok]
         f['T']=1 if all(f['c']) else None if ok is None and f['c'][0] and f['c'][1] else 2
-        out[c['id']+'|'+t]=f
+        K=c['id']+'|'+t
+        if f['T']==1 and f.get('w')==['흑자전환']:
+            if K in EXP and EXP[K][0]<=10: f['x']=list(EXP[K])
+            else: f['T']=2
+        if K in CORE:
+            assert f['T']==1,K
+            f['h']=1
+        out[K]=f
 json.dump(out,open(O+'/fin.json','w'),separators=(',',':'))
 print('시총 없음',[k for k,v in out.items() if v['m0'] is None or v['m1'] is None]);print('실적 없음',[k for k,v in out.items() if v['c'][2] is None])
 for c in X['cycles']:
