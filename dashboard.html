@@ -324,7 +324,7 @@
 <div class="header"><h1>마켓 대시보드</h1><div style="display:flex;align-items:center;gap:12px"><span class="refresh-timer" id="refresh-timer" title="다음 차트 데이터 갱신까지 남은 시간 (Yahoo Finance 야후 데이터, 15분 단위)">차트 --:--:--</span><span class="refresh-timer" id="refresh-timer-data" title="다음 지표 데이터 갱신까지 남은 시간 (GitHub Actions cron). 색상 점: 24h 이내 녹색 / 24-48h 노란색 / 48h+ 빨간색 — 빨간색이면 cron 실패 의심">지표 --:--:-- <span class="dot ok"></span></span><div class="time" id="clock"></div></div></div>
 <!-- 시장 사이클 (2026-12-03) — 코스피 · 나스닥 현재 국면 (FTD · PT) · 확률을 높이는 조건 현황 · data/market_timing_ohlc.json 매일 자동 갱신 -->
 <div class="events" style="margin-top:10px;"><div class="events-card" style="flex:1;">
- <h2 style="display:flex;align-items:baseline;gap:10px;">시장 사이클 <span style="color:#8b949e;font-weight:400;font-size:11px;">FTD · PT 현황 · 최근 60거래일 · 배경 노랑 = PT(진짜) · 진노랑 = PT(미확인 · 실패) · 초록 박스 = FTD 보유 구간 · ▲B 매수 · ▼S 매도 = IBD 마켓 스쿨 신호 (봉에 마우스를 올리면 뜻 · 이평 = 나스닥 21EMA / 코스피 20일선 · B7 · B10 미사용 제외)</span>
+ <h2 style="display:flex;align-items:baseline;gap:10px;">시장 사이클 <span style="color:#8b949e;font-weight:400;font-size:11px;">FTD · PT 현황 · 최근 60거래일 · 배경 노랑 = PT(진짜) · 진노랑 = PT(미확인 · 실패) · 초록 박스 = FTD 보유 구간 · ▲B 매수 · ▼S 매도 = IBD 마켓 스쿨 신호 · 하늘색 막대 = IBD 적정 비중 0~100% (봉에 마우스를 올리면 뜻 · 이평 = 나스닥 21EMA / 코스피 20일선 · B7 · B10 미사용 제외)</span>
   <span style="margin-left:auto;font-size:11px;font-weight:400"><a href="Market_timing.html" style="color:#58a6ff;text-decoration:none">마켓 타이밍 →</a> · <a href="Market_timing.html#tf" style="color:#58a6ff;text-decoration:none">매매 프레임워크 →</a></span></h2>
  <div id="mcy" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"></div>
 </div></div>
@@ -333,7 +333,7 @@
  // 시장별 기준 (2000~2026 백테스트) — FTD: 60일 안 PT 진입 확률 · PT: 진짜 PT(최대 +15%↑) 확률
  const MK=[['KS11','코스피',{us:0,dd:-0.20,f7:0.03,f7p:'74%',f7base:'30%',r20:0.04,r20p:'80%',r20lead:'주도주 동반 시 5/5',ptbase:'26%'}],
            ['IXIC','나스닥',{us:1,dd:-0.12,f7:0.02,f7p:'56% (+5%↑ 75%)',f7base:'28%',r20:0.04,r20p:'57% (+5%↑ 67%)',r20lead:'',ptbase:'27%'}]];
- const box=document.getElementById('mcy');box.innerHTML=MK.map(([k,nm])=>'<div style="background:#181818;border:1px solid #414141;border-radius:6px;overflow:hidden"><div style="display:flex;align-items:baseline;gap:8px;padding:5px 10px;background:#232323;border-bottom:1px solid #414141"><b style="font-size:13px;color:#f0f6fc">'+nm+'</b><span id="mcy-p-'+k+'" style="font-size:12px;font-weight:700"></span><span id="mcy-m-'+k+'" style="font-size:10.5px;margin-left:8px"></span><span id="mcy-d-'+k+'" style="font-size:10.5px;color:#8b949e;margin-left:auto"></span></div><div id="mcy-c-'+k+'" style="height:300px;position:relative"></div><div id="mcy-t-'+k+'" style="padding:6px 10px;font-size:12px;line-height:1.7;border-top:1px solid #2e2e2e;color:#c9d1d9"></div></div>').join('');
+ const box=document.getElementById('mcy');box.innerHTML=MK.map(([k,nm])=>'<div style="background:#181818;border:1px solid #414141;border-radius:6px;overflow:hidden"><div style="display:flex;align-items:baseline;gap:8px;padding:5px 10px;background:#232323;border-bottom:1px solid #414141"><b style="font-size:13px;color:#f0f6fc">'+nm+'</b><span id="mcy-p-'+k+'" style="font-size:12px;font-weight:700"></span><span id="mcy-m-'+k+'" style="font-size:10.5px;margin-left:8px"></span><span id="mcy-d-'+k+'" style="font-size:10.5px;color:#8b949e;margin-left:auto"></span></div><div id="mcy-c-'+k+'" style="height:400px;position:relative"></div><div id="mcy-t-'+k+'" style="padding:6px 10px;font-size:12px;line-height:1.7;border-top:1px solid #2e2e2e;color:#c9d1d9"></div></div>').join('');
  const P=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%',F=d=>d.slice(2).replace(/-/g,'/');
  const sma=(a,n)=>{const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null);}return o;};
  const ema=(a,n)=>{const k=2/(n+1);const o=[];let e=null;for(let i=0;i<a.length;i++){e=e==null?a[i]:a[i]*k+e*(1-k);o.push(i>=n-1?e:null);}return o;};
@@ -412,6 +412,13 @@
    if(k8>=4&&!s13){s13=true;add(i,'S13','최근 8일 분산일 '+k8+'개');}if(k8<4)s13=false;
    if(up&&!cbd&&peak&&C[i]<=peak*0.9&&S50[i]&&L[i]<=S50[i]*0.95){cbd=true;add(i,'CB','FTD 후 고점 −10% & '+ln+' −5%');}}
   return out;};
+ // ---- IBD 마켓 스쿨 적정 비중 (2026-12-29) : 매수 신호 +1단계 · 매도 신호 -1단계 · S1 · S2 · CB = 0 · FTD 보유 구간 밖 = 0 · B4 전에는 최대 2단계 · PT 중 최대 7단계(100%)
+ // 마켓 스쿨 탭(scripts/build_ibd_signals.js)도 이 함수를 읽어 쓴다. sig = msSig 결과 · ptOn[i] = PT 진행일
+ const MSLV=[0,30,55,75,90,100,100,100];
+ const msExpo=(R,sig,pos,fat,ptOn)=>{const C=R.map(x=>x[4]),by={},SK=new Set(['B7','B10','RD','RT']);sig.forEach(([i,c])=>{if(!SK.has(c))(by[i]=by[i]||[]).push(c);});let lv=0,res=true,fc=null;
+  return R.map((_,i)=>{const cap0=ptOn[i]?7:5;if(!pos[i]){lv=0;res=true;fc=null;return 0;}if(fat[i]){fc=C[i];res=true;}if(res&&fc!=null&&C[i]>=fc*1.0125)res=false;
+   for(const c of by[i]||[]){if(c==='S1'||c==='S2'||c==='CB'){lv=0;res=true;}else if(c[0]==='B'){if(c==='B4')res=false;lv=Math.min(res?2:cap0,lv+1);}else{lv=Math.max(0,lv-1);if(!lv)res=true;}}
+   lv=Math.min(lv,cap0);return MSLV[lv];});};
  fetch('data/market_timing_ohlc.json',{cache:'no-store'}).then(x=>x.json()).then(d=>{const UR=(d.data.IXIC||[]).filter(x=>x[0]>='1999-06-01'),UFT=ftdEng(UR,1).FT.map(i=>UR[i][0]),UDT=UR.map(x=>x[0]);MK.forEach(([k,nm,o])=>{try{
   const R=(d.data[k]||[]).filter(x=>x[0]>='1999-06-01');if(!R.length)return;const n=R.length,L=R.map(x=>x[3]),C=R.map(x=>x[4]),V=R.map(x=>x[5]);
   const E21=ema(C,21),S10=sma(C,10),S20=sma(C,20),S50=sma(C,50),S200=sma(C,200),SIG=o.us?E21:S20;
@@ -499,17 +506,26 @@
   document.getElementById('mcy-t-'+k).innerHTML=[l0,l1,l2,l3].filter(Boolean).join('<br>')+(td.length?'<div style="margin-top:5px;padding:5px 7px;border:1px solid #e3b34155;border-radius:5px;background:#e3b3410d"><b style="color:#e3b341">다음 거래일 할 일</b> <span style="color:#8b949e">('+(()=>{const t=ntd(R[last][0],1);return t;})()+' · 규칙 자동 적용 · 휴장일 미반영)</span><br>'+td.map(x=>'• '+x).join('<br>')+'</div>':'');
   // 차트 (캔들 + 이평 + PT 배경 + FTD 보유 박스 + FTD 마커)
   const pt=new Array(n).fill(0);PT.forEach(([a,e])=>{const mx=Math.max(...C.slice(a,e+1))/C[a]-1;for(let i=a;i<=e;i++)pt[i]=mx>=0.15?1:2;});const hd=new Array(n).fill(false);HOLD.forEach(([a,e])=>{for(let i=a;i<=e;i++)hd[i]=true;});
-  const ch=LightweightCharts.createChart(document.getElementById('mcy-c-'+k),{autoSize:true,layout:{background:{color:'#181818'},textColor:'#8b949e',fontSize:10},grid:{vertLines:{color:'#222'},horzLines:{color:'#262626'}},rightPriceScale:{scaleMargins:{top:0.06,bottom:0.04}},timeScale:{borderVisible:false,rightOffset:3,tickMarkFormatter:t=>{let y,m,dd;if(typeof t==='object'){y=t.year;m=t.month;dd=t.day}else if(typeof t==='string'){[y,m,dd]=t.split('-').map(Number)}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;dd=D.getUTCDate()}return y+'/'+String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')}},localization:{dateFormat:'yyyy/MM/dd'},crosshair:{mode:0}});
-  const bg=ch.addHistogramSeries({priceScaleId:'bg',priceLineVisible:false,lastValueVisible:false});ch.priceScale('bg').applyOptions({visible:false,scaleMargins:{top:0,bottom:0}});
+  const ch=LightweightCharts.createChart(document.getElementById('mcy-c-'+k),{autoSize:true,layout:{background:{color:'#181818'},textColor:'#8b949e',fontSize:10},grid:{vertLines:{color:'#222'},horzLines:{color:'#262626'}},rightPriceScale:{scaleMargins:{top:0.05,bottom:0.29}},timeScale:{borderVisible:false,rightOffset:3,tickMarkFormatter:t=>{let y,m,dd;if(typeof t==='object'){y=t.year;m=t.month;dd=t.day}else if(typeof t==='string'){[y,m,dd]=t.split('-').map(Number)}else{const D=new Date(t*1000);y=D.getUTCFullYear();m=D.getUTCMonth()+1;dd=D.getUTCDate()}return y+'/'+String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')}},localization:{dateFormat:'yyyy/MM/dd'},crosshair:{mode:0}});
+  const bg=ch.addHistogramSeries({priceScaleId:'bg',priceLineVisible:false,lastValueVisible:false});ch.priceScale('bg').applyOptions({visible:false,scaleMargins:{top:0,bottom:0.27}});
   bg.setData(R.map((r,i)=>({time:r[0],value:1,color:pt[i]===1?'rgba(227,179,65,0.26)':pt[i]===2?'rgba(140,110,30,0.28)':'rgba(0,0,0,0)'})));
-  const hb=ch.addHistogramSeries({priceScaleId:'hb',priceLineVisible:false,lastValueVisible:false});ch.priceScale('hb').applyOptions({visible:false,scaleMargins:{top:0.97,bottom:0}});
+  const hb=ch.addHistogramSeries({priceScaleId:'hb',priceLineVisible:false,lastValueVisible:false});ch.priceScale('hb').applyOptions({visible:false,scaleMargins:{top:0.735,bottom:0.24}});
   hb.setData(R.map((r,i)=>({time:r[0],value:1,color:hd[i]?'#3fb950':'rgba(0,0,0,0)'})));
+  // IBD 적정 비중 막대 (FTD 녹색 띠 아래 · 0~100% 고정 눈금 · 2026-12-29)
+  const MSG=msSig(R,SIG,o.us),FE=ftdEng(R,o.us),ptOn=new Array(n).fill(false);PT.forEach(([a,e,op])=>{for(let i=a;i<(op?e+1:e);i++)ptOn[i]=true;});
+  const EX=msExpo(R,MSG,FE.pos,FE.fat,ptOn),EXD={};R.forEach((r,i)=>EXD[r[0]]=i);
+  const xb=ch.addHistogramSeries({priceScaleId:'xb',priceLineVisible:false,lastValueVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});ch.priceScale('xb').applyOptions({visible:false,scaleMargins:{top:0.82,bottom:0}});
+  xb.setData(R.map((r,i)=>({time:r[0],value:EX[i],color:EX[i]>=75?'#39c5cf':EX[i]>=55?'#2f9aa6':'#256d78'})));
+  [50,100].forEach(v=>xb.createPriceLine({price:v,color:'#484f58',lineWidth:1,lineStyle:1,axisLabelVisible:false,title:''}));
+  let xc=last;while(xc>0&&EX[xc]===EX[xc-1])xc--;const xsg=MSG.filter(x=>x[0]===xc).map(x=>x[1]),xNow='IBD 적정 비중 <b style="color:#39c5cf;font-size:12.5px">'+EX[last]+'%</b> <span style="color:#8b949e">('+(xc>0?F(R[xc][0])+' '+EX[xc-1]+'→'+EX[xc]+'%'+(xsg.length?' · '+xsg.join('·'):''):'')+')</span>';
+  {const el=document.getElementById('mcy-c-'+k),xl=document.createElement('div');xl.style.cssText='position:absolute;z-index:4;pointer-events:none;left:6px;top:73.5%;font-size:11px;line-height:1.3;color:#c9d1d9;background:#181818cc;padding:1px 5px;border-radius:3px';xl.innerHTML=xNow;el.appendChild(xl);
+   ch.subscribeCrosshairMove(p=>{const t=p&&p.time,ts=!t?null:typeof t==='string'?t:(t.year?t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0'):null),i=ts?EXD[ts]:null;xl.innerHTML=i==null?xNow:'IBD 적정 비중 <b style="color:#39c5cf;font-size:12.5px">'+EX[i]+'%</b> <span style="color:#8b949e">'+F(ts)+(i>0&&EX[i]!==EX[i-1]?' · '+EX[i-1]+'→'+EX[i]+'%':'')+'</span>';});}
   const cs=ch.addCandlestickSeries({upColor:'#DC0000',downColor:'#3b82f6',borderUpColor:'#DC0000',borderDownColor:'#3b82f6',wickUpColor:'#DC0000',wickDownColor:'#3b82f6',priceLineVisible:false});
   cs.setData(R.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]})));
   const MAL=o.us?[[E21,'#3fb950',1.5],[S50,'#f0883e',1.5],[sma(C,100),'#58a6ff',1.5],[S200,'#8b949e',1.5,2]]:[[sma(C,5),'#f0f6fc',1],[S10,'#58a6ff',1],[S20,'#e3b341',1.5],[sma(C,60),'#d2a8ff',1.5],[sma(C,120),'#3fb950',1.5],[S200,'#8b949e',1.5,2]];
   MAL.forEach(([a,c,w,ls])=>ch.addLineSeries({color:c,lineWidth:w,lineStyle:ls||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(R.map((r,i)=>a[i]==null?{time:r[0]}:{time:r[0],value:a[i]})));
   // 마켓 스쿨 신호 마커 (B = 매수 · 봉 아래 / S·CB = 매도 · 봉 위) + 마우스 올리면 뜻 (2026-12-16)
-  const MSG=msSig(R,SIG,o.us),SM={};MSG.forEach(([i,c,t])=>{if(i<n-300)return;(SM[R[i][0]]=SM[R[i][0]]||[]).push([c,t]);});
+  const SM={};MSG.forEach(([i,c,t])=>{if(i<n-300)return;(SM[R[i][0]]=SM[R[i][0]]||[]).push([c,t]);});
   const mk=[];PT.filter(([a])=>a>=n-300).forEach(([a])=>mk.push({time:R[a][0],position:'aboveBar',color:'#e3b341',shape:'arrowDown',text:'PT'}));
   Object.entries(SM).forEach(([t,a2])=>{const b=a2.filter(x=>x[0][0]==='B').map(x=>x[0]),sl=a2.filter(x=>x[0][0]!=='B').map(x=>x[0]);if(b.length)mk.push({time:t,position:'belowBar',color:'#ff8080',shape:'arrowUp',text:b.join('·')});if(sl.length)mk.push({time:t,position:'aboveBar',color:'#7fb0ff',shape:'arrowDown',text:sl.join('·')});});
   {const el=document.getElementById('mcy-c-'+k),tip=document.createElement('div');tip.style.cssText='position:absolute;z-index:5;pointer-events:none;display:none;background:#0d1117f0;border:1px solid #484f58;border-radius:5px;padding:5px 8px;font-size:11px;line-height:1.55;color:#c9d1d9;max-width:320px';el.appendChild(tip);

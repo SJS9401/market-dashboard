@@ -14,18 +14,15 @@ function load(){let s=fs.readFileSync(P('dashboard.html'),'utf8').replace(/\r\n/
  r("d1=c>pc?i:-1;","d1=c>pc?i:-1;if(d1>=0)RD.push(i);");r("if(c>pc){d1=i;","if(c>pc){d1=i;RD.push(i);");r("{st='longw';","{RT.push(i);st='longw';");
  r("return {FT,HOLD,fat,sat,s2,pos};","return {FT,HOLD,fat,sat,s2,pos,RD,RT};");
  r("  return out;};","  return {out,BS,OB,dds:[...dds].sort((a,b)=>a-b),ddc,pos,fat,sat,RD,RT,rng,chg,vu};};");
- return new Function(s+';return {msSig,ema,sma,VNO};')();}
-const E=load(),LV=[0,30,55,75,90,100,100,100],r2=v=>v==null?null:Math.round(v*100)/100;
+ return new Function(s+';return {msSig,msExpo,ema,sma,VNO};')();}
+const E=load(),r2=v=>v==null?null:Math.round(v*100)/100;
 function ema0(a,n){const k=2/(n+1);let e=null;return a.map(v=>e=e==null?v:v*k+e*(1-k));}
 function ptOf(R,E21,S50){const L=R.map(x=>x[3]),C=R.map(x=>x[4]),PT=[];let on=false,cl=0,cx=0,s=0;for(let i=1;i<R.length;i++){if(E21[i]==null||S50[i]==null||S50[i-1]==null)continue;cl=L[i]>E21[i]?cl+1:0;cx=E21[i]>S50[i]?cx+1:0;if(!on&&cl>=10&&cx>=5&&S50[i]>S50[i-1]&&C[i]>C[i-1]){on=true;s=i;}else if(on&&E21[i]<S50[i]){on=false;PT.push([s,i-1]);}}if(on)PT.push([s,R.length-1]);return PT;}
 function signals(R,us){const C=R.map(x=>x[4]),D=R.map(x=>x[0]),L=R.map(x=>x[3]);const m=E.msSig(R,us?E.ema(C,21):E.sma(C,20),us),out=m.out.slice();
  m.RD.forEach(i=>out.push([i,'RD','랠리 시도 1일차']));m.RT.forEach(i=>out.push([i,'RT','고점 −8% 재추적 시작']));
  for(let i=1;i<R.length;i++){if(m.chg[i]>=0.2&&m.vu[i]&&m.rng[i]>=0.75&&!(us&&E.VNO.IXIC[D[i]]))out.push([i,'B7','매집일 +'+m.chg[i].toFixed(2)+'%']);if(m.ddc[i]<m.ddc[i-1])out.push([i,'B10','분산일 소멸 → '+m.ddc[i]+'개']);}
  out.sort((a,b)=>a[0]-b[0]);return {out,m};}
-function expo(R,sig,m,on){const C=R.map(x=>x[4]),by={},SK=new Set(['B7','B10','RD','RT']);sig.forEach(([i,c])=>{if(!SK.has(c))(by[i]=by[i]||[]).push(c);});let lv=0,res=true,fc=null;
- return R.map((_,i)=>{const cap0=on[i]?7:5;if(!m.pos[i]){lv=0;res=true;fc=null;return 0;}if(m.fat[i]){fc=C[i];res=true;}if(res&&fc!=null&&C[i]>=fc*1.0125)res=false;
-  for(const c of by[i]||[]){if(c==='S1'||c==='S2'||c==='CB'){lv=0;res=true;}else if(c[0]==='B'){if(c==='B4')res=false;lv=Math.min(res?2:cap0,lv+1);}else{lv=Math.max(0,lv-1);if(!lv)res=true;}}
-  lv=Math.min(lv,cap0);return LV[lv];});}
+const expo=(R,sig,m,on)=>E.msExpo(R,sig,m.pos,m.fat,on);   // 계산식은 dashboard.html 의 msExpo
 function ftab(R,sig,m,PT,E21){const C=R.map(x=>x[4]),D=R.map(x=>x[0]),n=R.length,F=Object.keys(m.fat).map(Number).sort((a,b)=>a-b);
  return F.map((f,k)=>{const nx=F[k+1]??n;let e=nx<n?nx:n-1,kind=nx<n?'roll':'open';for(let i=f+1;i<=e;i++)if(m.sat[i]&&m.sat[i].i===f){e=i;kind='stop';break;}
   const inn=x=>kind==='open'?x<=e:x<e,w=c=>{const h=sig.find(x=>x[1]===c&&x[0]>=f&&inn(x[0]));return h?h[0]-f+1:null;};
