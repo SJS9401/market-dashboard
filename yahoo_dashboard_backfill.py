@@ -339,6 +339,55 @@ def _kis_close_fill(data):
         _log(f"  ✓ KIS fill: {sym} {bd} close={close} (야후 last={last})")
 
 
+def _session_close_utc(sym, day):
+    """해당 일봉이 확정되는 UTC 시각. 24시간 거래(환율·선물)는 None (보존 대상 아님)."""
+    from datetime import timedelta
+    if sym.endswith("=X") or sym.endswith("=F"):
+        return None
+    d = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    if sym.endswith(".KS") or sym in ("^KS11", "^KQ11"):
+        return d + timedelta(hours=6, minutes=40)    # 15:30 KST + 여유
+    return d + timedelta(hours=21, minutes=10)       # 16:00 ET (겨울 21:00 UTC) + 여유
+
+
+def _keep_confirmed_tail(data, prev_output):
+    """직전 파일에 있던 확정 종가 봉이 새 수집분에서 사라졌으면 되살린다 (2026-12-31).
+
+    배경: 야후가 KST 10~11시대에 ETF·개별종목의 마지막 거래일을 빼고 준다 (지수는 정상).
+    12/30·12/31 이틀 연속, 아침 런이 받은 QQQ/SPY 등의 전일 봉을 이 시간대 런이 지웠다.
+    안전장치: ① 직전 파일이 그 봉의 장 마감 이후에 만들어졌을 때만 (장중 값은 보존 안 함)
+             ② 직전·신규의 마지막 공통일 종가가 1% 이내로 같을 때만 (액면분할 등 기준 변경 방지).
+    야후가 다시 주면 새 값이 그대로 쓰인다.
+    """
+    prev_data = (prev_output or {}).get("data") or {}
+    try:
+        prev_at = datetime.strptime(prev_output["meta"]["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except Exception:
+        return []
+    kept = []
+    for sym, res in data.items():
+        old = (prev_data.get(sym) or {}).get("candles") or []
+        new = res.get("candles") or []
+        if not old or not new:
+            continue
+        last = new[-1]["time"]
+        tail = [c for c in old if c["time"] > last]
+        base = next((c for c in reversed(old) if c["time"] == last), None)
+        if not tail or not base or abs(base["close"] / new[-1]["close"] - 1) > 0.01:
+            continue
+        for c in tail:
+            close_at = _session_close_utc(sym, c["time"])
+            if close_at is None or prev_at < close_at:
+                break
+            new.append(c)
+            kept.append(f"{sym} {c['time']}")
+        res["price"] = new[-1]["close"]
+        res["prev"] = new[-2]["close"] if len(new) >= 2 else new[-1]["close"]
+    if kept:
+        _log(f"  ✓ 야후 누락 봉 보존 {len(kept)}건: {kept}")
+    return kept
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -369,6 +418,13 @@ def main():
         # Rate limit politeness
         time.sleep(0.5)
 
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            kept = _keep_confirmed_tail(data, json.load(f))   # 야후가 뺀 확정 봉 보존 (2026-12-31)
+    except Exception as e:
+        kept = []
+        _log(f"  직전 파일 비교 생략: {e}")
+
     _kis_close_fill(data)   # ^KS11/^KQ11 당일 지연 보충 (KIS 릴레이, 2026-10-02)
 
     output = {
@@ -378,6 +434,7 @@ def main():
             "period": args.period,
             "ok": ok_count,
             "fail": fail_list,
+            "kept": kept,
         },
         "data": data,
     }
