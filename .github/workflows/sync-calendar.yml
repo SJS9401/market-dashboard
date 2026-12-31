@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -38,5 +40,5 @@ jobs:
             echo "No calendar changes"
           else
             git commit -m "chore: sync event calendar from Notion ($(date +'%Y-%m-%d %H:%M KST' -d '+9 hours'))"
-            git push
+            bash scripts/git_push_retry.sh
           fi

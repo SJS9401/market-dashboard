@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -55,6 +57,5 @@ jobs:
             echo "::notice::변경 없음 — 커밋 생략"
           else
             git commit -m "chore(data): 경제지표 탭 자동 갱신 ($(date -u '+%Y-%m-%d %H:%M UTC'))"
-            git pull --rebase origin main   # 동시 push(배포 bat 등) 충돌 방지
-            git push
+            bash scripts/git_push_retry.sh
           fi

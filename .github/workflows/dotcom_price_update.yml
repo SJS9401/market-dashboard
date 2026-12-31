@@ -41,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - name: Python setup
         uses: actions/setup-python@v5
@@ -64,6 +66,6 @@ jobs:
             echo "no changes"
           else
             git commit -m "chore(data): dotcom_price 라이브 시리즈 자동 갱신 ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-            git push || (git pull --rebase --autostash && git push)
+            bash scripts/git_push_retry.sh
             echo "committed"
           fi

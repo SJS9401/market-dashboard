@@ -34,9 +34,17 @@ def http(method, path, headers=None, body=None, params=None):
         return json.loads(r.read())
 
 def token():
-    d = http("POST", "/oauth2/tokenP", {"Content-Type": "application/json"},
-             {"grant_type": "client_credentials", "appkey": APPKEY, "appsecret": APPSECRET})
-    return d["access_token"]
+    """접속 시간초과 한 번에 전체가 죽던 지점 → 최대 4회 재시도 (2026-12-31, KIS 토큰은 1분 1회 제한)"""
+    for i in range(1, 5):
+        try:
+            d = http("POST", "/oauth2/tokenP", {"Content-Type": "application/json"},
+                     {"grant_type": "client_credentials", "appkey": APPKEY, "appsecret": APPSECRET})
+            return d["access_token"]
+        except Exception as e:
+            print(f"[WARN] token attempt {i}/4 실패: {e!r}")
+            if i == 4:
+                raise
+            time.sleep(65)
 
 def kis_get(tk, path, tr, params):
     h = {"Content-Type": "application/json", "authorization": f"Bearer {tk}",

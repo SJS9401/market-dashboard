@@ -47,6 +47,8 @@ jobs:
     timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - name: Install
         run: pip install --quiet --upgrade yt-dlp youtube-transcript-api
@@ -68,12 +70,4 @@ jobs:
           fi
           SD=$(python3 -c "import json;print(json.load(open('data/ibd_smt_latest.json')).get('base_date','probe'))" 2>/dev/null || echo probe)
           git commit -m "ibd_smt ${SD} [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then
-              echo "pushed (attempt $i)"; exit 0
-            fi
-            echo "push rejected — rebase & retry ($i/5)"
-            git pull --rebase --autostash
-            sleep $((i * 5))
-          done
-          echo "::error::push 5회 실패"; exit 1
+          bash scripts/git_push_retry.sh

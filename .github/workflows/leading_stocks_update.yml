@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -53,6 +55,6 @@ jobs:
           else
             TS=$(date -u '+%Y-%m-%d %H:%M UTC')
             git commit -m "chore(data): 주도주 사이클 yfinance 갱신 + HTML 재빌드 (${TS})"
-            git push
+            bash scripts/git_push_retry.sh
             echo "::notice::ls_data_v3.json + Leading_stocks.html 갱신 완료"
           fi

@@ -34,6 +34,8 @@ jobs:
     steps:
       - name: 레포 체크아웃
         uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - name: Python 설치
         uses: actions/setup-python@v5
@@ -71,5 +73,5 @@ jobs:
           else
             TS=$(date -u '+%Y-%m-%d %H:%M UTC')
             git commit -m "chore(data): kr_marketmap 자동 갱신 (${TS})"
-            git push || (git pull --rebase --autostash && git push)
+            bash scripts/git_push_retry.sh
           fi

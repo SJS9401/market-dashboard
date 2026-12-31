@@ -47,6 +47,5 @@ jobs:
             echo "::notice::변경 없음 — 커밋 생략"
           else
             git commit -m "chore(data): market_timing_ohlc.json 갱신 ($(date -u '+%Y-%m-%d %H:%M UTC'))"
-            git pull --rebase origin main || true
-            git push
+            bash scripts/git_push_retry.sh
           fi

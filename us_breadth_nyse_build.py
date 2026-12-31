@@ -282,8 +282,10 @@ def main():
 
     # 종목 신선도 게이트
     last_idx = close.index.max().date()
+    # 끝 행을 잘라내면 그날 처음 상장된 종목은 값이 하나도 안 남는다(NaT) → 비교에서 죽던 버그 (2026-12-31)
+    close = close.dropna(axis=1, how="all")
     last_valid = close.apply(lambda s: s.last_valid_index())
-    stale = [t for t, d in last_valid.items() if d is None or bdays_between(d.date(), last_idx) > STALE_BDAYS]
+    stale = [t for t, d in last_valid.items() if pd.isna(d) or bdays_between(d.date(), last_idx) > STALE_BDAYS]
     stale_pct = len(stale) / max(len(close.columns), 1) * 100.0
     health.update({"universe_source": uni_src, "n_universe": len(syms), "n_downloaded": int(close.shape[1]),
                    "n_failed": len(failed), "failed_sample": failed[:20],
@@ -294,6 +296,14 @@ def main():
     res = compute(close)
     n_last = res["n_valid_200"][-1]
     health["n_valid_200_last"] = n_last
+
+    # 야후가 최신일을 잠시 빼고 주는 시간대(KST 10~11시) → 이미 더 최신 값이 있으면 그대로 두고 정상 종료 (2026-12-31).
+    #   기존 값이 3영업일 넘게 묵었으면 진짜 장애이므로 아래에서 실패 처리(메일 발송).
+    if (prev and prev.get("dates") and res["dates"][-1] < prev["dates"][-1]
+            and stale_pct <= STALE_PCT_MAX and n_last >= MIN_VALID
+            and bdays_between(date.fromisoformat(prev["dates"][-1]), date.today()) <= STALE_BDAYS):
+        _log(f"[SKIP] 야후 최신일 누락 ({res['dates'][-1]} < 기존 {prev['dates'][-1]}) — 기존 파일 유지")
+        return
 
     fail = None
     if stale_pct > STALE_PCT_MAX:

@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -41,4 +43,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/kr_sector_history.json
           git diff --cached --quiet && echo "no changes" || git commit -m "kr_sector_history backfill chunk"
-          git push || (git pull --rebase --autostash && git push)
+          bash scripts/git_push_retry.sh

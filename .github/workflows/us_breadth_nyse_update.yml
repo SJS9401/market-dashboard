@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 후 실행돼도 최신 상태에서 시작 (2026-12-31)
 
       - uses: actions/setup-python@v5
         with:
@@ -67,10 +69,4 @@ jobs:
           fi
           LD=$(python3 -c "import json;print(json.load(open('data/us_breadth_nyse.json'))['dates'][-1])" 2>/dev/null || echo unknown)
           git commit -m "chore(data): us_breadth_nyse ${LD} [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then echo "pushed (attempt $i)"; exit 0; fi
-            echo "push rejected — rebase & retry ($i/5)"
-            git pull --rebase --autostash
-            sleep $((i * 5))
-          done
-          echo "::error::push 5회 실패"; exit 1
+          bash scripts/git_push_retry.sh

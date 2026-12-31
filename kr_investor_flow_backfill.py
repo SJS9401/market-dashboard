@@ -52,6 +52,21 @@ def load_keys():
     raise SystemExit("[ERROR] KIS_APP_KEY/SECRET env 또는 .kis_keys 필요")
 
 
+def _open_json(req, tries=4):
+    """KIS 호출. 접속 시간초과·끊김은 간격을 두고 재시도 (2026-12-31). HTTP 오류 응답은 그대로 올린다."""
+    for i in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError:
+            raise
+        except OSError as e:          # URLError · TimeoutError · ConnectionError
+            print(f"[net] {e} ({i}/{tries})")
+            if i == tries:
+                raise
+            time.sleep(15 * i)
+
+
 def get_token(appkey, appsecret):
     if TOKEN_CACHE.exists():
         try:
@@ -65,8 +80,7 @@ def get_token(appkey, appsecret):
     def _issue():
         req = urllib.request.Request(f"{BASE}/oauth2/tokenP", data=body,
                                      headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read().decode("utf-8"))
+        return _open_json(req)
     j = None
     for attempt in (1, 2):
         try:
@@ -101,8 +115,7 @@ def fetch_page(token, appkey, appsecret, date_yyyymmdd, iscd="0001"):
         "tr_id": "FHPTJ04040000",
         "custtype": "P",
     })
-    with urllib.request.urlopen(req, timeout=30) as r:
-        j = json.loads(r.read().decode("utf-8"))
+    j = _open_json(req)
     if j.get("rt_cd") != "0":
         raise RuntimeError(f"API error: {j.get('msg1')}")
     return j.get("output") or []
@@ -261,9 +274,20 @@ def cmd_backfill(until_year):
 
 def cmd_update():
     ak, sk = load_keys()
-    token = get_token(ak, sk)
     merged = load_existing()
-    rows = fetch_page(token, ak, sk, datetime.now().strftime("%Y%m%d"))
+    try:
+        token = get_token(ak, sk)
+        rows = fetch_page(token, ak, sk, datetime.now().strftime("%Y%m%d"))
+    except OSError as e:
+        # 매번 최근 300거래일을 다시 받으므로 한두 번 빠져도 다음 실행이 메운다.
+        # 7일 넘게 못 받았을 때만 실패 처리 → 메일 (2026-12-31)
+        if isinstance(e, urllib.error.HTTPError) or not merged:
+            raise
+        age = (datetime.now() - datetime.strptime(max(merged), "%Y-%m-%d")).days
+        if age > 7:
+            raise
+        print(f"::warning::KIS 접속 실패 ({e}) — 기존 {max(merged)} 까지 유지, 다음 실행에서 보충")
+        return
     added = 0
     for r in rows:
         d, v = row_to_entry(r)

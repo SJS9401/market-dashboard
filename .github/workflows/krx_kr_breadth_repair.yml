@@ -63,6 +63,5 @@ jobs:
             echo "::notice::변경 없음"
           else
             git commit -m "chore(data): kr_breadth 구간 복구 ${{ github.event.inputs.start }}~${{ github.event.inputs.end }}"
-            git pull --rebase origin main
-            git push
+            bash scripts/git_push_retry.sh
           fi
