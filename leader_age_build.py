@@ -119,10 +119,49 @@ def sector(R):
     return lv, rk
 
 
+def money(R, V, F, sec, X0, floor):
+    """업종 거래대금 비중이 급증했는가. R: 일별 수익률, V: 일별 거래대금, F: 정배열 에피소드, floor: 알람 최소 비중"""
+    V = V.reindex(R.index)[R.columns].fillna(0); L = (1 + R.fillna(0)).cumprod(); sh = V.div(V.sum(axis=1), axis=0)
+    s20 = sh.rolling(20).mean(); base = sh.shift(20).rolling(250).mean(); x = s20 / base
+    r12 = (L / L.shift(250) - 1).rank(axis=1, ascending=False)
+    hit = (x >= 1.5) & (s20 >= floor); ev = hit & (hit.shift(1).rolling(60).sum() == 0)
+    in10 = (r12 <= 10) & (r12.shift(1).rolling(60).min() > 10); n = len(L); T0 = 300
+    # 1) 알람이 맞은 비율
+    up50 = lambda c, i: (L[c].values[i:i + 250].max() / L[c].values[i] - 1) * 100 >= 50
+    A = [(c, i) for c in L for i in np.where(ev[c].values)[0] if i < n - 120]; Z = [(c, i) for c in L for i in range(T0, n - 120, 20)]; Q = [(c, i) for c in L for i in np.where(in10[c].values)[0] if i < n - 120]
+    hr = lambda a: [len(a), n1(np.mean([up50(c, i) for c, i in a]) * 100)] if a else [0, None]
+    # 2) 큰 상승(250거래일 안 +100%)을 놓치지 않았는가
+    big = []
+    for c in L:
+        p = L[c].values; used = np.zeros(n, bool); cand = []
+        for i in range(T0, n - 20):
+            j = i + int(np.argmax(p[i:i + 250])); g = p[j] / p[i] - 1
+            if g >= 1: cand.append((g, i, j))
+        for g, i, j in sorted(cand, reverse=True):
+            if used[i:j + 1].any(): continue
+            used[i:j + 1] = True; d = {}
+            for k, e in (('m', ev), ('r', in10)):
+                z = np.where(e[c].values[max(0, i - 20):j])[0]
+                d[k] = (float(np.log(max(p[max(0, i - 20) + z[0]], p[i]) / p[i]) / np.log(1 + g)), (p[j] / p[max(0, i - 20) + z[0]] - 1) * 100) if len(z) else None
+            big.append((c, i, j, g, d))
+    rc = {k: [len(big), n1(np.mean([b[4][k] is not None for b in big]) * 100), n1(np.median([b[4][k][0] for b in big if b[4][k]]) * 100), n1(np.median([b[4][k][1] for b in big if b[4][k]]))] for k in 'mr'} if big else {}
+    # 3) 정배열 신호의 성공률
+    D = F[F.done & (F.X == X0)].copy(); D['sec'] = D.c.map(sec); D = D[D.sec.isin(L.columns) & (D.s >= L.index[T0])]
+    x1, r1 = x.shift(1), r12.shift(1); D['x'] = [x1[a].asof(b) for a, b in zip(D.sec, D.s)]; D['r'] = [r1[a].asof(b) for a, b in zip(D.sec, D.s)]
+    cond = []
+    for lab, m in (('모든 정배열', D.up > -999), ('거래대금 비중 줄어듦 (1배 미만)', D.x < 1), ('비중 1~1.5배', (D.x >= 1) & (D.x < 1.5)), ('비중 1.5배 이상', D.x >= 1.5), ('업종 수익률 10위 안', D.r <= 10), ('수익률 10위 안 + 비중 1.5배 이상', (D.r <= 10) & (D.x >= 1.5)), ('수익률 10위 밖 + 비중 1.5배 이상', (D.r > 10) & (D.x >= 1.5))):
+        q = D[m]
+        if len(q): cond.append([lab, len(q), n1((q.up >= 50).mean() * 100), n1((q.up >= 100).mean() * 100), n1(q.ret.mean()), n1(q.ks.mean())])
+    # 지금
+    now = [[c, n1(s20[c].iloc[-1] * 100, 2), n1(base[c].iloc[-1] * 100, 2), n1(x[c].iloc[-1], 2), n1((L[c].iloc[-1] / L[c].iloc[-21] - 1) * 100), n1(r12[c].iloc[-1], 0), (lambda z: R.index[z[-1]].strftime('%Y-%m-%d') if len(z) and z[-1] > n - 120 else None)(np.where(ev[c].values)[0])] for c in L if s20[c].iloc[-1] >= floor / 3]
+    log_ = [[R.index[i].strftime('%Y-%m-%d'), c, n1((L[c].values[i:i + 250].max() / L[c].values[i] - 1) * 100, 0), n1((L[c].values[min(i + 120, n - 1)] / L[c].values[i] - 1) * 100, 0), int(i + 120 < n)] for c in L for i in np.where(ev[c].values)[0]]
+    return dict(now=sorted(now, key=lambda a: -(a[3] or 0)), hit=dict(alarm=hr(A), any=hr(Z), rank=hr(Q)), recall=rc, cond=cond, log=sorted(log_, reverse=True), start=R.index[T0].strftime('%Y-%m'))
+
+
 def kr():
     o = J('kr_sector_history.json'); ix = pd.to_datetime(o['dates'])
     R = pd.DataFrame({s: pd.Series(r, index=ix, dtype=float) / 100 for s, r in zip(o['sectors'], o['ret']) if not s.startswith('_')})
-    lv, rk = sector(R)
+    lv, rk = sector(R); ks_, kv_ = o['sectors'], o['val']
     o = json.load(gzip.open(os.path.join(DD, 'kr_mcap_history.json.gz'))); C = o['codes']; dt = pd.to_datetime(o['dates'])
     X = pd.DataFrame(o['days'], index=dt).astype(float)
     X = X[[c for c in X.columns if c.endswith('0') and not re.search('스팩|리츠|ETF|우$|우B$|KODEX|TIGER|인프라투융자|맥쿼리인프라', C[c])]]
@@ -134,7 +173,9 @@ def kr():
     y = pd.Series({pd.Timestamp(c['time']): c['close'] for c in J('yahoo_dashboard.json')['data']['^KS11']['candles']})
     K = pd.concat([k[k.index < y.index[0]], y]).sort_index(); K = K[~K.index.duplicated()].reindex(P.index, method='ffill')
     m = J('kr_marketmap.json'); S = {x[0]: m['sectors'][x[3]] for x in m['stocks'] if x[3] is not None and 0 <= x[3] < len(m['sectors'])}
-    st, al, nr = scan(P, K, C, S, rk, [5, 10, 20, 60, 120], 120, [20, 60, 120], X); return dict(sec=lv, stats=st, alive=al, near=nr)
+    st, al, nr = scan(P, K, C, S, rk, [5, 10, 20, 60, 120], 120, [20, 60, 120], X)
+    V = pd.DataFrame({s: pd.Series(r, index=R.index, dtype=float) for s, r in zip(ks_, kv_) if s in R})
+    return dict(sec=lv, stats=st, alive=al, near=nr, money=money(R, V, pd.read_pickle('/tmp/leader_ep_kr.pkl'), S, 20000, .01))
 
 
 def us():
@@ -142,15 +183,18 @@ def us():
     req = urllib.request.Request('https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', headers={'User-Agent': 'Mozilla/5.0 (market-dashboard)'})
     t = pd.read_html(io.StringIO(urllib.request.urlopen(req, timeout=60).read().decode('utf-8')))[0]
     t['Symbol'] = t['Symbol'].str.replace('.', '-', regex=False); S = dict(zip(t['Symbol'], t['GICS Sub-Industry'])); NM = dict(zip(t['Symbol'], t['Security']))
-    tk = list(S); P = []
+    tk = list(S); P, VV = [], []
     for i in range(0, len(tk), 60):
-        d = yf.download(tk[i:i + 60], start='2003-01-01', interval='1d', auto_adjust=True, progress=False, threads=True)['Close']; P.append(d)
+        d = yf.download(tk[i:i + 60], start='2003-01-01', interval='1d', auto_adjust=True, progress=False, threads=True); P.append(d['Close']); VV.append(d['Close'] * d['Volume'])
     P = pd.concat(P, axis=1); P.index = pd.to_datetime(P.index).tz_localize(None); P = P.loc[:, P.notna().sum() > 300]; print('US', P.shape, P.index[-1])
     assert P.shape[1] > 400
+    Q = pd.concat(VV, axis=1); Q.index = pd.to_datetime(Q.index).tz_localize(None); Q = Q.reindex(index=P.index, columns=P.columns)
     g = yf.download('^GSPC', start='2003-01-01', interval='1d', auto_adjust=False, progress=False)['Close']; g = g.iloc[:, 0] if hasattr(g, 'columns') else g; g.index = pd.to_datetime(g.index).tz_localize(None)
     r = P.pct_change(fill_method=None); R = pd.DataFrame({s: r[[c for c in P if S[c] == s]].mean(axis=1) for s in sorted({S[c] for c in P})})
     lv, rk = sector(R); lv['cnt'] = [sum(S[c] == s for c in P) for s in lv['names']]; K = g.reindex(P.index, method='ffill')
-    st, al, nr = scan(P, K, NM, S, rk, [5, 10, 'E21', 50, 100, 200], 200, [50, 100, 200]); return dict(sec=lv, stats=st, alive=al, near=nr)
+    st, al, nr = scan(P, K, NM, S, rk, [5, 10, 'E21', 50, 100, 200], 200, [50, 100, 200])
+    V = pd.DataFrame({s: Q[[c for c in P if S[c] == s]].sum(axis=1) for s in R})
+    return dict(sec=lv, stats=st, alive=al, near=nr, money=money(R, V, pd.read_pickle('/tmp/leader_ep_us.pkl'), S, 0, .003))
 
 
 def main():
