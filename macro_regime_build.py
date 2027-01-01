@@ -86,7 +86,8 @@ def main():
     b = J('data', 'us_breadth.json'); bd, bv = b['dates'], b['pct_above_200ma']
     br = [(t, x) for t, x in zip(bd, bv) if x]  # 2015년 초 0 은 계산 전
     M['br'] = {t[:7]: round(x, 1) for t, x in br}
-    us = {'nas120': k120(D['nas']), 'spx120': k120(D['spx']), 'brd': br[-1][0], 'br': round(br[-1][1], 1), 'br3': round(br[-64][1], 1)}
+    k200 = lambda d: round(sum(d[t] for t in sorted(d)[-200:]) / 200, 2)
+    us = {'nas200': k200(D['nas']), 'spx200': k200(D['spx']), 'nas120': k120(D['nas']), 'spx120': k120(D['spx']), 'brd': br[-1][0], 'br': round(br[-1][1], 1), 'br3': round(br[-64][1], 1)}
     M['rs'] = {t: round(M['kospi'][t] / M['spx'][t], 4) for t in M['kospi'] if t in M['spx']}
     M['swhw'] = {t: round(M['igv'][t] / M['soxx'][t], 4) for t in M['igv'] if t in M['soxx']}
 

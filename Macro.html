@@ -71,11 +71,11 @@
   .rg-flow { background:#161b22; border:1px solid #21262d; border-radius:10px; padding:10px 14px; font-size:13px; color:#c9d1d9; margin:10px 0 12px; line-height:1.9; }
   .rg-flow b { color:#f0f6fc; } .rg-flow i { color:#8b949e; font-style:normal; font-size:11.5px; }
   .rg-row { background:#161b22; border:1px solid #21262d; border-radius:10px; margin-bottom:10px; } .rg-row.open { border-color:#1f6feb; }
-  .rg-hd { display:grid; grid-template-columns:190px minmax(0,1fr) 270px; gap:14px; align-items:center; padding:12px 14px; cursor:pointer; } .rg-hd:hover .rg-nm { color:#58a6ff; } .rg-hd:focus-visible { outline:2px solid #58a6ff; border-radius:10px; }
+  .rg-hd { display:grid; grid-template-columns:190px minmax(0,1fr) 300px; gap:14px; align-items:center; padding:12px 14px; cursor:pointer; } .rg-hd:hover .rg-nm { color:#58a6ff; } .rg-hd:focus-visible { outline:2px solid #58a6ff; border-radius:10px; }
   .rg-nm { font-size:16px; font-weight:700; color:#f0f6fc; } .rg-nm span { display:block; font-size:12px; font-weight:400; color:#8b949e; margin-top:2px; }
   .rg-cells { display:grid; gap:8px; } .rg-c { background:#0d1117; border-radius:8px; padding:7px 10px; font-size:11.5px; color:#8b949e; min-width:0; }
   .rg-c em { font-style:normal; color:#58a6ff; margin-right:5px; font-weight:600; } .rg-c b { display:block; font-size:15px; color:#f0f6fc; } .rg-c i { font-style:normal; display:block; } .rg-c .rg-t { margin-top:3px; }
-  .rg-v { font-size:12.5px; color:#c9d1d9; }
+  .rg-v { font-size:12.5px; color:#c9d1d9; } .rg-s { margin-top:7px; padding-top:6px; border-top:1px dashed #30363d; font-size:12px; color:#c9d1d9; line-height:1.55; } .rg-s em { font-style:normal; color:#8b949e; margin-right:5px; } .rg-s s { text-decoration:none; color:#ffa198; } .rg-s u { text-decoration:none; color:#7ee787; }
   .rg-t { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:6px; margin-right:7px; } .rg-t.g { background:#12351f; color:#7ee787; } .rg-t.w { background:#3a2d0c; color:#f0c75e; } .rg-t.d { background:#45191c; color:#ffa198; } .rg-t.n { background:#21262d; color:#c9d1d9; }
   .rg-bd { padding:0 14px; } .rg-row.open .rg-bd { padding:4px 14px 14px; border-top:1px solid #21262d; }
   .rg-bd h4 { font-size:12.5px; color:#58a6ff; margin:10px 0 3px; } .rg-bd p, .rg-bd li { font-size:13.5px; color:#d1d7de; line-height:1.75; } .rg-bd ol { padding-left:20px; } .rg-bd b { color:#f0f6fc; } .rg-bd a { color:#58a6ff; }
@@ -92,7 +92,7 @@
   <h1>경제지표 <span class="sub" id="hdsub">불러오는 중…</span></h1>
   <div class="ctl"><span class="seg" id="viewSeg"><button data-v="regime" class="on">국면판</button><button data-v="ind">개별 지표</button></span></div>
   <div id="regimeView">
-    <div class="rg-flow"><b>경기</b> → <b>고용</b> <i>(소비·주문이 꺾이고 3~9개월 뒤 실업률)</i> → <b>물가</b> <i>(고용이 늘고 약 14개월 뒤 근원 물가)</i> → <b>금리</b> → <b>달러</b> → <b>원자재</b><br><b>유가</b>는 <b>물가</b>로 바로 되돌아가고, <b>미국 주식</b>과 <b>한국 주식</b>은 이 모든 것을 미리 반영합니다. 미국을 먼저 보고, 한국은 미국보다 강한지로 봅니다. <i>위에서 아래로 읽고, 막히면 한 줄 위로 올라가 이유를 찾습니다.</i></div>
+    <div class="rg-flow"><b>경기</b> → <b>고용</b> <i>(소비·주문이 꺾이고 3~9개월 뒤 실업률)</i> → <b>물가</b> <i>(고용이 늘고 약 14개월 뒤 근원 물가)</i> → <b>금리</b> → <b>달러</b> → <b>원자재</b><br><b>유가</b>는 <b>물가</b>로 바로 되돌아갑니다. 각 줄의 <b>'주식에는'</b>에서 그 지표가 주식에 유리한지 보고, <b>7번 종합</b>에서 모읍니다. 주가가 돌아섰는지는 이 탭에서 보지 않습니다. 시장 사이클, 주도주 사이클, 마켓 타이밍 탭에서 봅니다. <i>위에서 아래로 읽고, 막히면 한 줄 위로 올라가 이유를 찾습니다.</i></div>
     <div class="ctl"><span>차트 기간</span><span class="seg" id="rgRange"><button data-y="5">5년</button><button data-y="10" class="on">10년</button><button data-y="20">20년</button><button data-y="0">1990년부터</button></span><button class="x" id="rgAll" style="background:none;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:12px;">모두 펼치기</button><span class="note" id="rgUpd"></span><span class="note">색은 지금 국면을 나타낼 뿐 매수·매도 신호가 아닙니다.</span></div>
     <div id="rgRows"></div>
   </div>
@@ -400,7 +400,7 @@
   $('#idxSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; idxMode = b.dataset.i; $('#idxSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawDetail(); };
   $('#dClose').onclick = () => { $('#detail').classList.remove('show'); document.querySelectorAll('.card.sel').forEach(x => x.classList.remove('sel')); cur = null; };
 
-  // ===== 국면판 (REGIME_BOARD_V1, 2027-01-01) — 원인→결과로 엮은 여덟 줄(미국 → 한국 순) + 이론 =====
+  // ===== 국면판 (REGIME_BOARD_V1, 2027-01-01) — 원인→결과로 엮은 줄 + 줄마다 '주식에는' + 7번 종합(지표만). 주가 판단은 다른 탭 (2027-01-02 개편) =====
   // 통계 문구의 숫자는 2027-01-01 검증 결과(고정). 값·판정은 매일 자동 갱신.
   const viewSet = v => { $('#regimeView').style.display = v === 'regime' ? '' : 'none'; $('#indView').style.display = v === 'ind' ? '' : 'none';
     $('#viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (v === 'ind') renderGrid(); };
@@ -415,9 +415,8 @@
     const cpi = SER('CPIAUCSL'), rs = SER('RSAFS'), rrs = yoy(rs.map((v, i) => v != null && cpi[i] ? v / cpi[i] : null)), pce = yoy(SER('PCEPILFE')), en = yoy(SER('CPIENGSL')), ahe = yoy(SER('CES0500000003')), hcpi = yoy(cpi);
     const wk = S.ICSA.data.map(r => r[1]), c4 = wk.map((v, i) => i >= 3 ? (wk[i] + wk[i - 1] + wk[i - 2] + wk[i - 3]) / 4 : null), cNow = c4[c4.length - 1], cLow = Math.min(...c4.slice(-52)), cUp = (cNow / cLow - 1) * 100;
     const kospi = A('kospi'), kY = kospi.map((v, i) => i >= 12 && v && kospi[i - 12] ? (v / kospi[i - 12] - 1) * 100 : null);
-    const spx = A('spx'), sY = spx.map((v, i) => i >= 12 && v && spx[i - 12] ? (v / spx[i - 12] - 1) * 100 : null), U = R.us, rs6 = ((W.kospi.v / W.spx.v) / (W.kospi.m6 / W.spx.m6) - 1) * 100;
+    const spx = A('spx'), sY = spx.map((v, i) => i >= 12 && v && spx[i - 12] ? (v / spx[i - 12] - 1) * 100 : null);
     const P = { u: L(ur) - B(ur, 6), p: L(pce) - B(pce, 6), pl: L(pce), d: df('y10'), r: df('real'), x: ch('dxy'), i: L(pmi) - B(pmi, 6) };
-    const gap = Math.round((new Date(W.kospi.d) - new Date(R.lead.end)) / 864e5), below = W.kospi.v < R.lead.k120;
     // 금리 이유 분류
     const MX = [['up-low', '상승', '물가 2.5% 이하', 86, 75, 102, '좋은 상승'], ['up-hot', '상승', '물가 2.5% 초과, 오르는 중', 58, 38, 24, '나쁜 상승'], ['up-cool', '상승', '물가 2.5% 초과, 식는 중', 62, 15, 13, '부담 남은 상승'],
       ['dn-good', '하락', '물가 둔화, 실업률 안정', 91, 55, 56, '좋은 하락'], ['dn-sup', '하락', '물가 상승, 실업률 안정', 66, 40, 50, '애매한 하락'], ['dn-slow', '하락', '물가 둔화, 실업률 상승', 56, 42, 43, '경기 걱정 하락'], ['dn-bad', '하락', '물가 상승, 실업률 상승', 24, 28, 25, '가장 나쁜 하락']];
@@ -430,6 +429,22 @@
     // OECD 선행지수: 3개월 전보다 올랐는지로 방향을 정한다
     const CL = k => M.oecd_cli && M.oecd_cli[k] ? toMonthly(M.oecd_cli[k], 'last') : new Array(N).fill(null), cU = k => { const a = CL(k); return lastIdx(a) >= 3 ? L(a) > B(a, 3) : null; }, cA = k => cU(k) == null ? '–' : cU(k) ? '↑' : '↓';
     const cIx = cU('USA') ? (cU('KOR') ? 0 : 1) : (cU('KOR') ? 2 : 3), CX = [['미국 ↑ · 한국 ↑', 81, 66, 47, 152, 21, '둘 다 좋았음'], ['미국 ↑ · 한국 ↓', 84, 42, 26, 80, 21, '미국이 훨씬 나았음'], ['미국 ↓ · 한국 ↑', 78, 72, 55, 69, 17, '한국이 조금 나았음'], ['미국 ↓ · 한국 ↓', 59, 44, 36, 133, 19, '둘 다 약했음']], cNm = CX[cIx][6];
+    // 주식에 유리한 조건 11개 (RULES_when 2027-01-02 고정). 줄마다 나눠 보여 주고 7번에서 모은다. 문턱을 바꾸면 통계도 다시 계산할 것.
+    const d6 = P.d, badY = (d6 >= 0.25 && P.pl > 2.5) || (d6 <= -0.25 && P.u > 0.0001);
+    const CD = { biz: [['ISM 50 위', L(pmi) >= 50], ['ISM 오르는 중', L(pmi) > B(pmi, 3)], ['미국 OECD 상승', cU('USA') === true]], job: [['실업률 안 오름', P.u <= 0.0501]],
+      inf: [['근원 물가 2.5% 아래', P.pl <= 2.5], ['근원 물가 식는 중', P.p <= 0]], rate: [['10년물 움직임이 나쁜 이유 아님', !badY], ['실질금리 하락', P.r <= 0], ['10년물이 2년물보다 높음', W.y10.v > W.y2.v]],
+      fx: [['달러 약세', P.x <= 0], ['회사채 스프레드 안정', df('baa', 'm3') < 0.25]] };
+    const all11 = Object.values(CD).flat(), okN = all11.filter(c => c[1]).length;
+    const stk = id => { const c = CD[id]; if (!c) return id === 'com' ? `<div class="rg-s"><em>주식에는</em>직접 세지 않습니다. 유가가 오르면 3번 물가로 되돌아가 확인합니다</div>` : ''; const k = c.filter(x => x[1]).length; return `<div class="rg-s"><em>주식에는</em><b>${k === c.length ? '유리' : k ? '엇갈림' : '불리'}</b> ${c.length}개 중 ${k}개 · ${c.map(x => x[1] ? `<u>✓ ${x[0]}</u>` : `<s>✕ ${x[0]}</s>`).join(' · ')}</div>`; };
+    // 월별 맞은 비율: 월말에 알 수 있던 값 (ISM·PCE·실업률·OECD는 한 달 전 자료)
+    const mA = k => A(k), y10M = mA('y10'), y2M = mA('y2'), reM = mA('real'), baM = mA('baa'), dxM = mA('dxy'), cuM = CL('USA');
+    const scM = months.map((m, i) => { const g = (a, j) => j >= 0 ? a[j] : null, q = (f, ...n) => n.some(v => v == null) ? null : f(), t = i - 1;
+      const du = q(() => ur[t] - ur[t - 6], g(ur, t), g(ur, t - 6)), dp = q(() => pce[t] - pce[t - 6], g(pce, t), g(pce, t - 6)), dy = q(() => y10M[i] - y10M[i - 6], g(y10M, i), g(y10M, i - 6));
+      const r = [q(() => pmi[t] >= 50, g(pmi, t)), q(() => pmi[t] > pmi[t - 3], g(pmi, t), g(pmi, t - 3)), q(() => cuM[t] > cuM[t - 3], g(cuM, t), g(cuM, t - 3)), q(() => du <= 0.0501, du), q(() => pce[t] <= 2.5, g(pce, t)), q(() => dp <= 0, dp),
+        q(() => !((dy >= 0.25 && pce[t] > 2.5) || (dy <= -0.25 && du > 0.0001)), dy, g(pce, t)), q(() => reM[i] - reM[i - 6] <= 0, reM[i], g(reM, i - 6)), q(() => y10M[i] - y2M[i] > 0, y10M[i], y2M[i]), q(() => baM[i] - baM[i - 3] < 0.25, baM[i], g(baM, i - 3)), q(() => dxM[i] <= dxM[i - 6], dxM[i], g(dxM, i - 6))].filter(v => v != null);
+      return y10M[i] != null && r.length >= 9 ? Math.round(r.filter(Boolean).length / r.length * 100) : null; });
+    const edge = okN === 5 || okN === 6, CN = { biz: '경기', job: '고용', inf: '물가', rate: '금리', fx: '환율·위험' };
+    const okG = Object.keys(CD).filter(k => CD[k].every(x => x[1])).map(k => CN[k]), badG = Object.keys(CD).map(k => [CN[k], CD[k].filter(x => !x[1]).length]).filter(x => x[1]).map(x => x[0] + ' ' + x[1]);
     const ROWS = [
       { id: 'biz', t: '1. 경기', q: '50 위에 있는가, 그리고 오르는 중인가', cells: [['먼저', 'ISM 신규주문', fmt(L(no)), '3개월 전 ' + fmt(B(no, 3))], ['중간', 'ISM 제조업', fmt(L(pmi)), '3개월 전 ' + fmt(B(pmi, 3))], ['나라', 'OECD 선행지수', `미 ${cA('USA')} 한 ${cA('KOR')} 중 ${cA('CHN')}`, cNm]],
         v: L(pmi) >= 50 ? (L(pmi) > B(pmi, 3) ? ['g', '확장', '50 위에서 오르는 중'] : ['w', '확장 둔화', '50 위지만 3개월 전보다 낮음. 미국보다 한국이 약했던 칸']) : (L(pmi) > B(pmi, 3) ? ['w', '위축 완화', '50 아래지만 나아지는 중'] : ['d', '위축', '50 아래에서 내려가는 중']),
@@ -484,28 +499,22 @@
         trap: '위기면 금이 오른다고 외우면 틀립니다. 물가와 금리를 올리는 위기에는 금이 내렸습니다. 비트코인도 위기에는 금보다 나스닥과 함께 움직였습니다. 구리는 경기를 미리 알리지 않고 ISM과 같은 달에 움직였습니다.',
         data: '다음 3개월까지 차이가 가장 뚜렷하게 남은 조합은 <b>ISM 상승 + 달러 약세</b>입니다. 구리는 그 뒤 3개월에도 70%, 원유는 74% 올랐습니다(다른 조합은 44~56%). 금은 엔진이 좋아도 다음 3개월은 58%로 평소와 비슷했습니다. 비트코인은 71%로 불리할 때(55%)보다 높았지만 자료가 2015년부터라 짧습니다.',
         trade: '매매 방향을 거르는 용도입니다. 엔진이 불리한 자산의 롱, 유리한 자산의 숏은 비중을 줄이거나 쉬고, 진입과 손절은 차트로 정합니다.' },
-      { id: 'us', t: '7. 미국', q: '지수가 살아 있고, 누가 끌고 가는가', cells: [['지수', '나스닥 6개월', pv(ch('nas'), 1, '%'), '120일선 ' + wd(W.nas.v < U.nas120, '아래', '위') + ' · S&P500 ' + pv(ch('spx'), 1, '%')], ['폭', '200일선 위 종목', fmt(U.br, 0) + '%', '3개월 전 ' + fmt(U.br3, 0) + '%'], ['주도', '소프트웨어 6개월', W.igv ? pv(ch('igv'), 1, '%') : '수집 중', W.soxx ? '반도체 ' + pv(ch('soxx'), 1, '%') : ''], ['비교', '한국 − 미국 6개월', pv(rs6, 0, '%'), rs6 < 0 ? '미국이 더 강함' : '한국이 더 강함']],
-        v: (() => { const up = W.nas.v >= U.nas120, w = U.br >= 50; return up && w ? ['g', '튼튼', '나스닥은 120일선 위, 절반 넘는 종목이 200일선 위'] : up ? ['w', '좁은 상승', '나스닥은 120일선 위지만 오르는 종목이 적음'] : w ? ['w', '지수만 약함', '나스닥은 120일선 아래지만 절반 넘는 종목이 버팀'] : ['d', '약함', '나스닥은 120일선 아래, 버티는 종목도 절반이 안 됨']; })(),
-        ch: [['코스피 ÷ S&P500 (내려가면 미국이 더 강함)', { p: 2 }, [line('코스피 ÷ S&P500', A('rs'), C.d)]], ['나스닥과 200일선 위 종목 비율', { p: 0 }, [line('나스닥', A('nas'), C.a), line('200일선 위 종목(%)', A('br'), C.c, 'y1')]]].concat(Object.keys(R.m.swhw || {}).length > 24 ? [['소프트웨어 ÷ 반도체 (오르면 소프트웨어가 더 강함)', { p: 2 }, [line('IGV ÷ SOXX', A('swhw'), C.b)]]] : []),
-        extra: () => `<table class="rg-mx"><tr><th>코스피가 미국보다 가장 강했던 달</th><th>그 뒤 가장 약해진 달</th><th>걸린 기간</th><th>코스피 ÷ S&amp;P500</th><th>그동안 S&amp;P500</th><th>그동안 코스피</th><th>고점 6개월 뒤부터 1년, 한국 − 미국</th></tr>${[['1994-11', '1998-06', '43개월', '−89%', '+150%', '−72%', '−18%'], ['1999-07', '2000-10', '15개월', '−51%', '+8%', '−47%', '−33%'], ['2002-08', '2003-03', '7개월', '−21%', '−7%', '−27%', '+13%'], ['2005-12', '2007-01', '13개월', '−14%', '+15%', '−1%', '+14%'], ['2007-10', '2008-10', '12개월', '−14%', '−37%', '−46%', '+19%'], ['2010-08', '2017-02', '78개월', '−47%', '+125%', '+20%', '+2%'], ['2017-06', '2020-01', '31개월', '−33%', '+33%', '−11%', '−12%'], ['2021-01', '2024-11', '46개월', '−49%', '+62%', '−17%', '−18%']].map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="cur"><td>2026-06</td><td>진행 중</td><td>—</td><td>${pv(((W.kospi.v / W.spx.v) / R.m.rs['2026-06'] - 1) * 100, 0, '%')}</td><td>${pv((W.spx.v / R.m.spx['2026-06'] - 1) * 100, 0, '%')}</td><td>${pv((W.kospi.v / R.m.kospi['2026-06'] - 1) * 100, 0, '%')}</td><td>—</td></tr></table><div class="note">고점과 저점은 앞뒤 12개월 중 가장 높고 낮은 달로, 지나고 나서야 알 수 있습니다. 각자 자기 나라 돈 기준이며 월말 종가입니다.</div>`,
-        why: '미국은 세계에서 돈이 가장 많이 모이는 시장이고, 반도체부터 소프트웨어, 플랫폼, 의료까지 주도주 후보가 넓습니다. 한국은 반도체, 자동차, 조선처럼 <b>물건을 만들어 수출하는 기업</b>에 쏠려 있습니다. 그래서 세계의 돈이 장비와 부품에 몰릴 때는 한국이 더 오르고, 그 돈으로 서비스를 파는 쪽으로 옮겨 가면 미국이 앞섭니다.',
-        path: ['나스닥이 120일선 위인지 본다.', '200일선 위 종목이 절반을 넘는지 본다. 지수만 오르는 시장인지 가른다.', '소프트웨어와 반도체 중 누가 더 강한지 본다. 다음 주도주가 한국에 있는 업종인지 정한다.', '코스피 ÷ S&P500이 내려가는 중인지 본다.', '미국이 앞서면 미국 주도주를 먼저 찾고, 8번 한국은 그다음에 본다.'],
-        trap: '한국이 약하다는 것과 미국이 강하다는 것은 다릅니다. 2007~2008년에는 한국이 더 약했지만 미국도 37% 내렸습니다. 또 미국도 반도체 비중이 커서, 반도체가 무너지면 나스닥도 함께 흔들립니다.',
-        data: '한국이 1년 동안 미국을 50% 넘게 이긴 뒤에는, 그다음 1년에 <b>미국이 더 나은 경우가 89%</b>였습니다(19개월, 서로 다른 시기는 4번뿐). 다만 고점에서 이미 6개월이 지난 시점부터 보면 8번 중 4번은 미국, 4번은 한국이 나았습니다. 한국이 나았던 4번은 모두 2003~2012년, 중국이 투자를 크게 늘리던 때였습니다.',
-        trade: '어느 나라에 먼저 시간을 쓸지 정하는 줄입니다. 미국이 상대적으로 강해도 나스닥이 120일선 아래면 비중은 따로 낮춥니다.' },
-      { id: 'kr', t: '8. 한국', q: '다음 주도주가 나올 환경인가', cells: [['주도주', '공백', gap + '일', R.lead.name + ' ' + R.lead.end.slice(2) + ' 이후'], ['먼저', '코스피 6개월', pv(ch('kospi'), 1, '%'), '120일선 ' + wd(below, '아래', '위')], ['나중', '선박 제외 수출', pv(L(A('xs')), 1, '%'), '3개월 평균 YoY'], ['가격', '반도체 판가', pv(L(A('semip')), 0, '%'), '3개월 전 ' + pv(B(A('semip'), 3), 0, '%')]],
-        v: gap <= 91 ? ['w', '후계자 확인 중', '주도주가 끝난 지 3개월이 안 됨'] : below ? ['d', '공백', '3개월 넘게 후계자가 없고 120일선 아래'] : ['w', '공백', '후계자는 없지만 120일선 위'],
-        ch: [['코스피가 먼저, 수출이 나중', { p: 1 }, [line('코스피', kospi, C.a), line('선박 제외 수출 YoY(%)', A('xs'), C.c, 'y1')]], ['반도체 판가 YoY와 코스피 1년 등락', { p: 0, zero: 0 }, [line('반도체 판가 YoY(%)', A('semip'), C.j), line('코스피 1년 등락(%)', kY, C.a, 'y1')]]],
-        why: '한국은 수출로 먹고삽니다. 세계 경기(1번)가 좋아지면 수출과 이익이 늘지만, 주식은 그것을 미리 반영합니다. 그리고 <b>코스피의 큰 추세는 주도주가 만듭니다.</b> 주도주가 끝났는데 후계자가 없으면 지수를 끌 힘이 없습니다.',
-        path: ['주도주의 추세가 살아 있는지 본다.', '끝났다면 3개월 안에 후계자가 나오는지 본다.', '후계자도 없고 120일선도 잃었으면 반등을 추세로 보지 않는다.', '1번 ISM과 5번 달러가 돌아서고, 7번에서 코스피가 미국보다 강해지는지 본다.', '바닥 뒤에는 새로 무리 지어 강한 대형주를 찾는다.'],
-        trap: '수출이 좋으니 괜찮다는 생각이 함정입니다. 코스피가 수출보다 약 5개월 먼저 움직여, 수출이 가장 좋을 때 이미 내리고 있을 수 있습니다.',
-        data: '공백 19번 중 20% 넘게 내린 것은 7번이고, 다음 주도주는 바닥 뒤 106~279일에 나왔습니다. 자세한 표는 <a href="Leading_stocks.html">주도주 사이클</a>의 스터디 탭에 있습니다.',
-        trade: '비중은 지수와 주도주로 정합니다. 이 줄은 지금이 찾는 시기인지, 타는 시기인지를 알려 줍니다.' } ];
+      { id: 'sum', t: '7. 종합', q: '주식에 유리한 환경인가', cells: [['합계', '유리한 조건', okN + ' / 11', '1~5번의 주식에는 칸을 더함'], ['막힌 곳', '틀린 조건', badG.length ? badG.join(' · ') : '없음', okG.length ? '모두 맞은 줄: ' + okG.join(' · ') : '모두 맞은 줄 없음'], ['미국', 'OECD 선행지수', cU('USA') ? '오르는 중' : '내리는 중', '달러 6개월 ' + pv(P.x, 1, '%')], ['한국', 'OECD 선행지수', cU('KOR') ? '오르는 중' : '내리는 중', '선박 제외 수출 ' + pv(L(A('xs')), 1, '%')]],
+        v: okN >= 6 ? ['g', '무난', '11개 중 6개 이상. 크게 다칠 위험이 평소보다 낮았던 환경'] : ['w', '조심', '11개 중 5개 이하. 크게 다칠 위험이 평소보다 높았던 환경'],
+        note: edge ? `<div class="rg-s"><em>경계</em>조건 하나가 바뀌면 판정이 바뀝니다 (6개부터 무난)</div>` : '',
+        ch: [['유리한 조건이 맞은 비율과 S&P500 (55%가 11개 중 6개)', { p: 0, zero: 50 }, [line('맞은 비율(%)', scM, C.a), line('S&P500 1년 등락(%)', sY, C.b, 'y1')]], ['선박 제외 수출과 코스피 1년 등락 (수출이 나중)', { p: 1, zero: 0 }, [line('선박 제외 수출 YoY(%)', A('xs'), C.c), line('코스피 1년 등락(%)', kY, C.f, 'y1')]]],
+        extra: () => `<table class="rg-mx"><tr><th>유리한 조건</th><th>S&amp;P500: 6개월 안에 10% 넘게 내린 비율</th><th>나스닥: 같은 비율</th><th>코스피: 같은 비율</th><th>S&amp;P500: 6개월 뒤 오른 비율</th><th>달 수</th></tr><tr${okN >= 6 ? ' class="cur"' : ''}><td>6개 이상${okN >= 6 ? ' (지금)' : ''}</td><td>16%</td><td>26%</td><td>40%</td><td>78%</td><td>328</td></tr><tr${okN < 6 ? ' class="cur"' : ''}><td>5개 이하${okN < 6 ? ' (지금)' : ''}</td><td>37%</td><td>46%</td><td>49%</td><td>63%</td><td>104</td></tr><tr${false ? ' class="cur"' : ''}><td>아무 때나${false ? ' (지금)' : ''}</td><td>21%</td><td>31%</td><td>42%</td><td>75%</td><td>432</td></tr></table><div class="note">1990년 7월~2026년 6월의 월말 432개월이며, 발표가 늦는 것을 반영했습니다. 2010년 이후만 보면 S&amp;P500의 차이는 20%와 28%로 줄었고, 5개 이하인 뒤가 오히려 더 많이 올랐습니다.</div>`,
+        why: '같은 지표도 주식에는 다르게 작용합니다. 그래서 1~5번에서 그 지표가 주식에 유리한 쪽인지 먼저 표시하고, 여기서 합칩니다. <b>어느 하나를 더 무겁게 보지 않고 개수만 셉니다.</b> 원자재는 이미 달러, 경기, 물가에 들어 있어 따로 세지 않습니다.',
+        path: ['몇 개가 맞았는지 본다.', '틀린 조건이 어느 줄에 몰렸는지 본다. 물가와 금리 쪽인지, 경기와 고용 쪽인지 나눈다.', '물가와 금리 쪽이면 물가가 식는지를, 경기와 고용 쪽이면 신규주문이 돌아서는지를 기다린다.', '미국과 한국의 방향이 다른지 본다. 달러가 강하면 한국이 더 불리하다.', '여기서 멈춘다. 사고파는 판단은 주가를 보는 탭으로 넘긴다.'],
+        trap: '많이 맞았다고 더 오르지는 않았습니다. 조건 하나하나는 우연과 구분되지 않아 <b>합계로만</b> 봅니다. 그리고 주식은 대체로 지표보다 먼저 움직입니다. 지표가 모두 좋아질 때를 기다리면 늦습니다.',
+        data: '앞으로 오를 때를 맞히는 힘은 사실상 없었고, <b>크게 다칠 때를 피하는 데만</b> 쓸모가 있었습니다. 코스피에는 통하지 않았습니다. 코스피는 선박 제외 수출보다도 약 5개월 먼저 움직여, 한국은 지표보다 주가와 주도주를 먼저 봐야 합니다.',
+        trade: '지표가 나빠도 주가가 먼저 돌아설 수 있습니다. 모멘텀, 거래대금, 등락률, 상대강도, 이평 배열이 함께 나왔는지는 <a href="Market_cycle.html">시장 사이클</a>, <a href="Leading_stocks.html">주도주 사이클</a>, <a href="Market_timing.html">마켓 타이밍</a>에서 봅니다.' } ];
+    ROWS.forEach(r => { r.v.push((r.note || '') + stk(r.id)); });
 
     $('#rgUpd').textContent = `시장 가격 ${W.dxy.d} · 월간 지표 ${months[lastIdx(ur)]}`;
     $('#rgRows').innerHTML = ROWS.map(r => `<div class="rg-row" data-id="${r.id}"><div class="rg-hd" role="button" tabindex="0" aria-expanded="false"><div class="rg-nm">${r.t}<span>${r.q}?</span></div>
       <div class="rg-cells" style="grid-template-columns:repeat(${r.cells.length},minmax(0,1fr))">${r.cells.map(c => `<div class="rg-c"><em>${c[0]}</em>${c[1]}<b>${c[2]}</b><i>${c[3]}</i>${c[4] ? `<span class="rg-t ${c[4][0]}">${c[4][1]}</span>` : ''}</div>`).join('')}</div>
-      <div class="rg-v"><span class="rg-t ${r.v[0]}">${r.v[1]}</span>${r.v[2]}</div></div><div class="rg-bd"></div></div>`).join('');
+      <div class="rg-v"><span class="rg-t ${r.v[0]}">${r.v[1]}</span>${r.v[2]}${r.v[3] || ''}</div></div><div class="rg-bd"></div></div>`).join('');
     let rgY = 10; const rgC = {};
     const body = r => { const el = $(`.rg-row[data-id="${r.id}"] .rg-bd`); (rgC[r.id] || []).forEach(c => c.destroy());
       el.innerHTML = `<div class="rg-th"><div><h4>왜 그런가</h4><p>${r.why}</p><h4>헷갈리기 쉬운 점</h4><p>${r.trap}</p></div><div><h4>생각하는 순서</h4><ol>${r.path.map(x => `<li>${x}</li>`).join('')}</ol></div><div><h4>데이터로 확인한 것</h4><p>${r.data}</p><h4>매매에 쓰는 법</h4><p>${r.trade}</p></div></div>
@@ -518,7 +527,6 @@
     $('#rgRows').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('rg-hd')) { e.preventDefault(); tog(e.target.parentNode.dataset.id); } };
     $('#rgAll').onclick = () => { const any = ROWS.some(r => !$(`.rg-row[data-id="${r.id}"]`).classList.contains('open')); ROWS.forEach(r => tog(r.id, any)); $('#rgAll').textContent = any ? '모두 접기' : '모두 펼치기'; };
     $('#rgRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; rgY = +b.dataset.y; $('#rgRange').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ROWS.forEach(r => { if ($(`.rg-row[data-id="${r.id}"]`).classList.contains('open')) body(r); }); };
-    tog('rate', true);
   } catch (e) { console.error(e); $('#rgRows').innerHTML = '<div class="err">국면판 데이터를 불러오지 못했습니다. 위에서 개별 지표를 선택하세요.</div>'; }
 })();
 </script>
