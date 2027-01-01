@@ -35,6 +35,26 @@ def main():
         except Exception as e:
             print(f'::warning::{tk} 수집 실패 — 지난 값 유지: {e}'); return {}
 
+    def fx_fix(rows):
+        # 야후 환율 일봉은 '종가' 칸에 그날 시작 값이 들어 있다 (FRED 엔 환율과 대조: 그대로 상관 0.2, 하루 당기면 0.8, 2016~2026).
+        # → 그날 시가 = 전 영업일 마감으로 옮기고, 마지막 봉은 지금 값(시가와 다름)일 때만 그날로 둔다 (2027-01-02)
+        def prev(t):
+            x = datetime.fromisoformat(t) - timedelta(days=1)
+            while x.weekday() > 4: x -= timedelta(days=1)
+            return x.strftime('%Y-%m-%d')
+        rows = [r for r in sorted(rows) if r[1] and r[2] and datetime.fromisoformat(r[0]).weekday() < 5]
+        out = {prev(t): op for t, op, cl in rows}
+        if rows and abs(rows[-1][2] / rows[-1][1] - 1) > 5e-4: out[rows[-1][0]] = rows[-1][2]
+        return out
+
+    def yf_fx(tk):
+        try:
+            import yfinance as yf
+            h = yf.Ticker(tk).history(period='2y', interval='1d', auto_adjust=False)[['Open', 'Close']].dropna()
+            return fx_fix([(i.strftime('%Y-%m-%d'), round(float(r.Open), 5), round(float(r.Close), 5)) for i, r in h.iterrows()])
+        except Exception as e:
+            print(f'::warning::{tk} 수집 실패 — 지난 값 유지: {e}'); return {}
+
     def fred_daily(sid):
         # 주 1회만 받는 macro_history 로는 며칠씩 늦어서, 최근 1년은 FRED 에서 직접 받는다 (2027-01-02)
         key = os.environ.get('FRED_API_KEY', '').strip()
@@ -54,7 +74,7 @@ def main():
     D = {  # 일간(또는 주간) 원자료
         'y2': ma('macros', 'DGS2'), 'y10': ma('macros', 'DGS10'), 'real': ma('macros', 'DFII10'), 'ff': {**hist('DFF'), **fred_daily('DFF')},
         'baa': {**hist('BAA10Y'), **fred_daily('BAA10Y')}, 'hy': ma('macros', 'BAMLH0A0HYM2'),
-        'dxy': ma('assets', 'DXY'), 'jpy': {**ma('assets', 'USDJPY_LONG'), **yf_daily('JPY=X')}, 'krw': {c['time']: c['close'] for c in yh['USDKRW=X']['candles']}, 'eur': yf_daily('EURUSD=X'),
+        'dxy': ma('assets', 'DXY'), 'jpy': {**ma('assets', 'USDJPY_LONG'), **yf_fx('JPY=X')}, 'krw': fx_fix([(c['time'], c['open'], c['close']) for c in yh['USDKRW=X']['candles']]), 'eur': yf_fx('EURUSD=X'),
         'gold': ma('assets', 'GLD'), 'wti': ma('assets', 'WTI'), 'btc': ma('assets', 'BTC'), 'cuf': yf_daily('HG=F'),
         'spx': ma('assets', 'SPX'), 'nas': ma('assets', 'NASDAQ'), 'soxx': yf_daily('SOXX', 'max'), 'igv': yf_daily('IGV', 'max'), 'kospi': kospi}
     M, now = {}, {}
