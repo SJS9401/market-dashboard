@@ -52,6 +52,10 @@ def econ():
     g=lambda r,s,i=0:float(r[s][i][1]) if s in r and len(r[s])>i else None
     mn=lambda r,s:f"{int(r[s][0][0][5:7])}월"
     sg=lambda v,n=1:f'{round(v,n)+0.0:+.{n}f}%'.replace('+0.0%','0.0%')
+    p=B+'/gdp_old.json.gz'   # 2014년 이전 GDP: 실질 GDP 당시 값으로 연율 계산
+    if os.path.exists(p):
+        old=[dict(d=d,A191RL1Q225SBEA=[[v[0][0],str(round(((float(v[0][1])/float(v[1][1]))**4-1)*100,1))],['','0']]) for d,v in json.load(gzip.open(p)) if len(v)>1]
+        n0=next((r['d'] for r in E['gdp'] if 'A191RL1Q225SBEA' in r),'9999');E['gdp']=[r for r in old if r['d']<n0]+[r for r in E['gdp'] if r['d']>=n0]
     last={}
     for n,L in E.items():
         if n not in('jobs','cpi','ppi','pce','retail','gdp'): continue
@@ -67,8 +71,9 @@ def econ():
             elif n=='ppi': x='생산자물가(PPI)';z=f"{mn(r,s)} 전월비 {sg(mm(s))}"+(f", 전년비 {sg(y(s))}" if y(s) is not None else '')
             elif n=='retail': x='소매판매';z=f"{mn(r,s)} 전월비 {sg(mm(s))}"
             else:
-                if last.get('ga')==m and (date.fromisoformat(r['d'])-date.fromisoformat(last['gd'])).days<15: continue   # 같은 발표가 하루 이틀 뒤 다시 잡힌 것
-                last['gd']=r['d'];a=m;qn=(int(a[5:7])+2)//3;kk=(a,);last['gn']=last.get('gn',0)+1 if last.get('ga')==a else 1;last['ga']=a
+                gap=(date.fromisoformat(r['d'])-date.fromisoformat(last['gd'])).days if last.get('ga')==m else 99
+                if gap<15 or r['d'] in ('2020-09-16','2021-08-20'): continue   # 두 날은 발표일이 아닌데 목록에 잡힌 것   # 같은 발표가 하루 이틀 뒤 다시 잡힌 것
+                last['gd']=r['d'];last['gv']=g(r,s);a=m;qn=(int(a[5:7])+2)//3;kk=(a,);last['gn']=last.get('gn',0)+1 if last.get('ga')==a else 1;last['ga']=a
                 if last['gn']>3: continue
                 x='GDP';z=f"{a[:4]}년 {qn}분기 {['속보치','2차 추정','3차 추정'][last['gn']-1]}: 연율 {sg(g(r,s))}"
             R.append([r['d'],x,z])
