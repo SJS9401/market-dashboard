@@ -1,0 +1,32 @@
+# 주도주의 나이·업종 순위 (2027-01-01 신설) — leader_age_build.py
+name: Leader Age Update
+on:
+  schedule:
+    - cron: '13 0 * * 2-6'   # 09:13 KST 화~토 (미국 마감 + 한국 업종 히스토리 갱신 뒤)
+    - cron: '43 9 * * 1-5'   # 18:43 KST 평일 (한국 시총 갱신 뒤)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leader-age-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q yfinance pandas numpy lxml
+      - run: python -u leader_age_build.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/leader_age.json
+          git diff --cached --quiet && echo "no changes" || git commit -m "leader_age update"
+          bash scripts/git_push_retry.sh
