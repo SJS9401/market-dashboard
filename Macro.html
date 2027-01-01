@@ -28,6 +28,7 @@
   @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
   .card { background:#161b22; border:1px solid #21262d; border-radius:10px; padding:12px 14px 10px; cursor:pointer; min-width:0; transition:border-color .15s; }
   .card:hover { border-color:#58a6ff; } .card.sel { border-color:#1f6feb; box-shadow:0 0 0 1px #1f6feb inset; }
+  .grp { grid-column:1/-1; display:flex; align-items:baseline; gap:10px; margin-top:8px; } .grp b { font-size:16px; color:#f0f6fc; } .grp span { font-size:12px; color:#8b949e; }
   .card .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   .card .nm { font-size:14px; font-weight:700; color:#f0f6fc; }
   .card .src { font-size:10px; color:#6e7681; }
@@ -97,7 +98,7 @@
     <div id="rgRows"></div>
   </div>
   <div id="indView" style="display:none">
-  <div class="note">미국 고용·소매판매·물가(CPI/PCE/PPI)·ISM·OECD 경기선행지수 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
+  <div class="note">국면판 1~3번의 지표를 같은 순서로 놓았습니다. 4. 금리, 5. 환율과 위험, 6. 원자재는 국면판에서 줄을 펼치면 차트가 나옵니다 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
   <div class="ctl">
     <span>기간</span>
     <span class="seg" id="rangeSeg"><button data-y="5">5년</button><button data-y="10" class="on">10년</button><button data-y="20">20년</button><button data-y="0">전체</button></span>
@@ -312,7 +313,7 @@
     if (ik && M.ism && M.ism[ik]) { const [y, m] = addM(ym, 1), want = y + '-' + String(m).padStart(2, '0'); const hit = M.ism[ik].data.filter(x => x[0].slice(0, 7) === want).pop(); if (hit) d = hit[0]; }
     if (!d) return null; const dt = new Date(d + 'T00:00:00Z');
     return (dt.getUTCMonth() + 1) + '/' + String(dt.getUTCDate()).padStart(2, '0') + '(' + WD[dt.getUTCDay()] + ')'; };
-  const nextEv = re => { if (!re) return null; const ev = (E.events || []).filter(e => e.sd >= today && e.cat === '경제지표' && re.test(e.ev) && !/중국|독일|유로|한국|영국|일본/.test(e.ev)).sort((a, b) => a.sd.localeCompare(b.sd))[0]; return ev ? ev.sd.slice(5).replace('-', '/') + ' ' + ev.ev.replace(/\(KST[^)]*\)|\s*★\s*/g, '').trim().slice(0, 34) + (ev.lt ? ' · ' + ev.lt : '') : null; };  // 2026-11-12: sd = 현지 날짜, 현지시각 병기
+  const nextEv = re => { if (!re) return null; const ev = (E.events || []).filter(e => e.sd >= today && e.cat === '경제지표' && re.test(e.ev) && !/중국|독일|유로|한국|영국|일본/.test(e.ev)).sort((a, b) => a.sd.localeCompare(b.sd))[0]; return ev ? ev.sd.slice(5).replace('-', '/') + ' ' + ev.ev.replace(/\([^)]*\)?|\s*★\s*/g, '').trim().slice(0, 34) + (ev.lt ? ' · ' + ev.lt : '') : null; };  // 2026-11-12: sd = 현지 날짜, 현지시각 병기
 
   // ── 공통 차트 ──
   const recPlugin = { id: 'rec', beforeDatasetsDraw(ch, args, opts) { const from = opts.from; if (from == null) return; const ctx = ch.ctx, xs = ch.scales.x; if (!xs) return;
@@ -343,20 +344,22 @@
   }
 
   // ── 카드 ──
+  // 국면판 1~3번과 같은 순서 (2027-01-02). 금리·환율·원자재는 국면판 4~6번 차트에서 본다
+  const GRP = [['1. 경기', '50 위인지, 오르는 중인지', ['ism_mfg', 'ism_svc', 'cli']], ['2. 고용', '소비가 먼저, 고용이 그다음, 실업률이 마지막', ['retail', 'payrolls', 'unemp']], ['3. 물가', '생산자물가, 소비자물가, 연준이 보는 PCE 순', ['ppi', 'cpi', 'pce']]];
   let rangeY = 10; const charts = {};
   function stat(ind) { const m = ind.main[0].data, i = lastIdx(m); const prev = m[i - 1], v = m[i];
     const ch = ind.chg === 'pp' ? v - prev : v - prev; return { i, v, prev, ch, ym: months[i], est: estOf(m).has(i) }; }
   function renderGrid() {
     Object.values(charts).forEach(c => c.destroy());
     const n = rangeY ? rangeY * 12 : N;
-    $('#grid').innerHTML = IND.map(ind => { const s = stat(ind); const ne = nextEv(ind.match) || ruleEv(ind, s.ym);
+    $('#grid').innerHTML = GRP.map(([t, d, ids]) => `<div class="grp"><b>${t}</b><span>${d}</span></div>` + ids.map(id => IND.find(x => x.id === id)).map(ind => { const s = stat(ind); const ne = nextEv(ind.match) || ruleEv(ind, s.ym);
       let fc = ''; if (ind.ism && M.ism[ind.ism]) { const d = M.ism[ind.ism].data, last = d[d.length - 1]; const f = M.ism[ind.ism].forecast[last[0]]; if (f != null) fc = ` · 예상 ${fmt(f, 1)}`; }
       const second = ind.main[1] && ind.main[1].type !== 'bar' && ind.id !== 'payrolls' ? (() => { const a = ind.main[1].data, j = lastIdx(a); return `<span class="m">${ind.main[1].label.split(' ')[0]} <b style="color:#f0f6fc">${fmt(a[j], ind.p)}${ind.unit}</b>${estOf(a).has(j) ? '<sup class="est">*</sup>' : ''}</span>`; })() : '';
       return `<div class="card" data-id="${ind.id}"><div class="top"><span class="nm">${ind.name}</span><span class="src">${ind.src}</span></div>
         <div class="vals"><span class="v">${fmt(s.v, ind.p)}<small>${ind.unit}</small>${s.est ? '<sup class="est" title="2025-10 BLS 미발표(셧다운) → BLS 권장 근사 √(9월×11월) 로 계산한 비공식 추정치">*</sup>' : ''}</span><span class="d ${cls(s.ch)}">${sgn(s.ch, ind.p, ind.chg === 'pp' ? 'p' : '')}</span><span class="m">${s.ym} · 전월 ${fmt(s.prev, ind.p)}${fc}</span>${second}</div>
         <div class="next">${(() => { const r = relOf(ind, s.ym); return r ? `최근 발표 <b class="rel">${r}</b> <span class="rm">(${+s.ym.slice(5)}월분)</span> · ` : ''; })()}${ne ? '다음 발표 <b>' + ne + '</b>' : (ind.id === 'cli' ? '다음 발표 <b>매월 둘째 주 (OECD)</b>' : '')}</div>${consLine(ind)}
         <div class="cv"><canvas></canvas></div>
-        <div class="lg">${ind.main.map(l => `<span><i style="background:${l.color}"></i>${l.label}</span>`).join('')}</div></div>`; }).join('');
+        <div class="lg">${ind.main.map(l => `<span><i style="background:${l.color}"></i>${l.label}</span>`).join('')}</div></div>`; }).join('')).join('');
     IND.forEach(ind => { const el = $(`.card[data-id="${ind.id}"]`); charts[ind.id] = makeChart(el.querySelector('canvas'), ind, ind.main, Math.max(0, N - n), N, true); el.onclick = () => openDetail(ind.id); });
   }
   renderGrid();
