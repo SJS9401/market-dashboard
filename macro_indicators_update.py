@@ -83,6 +83,14 @@ FRED = {
   'A019RY2Q224SBEA': ('기여도 순수출', '%p', 'gdp', 'level'),
   'A822RY2Q224SBEA': ('기여도 정부', '%p', 'gdp', 'level'),
   'GDPNOW':   ('애틀랜타연준 GDPNow', '%', 'gdp', 'level'),
+  # 주문·심리·소득 (2027-01-02, 김진 책에 나온 지표 중 빠져 있던 것)
+  'NEWORDER': ('근원 자본재 주문(국방·항공기 제외)', '백만$', 'orders', 'yoy'),
+  'UMCSENT':  ('미시간대 소비자심리', 'idx', 'sent', 'level'),
+  'MICH':     ('미시간대 1년 기대물가', '%', 'sent', 'level'),
+  'DSPIC96':  ('실질 가처분소득', '십억$', 'income', 'yoy'),
+  'PCEC96':   ('실질 개인소비지출', '십억$', 'income', 'yoy'),
+  'GACDISA066MSFRBNY': ('뉴욕 제조업지수', 'idx', 'region', 'level'),
+  'GACDFSA066MSFRBPHI': ('필라델피아 제조업지수', 'idx', 'region', 'level'),
   # 기타
   'USREC':    ('NBER 경기침체', '0/1', 'misc', 'level'),
   'SP500':    ('S&P500 (FRED 10년)', 'pt', 'misc', 'level'),
