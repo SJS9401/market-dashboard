@@ -28,7 +28,7 @@
   @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
   .card { background:#161b22; border:1px solid #21262d; border-radius:10px; padding:12px 14px 10px; cursor:pointer; min-width:0; transition:border-color .15s; }
   .card:hover { border-color:#58a6ff; } .card.sel { border-color:#1f6feb; box-shadow:0 0 0 1px #1f6feb inset; }
-  @media (min-width:1201px) { .grid { grid-template-columns:repeat(12,minmax(0,1fr)) !important; } .grid .card { grid-column:span 4; } .grid .card.c4 { grid-column:span 3; display:flex; flex-direction:column; } .grid .card.c4 .cv { flex:1 1 auto; } }
+  @media (min-width:1201px) { .grid { grid-template-columns:repeat(12,minmax(0,1fr)) !important; } .grid .card { grid-column:span 4; } .grid .card { display:flex; flex-direction:column; } .grid .card .cv { flex:1 1 auto; } .grid .card.c4 { grid-column:span 3; } .grid .card.c6 { grid-column:span 6; } }
   .grp { grid-column:1/-1; display:flex; align-items:baseline; gap:10px; margin-top:8px; } .grp b { font-size:16px; color:#f0f6fc; } .grp span { font-size:12px; color:#8b949e; }
   .card .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   .card .nm { font-size:14px; font-weight:700; color:#f0f6fc; }
@@ -220,6 +220,8 @@
   const gNow = GP ? { v: GP[GP.length - 1][1], d: GP[GP.length - 1][0], q: Math.ceil(+GD.now_q.slice(5, 7) / 3), hi: GP.reduce((a, b) => b[1] > a[1] ? b : a), lo: GP.reduce((a, b) => b[1] < a[1] ? b : a) } : null;
   // 공식 GDP 가 나오지 않은 분기만 GDPNow 로 점을 찍는다
   const GDPR = SER('A191RL1Q225SBEA'), gOpen = SER('GDPNOW').map((v, i) => i > lastIdx(GDPR) ? v : null);
+  // 주간 실업수당: 4주 평균 (그 달 마지막 주 기준으로 월 칸에 놓음). 카드 숫자는 최신 4주 평균 vs 4주 전
+  const IC = (S.ICSA || { data: [] }).data, IC4 = IC.map((r, i) => i >= 3 ? [r[0], (IC[i][1] + IC[i - 1][1] + IC[i - 2][1] + IC[i - 3][1]) / 4e4] : null).filter(Boolean);
   const IND = [
     { id: 'unemp', rule: 'nfp', name: '실업률', src: 'BLS · 월간', unit: '%', p: 1, zero: null, main: [{ key: 'u3', label: '실업률 U-3', data: SER('UNRATE'), color: C.a }],
       subs: [{ key: 'u6', label: 'U-6 광의 실업률', data: SER('U6RATE'), color: C.d }, { key: 'icsa', label: '신규 실업수당(주평균, 만건)', data: SER('ICSA').map(v => v == null ? null : v / 1e4), color: C.e, axis: 'y1' },
@@ -227,6 +229,9 @@
         { key: 'lfpr', label: '경제활동참가율(%)', data: SER('CIVPART'), color: C.i, axis: 'y1' },
         { key: 'epop', label: '25~54세 고용률(%)', data: SER('LNS12300060'), color: C.k, axis: 'y1' }],
       chg: 'pp', match: /고용보고서/ },
+    { id: 'icsa', name: '주간 실업수당', src: '미 노동부 · 매주 · 4주 평균', unit: '만건', p: 1, zero: null, clip: [0, 82], main: [{ key: 'ic4', label: '신규 실업수당 4주 평균(만건)', data: toMonthly(IC4, 'last'), color: C.e }],
+      subs: [{ key: 'icy', label: '1년 전 대비(%)', data: yoy(toMonthly(IC4, 'last')), color: C.b, axis: 'y1' }, { key: 'ccsa', label: '연속 실업수당(주평균, 만건)', data: SER('CCSA').map(v => v == null ? null : v / 1e4), color: C.d, axis: 'y1' }, { key: 'ur', label: '실업률(%)', data: SER('UNRATE'), color: C.a, axis: 'y1' }],
+      chg: 'abs', match: null, note: '실업률보다 2~4개월 먼저 움직임. 1년 저점보다 25% 넘게 오르면 경고' },
     { id: 'payrolls', rule: 'nfp', name: '비농업 고용', src: 'BLS · 월간 증감', unit: '천명', p: 0, zero: 0, clip: [3, 97], main: [{ key: 'nfp', label: '비농업 고용 증감(천명)', data: diff(SER('PAYEMS')), color: C.c, type: 'bar' }, { key: 'nfp3', label: '3개월 평균', data: ma3(diff(SER('PAYEMS'))), color: C.e }],
       subs: [{ key: 'jolts', label: 'JOLTS 구인(천건)', data: SER('JTSJOL'), color: C.d, axis: 'y1' }, { key: 'ahe', label: '시간당 임금 YoY(%)', data: yoy(SER('CES0500000003')), color: C.b, axis: 'y1' },
         { key: 'man', label: '제조업 고용 증감(천명)', data: diff(SER('MANEMP')), color: C.g },
@@ -240,7 +245,9 @@
     { id: 'retail', rule: 'retail', name: '소매판매', src: 'Census · 월간', unit: '%', p: 1, zero: 0, clip: [3, 97], main: [{ key: 'rs_yoy', label: '소매판매 YoY(%)', data: yoy(SER('RSAFS')), color: C.a }, { key: 'rs_mom', label: 'MoM(%)', data: mom(SER('RSAFS')), color: C.c, type: 'bar', axis: 'y1' }],
       subs: [{ key: 'rs_xmv', label: '자동차 제외 YoY', data: yoy(SER('RSFSXMV')), color: C.d }, { key: 'rs_xfs', label: '음식서비스 제외 YoY', data: yoy(SER('RSXFS')), color: C.h },
         { key: 'rs_ctrl', label: '컨트롤그룹 YoY', data: yoy(CTRL), color: C.b },
-        { key: 'rs_ctrl_mom', label: '컨트롤그룹 MoM(%)', data: mom(CTRL), color: C.i, type: 'bar', axis: 'y1' }],
+        { key: 'rs_ctrl_mom', label: '컨트롤그룹 MoM(%)', data: mom(CTRL), color: C.i, type: 'bar', axis: 'y1' },
+        { key: 'rpce', label: '실질 개인소비지출 YoY', data: yoy(SER('PCEC96')), color: C.e },
+        { key: 'umc', label: '미시간대 소비자심리', data: SER('UMCSENT'), color: C.j, axis: 'y1' }],
       chg: 'pp', match: /미.*소매판매|소매판매.*Census/ },
     { id: 'cpi', rule: 'cpi', name: 'CPI 소비자물가', src: 'BLS · YoY', unit: '%', p: 1, zero: 0, main: [{ key: 'cpi', label: '헤드라인 YoY', data: yoy(SER('CPIAUCSL')), color: C.a }, { key: 'core', label: '근원 YoY', data: yoy(SER('CPILFESL')), color: C.b }],
       subs: [{ key: 'shelter', label: '주거', data: yoy(SER('CUSR0000SAH1')), color: C.d }, { key: 'energy', label: '에너지', data: yoy(SER('CPIENGSL')), color: C.e, axis: 'y1' }, { key: 'food', label: '식품', data: yoy(SER('CPIUFDSL')), color: C.c }, { key: 'svc', label: '서비스(에너지 제외)', data: yoy(SER('CUSR0000SASLE')), color: C.h }, { key: 'goods', label: '상품(식품·에너지 제외)', data: yoy(SER('CUSR0000SACL1E')), color: C.g }, { key: 'cpi_mom', label: '헤드라인 MoM', data: mom(SER('CPIAUCSL')), color: C.f, type: 'bar' },
@@ -250,7 +257,8 @@
         { key: 'usedcar', label: '중고차', data: yoy(SER('CUSR0000SETA02')), color: C.j, axis: 'y1' },
         { key: 'med', label: '의료서비스', data: yoy(SER('CUSR0000SAM2')), color: C.l },
         { key: 'trans', label: '운송서비스', data: yoy(SER('CUSR0000SAS4')), color: C.a },
-        { key: 'sticky', label: '끈적 근원CPI(애틀랜타연준)', data: SER('CORESTICKM159SFRBATL'), color: C.g }],
+        { key: 'sticky', label: '끈적 근원CPI(애틀랜타연준)', data: SER('CORESTICKM159SFRBATL'), color: C.g },
+        { key: 'mich', label: '미시간대 1년 기대물가', data: SER('MICH'), color: C.f }],
       chg: 'pp', match: /미.*CPI/ },
     { id: 'pce', rule: 'pce', name: 'PCE 물가', src: 'BEA · YoY', unit: '%', p: 1, zero: 0, main: [{ key: 'pce', label: '헤드라인 YoY', data: yoy(SER('PCEPI')), color: C.a }, { key: 'pcecore', label: '근원 YoY', data: yoy(SER('PCEPILFE')), color: C.b }],
       subs: [{ key: 'goods', label: '상품', data: yoy(SER('DGDSRG3M086SBEA')), color: C.g }, { key: 'svc', label: '서비스', data: yoy(SER('DSERRG3M086SBEA')), color: C.h }, { key: 'pce_mom', label: '근원 MoM', data: mom(SER('PCEPILFE')), color: C.f, type: 'bar' },
@@ -259,7 +267,7 @@
       chg: 'pp', match: /PCE/ },
     { id: 'ppi', rule: 'ppi', name: 'PPI 생산자물가', src: 'BLS · YoY', unit: '%', p: 1, zero: 0, main: [{ key: 'ppi', label: '최종수요 YoY', data: yoy(SER('PPIFIS')), color: C.a }, { key: 'ppicore', label: '근원 YoY', data: yoy(SER('PPIFES')), color: C.b }],
       subs: [{ key: 'aco', label: '전체 원자재(1913~)', data: yoy(SER('PPIACO')), color: C.e, axis: 'y1' }, { key: 'svc', label: '최종수요 서비스', data: yoy(SER('WPSFD4131')), color: C.h }, { key: 'ppi_mom', label: '최종수요 MoM', data: mom(SER('PPIFIS')), color: C.f, type: 'bar' }],
-      chg: 'pp', match: /미.*PPI/ },
+      chg: 'pp', match: /미.*PPI/, note: '기업이 파는 제품의 평균 가격이라 경기 지표로도 읽음' },
     { id: 'ism_mfg', rule: 'ism1', name: 'ISM 제조업 PMI', src: 'ISM · 50 = 경기 분기점', unit: '', p: 1, zero: 50, main: [{ key: 'pmi', label: 'PMI', data: ISMS('mfg_pmi'), color: C.a }],
       subs: [{ key: 'prices', label: '가격지수', data: ISMS('mfg_prices'), color: C.e }, { key: 'emp', label: '고용지수', data: ISMS('mfg_employment'), color: C.d }, { key: 'no', label: '신규주문', data: ISMS('mfg_neworders'), color: C.c },
         { key: 'prod', label: '생산', data: ISMD('production'), color: C.g },
@@ -274,6 +282,9 @@
     { id: 'ism_svc', rule: 'ism3', name: 'ISM 서비스업 PMI', src: 'ISM · 50 = 경기 분기점', unit: '', p: 1, zero: 50, main: [{ key: 'pmi', label: 'PMI', data: ISMS('svc_pmi'), color: C.a }],
       subs: [{ key: 'no', label: '신규주문', data: ISMS('svc_neworders'), color: C.c }, { key: 'prices', label: '가격지수', data: ISMS('svc_prices'), color: C.e }, { key: 'emp', label: '고용지수', data: ISMS('svc_employment'), color: C.d }],
       chg: 'abs', match: /ISM 서비스/, ism: 'svc_pmi' },
+    { id: 'capex', rule: 'dur', name: '자본재 주문', src: 'Census · 국방·항공기 제외', unit: '%', p: 1, zero: 0, clip: [1, 99], main: [{ key: 'cy3', label: '주문 YoY 3개월 평균(%)', data: ma3(yoy(SER('NEWORDER'))), color: C.c }, { key: 'cm', label: 'MoM(%)', data: mom(SER('NEWORDER')), color: C.a, type: 'bar', axis: 'y1' }],
+      subs: [{ key: 'cy', label: '주문 YoY(%)', data: yoy(SER('NEWORDER')), color: C.g }, { key: 'clv', label: '주문 금액(억 달러)', data: SER('NEWORDER').map(v => v == null ? null : v / 100), color: C.e, axis: 'y1' }, { key: 'cno', label: 'ISM 신규주문', data: ISMS('mfg_neworders'), color: C.b, axis: 'y1' }],
+      chg: 'pp', match: /(^|\s)미 .*내구재/, note: '기업이 실제로 투자하는지 확인. ISM보다 2~4개월 늦음' },
     { id: 'gdp', q: 1, name: '미국 GDP', src: 'BEA · 분기 · 전기비 연율', unit: '%', p: 1, zero: 0, clip: [3, 97], main: [{ key: 'gdp', label: '실질 GDP', data: GDPR, color: C.a, type: 'bar' }, { key: 'pdfp', label: '민간 최종수요', data: SER('PB0000031Q225SBEA'), color: C.e }, { key: 'now', label: 'GDPNow', data: gOpen, color: C.b, dots: 'act' }],
       subs: [{ key: 'c', label: '기여도: 소비(%p)', data: SER('DPCERY2Q224SBEA'), color: C.c }, { key: 'i', label: '기여도: 고정투자(%p)', data: SER('A007RY2Q224SBEA'), color: C.d }, { key: 'inv', label: '기여도: 재고(%p)', data: SER('A014RY2Q224SBEA'), color: C.h },
         { key: 'nx', label: '기여도: 순수출(%p)', data: SER('A019RY2Q224SBEA'), color: C.i }, { key: 'g', label: '기여도: 정부(%p)', data: SER('A822RY2Q224SBEA'), color: C.f }, { key: 'gdi', label: '실질 국내총소득 GDI', data: SER('A261RL1Q225SBEA'), color: C.j }],
@@ -311,16 +322,17 @@
       case 'cpi': return `${m}월 10~15일경 미 ${tm} CPI`;
       case 'ppi': return `${m}월 중순 미 ${tm} PPI (CPI 전후)`;
       case 'retail': return `${m}월 15일 전후 미 ${tm} 소매판매`;
+      case 'dur': return `${m}월 하순 미 ${tm} 내구재 주문`;
       case 'pce': return `${m}월 말 미 ${tm} PCE`;
       default: return null; } };
   // 최근 데이터 발표일 (2026-11-01 BT) — FRED 는 서버가 ALFRED 최초 발표일을 받아 둔 M.release,
   //   ISM 은 데이터 날짜 자체가 발표일(investing.com 이벤트 시각). 미 지표는 ET 08:30/10:00 → 한국 같은 날 밤.
-  const REL_FRED = { unemp: 'UNRATE', payrolls: 'PAYEMS', retail: 'RSAFS', cpi: 'CPIAUCSL', pce: 'PCEPI', ppi: 'PPIFIS' };
+  const REL_FRED = { unemp: 'UNRATE', payrolls: 'PAYEMS', retail: 'RSAFS', cpi: 'CPIAUCSL', pce: 'PCEPI', ppi: 'PPIFIS', capex: 'NEWORDER' };
   const REL_ISM = { ism_mfg: 'mfg_pmi', ism_svc: 'svc_pmi' };
   const WD = '일월화수목금토';
   // 미국 현지 날짜·시각 → 한국 날짜·시각 (2027-01-02 BT: 발표일 표시). 서머타임 반영
   const kst = (d, hr) => { const ny = +new Date(d + 'T12:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }); return new Date(Date.parse(d + 'T00:00:00Z') + (hr + (12 - ny) + 9) * 3600e3).toISOString().slice(0, 16); };
-  const relOf = (ind, ym) => { if (!ym) return null; let d = ind.q && GD ? GD.updated || null : null;
+  const relOf = (ind, ym) => { if (!ym) return null; let d = ind.q && GD ? GD.updated || null : null; if (ind.id === 'icsa') { const r = (M.release || {}).ICSA; d = r && IC.length && r.obs === IC[IC.length - 1][0] ? r.date : null; }
     const sid = REL_FRED[ind.id];
     if (sid) { const r = (M.release || {})[sid]; if (r && r.obs && r.obs.slice(0, 7) === ym) d = r.date; }
     const ik = REL_ISM[ind.id];
@@ -361,19 +373,21 @@
 
   // ── 카드 ──
   // 국면판 1~3번과 같은 순서 (2027-01-02). 금리·환율·원자재는 국면판 4~6번 차트에서 본다
-  const GRP = [['1. 경기', 'ISM은 50 위인지와 방향, GDP는 실제 금액으로 확인', ['ism_mfg', 'ism_svc', 'gdp', 'cli']], ['2. 고용', '소비가 먼저, 고용이 그다음, 실업률이 마지막', ['retail', 'payrolls', 'unemp']], ['3. 물가', '생산자물가, 소비자물가, 연준이 보는 PCE 순', ['ppi', 'cpi', 'pce']]];
+  const GRP = [['1. 경기', '윗줄은 먼저 나오는 설문과 선행지수, 아랫줄은 실제 금액', ['ism_mfg', 'ism_svc', 'cli', 'gdp', 'capex']], ['2. 고용', '소비와 실업수당이 먼저, 실업률이 마지막', ['retail', 'icsa', 'payrolls', 'unemp']], ['3. 물가', '생산자물가, 소비자물가, 연준이 보는 PCE 순', ['ppi', 'cpi', 'pce']]];
   let rangeY = 10; const charts = {};
-  function stat(ind) { const m = ind.main[0].data, i = lastIdx(m); const prev = m[i - (ind.q ? 3 : 1)], v = m[i];
+  function stat(ind) { if (ind.id === 'icsa' && IC4.length > 5) { const a = IC4[IC4.length - 1], b = IC4[IC4.length - 5]; return { v: a[1], prev: b[1], ch: a[1] - b[1], ym: a[0].slice(0, 7), est: false, lab: `${MD(a[0])} 끝난 주 · 4주 전` }; }
+    const m = ind.main[0].data, i = lastIdx(m); const prev = m[i - (ind.q ? 3 : 1)], v = m[i];
     const ch = ind.chg === 'pp' ? v - prev : v - prev; return { i, v, prev, ch, ym: months[i], est: estOf(m).has(i) }; }
+  const icNext = () => { const r = (M.release || {}).ICSA, n = r ? new Date(Date.parse(r.date) + 7 * 864e5).toISOString().slice(0, 10) : null; return n && n >= today ? `${+n.slice(5, 7)}/${+n.slice(8)}(목) ${kst(n, 8.5).slice(11)}` : '매주 목요일'; };
   function renderGrid() {
     Object.values(charts).forEach(c => c.destroy());
     const n = rangeY ? rangeY * 12 : N;
     $('#grid').innerHTML = GRP.map(([t, d, ids]) => `<div class="grp"><b>${t}</b><span>${d}</span></div>` + ids.map(id => IND.find(x => x.id === id)).map(ind => { const s = stat(ind); const ne = nextEv(ind.match) || ruleEv(ind, s.ym);
       let fc = ''; if (ind.ism && M.ism[ind.ism]) { const d = M.ism[ind.ism].data, last = d[d.length - 1]; const f = M.ism[ind.ism].forecast[last[0]]; if (f != null) fc = ` · 예상 ${fmt(f, 1)}`; }
       const second = ind.main[1] && ind.main[1].type !== 'bar' && ind.id !== 'payrolls' ? (() => { const a = ind.main[1].data, j = lastIdx(a); return `<span class="m">${ind.q ? '민간 최종수요' : ind.main[1].label.split(' ')[0]} <b style="color:#f0f6fc">${fmt(a[j], ind.p)}${ind.unit}</b>${estOf(a).has(j) ? '<sup class="est">*</sup>' : ''}</span>`; })() : '';
-      return `<div class="card${GRP.some(g => g[2].length === 4 && g[2].includes(ind.id)) ? ' c4' : ''}" data-id="${ind.id}"><div class="top"><span class="nm">${ind.name}</span><span class="src">${ind.src}</span></div>
-        <div class="vals"><span class="v">${fmt(s.v, ind.p)}<small>${ind.unit}</small>${s.est ? '<sup class="est" title="2025-10 BLS 미발표(셧다운) → BLS 권장 근사 √(9월×11월) 로 계산한 비공식 추정치">*</sup>' : ''}</span><span class="d ${cls(s.ch)}">${sgn(s.ch, ind.p, ind.chg === 'pp' ? 'p' : '')}</span><span class="m">${ind.q ? QN(s.ym) + ' · 전분기' : s.ym + ' · 전월'} ${fmt(s.prev, ind.p)}${fc}</span>${second}</div>
-        <div class="next">${(() => { const r = relOf(ind, s.ym); return r ? `최근 발표 <b class="rel">${r}</b> <span class="rm">(${ind.q ? QN(s.ym).slice(6) : +s.ym.slice(5) + '월'}분)</span> · ` : ''; })()}${ne ? '다음 발표 <b>' + ne + '</b>' : (ind.id === 'cli' ? '다음 발표 <b>매월 둘째 주 (OECD)</b>' : ind.q ? '다음 발표 <b>분기가 끝난 다음 달 말</b>' : '')}</div>${consLine(ind)}${ind.q && gNow ? `<div class="cons"><span class="cl">${gNow.q}분기 GDPNow</span> <b>${fmt(gNow.v)}%</b> <span class="cl">(${MD(gNow.d)} 갱신, ${MD(gNow.hi[0])}엔 ${fmt(gNow.hi[1])}%)</span></div>` : ''}
+      return `<div class="card${GRP.some(g => g[2].length === 4 && g[2].includes(ind.id)) ? ' c4' : ['gdp', 'capex'].includes(ind.id) ? ' c6' : ''}" data-id="${ind.id}"><div class="top"><span class="nm">${ind.name}</span><span class="src">${ind.src}</span></div>
+        <div class="vals"><span class="v">${fmt(s.v, ind.p)}<small>${ind.unit}</small>${s.est ? '<sup class="est" title="2025-10 BLS 미발표(셧다운) → BLS 권장 근사 √(9월×11월) 로 계산한 비공식 추정치">*</sup>' : ''}</span><span class="d ${cls(s.ch)}">${sgn(s.ch, ind.p, ind.chg === 'pp' ? 'p' : '')}</span><span class="m">${s.lab || (ind.q ? QN(s.ym) + ' · 전분기' : s.ym + ' · 전월')} ${fmt(s.prev, ind.p)}${fc}</span>${second}</div>
+        <div class="next">${(() => { const r = relOf(ind, s.ym); return r ? `최근 발표 <b class="rel">${r}</b> <span class="rm">(${s.lab ? '매주 목요일' : (ind.q ? QN(s.ym).slice(6) : +s.ym.slice(5) + '월') + '분'})</span> · ` : ''; })()}${ne || ind.id === 'icsa' ? '다음 발표 <b>' + (ne || icNext()) + '</b>' : (ind.id === 'cli' ? '다음 발표 <b>매월 둘째 주 (OECD)</b>' : ind.q ? '다음 발표 <b>분기가 끝난 다음 달 말</b>' : '')}</div>${consLine(ind)}${ind.q && gNow ? `<div class="cons"><span class="cl">${gNow.q}분기 GDPNow</span> <b>${fmt(gNow.v)}%</b> <span class="cl">(${MD(gNow.d)} 갱신, ${MD(gNow.hi[0])}엔 ${fmt(gNow.hi[1])}%)</span></div>` : ''}${ind.note ? `<div class="cons"><span class="cl">${ind.note}</span></div>` : ''}
         <div class="cv"><canvas></canvas></div>
         <div class="lg">${ind.main.map(l => `<span><i style="background:${l.color}"></i>${l.label}</span>`).join('')}</div></div>`; }).join('')).join('');
     IND.forEach(ind => { const el = $(`.card[data-id="${ind.id}"]`); charts[ind.id] = makeChart(el.querySelector('canvas'), ind, ind.main, Math.max(0, N - n), N, true); el.onclick = () => openDetail(ind.id); });

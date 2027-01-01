@@ -141,7 +141,7 @@ def fred(sid):
 
 # 카드 대표 시리즈 — 최신 월 값이 "처음 발표된 날" (2026-11-01 BT: 최근 데이터 발표일 표시)
 #   ALFRED 실시간(vintage) 조회: 그 관측월 값의 모든 버전 중 가장 이른 realtime_start = 최초 발표일.
-REL_SIDS = ['ICSA', 'UNRATE', 'PAYEMS', 'RSAFS', 'CPIAUCSL', 'PCEPI', 'PPIFIS']
+REL_SIDS = ['ICSA', 'NEWORDER', 'UNRATE', 'PAYEMS', 'RSAFS', 'CPIAUCSL', 'PCEPI', 'PPIFIS']
 
 def fred_first_release(sid, obs_date):
     if not FRED_KEY or not obs_date: return None
