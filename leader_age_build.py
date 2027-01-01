@@ -25,7 +25,7 @@ def scan(P, K, name, sec, secrk, mas, endma, conv, mc=None, top=200):
     M = {m: (P.ewm(span=int(m[1:]), adjust=False, min_periods=int(m[1:])).mean() if isinstance(m, str) else P.rolling(m, min_periods=int(m * .9)).mean()) for m in mas}
     al = pd.DataFrame(True, index=ix, columns=P.columns)
     for x, y in zip(mas, mas[1:]): al &= M[x] > M[y]
-    Kv = K.values; E, alive, near = [], [], []
+    Kv = K.values; E, alive, near, XT = [], [], [], {k: [] for k in 'ABCDEF'}; X0 = 20000 if mc is not None else 0
     rk = mc.rank(axis=1, ascending=False) if mc is not None else None
     sp = (np.maximum.reduce([M[m].values for m in conv]) - np.minimum.reduce([M[m].values for m in conv])) / P.values * 100
     for ci, c in enumerate(P.columns):
@@ -56,6 +56,17 @@ def scan(P, K, name, sec, secrk, mas, endma, conv, mc=None, top=200):
                     y1 = np.searchsorted(days, days[st] + 365); fast = np.nanmax(v[st:min(j, y1) + 1]) >= 2 * v[st]
                     E.append((X, c, ix[st], done, (days[p] - days[st]) / 7, (days[j] - days[st]) / 7, (v[p] / v[st] - 1) * 100, (v[j] / v[st] - 1) * 100, (Kv[j] / Kv[st] - 1) * 100, r, r6, fast, cap[st] if cap is not None else np.nan, sp[st, ci]))
                     starts[X] = (st, p)
+                    if X == X0:  # 매도 신호 시험: +50% 첫 도달일부터
+                        h = np.where(v[st:j + 1] >= 1.5 * v[st])[0]
+                        if len(h):
+                            h = st + int(h[0]); pk = np.nanmax(v[st:j + 1]); rng = np.arange(h + 1, j + 1); m3, m4 = M[mas[2] if isinstance(mas[2], str) else 20][c].values, M[mas[3]][c].values
+                            three = lambda b: b[rng] & b[rng - 1] & b[rng - 2]; top_ = np.maximum.accumulate(v[st:j + 1])
+                            sig = {'A': three(v < m3), 'B': three(v < m4), 'C': (m3 < m4)[rng], 'D': v[rng] <= .8 * top_[rng - st], 'F': days[rng] - days[st] >= 364}
+                            for k in 'ABCDEF':
+                                z = np.where(sig[k])[0] if k != 'E' else []; e = int(rng[z[0]]) if len(z) else (j if done else None)
+                                if e is None: continue
+                                fu = v[e + 1:e + 253]
+                                XT[k].append(((v[e] / v[h] - 1) * 100, (v[e] / pk - 1) * 100, (days[e] - days[h]) / 7, float(np.nanmax(fu) >= 1.2 * v[e]) if np.isfinite(fu).sum() > 120 else np.nan, (Kv[e] / Kv[h] - 1) * 100, (v[p] / v[st] - 1) * 100 >= 100))
                 if not done:
                     X = 20000 if cap is not None else 0
                     if X in starts:
@@ -81,8 +92,12 @@ def scan(P, K, name, sec, secrk, mas, endma, conv, mc=None, top=200):
             if len(q): cond.append([lab, len(q), n1((q.up >= 50).mean() * 100), n1((q.up >= 100).mean() * 100), n1(q.ret.mean()), n1(q.ret.median()), n1(q.ks.mean())])
         b = D1[D1.up >= 50]
         out[str(int(X))] = dict(grp=grp, cond=cond, open=int((~F[F.X == X].done).sum()), pts=[[n1(w), int(round(u)), int(f)] for w, u, f in zip(b.wk, b.up, b.fast)])
-    st0 = ix[0]; F.to_pickle('/tmp/leader_ep_%s.pkl' % ('kr' if mc is not None else 'us'))
-    return dict(start=D.s.min().strftime('%Y-%m'), end=ix[-1].strftime('%Y-%m-%d'), by=out), sorted(alive, key=lambda x: -(x[5] or 0)), sorted(near, key=lambda x: (x[6] is None, x[6] or 999))
+    ex = {}
+    for k, r in XT.items():
+        r = pd.DataFrame(r, columns=['ret', 'pk', 'hold', 'again', 'ks', 'big'], dtype=float); b = r[r.big == 1]
+        ex[k] = [len(r), n1(r.ret.mean()), n1(r.ret.median()), n1(r.hold.median()), n1(r.pk.median()), n1(r.again.mean() * 100), n1(r.ks.mean()), n1(b.ret.mean())]
+    F.to_pickle('/tmp/leader_ep_%s.pkl' % ('kr' if mc is not None else 'us'))
+    return dict(start=D.s.min().strftime('%Y-%m'), end=ix[-1].strftime('%Y-%m-%d'), by=out, exit=ex, grp=out[str(X0)]['grp'], cond=out[str(X0)]['cond'], hz=[]), sorted(alive, key=lambda x: -(x[5] or 0)), sorted(near, key=lambda x: (x[6] is None, x[6] or 999))
 
 
 def sector(R):
@@ -146,7 +161,7 @@ def main():
     out['updated'] = pd.Timestamp.now('UTC').strftime('%Y-%m-%dT%H:%MZ')
     t = OUT + '.tmp'; json.dump(out, open(t, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), default=lambda v: v.item()); os.replace(t, OUT)
     for k in ('us', 'kr'):
-        if k in out: print(k, json.dumps({x: {a: b for a, b in y.items() if a != 'pts'} for x, y in out[k]['stats'].get('by', {}).items()}, ensure_ascii=False), len(out[k]['alive']), out[k]['alive'][:8], len(out[k].get('near', [])))
+        if k in out: print(k, json.dumps({x: {a: b for a, b in y.items() if a != 'pts'} for x, y in out[k]['stats'].get('by', {}).items()}, ensure_ascii=False), out[k]['stats'].get('exit'), len(out[k]['alive']), out[k]['alive'][:8], len(out[k].get('near', [])))
     print(os.path.getsize(OUT))
 
 
