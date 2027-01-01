@@ -22,3 +22,4 @@ for t,ws in W.items():
                 O[t].append(r)
     print(t,len(O[t]),n,flush=True)
 gzip.open('out_fin/news8k.json.gz','wt').write(json.dumps(O,ensure_ascii=False))
+# 재실행
