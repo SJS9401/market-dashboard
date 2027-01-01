@@ -73,6 +73,16 @@ FRED = {
   'PPIFES':   ('PPI 최종수요 근원(식품·에너지 제외)', 'idx', 'ppi', 'yoy'),
   'PPIACO':   ('PPI 전체 원자재', 'idx', 'ppi', 'yoy'),
   'WPSFD4131': ('PPI 최종수요 서비스', 'idx', 'ppi', 'yoy'),
+  # GDP (분기, 2027-01-02) — 전기비 연율 %, 기여도는 %p. 날짜 = 분기 첫 달
+  'A191RL1Q225SBEA': ('실질 GDP 전기비 연율', '%', 'gdp', 'level'),
+  'PB0000031Q225SBEA': ('민간 최종수요 전기비 연율', '%', 'gdp', 'level'),
+  'A261RL1Q225SBEA': ('실질 GDI 전기비 연율', '%', 'gdp', 'level'),
+  'DPCERY2Q224SBEA': ('기여도 소비', '%p', 'gdp', 'level'),
+  'A007RY2Q224SBEA': ('기여도 고정투자', '%p', 'gdp', 'level'),
+  'A014RY2Q224SBEA': ('기여도 재고', '%p', 'gdp', 'level'),
+  'A019RY2Q224SBEA': ('기여도 순수출', '%p', 'gdp', 'level'),
+  'A822RY2Q224SBEA': ('기여도 정부', '%p', 'gdp', 'level'),
+  'GDPNOW':   ('애틀랜타연준 GDPNow', '%', 'gdp', 'level'),
   # 기타
   'USREC':    ('NBER 경기침체', '0/1', 'misc', 'level'),
   'SP500':    ('S&P500 (FRED 10년)', 'pt', 'misc', 'level'),
@@ -135,6 +145,46 @@ def fred_first_release(sid, obs_date):
         return min(rs) if rs else None
     except Exception as e:
         log(f'  {sid}: release parse error {e}'); return None
+
+def fred_vintages(sid, start):
+    """관측일별 모든 버전 → {관측일: [[그 값이 처음 보인 날, 값], ...]} (오래된 순, 값이 바뀐 때만)"""
+    if not FRED_KEY: return None
+    raw, st = get(f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json'
+                  f'&observation_start={start}&realtime_start={start}&realtime_end=9999-12-31', retry=2, timeout=60)
+    if not raw: log(f'  {sid}: vintages HTTP {st}'); return None
+    out = {}
+    try:
+        for o in json.loads(raw).get('observations', []):
+            if o.get('value') in ('.', '', None): continue
+            out.setdefault(o['date'], []).append([o['realtime_start'], round(float(o['value']), 2)])
+    except Exception as e:
+        log(f'  {sid}: vintages parse error {e}'); return None
+    for k in out:
+        v = []
+        for r in sorted(out[k]):
+            if not v or v[-1][1] != r[1]: v.append(r)
+        out[k] = v
+    return out
+
+def gdp_block(prev):
+    """GDPNow 현재 분기 추정 경로 + 분기별 마지막 추정·GDP 첫 발표치 (정확도 비교용). 실패하면 이전 값 유지."""
+    old = prev.get('gdp') or {}
+    now = fred_vintages('GDPNOW', '2014-04-01'); time.sleep(0.5)
+    act = fred_vintages('A191RL1Q225SBEA', '2014-04-01')
+    if not now or not act: log('  GDP block: keep previous'); return old or None
+    q = sorted(now)[-1]
+    hist = []
+    for k in sorted(act):
+        first = act[k][0]
+        fn = [r for r in now.get(k, []) if r[0] < first[0]]      # 첫 발표 전에 나온 마지막 추정
+        hist.append([k, fn[-1][1] if fn else None, first[0], first[1], act[k][-1][0], act[k][-1][1]])
+    log(f'  GDPNow {q}: {now[q][-3:]} / GDP {hist[-1]}')
+    return {'now_q': q, 'now_path': now[q], 'hist_cols': ['quarter', 'gdpnow_final', 'first_date', 'first', 'last_rev_date', 'latest'], 'hist': hist}
+
+def fred_title(sid):
+    raw, st = get(f'https://api.stlouisfed.org/fred/series?series_id={sid}&api_key={FRED_KEY}&file_type=json', retry=1, timeout=30)
+    try: s = json.loads(raw)['seriess'][0]; return f"{s['title']} | {s['units']} | {s['frequency_short']}"
+    except Exception: return None
 
 # ── ISM 제조업 세부지수 (2026-11-01 BT) ─────────────────────────────────────
 #   investing.com 에 재고·공급자납기 등이 없어 ISM 공식 보도자료(PR Newswire)에서 수집.
@@ -290,6 +340,11 @@ def main():
         if r: release[sid] = {'obs': last, 'date': r}
         log(f'  release {sid:10s} {last} → {r}')
         time.sleep(0.3)
+    try: gdp = gdp_block(prev)
+    except Exception as e: log('GDP block error', e); gdp = prev.get('gdp')
+    if FRED_KEY:
+        for sid, v in FRED.items():
+            if v[2] == 'gdp': log(f'  title {sid}: {fred_title(sid)}')
     # 침체 구간
     rec = []
     if 'USREC' in series:
@@ -312,7 +367,7 @@ def main():
       'meta': {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                'sources': 'FRED / OECD SDMX / investing.com(ISM) / yfinance(^GSPC)',
                'ism_cached_at': datetime.now(timezone.utc).isoformat(timespec='seconds') if ism_d else None},
-      'series': series, 'release': release, 'recessions': rec, 'oecd_cli': cli, 'ism': ism_d, 'ism_detail': ismd, 'spx_monthly': spx,
+      'series': series, 'release': release, 'gdp': gdp, 'recessions': rec, 'oecd_cli': cli, 'ism': ism_d, 'ism_detail': ismd, 'spx_monthly': spx,
     }
     # 데이터가 그대로면 파일을 건드리지 않음 (meta 제외 비교) → 불필요한 커밋 방지
     strip = lambda d: {k: v for k, v in d.items() if k != 'meta'}
