@@ -35,13 +35,26 @@ def main():
         except Exception as e:
             print(f'::warning::{tk} 수집 실패 — 지난 값 유지: {e}'); return {}
 
+    def fred_daily(sid):
+        # 주 1회만 받는 macro_history 로는 며칠씩 늦어서, 최근 1년은 FRED 에서 직접 받는다 (2027-01-02)
+        key = os.environ.get('FRED_API_KEY', '').strip()
+        if not key: return {}
+        try:
+            import urllib.request
+            st = (datetime.now(timezone.utc) - timedelta(days=400)).strftime('%Y-%m-%d')
+            u = f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={key}&file_type=json&observation_start={st}'
+            r = json.loads(urllib.request.urlopen(u, timeout=40).read())
+            return {o['date']: float(o['value']) for o in r['observations'] if o['value'] not in ('.', '')}
+        except Exception as e:
+            print(f'::warning::{sid} 수집 실패 — 주간 값 사용: {type(e).__name__}'); return {}
+
     kospi = {d: c for d, c in J('data', 'kospi_historical.json')['data']}
     for c in yh['^KS11']['candles']: kospi[c['time']] = c['close']
     kospi.update(ma('assets', 'KOSPI') if not kospi else {})
     D = {  # 일간(또는 주간) 원자료
-        'y2': ma('macros', 'DGS2'), 'y10': ma('macros', 'DGS10'), 'real': ma('macros', 'DFII10'), 'ff': hist('DFF'),
-        'baa': hist('BAA10Y'), 'hy': ma('macros', 'BAMLH0A0HYM2'),
-        'dxy': ma('assets', 'DXY'), 'jpy': ma('assets', 'USDJPY_LONG'), 'krw': {c['time']: c['close'] for c in yh['USDKRW=X']['candles']}, 'eur': yf_daily('EURUSD=X'),
+        'y2': ma('macros', 'DGS2'), 'y10': ma('macros', 'DGS10'), 'real': ma('macros', 'DFII10'), 'ff': {**hist('DFF'), **fred_daily('DFF')},
+        'baa': {**hist('BAA10Y'), **fred_daily('BAA10Y')}, 'hy': ma('macros', 'BAMLH0A0HYM2'),
+        'dxy': ma('assets', 'DXY'), 'jpy': {**ma('assets', 'USDJPY_LONG'), **yf_daily('JPY=X')}, 'krw': {c['time']: c['close'] for c in yh['USDKRW=X']['candles']}, 'eur': yf_daily('EURUSD=X'),
         'gold': ma('assets', 'GLD'), 'wti': ma('assets', 'WTI'), 'btc': ma('assets', 'BTC'), 'cuf': yf_daily('HG=F'),
         'spx': ma('assets', 'SPX'), 'nas': ma('assets', 'NASDAQ'), 'soxx': yf_daily('SOXX', 'max'), 'igv': yf_daily('IGV', 'max'), 'kospi': kospi}
     M, now = {}, {}

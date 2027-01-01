@@ -85,6 +85,7 @@
   .rg-mx { margin:12px 0 4px; } .rg-mx td, .rg-mx th { text-align:left; position:static; } .rg-mx tr.cur td { background:#1c2b45; color:#f0f6fc; font-weight:700; }
   .rg-chs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:6px; } .rg-chs.one { grid-template-columns:1fr; } .rg-cv { position:relative; height:250px; }
   @media (max-width:1100px) { .rg-hd { grid-template-columns:1fr; } .rg-th, .rg-chs { grid-template-columns:1fr; } }
+  .rg-c { display:flex; flex-direction:column; align-items:flex-start; } .rg-w { margin-top:auto; padding-top:6px; font-size:10.5px; line-height:1.5; color:#6e7681; } .rg-w span { display:block; } .rg-c .rg-w b { display:inline; font-size:10.5px; font-weight:600; color:#d2a8ff; }
   @media (max-width:700px) { .rg-cells { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .rg-bd { overflow-x:auto; } }
 </style>
 </head>
@@ -99,7 +100,7 @@
     <div id="rgRows"></div>
   </div>
   <div id="indView" style="display:none">
-  <div class="note">국면판 1~3번의 지표를 같은 순서로 놓았습니다. 금리, 환율, 원자재는 국면판에서 봅니다 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
+  <div class="note">국면판 1~3번의 지표를 같은 순서로 놓았습니다. 금리, 환율, 원자재는 국면판에서 봅니다 · 발표일은 한국 시간 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
   <div class="ctl">
     <span>기간</span>
     <span class="seg" id="rangeSeg"><button data-y="5">5년</button><button data-y="10" class="on">10년</button><button data-y="20">20년</button><button data-y="0">전체</button></span>
@@ -170,7 +171,7 @@
       // 데이터월 = 발표월 − 1. 한 달에 두 번 발표(셧다운 후 몰아치기 등)되면 앞선 발표를 한 달 더 당김
       const ym = ts => { const d = new Date(ts - 5 * 3600e3); let y = d.getUTCFullYear(), m = d.getUTCMonth(); if (m < 1) { m += 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
       const back = s => { let y = +s.slice(0, 4), m = +s.slice(5) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
-      const out = recs.map(a => ({ ym: ym(a.timestamp), rel: new Date(a.timestamp - 5 * 3600e3).toISOString().slice(0, 10), act: a.actual, fc: a.forecast, actF: a.actual_formatted, fcF: a.forecast_formatted }));
+      const out = recs.map(a => ({ ym: ym(a.timestamp), rel: new Date(a.timestamp + 9 * 3600e3).toISOString().slice(0, 10), act: a.actual, fc: a.forecast, actF: a.actual_formatted, fcF: a.forecast_formatted }));
       for (let i = out.length - 2; i >= 0; i--) if (out[i].ym >= out[i + 1].ym) out[i].ym = back(out[i + 1].ym);
       if (out.length) CRAW[id] = out;
     } catch (e) {} }));
@@ -317,14 +318,18 @@
   const REL_FRED = { unemp: 'UNRATE', payrolls: 'PAYEMS', retail: 'RSAFS', cpi: 'CPIAUCSL', pce: 'PCEPI', ppi: 'PPIFIS' };
   const REL_ISM = { ism_mfg: 'mfg_pmi', ism_svc: 'svc_pmi' };
   const WD = '일월화수목금토';
+  // 미국 현지 날짜·시각 → 한국 날짜·시각 (2027-01-02 BT: 발표일 표시). 서머타임 반영
+  const kst = (d, hr) => { const ny = +new Date(d + 'T12:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }); return new Date(Date.parse(d + 'T00:00:00Z') + (hr + (12 - ny) + 9) * 3600e3).toISOString().slice(0, 16); };
   const relOf = (ind, ym) => { if (!ym) return null; let d = ind.q && GD ? GD.updated || null : null;
     const sid = REL_FRED[ind.id];
     if (sid) { const r = (M.release || {})[sid]; if (r && r.obs && r.obs.slice(0, 7) === ym) d = r.date; }
     const ik = REL_ISM[ind.id];
     if (ik && M.ism && M.ism[ik]) { const [y, m] = addM(ym, 1), want = y + '-' + String(m).padStart(2, '0'); const hit = M.ism[ik].data.filter(x => x[0].slice(0, 7) === want).pop(); if (hit) d = hit[0]; }
-    if (!d) return null; const dt = new Date(d + 'T00:00:00Z');
+    if (!d) return null; const dt = new Date(kst(d, REL_ISM[ind.id] ? 10 : 8.5).slice(0, 10) + 'T00:00:00Z');
     return (dt.getUTCMonth() + 1) + '/' + String(dt.getUTCDate()).padStart(2, '0') + '(' + WD[dt.getUTCDay()] + ')'; };
-  const nextEv = re => { if (!re) return null; const ev = (E.events || []).filter(e => e.sd >= today && e.cat === '경제지표' && re.test(e.ev) && !/중국|독일|유로|한국|영국|일본/.test(e.ev)).sort((a, b) => a.sd.localeCompare(b.sd))[0]; return ev ? ev.sd.slice(5).replace('-', '/') + ' ' + ev.ev.replace(/\([^)]*\)?|\s*★\s*/g, '').trim().slice(0, 34) + (ev.lt ? ' · ' + ev.lt : '') : null; };  // 2026-11-12: sd = 현지 날짜, 현지시각 병기
+  const kev = ev => (ev.kst || ev.sd.slice(5).replace('-', '/')).replace(/\s*\[추정\]/g, ' 예상');
+  const findEv = re => { if (!re) return null; return (E.events || []).filter(e => e.sd >= today && e.cat === '경제지표' && re.test(e.ev) && !/중국|독일|유로|한국|영국|일본/.test(e.ev)).sort((a, b) => a.sd.localeCompare(b.sd))[0]; };
+  const nextEv = re => { const ev = findEv(re); return ev ? kev(ev) + ' ' + ev.ev.replace(/\([^)]*\)?|\s*★\s*/g, '').trim().slice(0, 34) : null; };  // 2026-11-12: sd = 현지 날짜, 현지시각 병기
 
   // ── 공통 차트 ──
   const recPlugin = { id: 'rec', beforeDatasetsDraw(ch, args, opts) { const from = opts.from; if (from == null) return; const ctx = ch.ctx, xs = ch.scales.x; if (!xs) return;
@@ -443,8 +448,16 @@
     // OECD 선행지수: 3개월 전보다 올랐는지로 방향을 정한다
     const CL = k => M.oecd_cli && M.oecd_cli[k] ? toMonthly(M.oecd_cli[k], 'last') : new Array(N).fill(null), cU = k => { const a = CL(k); return lastIdx(a) >= 3 ? L(a) > B(a, 3) : null; }, cA = k => cU(k) == null ? '–' : cU(k) ? '↑' : '↓';
     const cIx = cU('USA') ? (cU('KOR') ? 0 : 1) : (cU('KOR') ? 2 : 3), CX = [['미국 ↑ · 한국 ↑', 81, 66, 47, 152, 21, '둘 다 좋았음'], ['미국 ↑ · 한국 ↓', 84, 42, 26, 80, 21, '미국이 훨씬 나았음'], ['미국 ↓ · 한국 ↑', 78, 72, 55, 69, 17, '한국이 조금 나았음'], ['미국 ↓ · 한국 ↓', 59, 44, 36, 133, 19, '둘 다 약했음']];
+    // 칸마다: 몇 월 데이터 · 언제 발표 · 다음 발표 (한국 시간)
+    const dW = d => { const t = new Date(d + 'T00:00:00Z'); return (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + '(' + WD[t.getUTCDay()] + ')'; };
+    const nx = ind => { const ev = findEv(ind.match); if (ev) return kev(ev); const r = ruleEv(ind, months[lastIdx(ind.main[0].data)]); return r ? r.split(/ (?=미 |\d+월 )/)[0] + ' 예상' : '미정'; };
+    const wM = id => { const ind = IND.find(x => x.id === id), ym = months[lastIdx(ind.main[0].data)]; return [`${+ym.slice(5)}월분 · ${relOf(ind, ym) ? relOf(ind, ym).replace('/0', '/') + ' 발표' : '발표일 미확인'}`, nx(ind)]; };
+    const wD = k => [`${dW(W[k].d)} 값`, '매일 갱신'];
+    const wI = () => { const o = S.ICSA.data[S.ICSA.data.length - 1][0], r = (M.release || {}).ICSA, rd = r && r.obs === o ? r.date : null, n = rd ? new Date(Date.parse(rd) + 7 * 864e5).toISOString().slice(0, 10) : null;
+      return [`${dW(o)} 끝난 주 · ${rd ? dW(rd) + ' 발표' : '발표일 미확인'}`, n && n >= today ? dW(n) + ' ' + kst(n, 8.5).slice(11) : '매주 목요일']; };
+    const wC = () => { const s = M.cli_seen, o = M.oecd_cli && M.oecd_cli.USA ? M.oecd_cli.USA[M.oecd_cli.USA.length - 1][0] : null; return [o ? `${+o.slice(5)}월분 · ${s && s.obs === o ? dW(s.date) + ' 받음' : '받은 날 미확인'}` : '자료 없음', o ? `${addM(o, 2)[1]}월 초~중순` : '미정']; };
     const ROWS = [
-      { id: 'biz', t: '1. 경기', q: '50 위에 있는가, 그리고 오르는 중인가', cells: [['먼저', 'ISM 신규주문', fmt(L(no)), '3개월 전 ' + fmt(B(no, 3))], ['중간', 'ISM 제조업', fmt(L(pmi)), '3개월 전 ' + fmt(B(pmi, 3))], ...(gNow ? [['실물', `GDPNow ${gNow.q}분기`, fmt(gNow.v) + '%', `${MD(gNow.d)} 갱신 · 높을 때 ${fmt(gNow.hi[1])}%`, (L(pmi) >= 50) !== (gNow.v >= 2) ? ['w', 'ISM과 엇갈림'] : null]] : []), ['나라', 'OECD 선행지수', `미 ${cA('USA')} 한 ${cA('KOR')} 중 ${cA('CHN')}`, '3개월 전과 비교']],
+      { id: 'biz', t: '1. 경기', q: '50 위에 있는가, 그리고 오르는 중인가', cells: [['먼저', 'ISM 신규주문', fmt(L(no)), '3개월 전 ' + fmt(B(no, 3)), null, wM('ism_mfg')], ['중간', 'ISM 제조업', fmt(L(pmi)), '3개월 전 ' + fmt(B(pmi, 3)), null, wM('ism_mfg')], ...(gNow ? [['실물', `GDPNow ${gNow.q}분기`, fmt(gNow.v) + '%', `${MD(gNow.hi[0])} ${fmt(gNow.hi[1])}%가 가장 높았음`, (L(pmi) >= 50) !== (gNow.v >= 2) ? ['w', 'ISM과 엇갈림'] : null, [`${gNow.q}분기 추정 · ${dW(gNow.d)} 갱신`, '수시 갱신 (한 달 6~7번)']]] : []), ['나라', 'OECD 선행지수', `미 ${cA('USA')} 한 ${cA('KOR')} 중 ${cA('CHN')}`, '3개월 전과 비교', null, wC()]],
         v: L(pmi) >= 50 ? (L(pmi) > B(pmi, 3) ? ['g', '확장', '50 위에서 오르는 중'] : ['w', '확장 둔화', '50 위지만 3개월 전보다 낮음']) : (L(pmi) > B(pmi, 3) ? ['w', '위축 완화', '50 아래지만 나아지는 중'] : ['d', '위축', '50 아래에서 내려가는 중']),
         ch: [['ISM과 S&P500 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('신규주문', no, C.c), line('S&P500 1년 등락(%)', sY, C.b, 'y1')]], ['ISM과 코스피 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('코스피 1년 등락(%)', kY, C.f, 'y1')]], ['OECD 경기선행지수: 미국·한국·중국 (100 = 보통)', { p: 1, zero: 100, clip: [1, 99] }, [line('미국', CL('USA'), C.b), line('한국', CL('KOR'), C.f), line('중국', CL('CHN'), C.e)]], ['GDP와 민간 최종수요 (전기비 연율)', { p: 1, zero: 0, q: 1, clip: [3, 97] }, [line('실질 GDP(%)', GDPR, C.a, 'y', { type: 'bar' }), line('민간 최종수요(%)', SER('PB0000031Q225SBEA'), C.e), line('GDPNow, 발표 전 분기(%)', gOpen, C.b, 'y', { dots: 'act' })]]],
         extra: () => `<table class="rg-mx"><tr><th>OECD 선행지수 방향 (3개월 전과 비교)</th><th>6개월 뒤 S&amp;P500 오른 비율</th><th>6개월 뒤 코스피 오른 비율</th><th>코스피가 S&amp;P500을 이긴 비율</th><th>달 수 (시기)</th><th>읽는 법</th></tr>${CX.map((r, i) => `<tr${i === cIx ? ' class="cur"' : ''}><td>${r[0]}${i === cIx ? ' (지금)' : ''}</td><td>${r[1]}%</td><td>${r[2]}%</td><td>${r[3]}%</td><td>${r[4]} (${r[5]}번)</td><td>${r[6]}</td></tr>`).join('')}</table><div class="note">1990년부터의 기록이며, 발표가 한 달 늦는 것을 반영했습니다. OECD는 지난 값도 계속 고치고 주가를 재료로 일부 씁니다. 그래서 당시에 실제로 볼 수 있던 값보다 결과가 좋게 나올 수 있습니다.</div>${GP ? `<div class="note"><b style="color:#c9d1d9">GDPNow ${gNow.q}분기 추정이 바뀐 길</b>: ${GP.filter((r, i) => i === 0 || i >= GP.length - 7 || r === gNow.hi).map(r => `${MD(r[0])} ${fmt(r[1])}%`).join(' → ')}</div>` : ''}`,
@@ -453,7 +466,7 @@
         trap: '55에서 52로 내려온 것은 여전히 확장입니다. 하지만 주식은 방향을 더 봅니다. 수준은 경기, 방향은 주가로 기억하면 됩니다. OECD 선행지수는 이름과 달리 ISM보다 먼저 움직이지 않았고 거의 같은 달에 움직였습니다. GDP는 재고와 수출입 때문에 크게 흔들리므로, 재고·수출입·정부를 뺀 민간 최종수요를 같이 봅니다.',
         data: '같은 3개월에 오른 비율은 50 위에서 오르는 중일 때 <b>미국 83%, 한국 70%</b>, 50 위에서 내리는 중일 때 <b>미국 57%, 한국 45%</b>였습니다. 그다음 6개월은 미국이 어느 경우든 71~78%로 비슷했습니다. 한국은 50 위에서 꺾인 뒤 48%로 가장 낮았고, 이때 코스피가 S&P500을 이긴 비율은 31%였습니다. <b>GDPNow의 마지막 추정</b>은 첫 발표치와 평균 0.7%p 달랐고 38번 중 32번이 1%p 안이었습니다(2016년부터, 2020년 제외). GDP 첫 발표치는 나중에 평균 0.8%p 고쳐졌습니다. 다음 분기 GDP와는 GDP 자신(상관 0.35)보다 민간 최종수요(0.54)가 더 가까웠습니다.',
         trade: '진입 신호가 아니라 배경으로 씁니다. 50 위에서 꺾이거나 OECD 선행지수가 미국은 오르고 한국은 내리면 미국을 먼저 봅니다.' },
-      { id: 'job', t: '2. 고용', q: '앞 지표가 먼저 꺾였는가', cells: [['먼저', '실질 소매판매', pv(L(rrs), 1, '%'), '명목 ' + pv(L(yoy(rs)), 1, '%')], ['중간', '실업수당 4주 평균', fmt(cNow / 1e4, 1) + '만', '1년 저점 ' + pv(cUp, 0, '%')], ['결과', '실업률 · 비농업 3개월', fmt(L(ur)) + '% · ' + fmt(L(nfp3) / 10, 1) + '만', '6개월 전 ' + fmt(B(ur, 6)) + '% · ' + fmt(B(nfp3, 6) / 10, 1) + '만']],
+      { id: 'job', t: '2. 고용', q: '앞 지표가 먼저 꺾였는가', cells: [['먼저', '실질 소매판매', pv(L(rrs), 1, '%'), '명목 ' + pv(L(yoy(rs)), 1, '%'), null, wM('retail')], ['중간', '실업수당 4주 평균', fmt(cNow / 1e4, 1) + '만', '1년 저점 ' + pv(cUp, 0, '%'), null, wI()], ['결과', '실업률 · 비농업 3개월', fmt(L(ur)) + '% · ' + fmt(L(nfp3) / 10, 1) + '만', '6개월 전 ' + fmt(B(ur, 6)) + '% · ' + fmt(B(nfp3, 6) / 10, 1) + '만', null, wM('payrolls')]],
         v: cUp >= 25 ? ['d', '경고', '실업수당이 1년 저점보다 25% 넘게 오름'] : (P.u > 0.05 && L(nfp3) < B(nfp3, 6)) ? ['d', '약해짐', '실업률은 오르고 고용 증가는 줄어듦'] : (P.u > 0.05 || L(nfp3) < B(nfp3, 6)) ? ['w', '엇갈림', P.u > 0.05 ? '고용은 늘지만 실업률이 오름' : '실업률은 안정인데 고용 증가가 약해짐'] : ['g', '튼튼', '실업률과 고용 증가가 모두 양호'],
         ch: [['소비가 먼저, 실업률이 나중', { p: 1, zero: 0, clip: [2, 98] }, [line('실질 소매판매 YoY(%)', rrs, C.a), line('실업률(%)', ur, C.b, 'y1')]], ['실업수당과 비농업', { p: 1, clip: [2, 97] }, [line('신규 실업수당(만건)', SER('ICSA').map(v => v == null ? null : v / 1e4), C.e), line('비농업 3개월 평균(만명)', nfp3.map(v => v == null ? null : v / 10), C.c, 'y1')]]],
         why: '사람들이 돈을 쓰면 기업이 채용하고, 덜 쓰면 채용을 멈춘 뒤 해고합니다. 해고는 마지막 수단이라 <b>실업률이 가장 늦습니다.</b> 중앙은행은 고용을 보고 금리를 정하므로 이 줄은 4번 금리로 이어집니다.',
@@ -461,7 +474,7 @@
         trap: '소매판매는 금액이라 물가만 올라도 늘어납니다. 그래서 물가를 뺀 값으로 봅니다. 좋은 고용이 늘 호재인 것도 아닙니다. 침체가 걱정될 때는 호재, 금리 인상이 걱정될 때는 효과가 사라집니다.',
         data: '실업률보다 ISM 신규주문은 9개월, 자동차 판매는 6개월, 소매판매는 3개월 먼저 움직였습니다. 주가는 실업수당보다도 약 4개월 먼저였습니다. 실업수당은 15%가 아니라 25%부터 의미가 있었습니다.',
         trade: '매도 신호로는 늦습니다. 이미 시작된 하락이 미국 침체까지 겹친 것인지 가르는 데 씁니다.' },
-      { id: 'inf', t: '3. 물가', q: '유가 충격인가, 경기 과열인가', cells: [['빠름', '에너지 CPI', pv(L(en), 1, '%'), '헤드라인 ' + pv(L(hcpi), 1, '%')], ['느림', '시간당 임금', pv(L(ahe), 1, '%'), '6개월 전 ' + pv(B(ahe, 6), 1, '%')], ['결과', '근원 PCE', fmt(L(pce), 2) + '%', '6개월 전 ' + fmt(B(pce, 6), 2) + '%']],
+      { id: 'inf', t: '3. 물가', q: '유가 충격인가, 경기 과열인가', cells: [['빠름', '에너지 CPI', pv(L(en), 1, '%'), '헤드라인 ' + pv(L(hcpi), 1, '%'), null, wM('cpi')], ['느림', '시간당 임금', pv(L(ahe), 1, '%'), '6개월 전 ' + pv(B(ahe, 6), 1, '%'), null, wM('payrolls')], ['결과', '근원 PCE', fmt(L(pce), 2) + '%', '6개월 전 ' + fmt(B(pce, 6), 2) + '%', null, wM('pce')]],
         v: P.pl > 2.5 ? (P.p > 0 ? ['d', '높고 오름', '2.5% 위에서 더 오르는 중'] : ['w', '높지만 식는 중', '2.5% 위지만 6개월 전보다 낮음']) : (P.p > 0 ? ['w', '낮지만 오름', '2.5% 아래에서 오르는 중'] : ['g', '안정', '2.5% 아래에서 식는 중']),
         ch: [['빠른 물가: 유가가 바로 올린다', { p: 1, zero: 0 }, [line('헤드라인 CPI YoY(%)', hcpi, C.a), line('에너지 CPI YoY(%)', en, C.e, 'y1')]], ['느린 물가: 고용이 1년쯤 뒤에 올린다', { p: 1, clip: [2, 98] }, [line('근원 PCE YoY(%)', pce, C.b), line('시간당 임금 YoY(%)', ahe, C.h), line('비농업 고용 YoY(%), 14개월 뒤로 옮김', shift(yoy(SER('PAYEMS')), 14), C.c, 'y1')]]],
         why: '물가에는 두 길이 있습니다. <b>빠른 길</b>은 유가가 오르면 바로 헤드라인 물가가 오르는 것입니다. <b>느린 길</b>은 고용이 좋아 임금과 집세가 오르고, 약 1년 뒤 근원 물가가 오르는 것입니다. 중앙은행은 오래가는 느린 쪽을 더 무겁게 봅니다.',
@@ -469,7 +482,7 @@
         trap: '유가가 올라도 근원 물가로 번지지 않는 경우가 많습니다. 유가가 6개월에 20% 넘게 오른 때 헤드라인은 82%가 올랐지만 근원은 53%였습니다.',
         data: '고용 증가율은 근원 CPI보다 약 14개월 먼저 움직였고, 2019년 이전만 봐도 같았습니다. 시간당 임금은 먼저가 아니라 함께 움직였습니다.',
         trade: '물가가 2.5% 아래인지 위인지가 금리 상승을 호재로 볼지 악재로 볼지를 정합니다.' },
-      { id: 'rate', t: '4. 금리', q: '금리가 왜 움직였는가', cells: [['먼저', '미국 2년물', fmt(W.y2.v, 2) + '%', '연준 금리 ' + fmt(W.ff.v, 2) + '%'], ['속', '실질금리 6개월', pv(P.r, 2, '%p'), '지금 ' + fmt(W.real.v, 2) + '%'], ['결과', '10년물 6개월', pv(P.d, 2, '%p'), '지금 ' + fmt(W.y10.v, 2) + '% · 2년물과 차이 ' + pv(W.y10.v - W.y2.v, 2, '%p')]],
+      { id: 'rate', t: '4. 금리', q: '금리가 왜 움직였는가', cells: [['먼저', '미국 2년물', fmt(W.y2.v, 2) + '%', '연준 금리 ' + fmt(W.ff.v, 2) + '%', null, wD('y2')], ['속', '실질금리 6개월', pv(P.r, 2, '%p'), '지금 ' + fmt(W.real.v, 2) + '%', null, wD('real')], ['결과', '10년물 6개월', pv(P.d, 2, '%p'), '지금 ' + fmt(W.y10.v, 2) + '% · 2년물과 차이 ' + pv(W.y10.v - W.y2.v, 2, '%p'), null, wD('y10')]],
         v: cx ? [cx[3] >= 80 ? 'g' : cx[3] >= 60 && cx[4] >= 40 ? 'w' : 'd', cx[6], `10년물 ${cx[1]} · ${cx[2]}`] : ['n', '횡보', '10년물 6개월 변화가 0.25%p보다 작음'],
         ch: [['10년물 = 실질금리 + 예상 물가', { p: 2, zero: 0 }, [line('10년물(%)', A('y10'), C.a), line('실질금리(%)', A('real'), C.b), line('예상 물가(%)', A('bei'), C.e)]], ['2년물은 연준보다 먼저 움직인다', { p: 2 }, [line('2년물(%)', A('y2'), C.a), line('연준 금리(%)', A('ff'), C.f)]]],
         extra: () => `<table class="rg-mx"><tr><th>금리</th><th>그때 물가와 고용 (6개월 변화)</th><th>부르는 말</th><th>S&amp;P500 상승 비율</th><th>코스피 상승 비율</th><th>개월 수</th></tr>${MX.map(m => `<tr class="${m[0] === cell ? 'cur' : ''}"><td>${m[1]}</td><td>${m[2]}</td><td>${m[6]}${m[0] === cell ? ' ← 지금' : ''}</td><td>${m[3]}%</td><td>${m[4]}%</td><td>${m[5]}</td></tr>`).join('')}</table><div class="note">10년물이 6개월 동안 0.25%p 이상 움직인 때만 셈. 1990~2026년, 같은 6개월의 주가.</div>`,
@@ -478,7 +491,7 @@
         trap: '금리 인하는 늘 호재가 아닙니다. 고용이 무너져서 내리는 금리는 가장 나쁜 칸입니다. 금리가 오르는지가 아니라 왜 오르는지를 먼저 묻습니다.',
         data: '물가와 실업률이 엇갈리면 금리는 대체로 고용을 따랐습니다. 2년물이 연준 금리보다 1%p 넘게 높을 때는 1년 뒤 연준 금리가 평균 1.4%p 올랐습니다.',
         trade: '비중의 배경을 정합니다. 나쁜 상승이나 나쁜 하락 칸에서는 반등을 추세로 단정하지 않습니다.' },
-      { id: 'fx', t: '5. 환율과 위험', q: '돈이 달러로 숨고 있는가', cells: [['기준', '달러인덱스', fmt(W.dxy.v), '6개월 ' + pv(ch('dxy'), 1, '%')], ['거울', '유로/달러', fmt(W.eur.v, 3), '6개월 ' + pv(ch('eur'), 1, '%')], ['안전', '달러/엔', fmt(W.jpy.v), ch('jpy') > 0.5 ? '6개월 엔 약세' : ch('jpy') < -0.5 ? '6개월 엔 강세' : '6개월 제자리'], ['한국', '원/달러', fmt(W.krw.v, 0), ch('krw') > 0 ? '6개월 원 약세 ' + pv(ch('krw'), 1, '%') : '6개월 원 강세 ' + pv(ch('krw'), 1, '%')], ['위험', '하이일드 스프레드', fmt(W.hy.v, 2) + '%p', '3개월 전 ' + fmt(W.hy.m3, 2)]],
+      { id: 'fx', t: '5. 환율과 위험', q: '돈이 달러로 숨고 있는가', cells: [['기준', '달러인덱스', fmt(W.dxy.v), '6개월 ' + pv(ch('dxy'), 1, '%'), null, wD('dxy')], ['거울', '유로/달러', fmt(W.eur.v, 3), '6개월 ' + pv(ch('eur'), 1, '%'), null, wD('eur')], ['안전', '달러/엔', fmt(W.jpy.v), ch('jpy') > 0.5 ? '6개월 엔 약세' : ch('jpy') < -0.5 ? '6개월 엔 강세' : '6개월 제자리', null, wD('jpy')], ['한국', '원/달러', fmt(W.krw.v, 0), ch('krw') > 0 ? '6개월 원 약세 ' + pv(ch('krw'), 1, '%') : '6개월 원 강세 ' + pv(ch('krw'), 1, '%'), null, wD('krw')], ['위험', '하이일드 스프레드', fmt(W.hy.v, 2) + '%p', '3개월 전 ' + fmt(W.hy.m3, 2), null, wD('hy')]],
         v: (() => { const a = P.x >= 3, b = df('hy', 'm3') >= 0.3; return a && b ? ['d', '부담', '달러 강세, 스프레드도 벌어짐'] : a ? ['w', '달러 강세', '원자재와 신흥국에 부담'] : b ? ['w', '위험 회피', '스프레드가 벌어짐'] : P.x <= -3 ? ['g', '달러 약세', '원자재와 신흥국에 유리'] : ['n', '중립', '달러와 스프레드 변화가 작음']; })(),
         ch: [['달러인덱스와 유로는 거울', { p: 2 }, [line('달러인덱스', A('dxy'), C.a), line('유로/달러', A('eur'), C.h, 'y1')]], ['엔과 원 (오르면 그 나라 돈이 약해짐)', { p: 0 }, [line('달러/엔', A('jpy'), C.e), line('원/달러', A('krw'), C.d, 'y1')]]],
         why: '돈은 이자를 더 주고 더 튼튼한 쪽으로 갑니다. 미국 금리가 오르면 달러가 강해지고, 세계가 불안해도 달러를 찾습니다. 달러인덱스의 57.6%가 유로라 <b>달러인덱스는 사실상 유로의 반대</b>입니다. 엔은 이자가 싸서 빌려 쓰는 돈이라, 겁이 나면 되갚으려고 엔을 사면서 급하게 강해집니다.',
@@ -486,7 +499,7 @@
         trap: '달러/엔 숫자가 내려가는 것이 엔 강세입니다. 160엔에서 140엔이 되면 엔이 비싸진 것입니다. 원/달러도 같습니다.',
         data: '미국 주식은 달러를 덜 탔습니다. 같은 6개월에 S&P500은 달러가 강할 때 72%, 약할 때 76% 올랐습니다. 코스피는 45%와 67%로 크게 갈렸습니다. 그래서 <b>달러 강세는 한국이 미국보다 약해지는 환경</b>입니다(코스피가 이긴 비율 30%). 원화가 강한 6개월에는 코스피가 73% 올랐고, 약한 때는 42%였습니다. 하지만 그다음 3개월은 60%와 58%로 차이가 없었습니다. 엔 급등은 하락 전보다 하락 도중에 나온 경우가 많았습니다.',
         trade: '미국과 한국 중 어디를 먼저 볼지, 원자재를 볼지의 배경입니다. 원화 강세만 보고 코스피를 사지 않습니다.' },
-      { id: 'com', t: '6. 원자재', q: '이 자산의 엔진은 지금 어느 쪽인가', cells: [['금', 'GLD', fmt(W.gold.v, 0) + '달러', '6개월 ' + pv(ch('gold'), 1, '%'), E1.gold], ['구리', W.cuf ? '선물(파운드)' : '월평균(톤)', W.cuf ? fmt(W.cuf.v, 2) + '달러' : fmt(L(A('cu')), 0) + '달러', '6개월 ' + pv(W.cuf ? ch('cuf') : (L(A('cu')) / B(A('cu'), 6) - 1) * 100, 1, '%'), E1.cu], ['원유', 'WTI', fmt(W.wti.v, 1) + '달러', '6개월 ' + pv(ch('wti'), 1, '%'), E1.oil], ['비트코인', 'BTC', fmt(W.btc.v, 0) + '달러', '6개월 ' + pv(ch('btc'), 1, '%'), E1.btc]],
+      { id: 'com', t: '6. 원자재', q: '이 자산의 엔진은 지금 어느 쪽인가', cells: [['금', 'GLD', fmt(W.gold.v, 0) + '달러', '6개월 ' + pv(ch('gold'), 1, '%'), E1.gold, wD('gold')], ['구리', W.cuf ? '선물(파운드)' : '월평균(톤)', W.cuf ? fmt(W.cuf.v, 2) + '달러' : fmt(L(A('cu')), 0) + '달러', '6개월 ' + pv(W.cuf ? ch('cuf') : (L(A('cu')) / B(A('cu'), 6) - 1) * 100, 1, '%'), E1.cu, W.cuf ? wD('cuf') : ['월평균', '매월']], ['원유', 'WTI', fmt(W.wti.v, 1) + '달러', '6개월 ' + pv(ch('wti'), 1, '%'), E1.oil, wD('wti')], ['비트코인', 'BTC', fmt(W.btc.v, 0) + '달러', '6개월 ' + pv(ch('btc'), 1, '%'), E1.btc, wD('btc')]],
         v: (() => { const g = Object.values(E1).filter(e => e[0] === 'g').length, d = Object.values(E1).filter(e => e[0] === 'd').length; return [g >= 3 ? 'g' : d >= 3 ? 'd' : 'w', g >= 3 ? '유리' : d >= 3 ? '불리' : '자산마다 다름', `실질금리 ${P.r < 0 ? '하락' : '상승'}, 달러 ${P.x < 0 ? '약세' : '강세'}, ISM 6개월 ${P.i > 0 ? '상승' : '하락'}`]; })(),
         ch: [['금과 실질금리 (오른쪽 축은 뒤집음)', { p: 1 }, [line('금 GLD(달러)', A('gold'), C.e), line('실질금리(%)', A('real'), C.b, 'y1')], 1], ['구리와 ISM', { p: 1 }, [line('구리(달러/톤)', A('cu'), C.h), line('ISM 제조업', pmi, C.a, 'y1')]], ['원유와 헤드라인 물가', { p: 1 }, [line('WTI(달러)', A('wti'), C.f), line('헤드라인 CPI YoY(%)', hcpi, C.b, 'y1')]], ['비트코인과 달러 (오른쪽 축은 뒤집음)', { p: 0 }, [line('비트코인(달러)', A('btc'), C.d), line('달러인덱스', A('dxy'), C.a, 'y1')], 1]],
         extra: () => `<table class="rg-mx"><tr><th>자산</th><th>엔진</th><th>가장 좋았던 환경</th><th>그 6개월 상승 비율</th><th>반대 환경</th><th>상승 비율</th><th>지금</th></tr>
@@ -498,9 +511,9 @@
         data: '다음 3개월까지 차이가 가장 뚜렷하게 남은 조합은 <b>ISM 상승 + 달러 약세</b>입니다. 구리는 그 뒤 3개월에도 70%, 원유는 74% 올랐습니다(다른 조합은 44~56%). 금은 엔진이 좋아도 다음 3개월은 58%로 평소와 비슷했습니다. 비트코인은 71%로 불리할 때(55%)보다 높았지만 자료가 2015년부터라 짧습니다.',
         trade: '매매 방향을 거르는 용도입니다. 엔진이 불리한 자산의 롱, 유리한 자산의 숏은 비중을 줄이거나 쉬고, 진입과 손절은 차트로 정합니다.' } ];
 
-    $('#rgUpd').textContent = `시장 가격 ${W.dxy.d} · 월간 지표 ${months[lastIdx(ur)]}`;
+    $('#rgUpd').textContent = '발표일은 한국 시간';
     $('#rgRows').innerHTML = ROWS.map(r => `<div class="rg-row" data-id="${r.id}"><div class="rg-hd" role="button" tabindex="0" aria-expanded="false"><div class="rg-nm">${r.t}<span>${r.q}?</span></div>
-      <div class="rg-cells" style="grid-template-columns:repeat(${r.cells.length},minmax(0,1fr))">${r.cells.map(c => `<div class="rg-c"><em>${c[0]}</em>${c[1]}<b>${c[2]}</b><i>${c[3]}</i>${c[4] ? `<span class="rg-t ${c[4][0]}">${c[4][1]}</span>` : ''}</div>`).join('')}</div>
+      <div class="rg-cells" style="grid-template-columns:repeat(${r.cells.length},minmax(0,1fr))">${r.cells.map(c => `<div class="rg-c"><em>${c[0]}</em>${c[1]}<b>${c[2]}</b><i>${c[3]}</i>${c[4] ? `<span class="rg-t ${c[4][0]}">${c[4][1]}</span>` : ''}${c[5] ? `<div class="rg-w"><span>${c[5][0]}</span><span>${/^(매일|수시|매월)/.test(c[5][1]) ? c[5][1] : `다음 <b>${c[5][1]}</b>`}</span></div>` : ''}</div>`).join('')}</div>
       <div class="rg-v"><span class="rg-t ${r.v[0]}">${r.v[1]}</span>${r.v[2]}</div></div><div class="rg-bd"></div></div>`).join('');
     let rgY = 10; const rgC = {};
     const body = r => { const el = $(`.rg-row[data-id="${r.id}"] .rg-bd`); (rgC[r.id] || []).forEach(c => c.destroy());

@@ -69,6 +69,8 @@ jobs:
 
       - name: Build regime board data (경제지표 탭 국면판)
         continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -u macro_regime_build.py
 
       - name: Commit + push if changed

@@ -133,7 +133,7 @@ def fred(sid):
 
 # 카드 대표 시리즈 — 최신 월 값이 "처음 발표된 날" (2026-11-01 BT: 최근 데이터 발표일 표시)
 #   ALFRED 실시간(vintage) 조회: 그 관측월 값의 모든 버전 중 가장 이른 realtime_start = 최초 발표일.
-REL_SIDS = ['UNRATE', 'PAYEMS', 'RSAFS', 'CPIAUCSL', 'PCEPI', 'PPIFIS']
+REL_SIDS = ['ICSA', 'UNRATE', 'PAYEMS', 'RSAFS', 'CPIAUCSL', 'PCEPI', 'PPIFIS']
 
 def fred_first_release(sid, obs_date):
     if not FRED_KEY or not obs_date: return None
@@ -356,6 +356,10 @@ def main():
         if s: rec.append([s, series['USREC']['data'][-1][0]])
     cli = oecd() or prev.get('oecd_cli')
     if cli: log('OECD CLI:', {k: (len(v), v[-1]) for k, v in cli.items()})
+    # OECD 는 발표일을 주지 않는다 → 새 달 값이 처음 들어온 날을 기록 (2026-11월분은 저장 기록에서 확인한 12/07)
+    seen = prev.get('cli_seen') or {'obs': '2026-11', 'date': '2026-12-07'}
+    if cli and cli.get('USA') and cli['USA'][-1][0] != seen['obs']:
+        seen = {'obs': cli['USA'][-1][0], 'date': (datetime.now(timezone.utc) + timedelta(hours=9)).strftime('%Y-%m-%d')}
     ism_d = ism()
     if not ism_d: ism_d = prev.get('ism', {})
     else:
@@ -368,7 +372,7 @@ def main():
       'meta': {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                'sources': 'FRED / OECD SDMX / investing.com(ISM) / yfinance(^GSPC)',
                'ism_cached_at': datetime.now(timezone.utc).isoformat(timespec='seconds') if ism_d else None},
-      'series': series, 'release': release, 'gdp': gdp, 'recessions': rec, 'oecd_cli': cli, 'ism': ism_d, 'ism_detail': ismd, 'spx_monthly': spx,
+      'series': series, 'release': release, 'gdp': gdp, 'recessions': rec, 'oecd_cli': cli, 'cli_seen': seen, 'ism': ism_d, 'ism_detail': ismd, 'spx_monthly': spx,
     }
     # 데이터가 그대로면 파일을 건드리지 않음 (meta 제외 비교) → 불필요한 커밋 방지
     strip = lambda d: {k: v for k, v in d.items() if k != 'meta'}
