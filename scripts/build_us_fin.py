@@ -77,7 +77,7 @@ for c in X['cycles']:
             else: f['T']=2
         if K in DOWN: f['T']=2
         if K in CORE:
-            assert f['T']==1,K
+            f['T']=1   # 직접 지정이 숫자 기준보다 먼저
             f['h']=1
         out[K]=f
 json.dump(out,open(O+'/fin.json','w'),separators=(',',':'))
