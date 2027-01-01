@@ -3,7 +3,7 @@
 
 이미 수집된 파일(multiasset·macro_history·yahoo_dashboard·kospi_historical·kr_export_items·Leading_stocks)을
 월말 시계열 + 최신값(6개월 변화)으로 줄여 data/macro_regime.json 에 저장한다.
-새로 받는 것은 유로/달러(EURUSD=X)·구리 선물(HG=F) 둘뿐이고, 실패하면 지난 값을 유지한다.
+새로 받는 것은 유로/달러(EURUSD=X)·구리 선물(HG=F)·미국 업종 ETF(SOXX 반도체, IGV 소프트웨어)뿐이고, 실패하면 지난 값을 유지한다.
 실행: multiasset_update.yml 의 멀티에셋 갱신 직후. 판정(색)은 Macro.html 이 계산한다.
 """
 import json, os, re, sys
@@ -27,10 +27,10 @@ def main():
         return d
     hist = lambda k: {d: v for d, v in mh['series'][k]['data'] if v is not None}
 
-    def yf_daily(tk):
+    def yf_daily(tk, period='2y'):
         try:
             import yfinance as yf
-            h = yf.Ticker(tk).history(period='2y', interval='1d', auto_adjust=False)['Close'].dropna()
+            h = yf.Ticker(tk).history(period=period, interval='1d', auto_adjust=False)['Close'].dropna()
             return {i.strftime('%Y-%m-%d'): round(float(v), 5) for i, v in h.items()}
         except Exception as e:
             print(f'::warning::{tk} 수집 실패 — 지난 값 유지: {e}'); return {}
@@ -43,13 +43,13 @@ def main():
         'baa': hist('BAA10Y'), 'hy': ma('macros', 'BAMLH0A0HYM2'),
         'dxy': ma('assets', 'DXY'), 'jpy': ma('assets', 'USDJPY_LONG'), 'krw': {c['time']: c['close'] for c in yh['USDKRW=X']['candles']}, 'eur': yf_daily('EURUSD=X'),
         'gold': ma('assets', 'GLD'), 'wti': ma('assets', 'WTI'), 'btc': ma('assets', 'BTC'), 'cuf': yf_daily('HG=F'),
-        'spx': ma('assets', 'SPX'), 'kospi': kospi}
+        'spx': ma('assets', 'SPX'), 'nas': ma('assets', 'NASDAQ'), 'soxx': yf_daily('SOXX', 'max'), 'igv': yf_daily('IGV', 'max'), 'kospi': kospi}
     M, now = {}, {}
     for k, d in D.items():
         o = {}
         for t in sorted(d):
             if t >= '1985': o[t[:7]] = round(d[t], 4)
-        M[k] = {**(old['m'].get(k, {}) if k in ('eur', 'cuf') else {}), **o}
+        M[k] = {**(old['m'].get(k, {}) if k in ('eur', 'cuf', 'soxx', 'igv') else {}), **o}
         if not d:
             if k in old['now']: now[k] = old['now'][k]
             continue
@@ -81,8 +81,17 @@ def main():
     ks = sorted(kospi); v = [kospi[t] for t in ks]
     lead = {'end': lz['end'], 'name': nm.get(lz['stockId'], lz['stockId']), 'k120': round(sum(v[-120:]) / 120, 2)}
 
-    out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'now': now, 'lead': lead, 'm': M}
-    for k in ('y10', 'real', 'dxy', 'jpy', 'gold', 'wti', 'kospi', 'spx', 'xs'): assert len(M[k]) > 100, k
+    # 미국: 120일선, 200일선 위 종목 비율(S&P500)
+    k120 = lambda d: round(sum(d[t] for t in sorted(d)[-120:]) / 120, 2)
+    b = J('data', 'us_breadth.json'); bd, bv = b['dates'], b['pct_above_200ma']
+    br = [(t, x) for t, x in zip(bd, bv) if x]  # 2015년 초 0 은 계산 전
+    M['br'] = {t[:7]: round(x, 1) for t, x in br}
+    us = {'nas120': k120(D['nas']), 'spx120': k120(D['spx']), 'brd': br[-1][0], 'br': round(br[-1][1], 1), 'br3': round(br[-64][1], 1)}
+    M['rs'] = {t: round(M['kospi'][t] / M['spx'][t], 4) for t in M['kospi'] if t in M['spx']}
+    M['swhw'] = {t: round(M['igv'][t] / M['soxx'][t], 4) for t in M['igv'] if t in M['soxx']}
+
+    out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'now': now, 'lead': lead, 'us': us, 'm': M}
+    for k in ('y10', 'real', 'dxy', 'jpy', 'gold', 'wti', 'kospi', 'spx', 'nas', 'rs', 'br', 'xs'): assert len(M[k]) > 100, k
     tmp = OUT + '.tmp'; json.dump(out, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(tmp, OUT)
     for k, n in now.items(): print(f'{k:6s}', n)
     print(lead, {k: (len(x), max(x) if x else None) for k, x in M.items()}, os.path.getsize(OUT))
