@@ -24,19 +24,29 @@ svg{display:block;width:100%;height:auto}svg text{font-size:11px;fill:#9aa4af}se
 <div style="margin-bottom:8px"><span class="seg" id="lst"><button data-v="lead" class="on">30% 넘게 오른 주도주</button><button data-v="new">갓 정배열 (20거래일 안)</button><button data-v="near">정배열 직전 (이평선이 모임)</button></span></div>
 <div id="ageTxt"></div><div class="tw" style="margin-top:8px"><table id="alive"></table></div>
 
-<h2>2. 업종 순위표: 누가 내려오고 누가 올라오는가</h2>
+<h2>2. 돈이 몰리는 업종: 모멘텀 후보</h2>
+<p class="s">업종 거래대금이 <b>시장 전체에서 차지하는 비중</b>을 봅니다. 최근 20거래일 평균이 그 전 250거래일 평균의 몇 배인지가 배수입니다. 1.5배를 넘으면 돈이 새로 몰리는 것으로 보고 이유를 찾습니다.</p>
+<div class="two"><div><div class="mu">지금 배수가 높은 업종</div><div class="tw" style="max-height:420px"><table id="mn"></table></div></div><div><div class="mu">최근 알람 (60거래일 만에 처음 1.5배를 넘은 날)</div><div class="tw" style="max-height:420px"><table id="mlog"></table></div></div></div>
+<div class="cards">
+<div class="c"><h3>1단계. 돈: 후보를 찾는다</h3><p>한국에서는 1년 안에 100% 넘게 오른 업종 143번 중 58%에서 고점 전에 알람이 켜졌습니다. 12개월 순위 10위 진입(48%)보다 더 많이 찾았습니다. 켜질 때는 이미 상승의 절반쯤이 지난 뒤였습니다.</p></div>
+<div class="c"><h3>2단계. 이유: 직접 판단한다</h3><p>① 경기를 이끄는 수요인가, 정책이나 테마인가 ② 이익 추정치가 올라가는가 ③ 1년 넘게 이어질 이유가 있는가 ④ 그 수요를 가장 크게 받는 회사가 어디인가. <b>주도주는 이 네 질문에서 나옵니다.</b></p></div>
+<div class="c"><h3>3단계. 대장주: 차트로 들어간다</h3><p>그 업종의 대장주가 시총 2조를 넘고 정배열을 만들었는지 봅니다. 알람만 보고 사지 않습니다. 알람 뒤 1년 안에 50% 넘게 오른 업종은 한국 29%, 아무 날이나 골랐을 때 23%로 차이가 작았습니다.</p></div>
+</div>
+<div class="two" style="margin-top:12px"><div><div class="mu" id="mcL"></div><div class="tw"><table id="mc"></table></div></div><div><div class="mu">큰 상승(1년 안 100%)을 얼마나 찾았나</div><div class="tw"><table id="mr"></table></div><p class="s" style="margin-top:8px">미국은 거래대금 알람이 큰 상승의 30%만 찾아 순위(56%)보다 못했습니다. 거래가 늘 대형주에 몰려 비중이 잘 튀지 않기 때문으로 보입니다. 미국은 순위표를, 한국은 거래대금을 먼저 봅니다.</p></div></div>
+
+<h2>3. 업종 순위표: 누가 내려오고 누가 올라오는가</h2>
 <p class="s">세로는 수익률 순위, 가로는 달입니다. 업종 이름을 누르면 색이 켜지고 꺼집니다. 왼쪽 위에서 오른쪽 아래로 흐르는 색은 힘이 빠지는 업종, 아래에서 위로 흐르는 색은 새로 힘이 붙는 업종입니다.</p>
 <div class="bar" style="position:static;border:0;padding:0 0 8px"><span class="mu">수익률 기간</span><span class="seg" id="win"><button data-l="3">3개월</button><button data-l="6">6개월</button><button data-l="12" class="on">12개월</button></span><span class="mu">마지막 달</span><select id="endm"></select><span class="mu">보이는 순위</span><span class="seg" id="top"><button data-t="20" class="on">20위까지</button><button data-t="999">전체</button></span></div>
 <div id="pre"></div><div id="chips"></div><div class="tw" id="rkw" style="max-height:560px"><table id="rk"></table></div>
 <div class="two" style="margin-top:14px"><div><div class="mu">색을 켠 업종의 순위 흐름 (위가 1위)</div><div id="ln"></div></div><div><div class="mu">지금 올라오는 업종: 6개월 전 아래쪽 절반 → 지금 20위 안</div><div class="tw" style="max-height:330px"><table id="ris"></table></div></div></div>
 
-<h2>3. 정배열에서 고점까지 얼마나 걸렸나</h2>
+<h2>4. 정배열에서 고점까지 얼마나 걸렸나</h2>
 <p class="s" id="stS"></p>
 <div class="bar" style="position:static;border:0;padding:0 0 6px"><span class="mu">오른 폭</span><span class="seg" id="grp"><button data-g="u50">50% 이상</button><button data-g="u100" class="on">100% 이상</button><button data-g="fast">1년 안에 100% 이상</button></span><span class="mu">한국 시작 시총</span><span class="seg" id="capx"><button data-x="0">200위 안</button><button data-x="10000">1조↑</button><button data-x="20000" class="on">2조↑</button><button data-x="50000">5조↑</button><button data-x="100000">10조↑</button></span></div>
 <div id="hist"></div><div class="mu">막대 하나는 4주입니다. 진한 띠는 가운데 절반, 옅은 띠는 열 번 중 여덟 번이 들어가는 범위입니다. 막대에 마우스를 올리면 횟수가 나옵니다. 208주가 넘는 것은 마지막 막대에 모았습니다.</div>
 <div class="tw" style="margin-top:10px"><table id="rng"></table></div>
 
-<h2>4. 무엇이 진짜 주도주를 가려내는가</h2>
+<h2>5. 무엇이 진짜 주도주를 가려내는가</h2>
 <p class="s">성공한 것만 고르지 않고 실패한 정배열까지 모두 센 결과입니다. 100% 넘게 오른 비율이 높을수록 잘 걸러진 것입니다.</p>
 <div class="two"><div><div class="mu">시가총액으로 거르면 (한국)</div><div class="tw"><table id="capT"></table></div></div><div><div class="mu" id="cdL"></div><div class="tw"><table id="cd"></table></div></div></div>
 <div class="cards">
@@ -45,7 +55,7 @@ svg{display:block;width:100%;height:auto}svg text{font-size:11px;fill:#9aa4af}se
 <div class="c"><h3>이평선이 모인 곳은 확률이 낮았다</h3><p>20·60·120일선이 5% 안에 모인 곳에서 나온 정배열은 100% 넘게 간 비율이 6.6%, 이미 10% 넘게 벌어진 곳은 16.9%였습니다. 벌어진 쪽은 원래 많이 움직이는 종목이라는 영향도 있습니다. 모인 상태는 <b>후보 목록</b>이고, 모멘텀이 붙어야 신호가 됩니다.</p></div>
 </div>
 
-<h2>5. 순위표는 언제 쓰는가</h2>
+<h2>6. 순위표는 언제 쓰는가</h2>
 <p class="s">그달 말 지수 상태를 나누고, 순위 상위 10개 업종이 그 뒤 6개월 동안 가운데 업종보다 나았던 달의 비율을 셌습니다. 미국은 2004년, 한국은 2015년부터입니다. 하락은 이평선 역배열, 상승은 정배열, 조정은 그 사이입니다.</p>
 <div class="two"><div class="tw"><table id="rg1"></table></div><div class="tw"><table id="rg2"></table></div></div>
 <div class="cards">
@@ -54,7 +64,7 @@ svg{display:block;width:100%;height:auto}svg text{font-size:11px;fill:#9aa4af}se
 <div class="c"><h3>중위권에서도 금방 올라온다</h3><p>다음 6개월 상위 5개 업종 중 지금 6개월 순위 10위 안에 있던 것은 미국 22%, 한국 23%뿐입니다. 절반 넘게는 가운데나 아래에서 나왔습니다. 그래서 순서는 <b>모멘텀(경기와 업종 이슈) → 정배열 → 순위 확인</b>입니다. 순위표는 찾는 도구보다 확인하는 도구입니다.</p></div>
 </div>
 
-<h2>6. 언제 파는가</h2>
+<h2>7. 언제 파는가</h2>
 <p class="s" id="exS"></p>
 <div class="tw"><table id="ex"></table></div>
 <div class="cards"><div class="c"><h3>꼭대기를 잡는 신호는 없다</h3><p>어느 신호를 써도 고점에서 한국은 22~28%, 미국은 17~20%를 내준 뒤였습니다. 판 뒤 1년 안에 20% 넘게 다시 오른 경우가 절반을 넘습니다.</p></div><div class="c"><h3>빠른 선일수록 큰 추세를 놓친다</h3><p>20일선이나 21일 지수이평 이탈에 모두 팔면 평균 수익이 가장 낮았습니다. 단타의 기준으로는 맞아도 스윙 전체를 접는 기준으로는 너무 빠릅니다.</p></div><div class="c"><h3>실적 정점을 기다리면 늦다</h3><p>우리 주도주 24번 모두 최근 네 분기 영업이익의 정점이 주가 고점보다 늦게 나왔고, 중앙값으로 15개월 차이였습니다. 성장률이 꺾인 첫 발표도 23번 중 18번은 고점 뒤였습니다.</p></div></div>
@@ -86,6 +96,12 @@ function list(){const o=D[mk],kr=mk==='kr';
  const all=o.alive,A=lst==='lead'?all.filter(a=>a[5]>=30):all.filter(a=>a[14]<=20).sort((x,y)=>(x[10]??999)-(y[10]??999)),mxw=Math.max(120,...A.map(a=>a[4])),col=w=>w>=104?'#f85149':w>=52?'#e3b341':'#3fb950',nw=kr?'20일선&lt;60일선':'21EMA&lt;50일선',ne=kr?'120일선 아래':'200일선 아래';
  $('#ageTxt').innerHTML=lst==='lead'?`<p>추세가 살아 있는 종목은 모두 ${all.length}개이고, 그중 30% 넘게 오른 것은 <b>${A.length}개</b>입니다. 52주가 안 된 종목이 ${A.filter(a=>a[4]<52).length}개, 52주를 넘긴 종목이 ${A.filter(a=>a[4]>=52).length}개입니다. 막대의 세로줄은 52주와 104주입니다.</p>`:`<p>최근 20거래일 안에 새로 정배열을 만든 종목이 <b>${A.length}개</b>입니다. 업종 순위가 높은 순서입니다. 100% 넘게 가는 것은 열 번에 한 번뿐이므로 업종과 모멘텀을 함께 봅니다.</p>`;
  $('#alive').innerHTML=`<tr><th>종목</th><th class="l">업종 (12개월 순위)</th><th>시작</th><th class="l">나이</th><th>주</th><th>시작 뒤</th><th>고점 대비</th>${kr?'<th>시총 (시작 때)</th>':''}<th class="l">경고</th></tr>`+A.map(a=>{const f=[];if(a[6]<=-20)f.push('<span class="tg w2">고점 -20%</span>');if(a[9])f.push(`<span class="tg w2">${ne}</span>`);if(a[8])f.push(`<span class="tg w1">${nw}</span>`);return`<tr><td><b>${a[1].replace(/, Inc\.| Corporation| \(The\)/,'')}</b> <span class="mu">${a[0]}</span></td><td class="l">${ko(a[2])} ${a[10]!=null?`<span class="mu">${a[10]}위</span>`:''}</td><td>${a[3].slice(2)}</td><td class="l"><div class="age"><i style="width:${Math.max(1,Math.min(100,a[4]/mxw*100))}%;background:${col(a[4])}"></i><u style="left:${52/mxw*100}%"></u><u style="left:${104/mxw*100}%"></u></div></td><td>${a[4]}</td><td>${sg(a[5])}</td><td>${sg(a[6])}</td>${kr?`<td>${jo(a[11])} <span class="mu">(${jo(a[12])})</span></td>`:''}<td class="l">${f.join(' ')||'<span class="tg ok">없음</span>'}</td></tr>`}).join('')}
+function money(){const o=D[mk],m=o.money,kr=mk==='kr',S=o.sec;if(!m){['mn','mlog','mc','mr'].forEach(i=>$('#'+i).innerHTML='');return}
+ const nn=c=>ko(c)+(S.cnt?` <span class="mu">${S.cnt[S.names.indexOf(c)]}종목</span>`:''),st=c=>{const a=o.alive.filter(x=>x[2]===c).slice(0,3).map(x=>x[1].replace(/, Inc\.| Corporation| \(The\)/,''));return a.length?a.join(', '):'<span class="mu">없음</span>'};
+ $('#mn').innerHTML='<tr><th>업종</th><th>배수</th><th>비중 (전 → 지금)</th><th>20일 수익률</th><th>12개월 순위</th><th class="l">정배열 종목</th></tr>'+m.now.filter(a=>a[3]>=1.2).slice(0,15).map(a=>`<tr><td><b>${nn(a[0])}</b></td><td><span class="tg ${a[3]>=1.5?'ok':'w1'}">${a[3].toFixed(1)}배</span></td><td>${a[2]}% → ${a[1]}%</td><td>${sg(a[4],1)}</td><td>${a[5]==null?'-':a[5]+'위'}</td><td class="l">${st(a[0])}</td></tr>`).join('');
+ $('#mlog').innerHTML='<tr><th>알람 날짜</th><th class="l">업종</th><th>그 뒤 1년 안 최고</th><th>120거래일 뒤</th></tr>'+m.log.slice(0,60).map(a=>`<tr><td>${a[0]}</td><td class="l">${ko(a[1])}</td><td>${sg(a[2])}</td><td>${a[4]?sg(a[3]):`<span class="mu">진행 중 ${sg(a[3])}</span>`}</td></tr>`).join('');
+ $('#mcL').textContent=`정배열 종목의 성공률 (${kr?'한국, 시총 2조 이상':'미국'})`;$('#mc').innerHTML='<tr><th>정배열 때 업종 상태</th><th>횟수</th><th>50% 이상</th><th>100% 이상</th><th>끝까지 평균</th><th>지수</th></tr>'+m.cond.map(c=>`<tr><td>${c[0]}</td><td>${c[1].toLocaleString()}</td><td>${c[2]}%</td><td><b>${c[3]}%</b></td><td>${sg(c[4],1)}</td><td>${sg(c[5],1)}</td></tr>`).join('');
+ $('#mr').innerHTML='<tr><th></th><th>찾은 비율</th><th>켜질 때 이미 지난 상승</th><th>그 뒤 고점까지</th><th>1년 안 50% 적중</th></tr>'+[['us','미국'],['kr','한국']].flatMap(([k,l])=>{const q=D[k]&&D[k].money;return q?[['m','거래대금 1.5배','alarm'],['r','12개월 순위 10위 진입','rank']].map(([a,t,h])=>`<tr><td>${l} · ${t}</td><td><b>${q.recall[a][1]}%</b></td><td>${q.recall[a][2]}%</td><td>${sg(q.recall[a][3])}</td><td>${q.hit[h][1]}% <span class="mu">(아무 날 ${q.hit.any[1]}%)</span></td></tr>`):[]}).join('')}
 const qt=(a,q)=>{const p=(a.length-1)*q,l=Math.floor(p);return a[l]+(a[Math.min(l+1,a.length-1)]-a[l])*(p-l)};
 function hist(){const W=1100,RH=170,X=w=>70+Math.min(w,212)/212*(W-90),rows=[];let s='',y0=18,rg='<tr><th></th><th>횟수</th><th>10번 중 8번이 든 범위</th><th>가운데 절반</th><th>중앙값</th><th>52주 안</th><th>104주 안</th><th>가장 긴 것</th></tr>';
  [['us','미국','#58a6ff'],['kr','한국','#f0c75e']].forEach(([m,l,c])=>{const b=by(m);if(!b||!b.pts)return;const p=b.pts.filter(x=>grp==='u50'||(grp==='u100'?x[1]>=100:x[2])).map(x=>x[0]).sort((a,b)=>a-b),n=p.length;if(!n)return;const B=new Array(53).fill(0);p.forEach(w=>B[Math.min(52,Math.floor(w/4))]++);const mx=Math.max(...B),h=RH-50,base=y0+h+8,q=[.1,.25,.5,.75,.9].map(z=>qt(p,z));
@@ -98,7 +114,7 @@ function hist(){const W=1100,RH=170,X=w=>70+Math.min(w,212)/212*(W-90),rows=[];l
  $('#hist').innerHTML=`<svg viewBox="0 0 ${W} ${y0}" role="img" aria-label="정배열에서 고점까지 걸린 주의 분포">${s}</svg>`;$('#rng').innerHTML=rg}
 function view(){const o=D[mk],S=o.sec,kr=mk==='kr';$('#up').textContent=`종목 ${o.stats.end} · 업종 ${S.asof} · 갱신 ${D.updated.slice(0,10)}`;
  $('#rule').innerHTML=kr?'<b>5·10·20·60·120일선</b>이 정배열을 완성하고 <b>시가총액이 2조 원 이상</b>인 첫날을 0살로 봅니다. 120일선 아래에서 10거래일 연속 마감하면 추세가 끝난 것으로 보고 목록에서 빼고, 다시 정배열이 나오면 새로 셉니다.':'<b>5·10일선, 21일 지수이평, 50·100·200일선</b>이 정배열을 완성한 첫날을 0살로 봅니다. 200일선 아래에서 10거래일 연속 마감하면 추세가 끝난 것으로 보고 목록에서 빼고, 다시 정배열이 나오면 새로 셉니다.';
- list();$('#endm').innerHTML=S.months.slice(18).reverse().map(m=>`<option>${m}</option>`).join('');$('#pre').innerHTML=PRE[mk].map((p,i)=>`<button class="pre" data-p="${i}">${p[0]}</button>`).join('');preset(PRE[mk][mk==='us'?1:0]);
+ list();money();$('#endm').innerHTML=S.months.slice(18).reverse().map(m=>`<option>${m}</option>`).join('');$('#pre').innerHTML=PRE[mk].map((p,i)=>`<button class="pre" data-p="${i}">${p[0]}</button>`).join('');preset(PRE[mk][mk==='us'?1:0]);
  $('#stS').innerHTML='주도주가 정배열을 만든 날부터 꼭대기까지 간 기간입니다. 한국은 2011년, 미국은 2003년부터 나온 정배열에서 이미 끝난 추세만 셌습니다.';hist();
  const K=D.kr.stats.by;if(K)$('#capT').innerHTML='<tr><th>시작 시총</th><th>횟수</th><th>50% 이상</th><th>100% 이상</th><th>끝까지 들고 간 평균</th><th>같은 기간 코스피</th><th>코스피를 이긴 비율</th></tr>'+[['0','200위 안'],['10000','1조 이상'],['20000','2조 이상'],['50000','5조 이상'],['100000','10조 이상']].map(([x,l])=>{const g=K[x].grp;return`<tr><td>${l}</td><td>${g.all.n.toLocaleString()}</td><td>${(g.u50.n/g.all.n*100).toFixed(1)}%</td><td><b>${(g.u100.n/g.all.n*100).toFixed(1)}%</b></td><td>${sg(g.all.ret,1)}</td><td>${sg(g.all.ks,1)}</td><td>${g.all.win.toFixed(0)}%</td></tr>`}).join('');
  const b=by(mk);$('#cdL').textContent=kr?'업종과 이평선으로 거르면 (한국, 위에서 고른 시총)':'업종과 이평선으로 거르면 (미국)';$('#cd').innerHTML=b?'<tr><th>시작할 때</th><th>횟수</th><th>50% 이상</th><th>100% 이상</th><th>끝까지 평균</th><th>중앙값</th><th>지수</th></tr>'+b.cond.map(c=>`<tr><td>${c[0]}</td><td>${c[1].toLocaleString()}</td><td>${c[2]}%</td><td><b>${c[3]}%</b></td><td>${sg(c[4],1)}</td><td>${sg(c[5],1)}</td><td>${sg(c[6],1)}</td></tr>`).join(''):'';
