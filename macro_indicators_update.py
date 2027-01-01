@@ -179,7 +179,8 @@ def gdp_block(prev):
         fn = [r for r in now.get(k, []) if r[0] < first[0]]      # 첫 발표 전에 나온 마지막 추정
         hist.append([k, fn[-1][1] if fn else None, first[0], first[1], act[k][-1][0], act[k][-1][1]])
     log(f'  GDPNow {q}: {now[q][-3:]} / GDP {hist[-1]}')
-    upd = fred_updated('A191RL1Q225SBEA') or old.get('updated')
+    # 2·3차 추정에서 GDP 값이 그대로면 그 시리즈의 갱신일은 안 바뀐다 → 같은 날 발표되는 항목 중 가장 최근 날짜를 쓴다
+    upd = max([x for x in (fred_updated(s) for s in FRED if FRED[s][2] == 'gdp' and s != 'GDPNOW') if x] + [old.get('updated') or ''])
     log(f'  GDP last updated {upd}')
     return {'updated': upd, 'now_q': q, 'now_path': now[q], 'hist_cols': ['quarter', 'gdpnow_final', 'first_date', 'first', 'last_rev_date', 'latest'], 'hist': hist}
 
