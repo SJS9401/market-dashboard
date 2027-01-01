@@ -28,6 +28,7 @@
   @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
   .card { background:#161b22; border:1px solid #21262d; border-radius:10px; padding:12px 14px 10px; cursor:pointer; min-width:0; transition:border-color .15s; }
   .card:hover { border-color:#58a6ff; } .card.sel { border-color:#1f6feb; box-shadow:0 0 0 1px #1f6feb inset; }
+  @media (min-width:1201px) { .grid { grid-template-columns:repeat(12,minmax(0,1fr)) !important; } .grid .card { grid-column:span 4; } .grid .card.c4 { grid-column:span 3; display:flex; flex-direction:column; } .grid .card.c4 .cv { flex:1 1 auto; } }
   .grp { grid-column:1/-1; display:flex; align-items:baseline; gap:10px; margin-top:8px; } .grp b { font-size:16px; color:#f0f6fc; } .grp span { font-size:12px; color:#8b949e; }
   .card .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   .card .nm { font-size:14px; font-weight:700; color:#f0f6fc; }
@@ -98,7 +99,7 @@
     <div id="rgRows"></div>
   </div>
   <div id="indView" style="display:none">
-  <div class="note">국면판 1~3번의 지표를 같은 순서로 놓았습니다. 4. 금리, 5. 환율과 위험, 6. 원자재는 국면판에서 줄을 펼치면 차트가 나옵니다 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
+  <div class="note">국면판 1~3번의 지표를 같은 순서로 놓았습니다. 금리, 환율, 원자재는 국면판에서 봅니다 · 회색 음영 = NBER 경기침체 · 카드를 누르면 세부지표와 지수(S&amp;P500·코스피) 비교</div>
   <div class="ctl">
     <span>기간</span>
     <span class="seg" id="rangeSeg"><button data-y="5">5년</button><button data-y="10" class="on">10년</button><button data-y="20">20년</button><button data-y="0">전체</button></span>
@@ -212,6 +213,12 @@
   // ── 지표 정의 ──
   // lines: {key,label,data,color,axis('y'|'y1'),type('line'|'bar'),dash}
   const C = { a: '#58a6ff', b: '#ff7b72', c: '#3fb950', d: '#d2a8ff', e: '#f0b429', f: '#8b949e', g: '#79c0ff', h: '#ffa657', i: '#56d4dd', j: '#db61a2', k: '#7ee787', l: '#e3b341' };
+  // GDP (분기, 2027-01-02): 값은 분기 첫 달 칸에 놓인다. q:1 이면 카드·상세·툴팁을 분기로 표시
+  const QN = ym => ym.slice(0, 4) + '년 ' + Math.ceil(+ym.slice(5) / 3) + '분기', MD = d => +d.slice(5, 7) + '/' + d.slice(8, 10);
+  const GD = M.gdp || null, GP = GD && GD.now_path && GD.now_path.length ? GD.now_path : null;
+  const gNow = GP ? { v: GP[GP.length - 1][1], d: GP[GP.length - 1][0], q: Math.ceil(+GD.now_q.slice(5, 7) / 3), hi: GP.reduce((a, b) => b[1] > a[1] ? b : a), lo: GP.reduce((a, b) => b[1] < a[1] ? b : a) } : null;
+  // 공식 GDP 가 나오지 않은 분기만 GDPNow 로 점을 찍는다
+  const GDPR = SER('A191RL1Q225SBEA'), gOpen = SER('GDPNOW').map((v, i) => i > lastIdx(GDPR) ? v : null);
   const IND = [
     { id: 'unemp', rule: 'nfp', name: '실업률', src: 'BLS · 월간', unit: '%', p: 1, zero: null, main: [{ key: 'u3', label: '실업률 U-3', data: SER('UNRATE'), color: C.a }],
       subs: [{ key: 'u6', label: 'U-6 광의 실업률', data: SER('U6RATE'), color: C.d }, { key: 'icsa', label: '신규 실업수당(주평균, 만건)', data: SER('ICSA').map(v => v == null ? null : v / 1e4), color: C.e, axis: 'y1' },
@@ -266,6 +273,10 @@
     { id: 'ism_svc', rule: 'ism3', name: 'ISM 서비스업 PMI', src: 'ISM · 50 = 경기 분기점', unit: '', p: 1, zero: 50, main: [{ key: 'pmi', label: 'PMI', data: ISMS('svc_pmi'), color: C.a }],
       subs: [{ key: 'no', label: '신규주문', data: ISMS('svc_neworders'), color: C.c }, { key: 'prices', label: '가격지수', data: ISMS('svc_prices'), color: C.e }, { key: 'emp', label: '고용지수', data: ISMS('svc_employment'), color: C.d }],
       chg: 'abs', match: /ISM 서비스/, ism: 'svc_pmi' },
+    { id: 'gdp', q: 1, name: '미국 GDP', src: 'BEA · 분기 · 전기비 연율', unit: '%', p: 1, zero: 0, clip: [3, 97], main: [{ key: 'gdp', label: '실질 GDP', data: GDPR, color: C.a, type: 'bar' }, { key: 'pdfp', label: '민간 최종수요', data: SER('PB0000031Q225SBEA'), color: C.e }, { key: 'now', label: 'GDPNow', data: gOpen, color: C.b, dots: 'act' }],
+      subs: [{ key: 'c', label: '기여도: 소비(%p)', data: SER('DPCERY2Q224SBEA'), color: C.c }, { key: 'i', label: '기여도: 고정투자(%p)', data: SER('A007RY2Q224SBEA'), color: C.d }, { key: 'inv', label: '기여도: 재고(%p)', data: SER('A014RY2Q224SBEA'), color: C.h },
+        { key: 'nx', label: '기여도: 순수출(%p)', data: SER('A019RY2Q224SBEA'), color: C.i }, { key: 'g', label: '기여도: 정부(%p)', data: SER('A822RY2Q224SBEA'), color: C.f }, { key: 'gdi', label: '실질 국내총소득 GDI', data: SER('A261RL1Q225SBEA'), color: C.j }],
+      chg: 'pp', match: /(^|\s)미 .*GDP/ },
     { id: 'cli', name: 'OECD 경기선행지수', src: 'OECD CLI · 100 = 추세', unit: '', p: 2, zero: 100,
       main: [['USA', '미국', C.d], ['KOR', '한국', C.b], ['CHN', '중국', C.e], ['G20', 'G20', C.a]].map(([k, l, c]) => ({ key: k, label: l, data: M.oecd_cli && M.oecd_cli[k] ? toMonthly(M.oecd_cli[k], 'last') : new Array(N).fill(null), color: c })),
       subs: [['JPN', '일본', C.c], ['EA20', '유로존', C.h]].filter(([k]) => M.oecd_cli && M.oecd_cli[k]).map(([k, l, c]) => ({ key: k, label: l, data: toMonthly(M.oecd_cli[k], 'last'), color: c })),
@@ -306,7 +317,7 @@
   const REL_FRED = { unemp: 'UNRATE', payrolls: 'PAYEMS', retail: 'RSAFS', cpi: 'CPIAUCSL', pce: 'PCEPI', ppi: 'PPIFIS' };
   const REL_ISM = { ism_mfg: 'mfg_pmi', ism_svc: 'svc_pmi' };
   const WD = '일월화수목금토';
-  const relOf = (ind, ym) => { if (!ym) return null; let d = null;
+  const relOf = (ind, ym) => { if (!ym) return null; let d = ind.q && GD ? GD.updated || null : null;
     const sid = REL_FRED[ind.id];
     if (sid) { const r = (M.release || {})[sid]; if (r && r.obs && r.obs.slice(0, 7) === ym) d = r.date; }
     const ik = REL_ISM[ind.id];
@@ -324,7 +335,7 @@
   Chart.register(recPlugin, zeroPlugin);
   const tickCb = (lab, n) => (v, i) => { const m = lab[i]; if (!m) return ''; if (n <= 72) return m.endsWith('-01') ? m.slice(0, 4) : (m.endsWith('-07') ? '7월' : ''); if (n <= 300) return m.endsWith('-01') ? m.slice(0, 4) : ''; return m.endsWith('-01') && (+m.slice(0, 4)) % 5 === 0 ? m.slice(0, 4) : ''; };
   function mkDatasets(lines, from, to, mini) {
-    return lines.map(l => l.dots ? ({ type: 'line', label: l.label, data: l.data.slice(from, to), showLine: false, borderColor: l.color, backgroundColor: l.dots === 'fc' ? 'rgba(0,0,0,0)' : l.color, borderWidth: 1.4, pointRadius: mini ? 0 : 3.2, pointHoverRadius: 5, pointStyle: 'circle', yAxisID: l.axis || 'y', spanGaps: false, order: 0 })
+    return lines.map(l => l.dots ? ({ type: 'line', label: l.label, data: l.data.slice(from, to), showLine: false, borderColor: l.color, backgroundColor: l.dots === 'fc' ? 'rgba(0,0,0,0)' : l.color, borderWidth: 1.4, pointRadius: mini ? (l.key === 'now' ? 3 : 0) : 3.2, pointHoverRadius: 5, pointStyle: 'circle', yAxisID: l.axis || 'y', spanGaps: false, order: 0 })
       : ({ type: l.type || 'line', label: l.label, data: l.data.slice(from, to), _est: estOf(l.data), _from: from,
         segment: { borderDash: c => { const e = estOf(l.data); return e.has(c.p0DataIndex + from) || e.has(c.p1DataIndex + from) ? [3, 3] : undefined; } },
         pointRadius: c => !mini && l.type !== 'bar' && estOf(l.data).has(c.dataIndex + from) ? 2.5 : 0, pointStyle: 'rectRot', borderColor: l.color, backgroundColor: l.type === 'bar' ? (c => estOf(l.data).has(c.dataIndex + from) ? l.color + '33' : l.color + '88') : l.color, borderWidth: mini ? 1.4 : 1.7, tension: 0.15, yAxisID: l.axis || 'y', borderDash: l.dash, spanGaps: true, order: l.type === 'bar' ? 3 : 1 }));
@@ -337,7 +348,7 @@
       if (vals.length < 24) return; const lo = vals[Math.floor(vals.length * ind.clip[0] / 100)], hi = vals[Math.ceil(vals.length * ind.clip[1] / 100) - 1], pad = (hi - lo) * 0.25 || 1; const st = Math.pow(10, Math.floor(Math.log10((hi - lo + 2 * pad) / 5))); lim[ax] = { min: Math.floor((lo - pad) / st) * st, max: Math.ceil((hi + pad) / st) * st }; });
     return new Chart(canvas, { data: { labels: lab, datasets: mkDatasets(lines, from, to, mini) },
       options: { animation: false, responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { display: !mini, labels: { boxWidth: 10 } }, tooltip: { enabled: !mini, callbacks: { label: c => c.dataset.label + ': ' + fmt(c.parsed.y, ind.p) + (c.dataset._est && c.dataset._est.has(c.dataIndex + c.dataset._from) ? ' (추정)' : '') } }, rec: { from }, zero: { v: ind.zero } },
+        plugins: { legend: { display: !mini, labels: { boxWidth: 10 } }, tooltip: { enabled: !mini, callbacks: { title: c => c.length ? (ind.q ? QN(c[0].label) : c[0].label) : '', label: c => c.dataset.label + ': ' + fmt(c.parsed.y, ind.p) + (c.dataset._est && c.dataset._est.has(c.dataIndex + c.dataset._from) ? ' (추정)' : '') } }, rec: { from }, zero: { v: ind.zero } },
         scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback: tickCb(lab, n) }, grid: { display: !mini } },
           y: { position: 'left', ticks: { callback: v => fmt(v, ind.p === 0 ? 0 : 1) }, grid: { color: '#21262d' }, afterFit: mini ? undefined : (sc => { sc.width = 60; }), ...(lim.y || {}) },
           y1: { display: hasY1, position: 'right', grid: { drawOnChartArea: false }, afterFit: mini ? undefined : (sc => { sc.width = 44; }), ...(lim.y1 || {}) } } } });
@@ -345,19 +356,19 @@
 
   // ── 카드 ──
   // 국면판 1~3번과 같은 순서 (2027-01-02). 금리·환율·원자재는 국면판 4~6번 차트에서 본다
-  const GRP = [['1. 경기', '50 위인지, 오르는 중인지', ['ism_mfg', 'ism_svc', 'cli']], ['2. 고용', '소비가 먼저, 고용이 그다음, 실업률이 마지막', ['retail', 'payrolls', 'unemp']], ['3. 물가', '생산자물가, 소비자물가, 연준이 보는 PCE 순', ['ppi', 'cpi', 'pce']]];
+  const GRP = [['1. 경기', 'ISM은 50 위인지와 방향, GDP는 실제 금액으로 확인', ['ism_mfg', 'ism_svc', 'gdp', 'cli']], ['2. 고용', '소비가 먼저, 고용이 그다음, 실업률이 마지막', ['retail', 'payrolls', 'unemp']], ['3. 물가', '생산자물가, 소비자물가, 연준이 보는 PCE 순', ['ppi', 'cpi', 'pce']]];
   let rangeY = 10; const charts = {};
-  function stat(ind) { const m = ind.main[0].data, i = lastIdx(m); const prev = m[i - 1], v = m[i];
+  function stat(ind) { const m = ind.main[0].data, i = lastIdx(m); const prev = m[i - (ind.q ? 3 : 1)], v = m[i];
     const ch = ind.chg === 'pp' ? v - prev : v - prev; return { i, v, prev, ch, ym: months[i], est: estOf(m).has(i) }; }
   function renderGrid() {
     Object.values(charts).forEach(c => c.destroy());
     const n = rangeY ? rangeY * 12 : N;
     $('#grid').innerHTML = GRP.map(([t, d, ids]) => `<div class="grp"><b>${t}</b><span>${d}</span></div>` + ids.map(id => IND.find(x => x.id === id)).map(ind => { const s = stat(ind); const ne = nextEv(ind.match) || ruleEv(ind, s.ym);
       let fc = ''; if (ind.ism && M.ism[ind.ism]) { const d = M.ism[ind.ism].data, last = d[d.length - 1]; const f = M.ism[ind.ism].forecast[last[0]]; if (f != null) fc = ` · 예상 ${fmt(f, 1)}`; }
-      const second = ind.main[1] && ind.main[1].type !== 'bar' && ind.id !== 'payrolls' ? (() => { const a = ind.main[1].data, j = lastIdx(a); return `<span class="m">${ind.main[1].label.split(' ')[0]} <b style="color:#f0f6fc">${fmt(a[j], ind.p)}${ind.unit}</b>${estOf(a).has(j) ? '<sup class="est">*</sup>' : ''}</span>`; })() : '';
-      return `<div class="card" data-id="${ind.id}"><div class="top"><span class="nm">${ind.name}</span><span class="src">${ind.src}</span></div>
-        <div class="vals"><span class="v">${fmt(s.v, ind.p)}<small>${ind.unit}</small>${s.est ? '<sup class="est" title="2025-10 BLS 미발표(셧다운) → BLS 권장 근사 √(9월×11월) 로 계산한 비공식 추정치">*</sup>' : ''}</span><span class="d ${cls(s.ch)}">${sgn(s.ch, ind.p, ind.chg === 'pp' ? 'p' : '')}</span><span class="m">${s.ym} · 전월 ${fmt(s.prev, ind.p)}${fc}</span>${second}</div>
-        <div class="next">${(() => { const r = relOf(ind, s.ym); return r ? `최근 발표 <b class="rel">${r}</b> <span class="rm">(${+s.ym.slice(5)}월분)</span> · ` : ''; })()}${ne ? '다음 발표 <b>' + ne + '</b>' : (ind.id === 'cli' ? '다음 발표 <b>매월 둘째 주 (OECD)</b>' : '')}</div>${consLine(ind)}
+      const second = ind.main[1] && ind.main[1].type !== 'bar' && ind.id !== 'payrolls' ? (() => { const a = ind.main[1].data, j = lastIdx(a); return `<span class="m">${ind.q ? '민간 최종수요' : ind.main[1].label.split(' ')[0]} <b style="color:#f0f6fc">${fmt(a[j], ind.p)}${ind.unit}</b>${estOf(a).has(j) ? '<sup class="est">*</sup>' : ''}</span>`; })() : '';
+      return `<div class="card${GRP.some(g => g[2].length === 4 && g[2].includes(ind.id)) ? ' c4' : ''}" data-id="${ind.id}"><div class="top"><span class="nm">${ind.name}</span><span class="src">${ind.src}</span></div>
+        <div class="vals"><span class="v">${fmt(s.v, ind.p)}<small>${ind.unit}</small>${s.est ? '<sup class="est" title="2025-10 BLS 미발표(셧다운) → BLS 권장 근사 √(9월×11월) 로 계산한 비공식 추정치">*</sup>' : ''}</span><span class="d ${cls(s.ch)}">${sgn(s.ch, ind.p, ind.chg === 'pp' ? 'p' : '')}</span><span class="m">${ind.q ? QN(s.ym) + ' · 전분기' : s.ym + ' · 전월'} ${fmt(s.prev, ind.p)}${fc}</span>${second}</div>
+        <div class="next">${(() => { const r = relOf(ind, s.ym); return r ? `최근 발표 <b class="rel">${r}</b> <span class="rm">(${ind.q ? QN(s.ym).slice(6) : +s.ym.slice(5) + '월'}분)</span> · ` : ''; })()}${ne ? '다음 발표 <b>' + ne + '</b>' : (ind.id === 'cli' ? '다음 발표 <b>매월 둘째 주 (OECD)</b>' : ind.q ? '다음 발표 <b>분기가 끝난 다음 달 말</b>' : '')}</div>${consLine(ind)}${ind.q && gNow ? `<div class="cons"><span class="cl">${gNow.q}분기 GDPNow</span> <b>${fmt(gNow.v)}%</b> <span class="cl">(${MD(gNow.d)} 갱신, ${MD(gNow.hi[0])}엔 ${fmt(gNow.hi[1])}%)</span></div>` : ''}
         <div class="cv"><canvas></canvas></div>
         <div class="lg">${ind.main.map(l => `<span><i style="background:${l.color}"></i>${l.label}</span>`).join('')}</div></div>`; }).join('')).join('');
     IND.forEach(ind => { const el = $(`.card[data-id="${ind.id}"]`); charts[ind.id] = makeChart(el.querySelector('canvas'), ind, ind.main, Math.max(0, N - n), N, true); el.onclick = () => openDetail(ind.id); });
@@ -366,7 +377,7 @@
   $('#rangeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; rangeY = +b.dataset.y; $('#rangeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); };
   const upd = (M.meta.updated || '').slice(0, 10);
   $('#hdsub').textContent = `FRED·OECD·ISM · 서버 갱신 ${upd}${ismLive ? ' · ISM 실시간' : ' · ISM 캐시'}`;
-  $('#foot').textContent = '출처: FRED(BLS·BEA·Census), OECD SDMX, ISM(investing.com 차트 데이터), S&P500 yfinance. ISM·CLI 는 발표월(전월 데이터) 기준으로 해당 월에 배치. 모든 YoY/MoM 은 원지수에서 직접 계산. 컨센서스·최초 발표치는 investing.com 경제캘린더(발표 당시 값, 이후 수정 미반영). * = 비공식 추정: 2025년 10월은 셧다운으로 BLS 미발표 → BLS 권장 근사 √(9월×11월)로 채움. 그 값을 쓰는 2025-10·2025-11(MoM)·2026-10(YoY)은 점선·별표로 표시.';
+  $('#foot').textContent = '출처: FRED(BLS·BEA·Census·애틀랜타연준 GDPNow), OECD SDMX, ISM(investing.com 차트 데이터), S&P500 yfinance. ISM·CLI 는 발표월(전월 데이터) 기준으로 해당 월에 배치. 모든 YoY/MoM 은 원지수에서 직접 계산. 컨센서스·최초 발표치는 investing.com 경제캘린더(발표 당시 값, 이후 수정 미반영). * = 비공식 추정: 2025년 10월은 셧다운으로 BLS 미발표 → BLS 권장 근사 √(9월×11월)로 채움. 그 값을 쓰는 2025-10·2025-11(MoM)·2026-10(YoY)은 점선·별표로 표시.';
 
   // ── 상세 ──
   let cur = null, dRangeY = 10, idxMode = 'none', big = null, idxCh = null;
@@ -393,11 +404,11 @@
     const m0 = ind.main[0].data, i = lastIdx(m0); const v = m0[i];
     const hist = m0.slice(0, i + 1).filter(x => x != null); const pct = hist.filter(x => x <= v).length / hist.length * 100;
     const win = m0.slice(Math.max(0, i - 119), i + 1).filter(x => x != null);
-    $('#dStats').innerHTML = [['최신 (' + months[i] + (relOf(ind, months[i]) ? ' · ' + relOf(ind, months[i]) + ' 발표' : '') + ')', fmt(v, ind.p) + ind.unit + (estOf(m0).has(i) ? '*' : '')], ['전월', fmt(m0[i - 1], ind.p)], ['3개월 전', fmt(m0[i - 3], ind.p)], ['12개월 전', fmt(m0[i - 12], ind.p)], ['10년 범위', fmt(Math.min(...win), ind.p) + ' ~ ' + fmt(Math.max(...win), ind.p)], ['역사적 백분위', fmt(pct, 0) + '%']]
+    $('#dStats').innerHTML = [['최신 (' + (ind.q ? QN(months[i]) : months[i]) + (relOf(ind, months[i]) ? ' · ' + relOf(ind, months[i]) + ' 발표' : '') + ')', fmt(v, ind.p) + ind.unit + (estOf(m0).has(i) ? '*' : '')], [ind.q ? '전분기' : '전월', fmt(m0[i - (ind.q ? 3 : 1)], ind.p)], [ind.q ? '2분기 전' : '3개월 전', fmt(m0[i - (ind.q ? 6 : 3)], ind.p)], [ind.q ? '4분기 전' : '12개월 전', fmt(m0[i - 12], ind.p)], ['10년 범위', fmt(Math.min(...win), ind.p) + ' ~ ' + fmt(Math.max(...win), ind.p)], ['역사적 백분위', fmt(pct, 0) + '%']]
       .map(([k, vv]) => `<div class="item"><div class="k">${k}</div><div class="v">${vv}</div></div>`).join('');
     // 표 (최근 24개월, 전 라인)
-    const rows = []; for (let k = i; k >= Math.max(0, i - 23); k--) rows.push(`<tr><td>${months[k]}</td>${lines.map(l => `<td>${fmt(l.data[k], ind.p)}${estOf(l.data).has(k) && l.data[k] != null ? '<span class="est">*</span>' : ''}</td>`).join('')}</tr>`);
-    $('#dTable').innerHTML = `<table><thead><tr><th>월</th>${lines.map(l => `<th>${l.label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    const rows = []; for (let k = i; k >= Math.max(0, i - (ind.q ? 59 : 23)); k -= ind.q ? 3 : 1) rows.push(`<tr><td>${ind.q ? QN(months[k]) : months[k]}</td>${lines.map(l => `<td>${fmt(l.data[k], ind.p)}${estOf(l.data).has(k) && l.data[k] != null ? '<span class="est">*</span>' : ''}</td>`).join('')}</tr>`);
+    $('#dTable').innerHTML = `<table><thead><tr><th>${ind.q ? '분기' : '월'}</th>${lines.map(l => `<th>${l.label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
   }
   $('#dRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; dRangeY = +b.dataset.y; $('#dRange').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawDetail(); };
   $('#idxSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; idxMode = b.dataset.i; $('#idxSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawDetail(); };
@@ -433,14 +444,14 @@
     const CL = k => M.oecd_cli && M.oecd_cli[k] ? toMonthly(M.oecd_cli[k], 'last') : new Array(N).fill(null), cU = k => { const a = CL(k); return lastIdx(a) >= 3 ? L(a) > B(a, 3) : null; }, cA = k => cU(k) == null ? '–' : cU(k) ? '↑' : '↓';
     const cIx = cU('USA') ? (cU('KOR') ? 0 : 1) : (cU('KOR') ? 2 : 3), CX = [['미국 ↑ · 한국 ↑', 81, 66, 47, 152, 21, '둘 다 좋았음'], ['미국 ↑ · 한국 ↓', 84, 42, 26, 80, 21, '미국이 훨씬 나았음'], ['미국 ↓ · 한국 ↑', 78, 72, 55, 69, 17, '한국이 조금 나았음'], ['미국 ↓ · 한국 ↓', 59, 44, 36, 133, 19, '둘 다 약했음']];
     const ROWS = [
-      { id: 'biz', t: '1. 경기', q: '50 위에 있는가, 그리고 오르는 중인가', cells: [['먼저', 'ISM 신규주문', fmt(L(no)), '3개월 전 ' + fmt(B(no, 3))], ['중간', 'ISM 제조업', fmt(L(pmi)), '3개월 전 ' + fmt(B(pmi, 3))], ['나라', 'OECD 선행지수', `미 ${cA('USA')} 한 ${cA('KOR')} 중 ${cA('CHN')}`, '3개월 전과 비교']],
+      { id: 'biz', t: '1. 경기', q: '50 위에 있는가, 그리고 오르는 중인가', cells: [['먼저', 'ISM 신규주문', fmt(L(no)), '3개월 전 ' + fmt(B(no, 3))], ['중간', 'ISM 제조업', fmt(L(pmi)), '3개월 전 ' + fmt(B(pmi, 3))], ...(gNow ? [['실물', `GDPNow ${gNow.q}분기`, fmt(gNow.v) + '%', `${MD(gNow.d)} 갱신 · 높을 때 ${fmt(gNow.hi[1])}%`, (L(pmi) >= 50) !== (gNow.v >= 2) ? ['w', 'ISM과 엇갈림'] : null]] : []), ['나라', 'OECD 선행지수', `미 ${cA('USA')} 한 ${cA('KOR')} 중 ${cA('CHN')}`, '3개월 전과 비교']],
         v: L(pmi) >= 50 ? (L(pmi) > B(pmi, 3) ? ['g', '확장', '50 위에서 오르는 중'] : ['w', '확장 둔화', '50 위지만 3개월 전보다 낮음']) : (L(pmi) > B(pmi, 3) ? ['w', '위축 완화', '50 아래지만 나아지는 중'] : ['d', '위축', '50 아래에서 내려가는 중']),
-        ch: [['ISM과 S&P500 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('신규주문', no, C.c), line('S&P500 1년 등락(%)', sY, C.b, 'y1')]], ['ISM과 코스피 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('코스피 1년 등락(%)', kY, C.f, 'y1')]], ['OECD 경기선행지수: 미국·한국·중국 (100 = 보통)', { p: 1, zero: 100, clip: [1, 99] }, [line('미국', CL('USA'), C.b), line('한국', CL('KOR'), C.f), line('중국', CL('CHN'), C.e)]]],
-        extra: () => `<table class="rg-mx"><tr><th>OECD 선행지수 방향 (3개월 전과 비교)</th><th>6개월 뒤 S&amp;P500 오른 비율</th><th>6개월 뒤 코스피 오른 비율</th><th>코스피가 S&amp;P500을 이긴 비율</th><th>달 수 (시기)</th><th>읽는 법</th></tr>${CX.map((r, i) => `<tr${i === cIx ? ' class="cur"' : ''}><td>${r[0]}${i === cIx ? ' (지금)' : ''}</td><td>${r[1]}%</td><td>${r[2]}%</td><td>${r[3]}%</td><td>${r[4]} (${r[5]}번)</td><td>${r[6]}</td></tr>`).join('')}</table><div class="note">1990년부터의 기록이며, 발표가 한 달 늦는 것을 반영했습니다. OECD는 지난 값도 계속 고치고 주가를 재료로 일부 씁니다. 그래서 당시에 실제로 볼 수 있던 값보다 결과가 좋게 나올 수 있습니다.</div>`,
-        why: 'ISM은 구매 담당자에게 지난달보다 나아졌는지를 묻는 설문입니다. 50은 나아졌다는 답과 나빠졌다는 답이 같은 지점입니다. 기업은 주문이 들어와야 생산과 채용을 늘리므로 <b>신규주문이 가장 먼저 움직입니다.</b> OECD 선행지수는 나라마다 같은 방식으로 만든 경기 지수입니다. 100은 그 나라의 보통 속도이고, 나라끼리 방향을 견줄 때 씁니다.',
-        path: ['ISM이 50 위인지 본다. 경기가 커지는 중인지 정한다.', '3개월 전보다 올랐는지 본다. 좋아지는 중인지 정한다.', '신규주문이 PMI보다 먼저 꺾였는지 본다.', 'OECD 선행지수로 미국, 한국, 중국 중 어디가 오르는 중인지 본다.', '꺾였다면 2번 고용 줄로 내려가 번지는지 확인한다.'],
-        trap: '55에서 52로 내려온 것은 여전히 확장입니다. 하지만 주식은 방향을 더 봅니다. 수준은 경기, 방향은 주가로 기억하면 됩니다. OECD 선행지수는 이름과 달리 ISM보다 먼저 움직이지 않았고 거의 같은 달에 움직였습니다.',
-        data: '같은 3개월에 오른 비율은 50 위에서 오르는 중일 때 <b>미국 83%, 한국 70%</b>, 50 위에서 내리는 중일 때 <b>미국 57%, 한국 45%</b>였습니다. 그다음 6개월은 미국이 어느 경우든 71~78%로 비슷했습니다. 한국은 50 위에서 꺾인 뒤 48%로 가장 낮았고, 이때 코스피가 S&P500을 이긴 비율은 31%였습니다.',
+        ch: [['ISM과 S&P500 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('신규주문', no, C.c), line('S&P500 1년 등락(%)', sY, C.b, 'y1')]], ['ISM과 코스피 1년 등락', { p: 1, zero: 50 }, [line('ISM 제조업', pmi, C.a), line('코스피 1년 등락(%)', kY, C.f, 'y1')]], ['OECD 경기선행지수: 미국·한국·중국 (100 = 보통)', { p: 1, zero: 100, clip: [1, 99] }, [line('미국', CL('USA'), C.b), line('한국', CL('KOR'), C.f), line('중국', CL('CHN'), C.e)]], ['GDP와 민간 최종수요 (전기비 연율)', { p: 1, zero: 0, q: 1, clip: [3, 97] }, [line('실질 GDP(%)', GDPR, C.a, 'y', { type: 'bar' }), line('민간 최종수요(%)', SER('PB0000031Q225SBEA'), C.e), line('GDPNow, 발표 전 분기(%)', gOpen, C.b, 'y', { dots: 'act' })]]],
+        extra: () => `<table class="rg-mx"><tr><th>OECD 선행지수 방향 (3개월 전과 비교)</th><th>6개월 뒤 S&amp;P500 오른 비율</th><th>6개월 뒤 코스피 오른 비율</th><th>코스피가 S&amp;P500을 이긴 비율</th><th>달 수 (시기)</th><th>읽는 법</th></tr>${CX.map((r, i) => `<tr${i === cIx ? ' class="cur"' : ''}><td>${r[0]}${i === cIx ? ' (지금)' : ''}</td><td>${r[1]}%</td><td>${r[2]}%</td><td>${r[3]}%</td><td>${r[4]} (${r[5]}번)</td><td>${r[6]}</td></tr>`).join('')}</table><div class="note">1990년부터의 기록이며, 발표가 한 달 늦는 것을 반영했습니다. OECD는 지난 값도 계속 고치고 주가를 재료로 일부 씁니다. 그래서 당시에 실제로 볼 수 있던 값보다 결과가 좋게 나올 수 있습니다.</div>${GP ? `<div class="note"><b style="color:#c9d1d9">GDPNow ${gNow.q}분기 추정이 바뀐 길</b>: ${GP.filter((r, i) => i === 0 || i >= GP.length - 7 || r === gNow.hi).map(r => `${MD(r[0])} ${fmt(r[1])}%`).join(' → ')}</div>` : ''}`,
+        why: 'ISM은 구매 담당자에게 지난달보다 나아졌는지를 묻는 설문입니다. 50은 나아졌다는 답과 나빠졌다는 답이 같은 지점입니다. 기업은 주문이 들어와야 생산과 채용을 늘리므로 <b>신규주문이 가장 먼저 움직입니다.</b> OECD 선행지수는 나라마다 같은 방식으로 만든 경기 지수입니다. 100은 그 나라의 보통 속도이고, 나라끼리 방향을 견줄 때 씁니다. <b>GDP는 실제로 쓰고 만든 금액</b>입니다. 설문인 ISM이 맞는지 대조하는 데 씁니다. 발표가 늦어서, 나온 지표로 이번 분기를 계산하는 애틀랜타연준의 GDPNow를 함께 봅니다.',
+        path: ['ISM이 50 위인지 본다. 경기가 커지는 중인지 정한다.', '3개월 전보다 올랐는지 본다. 좋아지는 중인지 정한다.', '신규주문이 PMI보다 먼저 꺾였는지 본다.', 'GDPNow가 2% 위인지 보고 ISM과 같은 말을 하는지 대조한다. 2%는 미국 경제의 보통 속도로 잡은 기준이다.', 'OECD 선행지수로 미국, 한국, 중국 중 어디가 오르는 중인지 본다.', '꺾였다면 2번 고용 줄로 내려가 번지는지 확인한다.'],
+        trap: '55에서 52로 내려온 것은 여전히 확장입니다. 하지만 주식은 방향을 더 봅니다. 수준은 경기, 방향은 주가로 기억하면 됩니다. OECD 선행지수는 이름과 달리 ISM보다 먼저 움직이지 않았고 거의 같은 달에 움직였습니다. GDP는 재고와 수출입 때문에 크게 흔들리므로, 재고·수출입·정부를 뺀 민간 최종수요를 같이 봅니다.',
+        data: '같은 3개월에 오른 비율은 50 위에서 오르는 중일 때 <b>미국 83%, 한국 70%</b>, 50 위에서 내리는 중일 때 <b>미국 57%, 한국 45%</b>였습니다. 그다음 6개월은 미국이 어느 경우든 71~78%로 비슷했습니다. 한국은 50 위에서 꺾인 뒤 48%로 가장 낮았고, 이때 코스피가 S&P500을 이긴 비율은 31%였습니다. <b>GDPNow의 마지막 추정</b>은 첫 발표치와 평균 0.7%p 달랐고 38번 중 32번이 1%p 안이었습니다(2016년부터, 2020년 제외). GDP 첫 발표치는 나중에 평균 0.8%p 고쳐졌습니다. 다음 분기 GDP와는 GDP 자신(상관 0.35)보다 민간 최종수요(0.54)가 더 가까웠습니다.',
         trade: '진입 신호가 아니라 배경으로 씁니다. 50 위에서 꺾이거나 OECD 선행지수가 미국은 오르고 한국은 내리면 미국을 먼저 봅니다.' },
       { id: 'job', t: '2. 고용', q: '앞 지표가 먼저 꺾였는가', cells: [['먼저', '실질 소매판매', pv(L(rrs), 1, '%'), '명목 ' + pv(L(yoy(rs)), 1, '%')], ['중간', '실업수당 4주 평균', fmt(cNow / 1e4, 1) + '만', '1년 저점 ' + pv(cUp, 0, '%')], ['결과', '실업률 · 비농업 3개월', fmt(L(ur)) + '% · ' + fmt(L(nfp3) / 10, 1) + '만', '6개월 전 ' + fmt(B(ur, 6)) + '% · ' + fmt(B(nfp3, 6) / 10, 1) + '만']],
         v: cUp >= 25 ? ['d', '경고', '실업수당이 1년 저점보다 25% 넘게 오름'] : (P.u > 0.05 && L(nfp3) < B(nfp3, 6)) ? ['d', '약해짐', '실업률은 오르고 고용 증가는 줄어듦'] : (P.u > 0.05 || L(nfp3) < B(nfp3, 6)) ? ['w', '엇갈림', P.u > 0.05 ? '고용은 늘지만 실업률이 오름' : '실업률은 안정인데 고용 증가가 약해짐'] : ['g', '튼튼', '실업률과 고용 증가가 모두 양호'],

@@ -179,11 +179,14 @@ def gdp_block(prev):
         fn = [r for r in now.get(k, []) if r[0] < first[0]]      # 첫 발표 전에 나온 마지막 추정
         hist.append([k, fn[-1][1] if fn else None, first[0], first[1], act[k][-1][0], act[k][-1][1]])
     log(f'  GDPNow {q}: {now[q][-3:]} / GDP {hist[-1]}')
-    return {'now_q': q, 'now_path': now[q], 'hist_cols': ['quarter', 'gdpnow_final', 'first_date', 'first', 'last_rev_date', 'latest'], 'hist': hist}
+    upd = fred_updated('A191RL1Q225SBEA') or old.get('updated')
+    log(f'  GDP last updated {upd}')
+    return {'updated': upd, 'now_q': q, 'now_path': now[q], 'hist_cols': ['quarter', 'gdpnow_final', 'first_date', 'first', 'last_rev_date', 'latest'], 'hist': hist}
 
-def fred_title(sid):
+def fred_updated(sid):
+    """FRED 가 이 시리즈를 마지막으로 갱신한 날 (값이 그대로인 3차 추정 발표도 잡힘)"""
     raw, st = get(f'https://api.stlouisfed.org/fred/series?series_id={sid}&api_key={FRED_KEY}&file_type=json', retry=1, timeout=30)
-    try: s = json.loads(raw)['seriess'][0]; return f"{s['title']} | {s['units']} | {s['frequency_short']}"
+    try: return json.loads(raw)['seriess'][0]['last_updated'][:10]
     except Exception: return None
 
 # ── ISM 제조업 세부지수 (2026-11-01 BT) ─────────────────────────────────────
@@ -342,9 +345,6 @@ def main():
         time.sleep(0.3)
     try: gdp = gdp_block(prev)
     except Exception as e: log('GDP block error', e); gdp = prev.get('gdp')
-    if FRED_KEY:
-        for sid, v in FRED.items():
-            if v[2] == 'gdp': log(f'  title {sid}: {fred_title(sid)}')
     # 침체 구간
     rec = []
     if 'USREC' in series:
