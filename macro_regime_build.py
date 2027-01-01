@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""macro_regime_build.py — 경제지표 탭 '국면판'용 시장 가격 묶음 (2027-01-01 신설)
+
+이미 수집된 파일(multiasset·macro_history·yahoo_dashboard·kospi_historical·kr_export_items·Leading_stocks)을
+월말 시계열 + 최신값(6개월 변화)으로 줄여 data/macro_regime.json 에 저장한다.
+새로 받는 것은 유로/달러(EURUSD=X)·구리 선물(HG=F) 둘뿐이고, 실패하면 지난 값을 유지한다.
+실행: multiasset_update.yml 의 멀티에셋 갱신 직후. 판정(색)은 Macro.html 이 계산한다.
+"""
+import json, os, re, sys
+from datetime import datetime, timedelta, timezone
+
+H = os.path.dirname(os.path.abspath(__file__)); DD = os.path.join(H, 'data'); OUT = os.path.join(DD, 'macro_regime.json')
+J = lambda *p: json.load(open(os.path.join(H, *p), encoding='utf-8'))
+iso = lambda s: s if '-' in str(s) else f'{str(s)[:4]}-{str(s)[4:6]}-{str(s)[6:8]}'
+
+
+def main():
+    old = J('data', 'macro_regime.json') if os.path.exists(OUT) else {'m': {}, 'now': {}}
+    base, live, mh = J('data', 'multiasset_data_v1.json'), J('data', 'multiasset_live_v1.json'), J('data', 'macro_history.json')
+    yh, seed = J('data', 'yahoo_dashboard.json')['data'], J('scripts', 'macro_regime_fx_seed.json')
+
+    def ma(sec, k):
+        d = {}
+        for src in (base, live):
+            for r in src[sec].get(k, []):
+                if r[4]: d[iso(r[0])] = r[4]
+        return d
+    hist = lambda k: {d: v for d, v in mh['series'][k]['data'] if v is not None}
+
+    def yf_daily(tk):
+        try:
+            import yfinance as yf
+            h = yf.Ticker(tk).history(period='2y', interval='1d', auto_adjust=False)['Close'].dropna()
+            return {i.strftime('%Y-%m-%d'): round(float(v), 5) for i, v in h.items()}
+        except Exception as e:
+            print(f'::warning::{tk} 수집 실패 — 지난 값 유지: {e}'); return {}
+
+    kospi = {d: c for d, c in J('data', 'kospi_historical.json')['data']}
+    for c in yh['^KS11']['candles']: kospi[c['time']] = c['close']
+    kospi.update(ma('assets', 'KOSPI') if not kospi else {})
+    D = {  # 일간(또는 주간) 원자료
+        'y2': ma('macros', 'DGS2'), 'y10': ma('macros', 'DGS10'), 'real': ma('macros', 'DFII10'), 'ff': hist('DFF'),
+        'baa': hist('BAA10Y'), 'hy': ma('macros', 'BAMLH0A0HYM2'),
+        'dxy': ma('assets', 'DXY'), 'jpy': ma('assets', 'USDJPY_LONG'), 'krw': {c['time']: c['close'] for c in yh['USDKRW=X']['candles']}, 'eur': yf_daily('EURUSD=X'),
+        'gold': ma('assets', 'GLD'), 'wti': ma('assets', 'WTI'), 'btc': ma('assets', 'BTC'), 'cuf': yf_daily('HG=F'),
+        'spx': ma('assets', 'SPX'), 'kospi': kospi}
+    M, now = {}, {}
+    for k, d in D.items():
+        o = {}
+        for t in sorted(d):
+            if t >= '1985': o[t[:7]] = round(d[t], 4)
+        M[k] = {**(old['m'].get(k, {}) if k in ('eur', 'cuf') else {}), **o}
+        if not d:
+            if k in old['now']: now[k] = old['now'][k]
+            continue
+        ts = sorted(d); last = ts[-1]
+        def asof(days):
+            lim = (datetime.fromisoformat(last) - timedelta(days=days)).strftime('%Y-%m-%d')
+            c = [t for t in ts if t <= lim]; return d[c[-1]] if c else None
+        now[k] = {'d': last, 'v': round(d[last], 4), 'm3': asof(91), 'm6': asof(182), 'y1': asof(365)}
+    M['eur'] = {**seed['eurusd'], **M['eur']}; M['krw'] = {**seed['krw'], **M['krw']}
+    if 'eur' not in now:
+        ks = sorted(M['eur']); g = lambda n: M['eur'][ks[-1 - n]]
+        now['eur'] = {'d': ks[-1], 'v': g(0), 'm3': g(3), 'm6': g(6), 'y1': g(12)}
+    M['wti'] = {**{k: v for k, v in ((t[:7], v) for t, v in sorted(hist('DCOILWTICO').items()))}, **M['wti']}
+    M['cu'] = {t[:7]: round(v, 1) for t, v in mh['series']['PCOPPUSDM']['data']}
+    M['bei'] = {t: round(M['y10'][t] - M['real'][t], 3) for t in M['real'] if t in M['y10']}
+
+    # 수출: 선박 제외 3개월 평균 YoY, 반도체 판가(금액/중량) YoY
+    e = J('data', 'kr_export_items.json'); mo = e['months']; S = e['series']
+    x = [a - b for a, b in zip(S['total']['exp'], S['ship']['exp'])]
+    M['xs'] = {mo[i]: round((sum(x[i - 2:i + 1]) / sum(x[i - 14:i - 11]) - 1) * 100, 1) for i in range(14, len(mo))}
+    up = [(a / b if a and b else None) for a, b in zip(S['semi'].get('wexp') or [], S['semi'].get('wgt') or [])]
+    M['semip'] = {mo[i]: round((up[i] / up[i - 12] - 1) * 100, 1) for i in range(12, len(up)) if up[i] and up[i - 12]}
+
+    # 주도주 공백: 마지막 Tier 1 매매 구간의 끝
+    html = open(os.path.join(H, 'Leading_stocks.html'), encoding='utf-8').read()
+    dec = lambda n: json.JSONDecoder().raw_decode(html[re.search(r'(?:const|let|var)\s+%s\s*=\s*' % n, html).end():])[0]
+    tz = [t for t in dec('TRADE_ZONES') if t['stockId'] + '|' + t['cycleId'] not in ('hanmi_semi|kr_battery_2023',)]
+    lz = max(tz, key=lambda t: t['end']); nm = {u['id']: u['name'] for u in dec('UNIQUE_STOCKS')}
+    ks = sorted(kospi); v = [kospi[t] for t in ks]
+    lead = {'end': lz['end'], 'name': nm.get(lz['stockId'], lz['stockId']), 'k120': round(sum(v[-120:]) / 120, 2)}
+
+    out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'now': now, 'lead': lead, 'm': M}
+    for k in ('y10', 'real', 'dxy', 'jpy', 'gold', 'wti', 'kospi', 'spx', 'xs'): assert len(M[k]) > 100, k
+    tmp = OUT + '.tmp'; json.dump(out, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(tmp, OUT)
+    for k, n in now.items(): print(f'{k:6s}', n)
+    print(lead, {k: (len(x), max(x) if x else None) for k, x in M.items()}, os.path.getsize(OUT))
+
+
+if __name__ == '__main__': sys.exit(main())
