@@ -79,7 +79,7 @@ details summary { cursor: pointer; color: #8b949e; }
   <div style="height:8px"></div>
   <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div id="fA"></div><div class="tip" id="tS"></div></div>
   <div id="fQ"></div>
-  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>실선 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
+  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>이평선 5SMA(검정) · 10SMA(파랑) · 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
   <div class="now" id="info"></div>
   <div class="tw"><table id="tb"></table></div>
   <div class="note" id="miss" style="margin-top:6px"></div>
@@ -121,7 +121,7 @@ function mk(box, R, zones, log) {
     localization: { locale: 'ko-KR', timeFormatter: t => fmt(t), priceFormatter: p => p.toLocaleString('ko-KR', { maximumFractionDigits: p < 1000 ? 2 : 0 }) } });
   const el = ch.chartElement(); el.style.position = 'relative'; el.style.zIndex = '1';
   const C = R.map(r => r[4]), E = ema(C, 21), M = sma(C, 50), L = sma(C, 200);
-  [[E, '#B8A000', 1], [M, '#9900CC', 1], [L, '#FF0000', 2]].forEach(([a, c, w]) => ch.addLineSeries({ color: c, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(R.map((r, i) => a[i] == null ? { time: r[0] } : { time: r[0], value: a[i] })));
+  [[L, '#FF0000', 2], [M, '#9900CC', 2], [E, '#FFD900', 2], [sma(C, 10), '#0033FF', 2], [sma(C, 5), '#000000', 2]].forEach(([a, c, w]) => ch.addLineSeries({ color: c, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(R.map((r, i) => a[i] == null ? { time: r[0] } : { time: r[0], value: a[i] })));
   const cs = ch.addCandlestickSeries({ upColor: '#d61022', downColor: '#1750e0', borderUpColor: '#d61022', borderDownColor: '#1750e0', wickUpColor: '#d61022', wickDownColor: '#1750e0', priceLineVisible: false });
   cs.setData(R.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] })));
   const vs = ch.addHistogramSeries({ priceScaleId: 'v', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }); ch.priceScale('v').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
