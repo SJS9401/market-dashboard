@@ -91,7 +91,7 @@ def scan(P, K, name, sec, secrk, mas, endma, conv, mc=None, top=200):
             q = D1[m]
             if len(q): cond.append([lab, len(q), n1((q.up >= 50).mean() * 100), n1((q.up >= 100).mean() * 100), n1(q.ret.mean()), n1(q.ret.median()), n1(q.ks.mean())])
         b = D1[D1.up >= 50]
-        out[str(int(X))] = dict(grp=grp, cond=cond, open=int((~F[F.X == X].done).sum()), pts=[[n1(w), int(round(u)), int(f)] for w, u, f in zip(b.wk, b.up, b.fast)])
+        out[str(int(X))] = dict(grp=grp, cond=cond, open=int((~F[F.X == X].done).sum()), pts=[[n1(w), int(np.floor(u)), int(f)] for w, u, f in zip(b.wk, b.up, b.fast)])
     ex = {}
     for k, r in XT.items():
         r = pd.DataFrame(r, columns=['ret', 'pk', 'hold', 'again', 'ks', 'big'], dtype=float); b = r[r.big == 1]
