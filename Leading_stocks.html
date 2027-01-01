@@ -235,6 +235,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
     <div class="st-card" id="st-sector-text"></div>
     <h2 class="st-h">4. 트레이더 관점 결론</h2>
     <div class="st-card" id="st-conclusion"></div>
+    <h2 class="st-h">5. 주도주 공백과 코스피 하락</h2>
+    <div class="st-note">1998년 이후 Tier 1 매매 구간(겹치면 하나로 묶음)이 끝난 날부터 다음 매매 구간이 시작될 때까지의 코스피. 3개월(91일) 안에 시작되면 '이어짐', 넘으면 '공백'.</div>
+    <div class="st-tbl-wrap"><table class="st-tbl" id="st-gap-sum"></table></div>
+    <div class="st-note" style="margin-top:12px;">공백 중 코스피가 20% 넘게 내린 경우</div>
+    <div class="st-tbl-wrap"><table class="st-tbl" id="st-gap-deep"></table></div>
+    <div class="st-note" style="margin-top:12px;">깊은 하락을 가른 조건 (가설, 표본 적음)</div>
+    <div class="st-tbl-wrap"><table class="st-tbl" id="st-gap-cond"></table></div>
+    <div class="st-card" id="st-gap-text"></div>
   </div>
 </div>
 
@@ -2425,6 +2433,7 @@ let _studyFrom = '1998';
 const STUDY_BASES = [['1986', '3저호황~'], ['1998', 'IT 버블~'], ['2003', '중국 인프라 1~'], ['2020', '코로나~']];
 function _studySet(y) { _studyFrom = y; renderStudy(); }
 function renderStudy() {
+  try { renderStudyGap(); } catch (e) { console.error(e); }
   document.querySelectorAll('.st-bbtn').forEach(b => b.classList.toggle('active', b.dataset.y === _studyFrom));
   const DAY = 864e5, td = s => new Date(s.slice(0, 10) + 'T00:00:00Z').getTime();
   const ymA = s => { const p = s.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, 1); };
@@ -2546,6 +2555,41 @@ function _studyConclusion(cur, all4, lbl) {
   t += '· 3저호황~ 기준은 1980~90년대 사이클이 길고(1,000일 이상) 사이클 사이 공백도 3년 안팎이라, 대기 기간이 전체적으로 길게 잡힌다. 다만 이 시기는 섹터·종목 데이터가 적어 참고용.<br>';
   t += '<br><span style="color:#8b949e;font-size:12px">숫자는 매매 구간이 추가되면 자동 갱신. ⑤의 해석 문장은 2026-11-05 데이터 기준으로 쓴 고정 문구.</span>';
   return t;
+}
+// ===== 주도주 공백 (STUDY_GAP_V1, 2027-01-01) =====
+let _gapDone = false;
+function renderStudyGap() {
+  if (_gapDone) return; _gapDone = true;
+  const DAY = 864e5, ts = x => { x = x.replace(/-/g, ''); return Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)); };
+  const nm = id => ((UNIQUE_STOCKS.find(u => u.id === id) || {}).name) || id, ds = t => new Date(t).toISOString().slice(0, 10);
+  const K = KOSPI_RAW.filter(r => r[4]).map(r => [ts(r[0]), r[4]]), N = K.length, last = K[N - 1][0];
+  const at = t => { let lo = 0, hi = N - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (K[m][0] <= t) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
+  const px = t => K[at(t)][1], ma120 = t => { const i = at(t); let q = 0; for (let j = i - 119; j <= i; j++) q += K[j][1]; return q / 120; };
+  const ext = (t0, t1, sgn) => { let b = null; for (let i = Math.max(0, at(t0)); i < N && K[i][0] <= t1; i++) if (K[i][0] >= t0 && (!b || sgn * K[i][1] > sgn * b[1])) b = K[i]; return b || K[at(t0)]; };
+  const med = v => { const q = v.slice().sort((x, y) => x - y), m = q.length >> 1; return q.length ? (q.length % 2 ? q[m] : (q[m - 1] + q[m]) / 2) : null; };
+  const pc = v => v == null ? '-' : (v > 0 ? '+' : '') + v.toFixed(0) + '%';
+  const M = [];
+  TRADE_ZONES.filter(t => t.start >= '1998' && !TIER2_FORCE.includes(t.stockId + '|' + t.cycleId)).map(t => ({ a: ts(t.start), b: ts(t.end), n: [t.stockId] })).sort((x, y) => x.a - y.a)
+    .forEach(t => { const l = M[M.length - 1]; if (l && t.a <= l.b) { l.b = Math.max(l.b, t.b); if (!l.n.includes(t.n[0])) l.n.push(t.n[0]); } else M.push(t); });
+  const R = M.map((m, i) => {
+    const nx = M[i + 1] ? M[i + 1].a : null, e = nx || last, p0 = px(m.b), lo = ext(m.b, e, -1), hi = ext(m.b - 60 * DAY, Math.min(e, m.b + 60 * DAY), 1), t1 = m.b + 91 * DAY;
+    return { m, nx, gap: Math.round((e - m.b) / DAY), dd: (lo[1] / p0 - 1) * 100, lo, hi, mdd: (lo[1] / hi[1] - 1) * 100, p12: (p0 / px(m.b - 365 * DAY) - 1) * 100,
+      above: t1 <= last ? px(t1) > ma120(t1) : null, more: t1 <= last && e > t1 ? (ext(t1, e, -1)[1] / px(t1) - 1) * 100 : null };
+  }).filter(r => r.nx || r.gap > 91);
+  const C = R.filter(r => r.gap <= 91), G = R.filter(r => r.gap > 91), D = G.filter(r => r.dd <= -20);
+  const sr = (l, x) => `<tr><td class="l">${l}</td><td>${x.length}</td><td>${pc(med(x.map(r => r.dd)))}</td><td class="hi">${x.filter(r => r.dd <= -20).length}</td></tr>`;
+  document.getElementById('st-gap-sum').innerHTML = '<tr><th>주도주가 끝난 뒤</th><th>횟수</th><th>다음 주도주까지 코스피 최대 하락 (중앙값)</th><th>20% 넘게 내린 횟수</th></tr>' + sr('3개월 안에 다음 주도주 (이어짐)', C) + sr('3개월 넘게 없음 (공백)', G);
+  document.getElementById('st-gap-deep').innerHTML = '<tr><th>끝난 주도주</th><th>매매 구간 끝</th><th>코스피 고점</th><th>코스피 바닥</th><th>고점 대비</th><th>다음 주도주</th><th>바닥 → 다음 주도주</th><th>공백</th></tr>'
+    + D.map(r => `<tr><td class="l">${r.m.n.map(nm).join(' · ')}</td><td>${ds(r.m.b)}</td><td>${ds(r.hi[0])}</td><td>${ds(r.lo[0])}</td><td class="hi">${pc(r.mdd)}</td><td>${r.nx ? ds(r.nx) : '아직 없음'}</td><td>${r.nx ? Math.round((r.nx - r.lo[0]) / DAY) + '일' : '-'}</td><td>${r.gap}일${r.nx ? '' : ' (진행)'}</td></tr>`).join('');
+  const J = G.filter(r => r.above != null), cr = (l, l2, x) => `<tr><td class="l">${l}</td><td class="l">${l2}</td><td class="hi">${x.filter(r => r.dd <= -20).length} / ${x.length}</td><td>${x.length ? pc(med(x.map(r => r.more).filter(v => v != null))) : '-'}</td></tr>`;
+  document.getElementById('st-gap-cond').innerHTML = '<tr><th>끝날 때 코스피 1년 상승률</th><th>3개월 뒤 코스피</th><th>깊은 하락 / 전체</th><th>3개월 뒤부터 추가 하락 (중앙값)</th></tr>'
+    + cr('20% 미만', '모두', J.filter(r => r.p12 < 20)) + cr('20% 이상', '120일선 위', J.filter(r => r.p12 >= 20 && r.above)) + cr('20% 이상', '120일선 아래', J.filter(r => r.p12 >= 20 && !r.above));
+  const dn = D.filter(r => r.nx).map(r => Math.round((r.nx - r.lo[0]) / DAY));
+  document.getElementById('st-gap-text').innerHTML = '<b>① 큰 하락은 모두 공백에서 나왔지만, 공백이 모두 큰 하락은 아니다.</b> 공백 ' + G.length + '번 중 깊은 하락은 ' + D.length + '번.<br><br>'
+    + '<b>② 깊은 하락에서는 주도주의 끝과 코스피 고점이 2주 안에서 겹쳤다.</b><br><br>'
+    + '<b>③ 다음 주도주는 바닥보다 늦게 나온다.</b> 바닥 뒤 ' + Math.min(...dn) + '~' + Math.max(...dn) + '일 (' + dn.length + '번).<br><br>'
+    + '<b>④ 관찰 순서</b> — 주도주 종료(비중 축소) → 3개월 동안 후계자 확인 → 후계자도 없고 120일선도 이탈하면 반등을 추세로 보지 않음 → 미국 실업수당 4주 평균이 1년 저점보다 25% 넘게 오르면 미국 침체까지 겹친 것으로 봄. 실업수당은 깊은 하락 7번 중 2000년과 2007년 2번만 1년 안에 따라 올랐다.<br><br>'
+    + '<span style="color:#8b949e;font-size:12px">매매 구간은 지나고 나서 고른 것이라 첫 3개월의 차이는 일부 당연한 결과다. 공백이라는 사실만으로는 3개월 뒤부터의 수익률이 뚜렷하게 갈리지 않았고, 120일선 조건은 결과를 본 뒤 찾은 가설이다. 숫자는 자동 갱신, ②·④의 문장은 2027-01-01 기준 고정.</span>';
 }
 const STUDY_CONCLUSION_TEXT_OLD = `
 <span style="color:#8b949e;font-size:12px">통계 기준: 1998 IT 버블 이후 10개 사이클 · 매매 구간 34건 (3저호황·블루칩은 표에만 표시)</span><br><br>
