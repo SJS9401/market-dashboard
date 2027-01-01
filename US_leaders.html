@@ -23,6 +23,7 @@ button { font: inherit; cursor: pointer; }
 .row button.on { background: #f2cc60; color: #0d1117; border-color: #f2cc60; font-weight: 700; }
 .row button small { color: #8b949e; font-size: 11px; } .row button.on small { color: #3d3000; }
 .row button.t3 { border-style: dashed; padding: 3px 8px; font-size: 12px; }
+#ax { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 12.5px; line-height: 1.6; } #ax .k { color: #8b949e; font-size: 12px; width: 40px; } #ax b { color: #f2cc60; }
 .chart { position: relative; border: 1px solid #30363d; border-radius: 6px; overflow: hidden; background: #C0C0C0; touch-action: pan-y; }
 #cI { height: 400px; } #cS { height: 460px; }
 @media (max-width: 900px) { #cI { height: 330px; } #cS { height: 390px; } .wrap { padding: 10px 10px 40px; } }
@@ -32,6 +33,16 @@ button { font: inherit; cursor: pointer; }
 .bars button.on { background: #111; color: #fff; }
 .tip { position: absolute; top: 40px; left: 8px; z-index: 4; pointer-events: none; background: rgba(255,255,255,0.88); color: #111; border-radius: 4px; padding: 4px 8px; font-size: 12px; line-height: 1.5; max-width: 70%; }
 .tip:empty { display: none; }
+#fA { position: absolute; left: 8px; top: 44px; z-index: 3; pointer-events: none; background: rgba(255,255,255,.88); border: 1px solid #c9ced6; border-radius: 4px; padding: 4px 6px; color: #1c2128; }
+#fA:empty { display: none; } #tS { left: auto; right: 84px; top: 8px; }
+#fA table { width: auto; font-size: 11px; font-variant-numeric: tabular-nums; } #fA th, #fA td { padding: 1px 5px; border: 0; line-height: 1.4; } #fA th { color: #57606a; font-weight: 700; } #fA td:first-child, #fA th:first-child { text-align: left; }
+#fA tr.z td { background: rgba(214,160,0,.28); font-weight: 700; }
+.fu { color: #cf222e; } .fd { color: #0b57d0; } .fn { color: #7d858e; }
+#fQ { position: relative; height: 76px; background: #C0C0C0; border: 1px solid #30363d; border-top: 1px solid #808080; border-radius: 0 0 6px 6px; margin-top: -6px; overflow: hidden; color: #1c2128; font-size: 11px; font-variant-numeric: tabular-nums; }
+#fQ .nt { position: absolute; left: 8px; top: 2px; font-size: 11px; font-weight: 700; color: #444c56; }
+#fQ .q { position: absolute; top: 17px; text-align: center; line-height: 14px; border-left: 1px solid #a8a8a8; white-space: nowrap; overflow: hidden; } #fQ .q.z { background: rgba(214,160,0,.28); } #fQ .q b { display: block; font-weight: 400; font-size: 10px; color: #444c56; }
+#fQ .lb { position: absolute; right: 4px; top: 17px; width: 70px; line-height: 14px; font-size: 11px; font-weight: 700; color: #444c56; background: #C0C0C0; z-index: 2; height: 58px; }
+@media (max-width: 900px) { #fA table { font-size: 9.5px; } #fA th, #fA td { padding: 0 3px; } #tS { top: 40px; } }
 .now { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 9px 12px; margin: 10px 0 8px; line-height: 1.7; }
 .now b { color: #f0f6fc; }
 .lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; color: #8b949e; }
@@ -61,12 +72,13 @@ details summary { cursor: pointer; color: #8b949e; }
 
 <div id="v-leaders">
   <div class="row" id="cy"></div>
+  <div class="ax" id="ax"></div>
   <div class="row" id="st1"></div>
   <div class="row" id="st2"></div>
-  <div class="row" id="st3"></div>
   <div class="chart" id="cI"><canvas class="sh"></canvas><div class="bars" id="bI"></div><div class="tip" id="tI"></div></div>
   <div style="height:8px"></div>
-  <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div class="tip" id="tS"></div></div>
+  <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div id="fA"></div><div class="tip" id="tS"></div></div>
+  <div id="fQ"></div>
   <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>실선 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
   <div class="now" id="info"></div>
   <div class="tw"><table id="tb"></table></div>
@@ -82,7 +94,21 @@ const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pc
 const KIND = { E: '실적', T: '테마', '?': '미확인' };
 const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
 let PRE = null, IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
-const cache = {};
+const cache = {}; let QF = {};
+// 연간 · 분기 실적 (data/us_leaders/qfin.json) : [기간 끝, 매출, 이익, 전년 매출, 전년 이익, O 영업이익 | N 순이익], 백만 단위
+const CUR = { USD: '달러', CNY: '위안', EUR: '유로', SEK: '크로나', TWD: '대만달러' };
+const fp = (a, b) => a == null || b == null ? '<span class="fn">–</span>' : b <= 0 ? (a > 0 ? '<span class="fu">흑전</span>' : '<span class="fd">적자</span>') : a <= 0 ? '<span class="fd">적전</span>' : (v => '<span class="' + (v >= 0 ? 'fu' : 'fd') + '">' + (v > 999 ? '10배↑' : (v >= 0 ? '+' : '') + Math.round(v) + '%') + '</span>')((a / b - 1) * 100);
+const fm = v => v == null ? '–' : (v /= 100, Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(2) + '조' : Math.abs(v) >= 100 ? Math.round(v).toLocaleString('ko-KR') + '억' : v.toFixed(1) + '억');
+const opm = v => v[1] && v[2] != null ? v[2] / v[1] * 100 : null, back = (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10);
+function finA(L) { const f = QF[L.t]; if (!f) { $('fA').innerHTML = ''; return; }
+  const y = f.y.filter(v => v[0].slice(0, 4) >= +L.s.slice(0, 4) - 2 && v[0].slice(0, 4) <= +L.p.slice(0, 4) + 1), N = y.length && y.every(v => v[5] === 'N');
+  $('fA').innerHTML = y.length ? '<table><tr><th>연간</th><th>매출</th><th>YoY</th><th>' + (N ? '순이익' : '영업이익') + '</th><th>YoY</th><th>' + (N ? '순이익률' : 'OPM') + '</th></tr>' + y.map(v => { const o = opm(v), e = v[0].slice(5) >= '12-20' ? v[0].slice(0, 4) : v[0].slice(5) <= '01-10' ? v[0].slice(0, 4) - 1 : v[0].slice(0, 4) + '.' + +v[0].slice(5, 7); return '<tr' + (v[0] >= L.s && back(v[0], 364) <= L.p ? ' class="z"' : '') + '><td>' + e + '</td><td>' + fm(v[1]) + '</td><td>' + fp(v[1], v[3]) + '</td><td>' + fm(v[2]) + (!N && v[5] === 'N' ? '<small>순</small>' : '') + '</td><td>' + fp(v[2], v[4]) + '</td><td>' + (o == null ? '–' : o.toFixed(1) + '%') + '</td></tr>'; }).join('') + '</table>' : ''; }
+function finQ() { const el = $('fQ'); if (!S) return; const L = S.L, f = QF[L.t], ts = S.ch.timeScale(), R = S.R, W = el.clientWidth - 76; if (!f || !f.q.length) { el.innerHTML = '<div class="nt">분기 실적 · ' + (f ? '분기 공시가 없는 해외기업이라 연간만 있습니다' : '자료 없음') + '</div>'; return; }
+  const N = f.q.every(v => v[5] === 'N'), at = d => { let a = 0, b = R.length; while (a < b) { const m = a + b >> 1; if (R[m][0] < d) a = m + 1; else b = m; } return ts.logicalToCoordinate(a) ; };
+  let h = '<div class="nt">분기 실적 · 미국 SEC 공시 · 금액 단위 ' + (CUR[f.cur] || f.cur) + ' · 노랑 = 주도 구간 · 칸 위치 = 분기 기간</div><div class="lb"><b>&nbsp;</b><div style="margin-top:0">매출 YoY</div><div>' + (N ? '순이익' : '영업이익') + '</div><div>' + (N ? '순이익률' : 'OPM') + '</div></div>', n = 0;
+  f.q.forEach(v => { const s = back(v[0], 91); if (v[0] < R[0][0] || s > R[R.length - 1][0]) return; let a = Math.max(0, at(s)), b = Math.min(W, at(v[0])); if (b - a < 20) return; n++; const o = opm(v), w = b - a;
+    h += '<div class="q' + (v[0] >= L.s && s <= L.p ? ' z' : '') + '" title="' + v[0] + ' 매출 ' + fm(v[1]) + ' · ' + (v[5] === 'N' ? '순이익 ' : '영업이익 ') + fm(v[2]) + '" style="left:' + a + 'px;width:' + w + 'px' + (w < 36 ? ';font-size:8.5px' : '') + '"><b>' + v[0].slice(2, 7).replace('-', '.') + '</b>' + fp(v[1], v[3]) + '<br>' + fp(v[2], v[4]) + '<br>' + (o == null ? '–' : Math.round(o) + '%') + '</div>'; });
+  el.innerHTML = h + (n ? '' : '<div class="nt" style="top:34px;font-weight:400">차트를 확대하면 분기별 숫자가 보입니다</div>'); }
 function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; a.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); o.push(i >= n - 1 ? e : null); }); return o; }
 function sma(a, n) { const o = []; let s = 0; a.forEach((v, i) => { s += v; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); }); return o; }
 function ptOf(R, E, M) { const out = []; let on = false, a = 0, b = 0, st = 0; for (let i = 1; i < R.length; i++) { if (E[i] == null || M[i - 1] == null) continue; a = R[i][3] > E[i] ? a + 1 : 0; b = E[i] > M[i] ? b + 1 : 0;
@@ -106,8 +132,8 @@ function mk(box, R, zones, log) {
     const vr = ts.getVisibleLogicalRange(); if (!vr) return; c.beginPath(); c.rect(0, 0, W - (ch.priceScale('right').width() || 74), H - (ts.height() || 28)); c.clip();
     const lo = Math.floor(vr.from) - 1, hi = Math.ceil(vr.to) + 1, bs = ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0);
     zones(o).forEach(([a, b, col]) => { if (b < lo || a > hi) return; const x0 = ts.logicalToCoordinate(a) - bs / 2, x1 = ts.logicalToCoordinate(b) + bs / 2; c.fillStyle = col; c.fillRect(x0, 0, Math.max(1, x1 - x0), H); }); };
-  o.ro = new ResizeObserver(() => requestAnimationFrame(o.shade)); o.ro.observe(box);
-  ch.timeScale().subscribeVisibleLogicalRangeChange(() => { requestAnimationFrame(o.shade); sync(o); });
+  o.ro = new ResizeObserver(() => requestAnimationFrame(() => { o.shade(); if (o === S) finQ(); })); o.ro.observe(box);
+  ch.timeScale().subscribeVisibleLogicalRangeChange(() => { requestAnimationFrame(o.shade); sync(o); if (o === S) requestAnimationFrame(finQ); });
   return o;
 }
 // 두 차트 연동: 미국 거래일이 같으므로 날짜 → 봉 번호 차이만큼 옮긴다
@@ -131,13 +157,13 @@ let req = 0;
 async function drawS() {
   const cy = IDX.cycles[cyi], L = cy.L[sti], my = ++req; const R = cache[L.t] || (cache[L.t] = await fetch('data/us_leaders/' + L.t + '.json').then(r => r.json())); if (my !== req) return;
   if (S) { S.ro.disconnect(); const x = S.ch; S = null; x.remove(); }
-  S = mk($('cS'), R, o => [[o.pos[L.s], o.pos[L.p], 'rgba(255,190,0,0.22)']].concat(o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)'])), true);
+  S = mk($('cS'), R, o => [[o.pos[L.s], o.pos[L.p], 'rgba(255,190,0,0.22)']].concat(o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)'])), true); S.L = L; finA(L);
   S.cs.setMarkers([{ time: L.s, position: 'belowBar', color: '#7A5C00', shape: 'arrowUp', text: '조건 충족' }].concat(S.pt.filter(z => S.R[z[0]][0] <= L.p && S.R[z[1]][0] >= L.s).map(z => ({ time: S.R[z[0]][0], position: 'belowBar', color: '#003c9e', shape: 'circle', text: 'PT' })), [{ time: L.p, position: 'aboveBar', color: '#111', shape: 'arrowDown', text: '최고 종가' }]).sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
   hover(S, $('tS'), (d, r) => ' · 거래대금 ' + (r[4] * r[5] / 1e8).toFixed(1) + '억 달러');
   $('tS').innerHTML = '';
   $('bS').innerHTML = '<button data-m="-1">◀ 이전 종목</button><button class="on" style="cursor:default">' + L.t + ' ' + L.n + '</button><button data-m="1">다음 종목 ▶</button><button data-m="f">구간 맞춤</button>';
   $('bS').querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'f' ? fit() : step(+b.dataset.m));
-  $('info').innerHTML = '<b>' + L.n + ' (' + L.t + ')</b> <span class="tag">Tier ' + L.tier + '</span>' + badge(L) + ' <span class="tag ' + L.k + '">' + KIND[L.k] + '</span> ' + L.w + '<br>조건 충족 ' + fmt(L.s) + ' → 최고 종가 ' + fmt(L.p) + ' · <b>' + pct(L.g) + '</b> (같은 기간 나스닥 ' + pct(L.nq) + ') · ' + L.d + '거래일 · 거래대금 순위 중앙값 ' + L.rank + '위<br>시가총액(달러) ' + caps(L.f) + ' · 하루 거래대금 ' + L.f.v + '억 달러 · 매출 ' + gr(L.f.r) + ' · ' + (L.f.k === 'N' ? '순이익 ' : '영업이익 ') + opg(L.f) + ' <span class="mut">(중앙값)</span>' + chk(L) + xp(L) + qs(L.f) +
+  $('info').innerHTML = '<b>' + L.n + ' (' + L.t + ')</b> <span class="tag">Tier ' + L.tier + '</span>' + badge(L) + ' <span class="tag ' + L.k + '">' + KIND[L.k] + '</span> ' + L.w + '<br>조건 충족 ' + fmt(L.s) + ' → 최고 종가 ' + fmt(L.p) + ' · <b>' + pct(L.g) + '</b> (같은 기간 나스닥 ' + pct(L.nq) + ') · ' + L.d + '거래일 · 거래대금 순위 중앙값 ' + L.rank + '위<br>시가총액(달러) ' + caps(L.f) + ' · 하루 거래대금 ' + L.f.v + '억 달러 · 매출 ' + gr(L.f.r) + ' · ' + (L.f.k === 'N' ? '순이익 ' : '영업이익 ') + opg(L.f) + ' <span class="mut">(중앙값)</span>' + chk(L) + xp(L) +
     '<br>종목 PT ' + L.pt.length + '번: ' + (L.pt.map(p => fmt(p[0]).slice(2) + '~' + fmt(p[1]).slice(2) + ' ' + pct(p[2]) + ' <span class="mut">(최대 ' + (p[3] >= 0 ? '+' : '') + p[3] + '%)</span>').join(' · ') || '없음'); fit();
 }
 function fit() { const L = IDX.cycles[cyi].L[sti], a = S.pos[L.s], b = S.pos[L.p], p = Math.max(35, (b - a) * .18); lock = true; S.ch.timeScale().setVisibleLogicalRange({ from: a - p, to: b + p }); const d = off(); I.ch.timeScale().setVisibleLogicalRange({ from: a - p + d, to: b + p + d }); setTimeout(() => lock = false, 0); }
@@ -146,17 +172,17 @@ const cap = v => v == null ? '<span class="mut">–</span>' : v >= 10000 ? (v / 
 const caps = f => f.m0 == null && f.m1 == null ? '<span class="mut">–</span>' : cap(f.m0) + ' → <b>' + cap(f.m1) + '</b>';
 const gr = v => v == null ? '<span class="mut">–</span>' : v > 1000 ? '<span class="up">10배 이상</span>' : pct(v);
 const opv = v => v === 'T' ? '<span class="up">흑자전환</span>' : v === 'L' ? '<span class="dn">적자</span>' : gr(v), opg = f => opv(f.o);
-const qs = f => f.q ? '<br>' + (f.b === 'q' ? '분기' : '연간') + ' 전년비 (매출 / ' + (f.k === 'N' ? '순이익' : '영업이익') + ') ' + f.q.map(x => '<span style="white-space:nowrap"><span class="mut">' + x[0].slice(2).replace('-', '/') + '</span> ' + gr(x[1]) + ' / ' + opv(x[2]) + '</span>').join(' · ') : '';
-const chk = l => l.f.c ? '<br>숫자 기준: ' + ['거래대금 15위 이내', '나스닥의 1.5배 이상', '실적 성장'].map((n, i) => (l.f.c[i] == null ? '<span class="mut">?</span> ' : l.f.c[i] ? '<span class="up">✓</span> ' : '<span class="dn">✗</span> ') + n).join(' · ') + (l.f.w && l.f.w.length ? ' <span class="mut">(' + l.f.w.join(' · ') + ' 기준 통과)</span>' : l.f.c[2] == null ? ' <span class="mut">(실적 자료 없음)</span>' : '') : '';
+const chk = l => l.f.c ? '<br>참고: ' + ['거래대금 15위 이내', '나스닥의 1.5배 이상', '실적 성장'].map((n, i) => (l.f.c[i] == null ? '<span class="mut">?</span> ' : l.f.c[i] ? '<span class="up">✓</span> ' : '<span class="dn">✗</span> ') + n).join(' · ') + (l.f.w && l.f.w.length ? ' <span class="mut">(' + l.f.w.join(' · ') + ' 기준 통과)</span>' : l.f.c[2] == null ? ' <span class="mut">(실적 자료 없음)</span>' : '') : '';
 const badge = l => (l.f.h ? ' <span class="tag H">핵심</span>' : '') + (l.f.x ? ' <span class="tag X">기대 선반영</span>' : '');
 const xp = l => l.f.x ? '<br><b>기대 선반영형</b> · 거래대금 30위 안 상승률 ' + l.f.x[0] + '위 · ' + l.f.x[1] : '';
 function menu() {
   $('cy').innerHTML = '<span class="k">사이클</span>' + IDX.cycles.map((c, i) => '<button data-i="' + i + '"' + (i === cyi ? ' class="on"' : '') + '>' + c.name + '</button>').join('');
   const cy = IDX.cycles[cyi];
-  [1, 2, 3].forEach(T => { const h = cy.L.map((l, i) => l.tier !== T ? '' : '<button data-i="' + i + '" title="' + l.t + ' · ' + l.w + '" class="t' + T + (i === sti ? ' on' : '') + '">' + (T < 3 ? (l.f.h ? '★ ' : '') + l.t + ' <small>' + l.n + ' +' + l.g.toLocaleString('ko-KR') + '%</small>' : l.n.replace(/\(.*/, '') + ' <small>+' + l.g.toLocaleString('ko-KR') + '%</small>') + '</button>').join(''); $('st' + T).innerHTML = '<span class="k">Tier ' + T + '</span>' + (h || '<span class="mut">없음</span>'); });
-  $('cy').querySelectorAll('button').forEach(b => b.onclick = () => { cyi = +b.dataset.i; sti = 0; menu(); drawS(); }); document.querySelectorAll('#st1 button, #st2 button, #st3 button').forEach(b => b.onclick = () => { sti = +b.dataset.i; menu(); drawS(); });
+  $('ax').innerHTML = '<span class="k">핵심 축</span>' + cy.ax.map(a => '<span><b>' + a.n + '</b> <span class="mut" style="color:#8b949e">' + a.why + '</span></span>').join('');
+  [1, 2].forEach(T => { const h = cy.L.map((l, i) => l.tier !== T ? '' : '<button data-i="' + i + '" title="' + l.t + ' · ' + l.w + '" class="t' + T + (i === sti ? ' on' : '') + '">' + ((T === 1 ? '★ ' : '') + l.t + ' <small>' + l.n + ' +' + l.g.toLocaleString('ko-KR') + '%</small>') + '</button>').join(''); $('st' + T).innerHTML = '<span class="k">Tier ' + T + '</span>' + (h || '<span class="mut">없음</span>'); });
+  $('cy').querySelectorAll('button').forEach(b => b.onclick = () => { cyi = +b.dataset.i; sti = 0; menu(); drawS(); }); document.querySelectorAll('#st1 button, #st2 button').forEach(b => b.onclick = () => { sti = +b.dataset.i; menu(); drawS(); });
   $('tb').innerHTML = '<tr><th class="l">종목</th><th class="l">구분</th><th class="l">상승 재료</th><th>조건 충족</th><th>최고 종가</th><th>상승률</th><th>나스닥</th><th>거래일</th><th>거래대금 순위</th><th>하루 거래대금<br>(억 달러)</th><th>시가총액 (달러)<br>저점 → 최고 종가</th><th>매출<br>전년비</th><th>영업이익<br>전년비</th><th>종목 PT 수익 (시작 → 종료)</th></tr>' + cy.L.map((l, i) => '<tr data-i="' + i + '"' + (i === sti ? ' class="sel"' : '') + '><td class="l"><b>' + l.t + '</b> ' + l.n + '</td><td class="l"><span class="tag">T' + l.tier + '</span>' + badge(l) + ' <span class="tag ' + l.k + '">' + KIND[l.k] + '</span></td><td class="l">' + l.w + '</td><td>' + fmt(l.s) + '</td><td>' + fmt(l.p) + '</td><td>' + pct(l.g) + '</td><td>' + pct(l.nq) + '</td><td>' + l.d + '</td><td>' + l.rank + '위</td><td>' + l.f.v.toLocaleString('ko-KR') + '</td><td>' + caps(l.f) + '</td><td>' + gr(l.f.r) + '</td><td>' + opg(l.f) + (l.f.k === 'N' ? ' <span class="mut">순이익</span>' : '') + '</td><td>' + l.pt.map(p => pct(Math.round(p[2]))).join(' · ') + '</td></tr>').join('');
-  $('miss').innerHTML = '<b>Tier 1 (★)</b> 그 사이클에서 가장 크게 늘어난 수요를 이끈, 꼭 매매했어야 할 종목. 직접 지정했습니다.<br><b>Tier 2</b> 핵심은 아니지만 숫자 기준을 모두 통과한 종목: ① 거래대금 순위 15위 이내 ② 상승률이 같은 기간 나스닥의 1.5배 이상 ③ 실적 성장(매출 +15% · 이익 +25% · 흑자전환 분기 중 하나). 셰브런(2022)은 거래대금 18위지만 엑슨 다음 순위로 직접 넣었습니다. ③을 흑자전환만으로 통과한 종목은 성장 전망 상향이 당시 뉴스로 확인되고 거래대금 30위 안에서 상승률 10위 이내일 때만 넣고 <b>기대 선반영</b>으로 표시합니다(결과를 본 뒤 만든 분류용 기준).<br><b>Tier 3</b> 나머지 대표 종목.<br>실적은 조건 충족일 90일 전부터 최고 종가일까지 끝난 분기들의 전년비 중앙값입니다. 종목을 누르면 분기별 숫자가 나옵니다.' + '<br>' + (cy.miss ? '<b>당시 많이 거래됐지만 상장폐지 · 인수 등으로 시세를 못 구한 종목</b> · ' + cy.miss : '');
+  $('miss').innerHTML = '<b>Tier 1 (★)</b> 그 사이클의 핵심 축에서 없으면 안 되는 자리에 있던 기업. 가장 큰 수요가 아니어도 그 시기 정말 중요했던 모멘텀이면 그 축의 핵심 기업을 넣습니다. <b>Tier 2</b> 거기서 파생된 종목 가운데 매매해 볼 만했던 것. 핵심 포지션이 없던 종목은 뺐습니다. 왼쪽이 우선순위가 높습니다. 사업 포지션과 덩치를 등락률보다 먼저 봤고, 지난 일을 아는 상태에서 나눈 분류입니다.<br>실적은 조건 충족일 90일 전부터 최고 종가일까지 끝난 분기들의 전년비 중앙값입니다. 연간 · 분기 숫자는 종목 차트에 나옵니다.' + '<br>' + (cy.miss ? '<b>핵심이었지만 시세 자료가 없어 못 넣은 종목</b> · ' + cy.miss : '');
   $('tb').querySelectorAll('tr[data-i]').forEach(r => r.onclick = () => { sti = +r.dataset.i; menu(); drawS(); });
 }
 function go(t) { const i = IDX.cycles.length - 1 - IDX.cycles.slice().reverse().findIndex(c => c.L.some(l => l.t === t[0] && (!t[1] || c.id === t[1]))); cyi = i; sti = IDX.cycles[i].L.findIndex(l => l.t === t[0]); show('leaders'); menu(); drawS(); scrollTo(0, 0); }
@@ -195,11 +221,11 @@ function people() {
   $('v-people').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t.split(',')));
 }
 const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json'), J('data/us_leaders/pre.json'), J('data/us_leaders/fin.json')]).then(([a, b, c, d, F]) => {
-  c.cycles.forEach(cy => { cy.full = cy.L.some(l => (F[cy.id + '|' + l.t] || {}).T); cy.L.forEach(l => { l.f = F[cy.id + '|' + l.t] || {}; if (cy.full) l.tier = l.f.T || 3; }); if (cy.full) cy.L.sort((x, y) => x.tier - y.tier || (y.f.h2 || 0) - (x.f.h2 || 0) || y.g - x.g); });
+Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json'), J('data/us_leaders/pre.json'), J('data/us_leaders/fin.json'), J('data/us_leaders/qfin.json').catch(() => ({}))]).then(([a, b, c, d, F, Q]) => { QF = Q;
+  c.cycles.forEach(cy => cy.L.forEach(l => { l.f = F[cy.id + '|' + l.t] || {}; }));
   PRE = d; DATA = a.data; SIG = b; IDX = c; cyi = c.cycles.length - 1; menu(); people(); drawI(); drawS();
   $('defs').innerHTML = SIG.defs.map(([x, n, d]) => '<div><b style="color:' + (x[0] === 'B' || x === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + x + '</b> ' + n + ' <span class="mut">— ' + d + '</span></div>').join('');
-  $('note').innerHTML = '<b>뽑은 방법</b> · 미국 대형주 · 과거 급등주 ' + c.n + '개에서, 200일선 위 · 60/120 정배열 · 200일선 상승을 모두 채우고 거래대금(20일 평균)이 80위 안에 든 종목. Tier 1은 직접 지정, Tier 2는 숫자 기준 통과, Tier 3은 나머지(표 아래 기준). 그중 사이클을 대표하는 종목을 골랐습니다.<br>' +
+  $('note').innerHTML = '<b>뽑은 방법</b> · 미국 대형주 · 과거 급등주 ' + c.n + '개에서, 200일선 위 · 60/120 정배열 · 200일선 상승을 모두 채우고 거래대금(20일 평균)이 80위 안에 든 종목. 그중 사이클의 핵심 포지션에 있던 기업과 파생 종목만 남겼습니다.<br>' +
     '<b>주의</b> · 상승률의 끝은 최고 종가라 지나고 나서야 아는 값입니다. 실제 매매에 가까운 숫자는 종목 PT 수익(규칙대로 시작 · 종료 종가)입니다. 이미 오른 종목만 모아 놓은 목록이므로 PT 수익을 전략의 기대수익으로 보면 안 됩니다.<br>인수 · 상장폐지된 종목은 시세가 없어 빠졌습니다. 옛날 사이클일수록 많이 빠져 거래대금 순위도 실제보다 조금 높게 나옵니다. 재료와 실적/테마 구분은 1차 정리입니다. 실적은 미국 SEC 공시(10-Q · 10-K · 20-F · 40-F)에서 자동으로 뽑았습니다. 2009년 이전은 4분기가 빠져 있고, 일회성 비용도 그대로 들어 있습니다. 분기 공시가 없는 해외기업은 연간입니다. 시가총액은 분할을 반영한 주가 × 당시 발행주식수로 어림한 값입니다. 종목 시세 ' + fmt(c.gen) + '까지 · IBD 신호 ' + fmt(SIG.IXIC.gen) + '까지.';
   if (location.hash === '#people') show('people');
 }).catch(e => { $('info').textContent = '데이터를 불러오지 못했습니다: ' + e; });

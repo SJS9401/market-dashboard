@@ -53,6 +53,10 @@ def pt(r):
         elif on and e[i]<s[i]: on=False;out.append((st,i))
     if on: out.append((st,len(r)-1))
     return out
+# 2027-01-02 BT: 그 사이클의 핵심 포지션(Tier 1)과 파생 종목 중 매매할 만했던 것(Tier 2)만. 목록과 이유는 data/us_leaders/tier.json 이 원본
+TR=json.load(open(OUT+'/tier.json'));L['d3'].append(('XOM','엑슨모빌','E','고유가'))
+NM={t:(n,k) for v in L.values() for t,n,k,_ in v}
+L={c:[(t,*NM[t],w) for T in('T1','T2') for t,w in v[T].items()] for c,v in TR.items()}
 used={};cyc=[]
 for cid,nm,sub,a,b in CY:
     end=pd.Timestamp(b)+pd.Timedelta(days=60);row=[]
@@ -67,8 +71,8 @@ for cid,nm,sub,a,b in CY:
         for i,j in pt(r):
             if D8[j]>=ds(st).replace('-','') and D8[i]<=ds(pk).replace('-',''): P.append([D8[i],D8[j],round((r[j][4]/r[i][4]-1)*100,1),round((max(x[4] for x in r[i:j+1])/r[i][4]-1)*100,1),j-i+1])
         fmt=lambda s:s[:4]+'-'+s[4:6]+'-'+s[6:]
-        row.append(dict(t=t,n=name,k=kind,w=why,tier=1 if rk<=15 else 2,rank=round(rk),s=ds(st),p=ds(pk),low=ds(low),g=round((c[pk]/c[st]-1)*100),gl=round((c[pk]/c[low]-1)*100),nq=round((NQ[ds(pk)]/NQ[ds(st)]-1)*100),d=int(((c.index>=st)&(c.index<=pk)).sum()),pt=[[fmt(x[0]),fmt(x[1])]+x[2:] for x in P]))
-    row.sort(key=lambda x:(x['tier'],-x['g']));cyc.append(dict(id=cid,name=nm,sub=sub,a=a,b=b,miss=MISS.get(cid,''),nq=round((NQ[b]/NQ[a]-1)*100),L=row))
+        row.append(dict(t=t,n=name,k=kind,w=why,tier=1 if t in TR[cid]['T1'] else 2,rank=round(rk),s=ds(st),p=ds(pk),low=ds(low),g=round((c[pk]/c[st]-1)*100),gl=round((c[pk]/c[low]-1)*100),nq=round((NQ[ds(pk)]/NQ[ds(st)]-1)*100),d=int(((c.index>=st)&(c.index<=pk)).sum()),pt=[[fmt(x[0]),fmt(x[1])]+x[2:] for x in P]))
+    od=list(TR[cid]['T1'])+list(TR[cid]['T2']);row.sort(key=lambda x:od.index(x['t']));cyc.append(dict(id=cid,name=nm,sub=sub,a=a,b=b,ax=TR[cid]['ax'],miss=TR[cid]['miss'],nq=round((NQ[b]/NQ[a]-1)*100),L=row))
 q=lambda v:round(v,4 if v<20 else 2)
 for t,r in used.items():
     f=min(c['a'] for c in cyc for l in c['L'] if l['t']==t);f=ds(pd.Timestamp(f)-pd.Timedelta(days=420)).replace('-','');z=max(c['b'] for c in cyc for l in c['L'] if l['t']==t);z=ds(pd.Timestamp(z)+pd.Timedelta(days=400)).replace('-','')

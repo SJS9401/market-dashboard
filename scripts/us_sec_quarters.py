@@ -90,6 +90,11 @@ def shares_cover(x):
 class Sec:
     def __init__(s,path):
         s.F=json.load(gzip.open(path+'/facts.json.gz'));O=json.load(gzip.open(path+'/old.json.gz'));s.old={};s.cov={}
+        k=path+'/k10b.json.gz'
+        if os.path.exists(k):      # 엑슨(옛 등록번호) · 프리포트 · 발레로 보충
+            k=json.load(gzip.open(k));RN={'RevenueMineralSales':'SalesRevenueNet','RefiningAndMarketingRevenue':'SalesRevenueNet'};OK={'Revenues','SalesRevenueNet','NetIncomeLoss','ProfitLoss','OperatingIncomeLoss','RevenueFromContractWithCustomerExcludingAssessedTax'}
+            for t,f in k['F'].items(): s.F.setdefault(t,{'cik':[],'f':[]})['f']+=[[RN.get(z[0],z[0])]+z[1:] for z in f if RN.get(z[0],z[0]) in OK]
+            O={**O,**{t:q for t,q in k['Q'].items() if q}}
         for t,R in O.items():
             q={};c=[]
             for x in R:
