@@ -26,6 +26,7 @@ def ev(k,key,days):
         k2=(x.get('k') or '기타').split('|')[0].strip();k2=k2 if k2 in KS else {'수주':'수주·계약','계약':'수주·계약','규제':'규제·법'}.get(k2,'기타')
         u=[a for a in (x.get('u') or []) if isinstance(a,str) and a.startswith('http')]
         if c in('확인','추정') and not u: c='지식'
+        if c=='확인' and all('sec.gov/' in z for z in u): c='추정'   # 공시만 있고 주가의 이유를 쓴 기사는 없음
         o.append({a:b for a,b in dict(d=x['d'],x=x['x'].strip() if c!='미확인' else '',k=k2,s=int(x.get('s') or 0),c=c,u=u[:3],t=(x.get('t') or '')[:160],m=x.get('m') or '',key=1 if x['d'] in kd else 0).items() if b not in('',0,[])})
     miss=kd-{x['d'] for x in o};o+=[dict(d=d,k='기타',c='미확인',key=1) for d in miss if d in S]
     o.sort(key=lambda x:x['d']);b={}
@@ -50,7 +51,7 @@ def econ():
     if not E: return R
     g=lambda r,s,i=0:float(r[s][i][1]) if s in r and len(r[s])>i else None
     mn=lambda r,s:f"{int(r[s][0][0][5:7])}월"
-    sg=lambda v,n=1:f'{v:+.{n}f}%'
+    sg=lambda v,n=1:f'{round(v,n)+0.0:+.{n}f}%'.replace('+0.0%','0.0%')
     last={}
     for n,L in E.items():
         if n not in('jobs','cpi','ppi','pce','retail','gdp'): continue
@@ -66,7 +67,8 @@ def econ():
             elif n=='ppi': x='생산자물가(PPI)';z=f"{mn(r,s)} 전월비 {sg(mm(s))}"+(f", 전년비 {sg(y(s))}" if y(s) is not None else '')
             elif n=='retail': x='소매판매';z=f"{mn(r,s)} 전월비 {sg(mm(s))}"
             else:
-                a=m;qn=(int(a[5:7])+2)//3;kk=(a,);last['gn']=last.get('gn',0)+1 if last.get('ga')==a else 1;last['ga']=a
+                if last.get('ga')==m and (date.fromisoformat(r['d'])-date.fromisoformat(last['gd'])).days<15: continue   # 같은 발표가 하루 이틀 뒤 다시 잡힌 것
+                last['gd']=r['d'];a=m;qn=(int(a[5:7])+2)//3;kk=(a,);last['gn']=last.get('gn',0)+1 if last.get('ga')==a else 1;last['ga']=a
                 if last['gn']>3: continue
                 x='GDP';z=f"{a[:4]}년 {qn}분기 {['속보치','2차 추정','3차 추정'][last['gn']-1]}: 연율 {sg(g(r,s))}"
             R.append([r['d'],x,z])
