@@ -190,6 +190,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
   <button class="tab-btn" onclick="switchView(event,'vtype')">유형별</button>
   <button class="tab-btn" onclick="switchView(event,'vterm')">시계열별</button>
   <button class="tab-btn" onclick="switchView(event,'vstudy')">스터디</button>
+  <button class="tab-btn" onclick="switchView(event,'vage')">주도주의 나이</button>
   <button class="tab-btn" onclick="switchView(event,'vmomentum')">모멘텀 스터디</button>
   <button class="tab-btn" onclick="switchView(event,'vshort')">숏 스터디</button>
 </div>
@@ -207,6 +208,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 <!-- MOMENTUM STUDY (2026-11-12) — Momentum.html 을 iframe 으로 융합 -->
 <div class="view-panel" id="view-vmomentum">
   <iframe id="momentum-frame" style="width:100%;border:0;min-height:1400px;background:#0d1117;display:block;"></iframe>
+</div>
+
+<!-- LEADER AGE (2027-01-01) — 정배열 전수 조사·업종 순위표 Leader_age.html 을 iframe 으로 -->
+<div class="view-panel" id="view-vage">
+  <iframe id="age-frame" title="주도주의 나이" style="width:100%;border:0;min-height:1400px;background:#0d1117;display:block;"></iframe>
 </div>
 
 <!-- SHORT STUDY (2026-12-02) — 천정형 Big Base(H&S) 숏 스캐너 Short_study.html 을 iframe 으로 -->
@@ -2408,6 +2414,14 @@ function switchView(evt, viewId) {
       sf.src = 'Short_study.html';
       const fit = () => { try { sf.style.height = Math.max(1400, sf.contentDocument.documentElement.scrollHeight + 20) + 'px'; } catch (e) {} };
       sf.onload = () => { fit(); setTimeout(fit, 1000); setTimeout(fit, 3000); };
+    }
+  }
+  if (viewId === 'vage') {
+    const af = document.getElementById('age-frame');
+    if (!af.src) {
+      af.src = 'Leader_age.html';
+      const fit = () => { try { af.style.height = Math.max(1400, af.contentDocument.body.scrollHeight + 20) + 'px'; } catch (e) {} };
+      af.onload = () => { fit(); try { new ResizeObserver(fit).observe(af.contentDocument.body); } catch (e) {} };
     }
   }
   if (viewId === 'vmomentum') {

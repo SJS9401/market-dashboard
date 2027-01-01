@@ -35,18 +35,18 @@ def scan(W, K, name, sec, secrk, rank=None, top=200):
                         below = below + 1 if v[j] < m52[j] else 0
                         if below == 2: break
                     done = below == 2 or lost; seg = v[i:j + 1]; p = i + int(np.nanargmax(seg))
-                    s = sec.get(c); r = secrk[s].asof(idx[i]) if s in secrk else np.nan; r6 = secrk[s].asof(idx[i] - pd.Timedelta(weeks=26)) if s in secrk else np.nan
-                    E.append((done, p - i, j - i, (v[p] / v[i] - 1) * 100, (v[j] / v[i] - 1) * 100, (K.iloc[j] / K.iloc[i] - 1) * 100, r, r6))
+                    f = np.where(v[i:min(j, i + 52) + 1] >= 2 * v[i])[0]; s = sec.get(c); r = secrk[s].asof(idx[i]) if s in secrk else np.nan; r6 = secrk[s].asof(idx[i] - pd.Timedelta(weeks=26)) if s in secrk else np.nan
+                    E.append((done, p - i, j - i, (v[p] / v[i] - 1) * 100, (v[j] / v[i] - 1) * 100, (K.iloc[j] / K.iloc[i] - 1) * 100, r, r6, len(f) > 0))
                     if not done:
                         alive.append([c, name.get(c, c), s, idx[i].strftime('%Y-%m-%d'), j - i, n1((v[j] / v[i] - 1) * 100), n1((v[j] / v[p] - 1) * 100), j - p,
                                       int(m4[j] < m13[j]), int(m4[j] < m26[j]), n1(secrk[s].iloc[-1], 0) if s in secrk else None])
                     last = max(k for k in range(i, j + 1) if A[k]); i = j
                 else: last = i
             i += 1
-    D = pd.DataFrame(E, columns=['done', 'wk', 'ewk', 'up', 'ret', 'ks', 'r', 'r6']); D = D[D.done]
+    D = pd.DataFrame(E, columns=['done', 'wk', 'ewk', 'up', 'ret', 'ks', 'r', 'r6', 'fast']); D = D[D.done]
     grp = {}
-    for k, q in (('all', D), ('u50', D[D.up >= 50]), ('u100', D[D.up >= 100]), ('u200', D[D.up >= 200])):
-        grp[k] = dict(n=len(q), med=n1(q.wk.median()), w52=n1((q.wk <= 52).mean() * 100), w104=n1((q.wk <= 104).mean() * 100), w130=n1((q.wk <= 130).mean() * 100), max=int(q.wk.max()) if len(q) else None)
+    for k, q in (('all', D), ('u50', D[D.up >= 50]), ('u100', D[D.up >= 100]), ('u200', D[D.up >= 200]), ('fast', D[D.fast])):
+        grp[k] = dict(n=len(q), med=n1(q.wk.median()), w52=n1((q.wk <= 52).mean() * 100), w104=n1((q.wk <= 104).mean() * 100), w130=n1((q.wk <= 130).mean() * 100), max=int(q.wk.max()) if len(q) else None, up=n1(q.up.median()))
     hz = [[a, int((q.wk >= a).sum()), int(((q.wk >= a) & (q.wk < a + 13)).sum())] for q in [D[D.up >= 100]] for a in range(0, 131, 13)]
     N = secrk.shape[1]; lo = N * .5
     cond = []
@@ -104,7 +104,7 @@ def us():
     assert P.shape[1] > 400
     g = yf.download('^GSPC', start='2003-01-01', interval='1d', auto_adjust=False, progress=False)['Close']; g = g.iloc[:, 0] if hasattr(g, 'columns') else g; g.index = pd.to_datetime(g.index).tz_localize(None)
     r = P.pct_change(fill_method=None); R = pd.DataFrame({s: r[[c for c in P if S[c] == s]].mean(axis=1) for s in sorted({S[c] for c in P})})
-    lv, rk = sector(R); W = P.resample('W-FRI').last(); K = g.resample('W-FRI').last().reindex(W.index).ffill()
+    lv, rk = sector(R); lv['cnt'] = [sum(S[c] == s for c in P) for s in lv['names']]; W = P.resample('W-FRI').last(); K = g.resample('W-FRI').last().reindex(W.index).ffill()
     st, al = scan(W, K, NM, S, rk); return dict(sec=lv, stats=st, alive=al)
 
 
