@@ -4,9 +4,10 @@
 주도주 사이클 탭 '주도주의 나이' 화면(Leader_age.html)용 data/leader_age.json 을 만든다.
   1) 업종 지수(월말): 한국 = kr_sector_history(78업종 시총가중), 미국 = S&P500 현재 구성종목의 GICS 세부 업종 동일가중
      → 화면에서 12개월 누적 수익률 순위표로 바꾼다.
-  2) 정배열 전수 조사: 주봉 4>13>26>52주선이 (직전 26주 동안 없다가) 완성된 주부터, 52주선 아래 2주 연속 마감까지를 한 에피소드로 본다.
-     고점 = 에피소드 안 최고 주봉 종가. 한국은 신호 주 시총 200위 안, 미국은 현재 S&P500 전체(살아남은 종목이라 성공률이 부풀려짐).
-  3) 지금 살아 있는 정배열 목록(나이, 상승률, 경고).
+  2) 정배열 전수 조사(v2, BT 지정 일봉 이평): 한국 5>10>20>60>120 SMA, 미국 5>10>21EMA>50>100>200 SMA 가 완성된 날부터
+     한국 120일선·미국 200일선 아래 10거래일 연속 마감까지를 한 번으로 본다. 고점 = 그 사이 최고 종가.
+     한국은 시총 기준(없음/1조/2조/5조/10조)별로 따로 낸다. 미국은 현재 S&P500 전체(살아남은 종목이라 성공률이 부풀려짐).
+  3) 지금 살아 있는 정배열(한국은 시총 2조 이상)과 정배열 직전 종목.
 규칙은 2027-01-01 계산 전에 고정했다. 바꾸면 stats 의 의미가 달라진다.
 미국 수집이 실패하면 지난 값을 유지한다. 실행: leader_age_update.yml
 """
@@ -18,41 +19,70 @@ J = lambda f: json.load(open(os.path.join(DD, f), encoding='utf-8'))
 n1 = lambda x, d=1: None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
-def scan(W, K, name, sec, secrk, rank=None, top=200):
-    """W: 주봉 종가표, K: 지수 주봉"""
-    W = W.ffill(limit=3); M = {n: W.rolling(n, min_periods=int(n * .8)).mean() for n in (4, 13, 26, 52)}
-    al = (M[4] > M[13]) & (M[13] > M[26]) & (M[26] > M[52]); E, alive = [], []; idx = W.index
-    for c in W.columns:
-        v, A, m52, m4, m13, m26 = W[c].values, al[c].values, M[52][c].values, M[4][c].values, M[13][c].values, M[26][c].values
-        n, i, last = len(v), 52, -999
+def scan(P, K, name, sec, secrk, mas, endma, conv, mc=None, top=200):
+    """P: 일봉 종가표, K: 지수 일봉, mas: 정배열 이평(위→아래, 'E21'=지수이평), endma: 끝을 정하는 이평, mc: 일별 시총(억원)"""
+    P = P.ffill(limit=15); ix = P.index; n = len(ix); days = ix.values.astype('datetime64[D]').astype(int)
+    M = {m: (P.ewm(span=int(m[1:]), adjust=False, min_periods=int(m[1:])).mean() if isinstance(m, str) else P.rolling(m, min_periods=int(m * .9)).mean()) for m in mas}
+    al = pd.DataFrame(True, index=ix, columns=P.columns)
+    for x, y in zip(mas, mas[1:]): al &= M[x] > M[y]
+    Kv = K.values; E, alive, near = [], [], []
+    rk = mc.rank(axis=1, ascending=False) if mc is not None else None
+    sp = (np.maximum.reduce([M[m].values for m in conv]) - np.minimum.reduce([M[m].values for m in conv])) / P.values * 100
+    for ci, c in enumerate(P.columns):
+        v, A, me = P[c].values, al[c].values, M[endma][c].values
+        cap = mc[c].ffill(limit=15).values if mc is not None else None; rr = rk[c].values if mc is not None else None
+        ok = np.where(~np.isnan(me))[0]
+        if len(ok) < 130: continue
+        i = ok[0]; last = i  # 자료 시작 직후 60거래일은 이미 진행 중이던 추세일 수 있다
+        if A[i:i + 60].any():
+            while i < n and not (v[i] < me[i]): i += 1
+        ended = True; s = sec.get(c)
         while i < n:
-            if A[i]:
-                if i - last > 26 and (rank is None or rank[c].values[i] <= top):
-                    j, below, lost = i, 0, False
-                    while j < n - 1:
-                        j += 1
-                        if np.isnan(v[j]): j -= 1; lost = True; break
-                        below = below + 1 if v[j] < m52[j] else 0
-                        if below == 2: break
-                    done = below == 2 or lost; seg = v[i:j + 1]; p = i + int(np.nanargmax(seg))
-                    f = np.where(v[i:min(j, i + 52) + 1] >= 2 * v[i])[0]; s = sec.get(c); r = secrk[s].asof(idx[i]) if s in secrk else np.nan; r6 = secrk[s].asof(idx[i] - pd.Timedelta(weeks=26)) if s in secrk else np.nan
-                    E.append((done, p - i, j - i, (v[p] / v[i] - 1) * 100, (v[j] / v[i] - 1) * 100, (K.iloc[j] / K.iloc[i] - 1) * 100, r, r6, len(f) > 0))
-                    if not done:
-                        alive.append([c, name.get(c, c), s, idx[i].strftime('%Y-%m-%d'), j - i, n1((v[j] / v[i] - 1) * 100), n1((v[j] / v[p] - 1) * 100), j - p,
-                                      int(m4[j] < m13[j]), int(m4[j] < m26[j]), n1(secrk[s].iloc[-1], 0) if s in secrk else None])
-                    last = max(k for k in range(i, j + 1) if A[k]); i = j
-                else: last = i
-            i += 1
-    D = pd.DataFrame(E, columns=['done', 'wk', 'ewk', 'up', 'ret', 'ks', 'r', 'r6', 'fast']); D = D[D.done]
-    grp = {}
-    for k, q in (('all', D), ('u50', D[D.up >= 50]), ('u100', D[D.up >= 100]), ('u200', D[D.up >= 200]), ('fast', D[D.fast])):
-        grp[k] = dict(n=len(q), med=n1(q.wk.median()), w52=n1((q.wk <= 52).mean() * 100), w104=n1((q.wk <= 104).mean() * 100), w130=n1((q.wk <= 130).mean() * 100), max=int(q.wk.max()) if len(q) else None, up=n1(q.up.median()))
-    hz = [[a, int((q.wk >= a).sum()), int(((q.wk >= a) & (q.wk < a + 13)).sum())] for q in [D[D.up >= 100]] for a in range(0, 131, 13)]
+            if A[i] and not np.isnan(v[i]):
+                j, below, lost = i, 0, False
+                while j < n - 1:
+                    j += 1
+                    if np.isnan(v[j]): j -= 1; lost = True; break
+                    below = below + 1 if v[j] < me[j] else 0
+                    if below == 10: break
+                done = below == 10 or lost
+                starts = {}
+                for X in ((0, 10000, 20000, 50000, 100000) if cap is not None else (0,)):
+                    if X == 0: st = i if (rr is None or rr[i] <= top) else None
+                    else:
+                        z = np.where(A[i:j + 1] & (cap[i:j + 1] >= X))[0]; st = i + int(z[0]) if len(z) else None
+                    if st is None: continue
+                    p = st + int(np.nanargmax(v[st:j + 1])); r = secrk[s].asof(ix[st]) if s in secrk else np.nan; r6 = secrk[s].asof(ix[st] - pd.Timedelta(weeks=26)) if s in secrk else np.nan
+                    y1 = np.searchsorted(days, days[st] + 365); fast = np.nanmax(v[st:min(j, y1) + 1]) >= 2 * v[st]
+                    E.append((X, c, ix[st], done, (days[p] - days[st]) / 7, (days[j] - days[st]) / 7, (v[p] / v[st] - 1) * 100, (v[j] / v[st] - 1) * 100, (Kv[j] / Kv[st] - 1) * 100, r, r6, fast, cap[st] if cap is not None else np.nan, sp[st, ci]))
+                    starts[X] = (st, p)
+                if not done:
+                    X = 20000 if cap is not None else 0
+                    if X in starts:
+                        st, p = starts[X]; k = lambda m: M[m][c].values[j]
+                        alive.append([c, name.get(c, c), s, ix[st].strftime('%Y-%m-%d'), int((days[j] - days[st]) // 7), n1((v[j] / v[st] - 1) * 100), n1((v[j] / v[p] - 1) * 100), int((days[j] - days[p]) // 7),
+                                      int(k(mas[2]) < k(mas[3])), int(v[j] < me[j]), n1(secrk[s].iloc[-1], 0) if s in secrk else None, None if cap is None else int(round(cap[j])), None if cap is None else int(round(cap[st])), int(A[j]), j - st])
+                i = j + 1
+            else: i += 1
+        # 정배열 직전: 추세 밖, 장중단기 이평이 모여 있고(5% 안) 종가가 모두 위
+        j = n - 1
+        if not np.isnan(v[j]) and (cap is None or cap[j] >= 20000) and not any(a[0] == c for a in alive[-1:]) and sp[j, ci] <= 5 and all(v[j] > M[m][c].values[j] for m in conv) and not A[j]:
+            near.append([c, name.get(c, c), s, n1(sp[j, ci]), n1((v[j] / v[max(0, j - 120)] - 1) * 100), n1((v[j] / np.nanmax(v[max(0, j - 250):]) - 1) * 100), n1(secrk[s].iloc[-1], 0) if s in secrk else None, None if cap is None else int(round(cap[j]))])
+    F = pd.DataFrame(E, columns=['X', 'c', 's', 'done', 'wk', 'ewk', 'up', 'ret', 'ks', 'r', 'r6', 'fast', 'cap', 'sp']); D = F[F.done]; out = {}
     N = secrk.shape[1]; lo = N * .5
-    cond = []
-    for lab, m in (('모든 정배열', D.up > -999), ('업종 순위 10위 안', D.r <= 10), ('업종 순위 중간', (D.r > 10) & (D.r < lo)), ('업종 순위 아래쪽 절반', D.r >= lo), ('아래 절반에서 6개월 만에 20위 안으로', (D.r <= 20) & (D.r6 >= lo))):
-        q = D[m]; cond.append([lab, len(q), n1((q.up >= 50).mean() * 100), n1((q.up >= 100).mean() * 100), n1(q.ret.mean()), n1(q.ret.median()), n1(q.ks.mean())])
-    return dict(start=idx[52].strftime('%Y-%m'), end=idx[-1].strftime('%Y-%m-%d'), grp=grp, hz=hz, cond=cond), sorted(alive, key=lambda x: -(x[5] or 0))
+    for X, D1 in D.groupby('X'):
+        grp = {}
+        for k, q in (('all', D1), ('u50', D1[D1.up >= 50]), ('u100', D1[D1.up >= 100]), ('u200', D1[D1.up >= 200]), ('fast', D1[D1.fast])):
+            if not len(q): continue
+            grp[k] = dict(n=len(q), med=n1(q.wk.median()), q=[n1(q.wk.quantile(z)) for z in (.1, .25, .5, .75, .9)], w52=n1((q.wk <= 52).mean() * 100), w104=n1((q.wk <= 104.5).mean() * 100), max=n1(q.wk.max(), 0), up=n1(q.up.median()), ret=n1(q.ret.mean()), retm=n1(q.ret.median()), ks=n1(q.ks.mean()), win=n1((q.ret > q.ks).mean() * 100))
+        cond = []
+        for lab, m in (('모든 정배열', D1.up > -999), ('업종 순위 10위 안', D1.r <= 10), ('업종 순위 중간', (D1.r > 10) & (D1.r < lo)), ('업종 순위 아래쪽 절반', D1.r >= lo), ('아래 절반에서 6개월 만에 20위 안으로', (D1.r <= 20) & (D1.r6 >= lo)), ('이평선이 모인 곳에서 출발 (5% 안)', D1.sp <= 5), ('이평선 간격 5~10%', (D1.sp > 5) & (D1.sp <= 10)), ('이평선이 벌어진 채 출발 (10% 넘음)', D1.sp > 10)):
+            q = D1[m]
+            if len(q): cond.append([lab, len(q), n1((q.up >= 50).mean() * 100), n1((q.up >= 100).mean() * 100), n1(q.ret.mean()), n1(q.ret.median()), n1(q.ks.mean())])
+        b = D1[D1.up >= 50]
+        out[str(int(X))] = dict(grp=grp, cond=cond, open=int((~F[F.X == X].done).sum()), pts=[[n1(w), int(round(u)), int(f)] for w, u, f in zip(b.wk, b.up, b.fast)])
+    st0 = ix[0]; F.to_pickle('/tmp/leader_ep_%s.pkl' % ('kr' if mc is not None else 'us'))
+    return dict(start=D.s.min().strftime('%Y-%m'), end=ix[-1].strftime('%Y-%m-%d'), by=out), sorted(alive, key=lambda x: -(x[5] or 0)), sorted(near, key=lambda x: (x[6] is None, x[6] or 999))
 
 
 def sector(R):
@@ -84,12 +114,12 @@ def kr():
     # 시가총액으로 수익률을 잇는다. 가격제한폭을 넘는 하루 변화는 증자·합병이므로 0
     r = X.pct_change(fill_method=None); cap = pd.Series(np.where(dt < '2015-06-15', .16, .31), index=dt); r = r.mask(r.gt(cap, axis=0) | r.lt(-cap, axis=0), 0)
     gap = X.ffill().pct_change(fill_method=None); r = r.where(r.notna(), gap.where(X.notna())).clip(-.9, 3)
-    W = (1 + r.fillna(0)).cumprod().where(X.notna()).resample('W-FRI').last(); RK = X.resample('W-FRI').last().rank(axis=1, ascending=False)
+    P = (1 + r.fillna(0)).cumprod().where(X.notna())
     k = pd.Series({pd.Timestamp(d): c for d, c in J('kospi_historical.json')['data']})
     y = pd.Series({pd.Timestamp(c['time']): c['close'] for c in J('yahoo_dashboard.json')['data']['^KS11']['candles']})
-    K = pd.concat([k[k.index < y.index[0]], y]).sort_index().resample('W-FRI').last().reindex(W.index).ffill()
+    K = pd.concat([k[k.index < y.index[0]], y]).sort_index(); K = K[~K.index.duplicated()].reindex(P.index, method='ffill')
     m = J('kr_marketmap.json'); S = {x[0]: m['sectors'][x[3]] for x in m['stocks'] if x[3] is not None and 0 <= x[3] < len(m['sectors'])}
-    st, al = scan(W, K, C, S, rk, RK); return dict(sec=lv, stats=st, alive=al)
+    st, al, nr = scan(P, K, C, S, rk, [5, 10, 20, 60, 120], 120, [20, 60, 120], X); return dict(sec=lv, stats=st, alive=al, near=nr)
 
 
 def us():
@@ -104,8 +134,8 @@ def us():
     assert P.shape[1] > 400
     g = yf.download('^GSPC', start='2003-01-01', interval='1d', auto_adjust=False, progress=False)['Close']; g = g.iloc[:, 0] if hasattr(g, 'columns') else g; g.index = pd.to_datetime(g.index).tz_localize(None)
     r = P.pct_change(fill_method=None); R = pd.DataFrame({s: r[[c for c in P if S[c] == s]].mean(axis=1) for s in sorted({S[c] for c in P})})
-    lv, rk = sector(R); lv['cnt'] = [sum(S[c] == s for c in P) for s in lv['names']]; W = P.resample('W-FRI').last(); K = g.resample('W-FRI').last().reindex(W.index).ffill()
-    st, al = scan(W, K, NM, S, rk); return dict(sec=lv, stats=st, alive=al)
+    lv, rk = sector(R); lv['cnt'] = [sum(S[c] == s for c in P) for s in lv['names']]; K = g.reindex(P.index, method='ffill')
+    st, al, nr = scan(P, K, NM, S, rk, [5, 10, 'E21', 50, 100, 200], 200, [50, 100, 200]); return dict(sec=lv, stats=st, alive=al, near=nr)
 
 
 def main():
@@ -114,9 +144,9 @@ def main():
     try: out['us'] = us()
     except Exception as e: print(f'::warning::미국 수집 실패, 지난 값 유지: {e!r}')
     out['updated'] = pd.Timestamp.now('UTC').strftime('%Y-%m-%dT%H:%MZ')
-    t = OUT + '.tmp'; json.dump(out, open(t, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(t, OUT)
+    t = OUT + '.tmp'; json.dump(out, open(t, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), default=lambda v: v.item()); os.replace(t, OUT)
     for k in ('us', 'kr'):
-        if k in out: print(k, json.dumps(out[k]['stats'], ensure_ascii=False), out[k]['sec']['stay'], len(out[k]['alive']), out[k]['alive'][:12])
+        if k in out: print(k, json.dumps({x: {a: b for a, b in y.items() if a != 'pts'} for x, y in out[k]['stats'].get('by', {}).items()}, ensure_ascii=False), len(out[k]['alive']), out[k]['alive'][:8], len(out[k].get('near', [])))
     print(os.path.getsize(OUT))
 
 
