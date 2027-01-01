@@ -84,9 +84,16 @@ def main():
     # "이름" 기준으로 remap 한다. map 인덱스를 그대로 쓰면 과거 열과 어긋난다.
     hist = None
     rebuild = False
+    old_n = 0
     if OUT_PATH.exists():
         hist = json.loads(OUT_PATH.read_text(encoding="utf-8"))
-        if "_KOSPI" not in hist.get("sectors", []):
+        if hist.get("weight") != "prev":
+            log("[migrate] 당일 시총 가중 -> 전일 시총 가중: 전 구간 재빌드")
+            old_n = len(hist.get("dates", []))
+            hist = None
+            rebuild = True
+            sectors = map_sectors
+        elif "_KOSPI" not in hist.get("sectors", []):
             # 구 스키마 (_ALL 만 존재) — 시장 분리값이 과거에 없으므로 전 구간 재빌드
             log("[migrate] _KOSPI/_KOSDAQ 없음 -> 전 구간 재빌드")
             hist = None
@@ -115,7 +122,7 @@ def main():
     log(f"mapping: {len(code2sec)} stocks -> {n_sec} sectors (canonical order)")
 
     if hist is None:
-        hist = {"start": START_DATE, "sectors": sectors + PSEUDO,
+        hist = {"start": START_DATE, "weight": "prev", "sectors": sectors + PSEUDO,
                 "dates": [], "ret": [[] for _ in range(n_col)],
                 "val": [[] for _ in range(n_col)]}
 
@@ -149,9 +156,12 @@ def main():
                         si_list = (si, ALL)
                     if mkt_i is not None:
                         si_list = si_list + (mkt_i,)
+                    # 2027-01-01 수정: 무게는 '전일' 시총이어야 한다. 당일 시총(상승 반영 뒤)을 쓰면
+                    # 오른 종목의 무게가 매일 커져 지수가 위로 부풀려진다(업종 중앙값 연 +3~19%p).
+                    base = cap / (1 + rt / 100) if rt > -99 else cap
                     for i in si_list:
-                        sw[i] += cap
-                        swr[i] += cap * rt
+                        sw[i] += base
+                        swr[i] += base * rt
                         sv[i] += tv
                 hist["dates"].append(bas)
                 for i in range(n_col):
@@ -160,10 +170,13 @@ def main():
                 done += 1
                 if done % 50 == 0:
                     log(f"  {bas} done={done} rows={len(rows)}")
-                    OUT_PATH.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")),
-                                        encoding="utf-8")  # checkpoint
+                    if not rebuild:
+                        OUT_PATH.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")),
+                                            encoding="utf-8")  # checkpoint
         cur += timedelta(days=1)
 
+    if rebuild and len(hist["dates"]) < old_n - 2:
+        raise SystemExit(f"[ERROR] 재빌드가 덜 끝남 {len(hist['dates'])} < {old_n} — 기존 파일 유지")
     hist["updated"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     hist["last_date"] = hist["dates"][-1] if hist["dates"] else None
     OUT_PATH.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
