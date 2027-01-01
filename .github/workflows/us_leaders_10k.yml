@@ -1,8 +1,8 @@
-name: us-leaders-10k
+name: us-leaders-xom
 on:
   push:
     branches: [us-leaders-data]
-    paths: ['fetch_10k.py']
+    paths: ['fetch_xom.py']
 permissions:
   contents: write
 jobs:
@@ -21,7 +21,7 @@ jobs:
           [ -n "$SEC_CONTACT" ] || { echo "no contact found"; exit 1; }
           echo "::add-mask::$SEC_CONTACT"
           export SEC_CONTACT
-          python fetch_10k.py
+          python fetch_xom.py
       - if: always()
         run: |
           git config user.name "github-actions[bot]"
