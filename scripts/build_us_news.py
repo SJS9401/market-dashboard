@@ -29,7 +29,7 @@ def ev(k,key,days):
         u=[a for a in (x.get('u') or []) if isinstance(a,str) and a.startswith('http')]
         if c in('확인','추정') and not u: c='지식'
         if c=='확인' and all('sec.gov/' in z for z in u): c='추정'   # 공시만 있고 주가의 이유를 쓴 기사는 없음
-        o.append({a:b for a,b in dict(d=x['d'],x=x['x'].strip() if c!='미확인' else '',k=k2,s=int(x.get('s') or 0),c=c,u=u[:3],t=(x.get('t') or '')[:160],m=x.get('m') or '',key=1 if x['d'] in kd else 0).items() if b not in('',0,[])})
+        o.append({a:b for a,b in dict(d=x['d'],x=x['x'].strip() if c!='미확인' else '',k=k2,s=int(x.get('s') or 0),c=c,u=u[:3],t=(x.get('t') or '')[:160],m=x.get('m') or '',g=1 if x.get('g') and x.get('x') else 0,gx=(x.get('gx') or '') if x.get('g') else '',key=1 if x['d'] in kd else 0).items() if b not in('',0,[])})
     miss=kd-{x['d'] for x in o};o+=[dict(d=d,k='기타',c='미확인',key=1) for d in miss if d in S]
     o.sort(key=lambda x:x['d']);b={}
     for x in o:
