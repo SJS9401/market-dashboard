@@ -58,6 +58,15 @@ TR=json.load(open(OUT+'/tier.json'));L['d3'].append(('XOM','엑슨모빌','E','�
 NM={t:(n,k) for v in L.values() for t,n,k,_ in v}
 L={c:[(t,*NM[t],w) for T in('T1','T2') for t,w in v[T].items()] for c,v in TR.items()}
 used={};cyc=[]
+S50=C.rolling(50,min_periods=50).mean();HI=C.shift().rolling(252,min_periods=60).max()
+def start(t,a,end):
+    # 시세가 시작된 순서(2027-01-02 BT): 사이클 안에서 50일선>200일선이 된 첫날. 시작 전부터면 가장 앞(0), 그 안에서는 첫 52주 신고가 순
+    c=C[t].dropna();al=(S50[t]>S200[t]).reindex(c.index);q=al[al.index>=a]
+    w=c[(c.index>=a)&(c>HI[t].reindex(c.index))];h=ds(w.index[0]) if len(w) else '9999'
+    v=q.fillna(False).astype(bool).values;n=len(v)
+    for i in range(n):     # 뒤 60거래일 중 20일 넘게 깨져 있으면 이번 시세의 시작으로 보지 않는다
+        if v[i] and (i==0 or not v[i-1]) and (~v[i:i+60]).sum()<=20: return ['0' if i==0 and c.index[0]<pd.Timestamp(a) else ds(q.index[i]),h]
+    return ['9999',h]
 for cid,nm,sub,a,b in CY:
     end=pd.Timestamp(b)+pd.Timedelta(days=60);row=[]
     for t,name,kind,why in L[cid]:
@@ -72,7 +81,9 @@ for cid,nm,sub,a,b in CY:
             if D8[j]>=ds(st).replace('-','') and D8[i]<=ds(pk).replace('-',''): P.append([D8[i],D8[j],round((r[j][4]/r[i][4]-1)*100,1),round((max(x[4] for x in r[i:j+1])/r[i][4]-1)*100,1),j-i+1])
         fmt=lambda s:s[:4]+'-'+s[4:6]+'-'+s[6:]
         row.append(dict(t=t,n=name,k=kind,w=why,tier=1 if t in TR[cid]['T1'] else 2,rank=round(rk),s=ds(st),p=ds(pk),low=ds(low),g=round((c[pk]/c[st]-1)*100),gl=round((c[pk]/c[low]-1)*100),nq=round((NQ[ds(pk)]/NQ[ds(st)]-1)*100),d=int(((c.index>=st)&(c.index<=pk)).sum()),pt=[[fmt(x[0]),fmt(x[1])]+x[2:] for x in P]))
-    od=list(TR[cid]['T1'])+list(TR[cid]['T2']);row.sort(key=lambda x:od.index(x['t']));cyc.append(dict(id=cid,name=nm,sub=sub,a=a,b=b,ax=TR[cid]['ax'],miss=TR[cid]['miss'],nq=round((NQ[b]/NQ[a]-1)*100),L=row))
+    od=TR[cid].get('ord')      # BT 가 순서를 정하면 tier.json 의 ord 가 우선
+    for x in row: x['o']=start(x['t'],a,end)
+    row.sort(key=lambda x:(x['tier'],od.index(x['t']) if od and x['t'] in od else 99,x['o']));cyc.append(dict(id=cid,name=nm,sub=sub,a=a,b=b,ax=TR[cid]['ax'],miss=TR[cid]['miss'],nq=round((NQ[b]/NQ[a]-1)*100),L=row))
 q=lambda v:round(v,4 if v<20 else 2)
 for t,r in used.items():
     f=min(c['a'] for c in cyc for l in c['L'] if l['t']==t);f=ds(pd.Timestamp(f)-pd.Timedelta(days=420)).replace('-','');z=max(c['b'] for c in cyc for l in c['L'] if l['t']==t);z=ds(pd.Timestamp(z)+pd.Timedelta(days=400)).replace('-','')
