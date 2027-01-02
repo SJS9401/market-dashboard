@@ -56,7 +56,7 @@ def pt(r):
 # 2027-01-02 BT: 그 사이클의 핵심 포지션(Tier 1)과 파생 종목 중 매매할 만했던 것(Tier 2)만. 목록과 이유는 data/us_leaders/tier.json 이 원본
 TR=json.load(open(OUT+'/tier.json'));L['d3'].append(('XOM','엑슨모빌','E','고유가'))
 NM={t:(n,k) for v in L.values() for t,n,k,_ in v}
-L={c:[(t,*NM[t],w) for T in('T1','T2') for t,w in v[T].items()] for c,v in TR.items()}
+L={c:[(t,*NM[t],w) for T in('T1','T2','S') for t,w in v.get(T,{}).items()] for c,v in TR.items()}
 used={};cyc=[]
 S50=C.rolling(50,min_periods=50).mean();HI=C.shift().rolling(252,min_periods=60).max()
 def start(t,a,end):
@@ -80,7 +80,7 @@ for cid,nm,sub,a,b in CY:
         for i,j in pt(r):
             if D8[j]>=ds(st).replace('-','') and D8[i]<=ds(pk).replace('-',''): P.append([D8[i],D8[j],round((r[j][4]/r[i][4]-1)*100,1),round((max(x[4] for x in r[i:j+1])/r[i][4]-1)*100,1),j-i+1])
         fmt=lambda s:s[:4]+'-'+s[4:6]+'-'+s[6:]
-        row.append(dict(t=t,n=name,k=kind,w=why,tier=1 if t in TR[cid]['T1'] else 2,rank=round(rk),s=ds(st),p=ds(pk),low=ds(low),g=round((c[pk]/c[st]-1)*100),gl=round((c[pk]/c[low]-1)*100),nq=round((NQ[ds(pk)]/NQ[ds(st)]-1)*100),d=int(((c.index>=st)&(c.index<=pk)).sum()),pt=[[fmt(x[0]),fmt(x[1])]+x[2:] for x in P]))
+        row.append(dict(t=t,n=name,k=kind,w=why,tier=1 if t in TR[cid]['T1'] else 2 if t in TR[cid]['T2'] else 3,rank=round(rk),s=ds(st),p=ds(pk),low=ds(low),g=round((c[pk]/c[st]-1)*100),gl=round((c[pk]/c[low]-1)*100),nq=round((NQ[ds(pk)]/NQ[ds(st)]-1)*100),d=int(((c.index>=st)&(c.index<=pk)).sum()),pt=[[fmt(x[0]),fmt(x[1])]+x[2:] for x in P]))
     od=TR[cid].get('ord')      # BT 가 순서를 정하면 tier.json 의 ord 가 우선
     for x in row: x['o']=start(x['t'],a,end)
     row.sort(key=lambda x:(x['tier'],od.index(x['t']) if od and x['t'] in od else 99,x['o']));cyc.append(dict(id=cid,name=nm,sub=sub,a=a,b=b,ax=TR[cid]['ax'],miss=TR[cid]['miss'],nq=round((NQ[b]/NQ[a]-1)*100),L=row))
