@@ -49,7 +49,7 @@ button { font: inherit; cursor: pointer; }
 #nwT tr[data-d] { cursor: pointer; } #nwT tr[data-d]:hover td { background: #161b22; } #nwT tr.sel td { background: #2b2a1a; } #nwT tr.big td:first-child { border-left: 3px solid #f2cc60; }
 #nwT .kd { display: inline-block; padding: 0 6px; margin-right: 5px; border-radius: 4px; font-size: 11.5px; font-weight: 700; color: #fff; background: #57606a; } #nwT .kd.p { background: #b3261e; } #nwT .kd.n { background: #1f5fd0; } #nwT .kd.e { background: #6b4fbb; } #nwT .kd.f { background: #3d444d; }
 #nwT .q { color: #8b949e; font-size: 11.5px; margin-left: 4px; } #nwT .dt td { background: #0f141a; text-align: left; white-space: normal; line-height: 1.75; } #nwT .dt a { display: block; } #nwT .no { color: #6e7681; }
-@media (max-width: 700px) { #nwT .h { display: none; } #nwT th, #nwT td { padding: 5px 6px; } }
+@media (max-width: 700px) { #bS button { padding: 3px 5px; font-size: 10.5px; } #nwT .h { display: none; } #nwT th, #nwT td { padding: 5px 6px; } }
 .now { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 9px 12px; margin: 10px 0 8px; line-height: 1.7; }
 .now b { color: #f0f6fc; }
 .lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; color: #8b949e; }
@@ -86,7 +86,8 @@ details summary { cursor: pointer; color: #8b949e; }
   <div style="height:8px"></div>
   <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div id="fA"></div><div class="tip" id="tS"></div></div>
   <div id="fQ"></div>
-  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span>이평선 5SMA(검정) · 10SMA(파랑) · 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
+  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span><i style="background:#d68a8a"></i>매매 구간 (정리된 종목만. 켜면 PT · 주도 구간 대신 표시)</span><span>이평선 5SMA(검정) · 10SMA(파랑) · 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
+  <div id="zn" style="margin:10px 0"></div>
   <div id="nw"><div class="hd" id="nwH"></div><div id="nwT"></div></div>
   <div class="now" id="info"></div>
   <div class="tw"><table id="tb"></table></div>
@@ -101,6 +102,7 @@ details summary { cursor: pointer; color: #8b949e; }
 const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pct = v => (v = v || 0, '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toLocaleString('ko-KR') + '%</span>');
 const KIND = { E: '실적', T: '테마', '?': '미확인' };
 const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
+let ZN = {}, ZON = true; const zk = () => { const c = IDX.cycles[cyi], z = ZN[c.id + '_' + c.L[sti].t]; return z ? z.z : null; }, zcol = o => zk().filter(z => o.pos[z.s] != null).map(z => [o.pos[z.s], o.pos[z.e], 'rgba(214,48,49,0.24)']);
 let PRE = null, IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
 const cache = {}; let QF = {};
 // ---------- 날짜별 뉴스 · 공시 · 경제지표 (data/us_leaders/news/<사이클>_<티커 | IDX>.json) ----------
@@ -180,7 +182,7 @@ function hover(o, tip, extra) { o.ch.subscribeCrosshairMove(p => { const i = p.t
   tip.innerHTML = '<b>' + fmt(r[0]) + '</b> 종가 ' + r[4].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' <b style="color:' + (c >= 0 ? '#c00' : '#03c') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</b>' + extra(r[0], r, j); }); }
 function drawI() {
   const keep = I && I.ch.timeScale().getVisibleLogicalRange(); if (I) { I.ro.disconnect(); const x = I.ch; I = null; x.remove(); }
-  const R = PRE[KEY].bars.concat(DATA[KEY]), box = $('cI'); I = mk(box, R, o => o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
+  const R = PRE[KEY].bars.concat(DATA[KEY]), box = $('cI'); I = mk(box, R, o => ZON && zk() ? zcol(o) : o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
   const by = {}; PRE[KEY].sig.concat(SIG[KEY].sig).forEach(([d, c, t]) => (by[d] = by[d] || []).push([c, t]));
   const nm = {}; SIG.defs.forEach(x => nm[x[0]] = x[1]);
   const marks = I.marks = () => { const m = SIGM === 'news' && NI ? nmarks(NI).filter(x => I.pos[x.time] != null) : []; if (SIGM === 'core' || SIGM === 'all') Object.keys(by).sort().forEach(d => { if (I.pos[d] == null) return; const a = by[d].map(x => x[0]).filter(c => SIGM === 'core' ? CORE.has(c) : c !== 'RD' && c !== 'RT'); [['belowBar', '#c00000', 'arrowUp', a.filter(c => c[0] === 'B')], ['aboveBar', '#0033cc', 'arrowDown', a.filter(c => c[0] !== 'B')]].forEach(([p, col, s, l]) => l.length && m.push({ time: d, position: p, color: col, shape: s, text: l.join('·') })); }); I.cs.setMarkers(m); };
@@ -190,15 +192,18 @@ function drawI() {
   $('bI').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.k) { KEY = b.dataset.k; drawI(); } else { SIGM = b.dataset.s; marks(); $('bI').querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); } });
   if (keep) { lock = true; I.ch.timeScale().setVisibleLogicalRange(keep); setTimeout(() => lock = false, 0); }
 }
+function zInfo(Z, R) { const e = $('zn'); if (!Z) { e.innerHTML = ''; return; } const P = Object.fromEntries(R.map(r => [r[0], r[4]])), N = Object.fromEntries(PRE.IXIC.bars.concat(DATA.IXIC).map(r => [r[0], r[4]])), ks = R.map(r => r[0]); let f = 1;
+  const h = Z.map(z => { const g = P[z.e] / P[z.s]; f *= g; return '<tr><td class="l"><b>' + z.n + '</b></td><td>' + fmt(z.s) + ' → ' + fmt(z.e) + '</td><td>' + pct(+((g - 1) * 100).toFixed(1)) + '</td><td>' + pct(+((N[z.e] / N[z.s] - 1) * 100).toFixed(1)) + '</td><td>' + (ks.indexOf(z.e) - ks.indexOf(z.s)) + '일</td><td class="l w"><b class="up">매수</b> ' + z.in + '<br><b class="dn">매도</b> ' + z.out + '</td></tr>'; }).join('');
+  e.innerHTML = '<div class="tw"><table><tr><th class="l">매매 구간</th><th>매수 → 매도 (종가)</th><th>수익률</th><th>나스닥</th><th>보유 거래일</th><th class="l">이유</th></tr>' + h + '<tr><td class="l"><b>누적</b></td><td></td><td>' + pct(Math.round((f - 1) * 100)) + '</td><td></td><td></td><td class="l mut">구간을 이어서 모두 재투자했을 때 · 비용 제외 · 지난 차트를 보고 정한 스윙 관점의 구간</td></tr></table></div>'; }
 let req = 0;
 async function drawS() {
   const cy = IDX.cycles[cyi], L = cy.L[sti], my = ++req; const R = cache[L.t] || (cache[L.t] = await fetch('data/us_leaders/' + L.t + '.json').then(r => r.json())); if (my !== req) return;
   if (S) { S.ro.disconnect(); const x = S.ch; S = null; x.remove(); }
-  S = mk($('cS'), R, o => [[o.pos[L.s], o.pos[L.p], 'rgba(255,190,0,0.22)']].concat(o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)'])), true); S.L = L; finA(L);
-  S.mk0 = [{ time: L.s, position: 'belowBar', color: '#7A5C00', shape: 'arrowUp', text: '조건 충족' }].concat(S.pt.filter(z => S.R[z[0]][0] <= L.p && S.R[z[1]][0] >= L.s).map(z => ({ time: S.R[z[0]][0], position: 'belowBar', color: '#003c9e', shape: 'circle', text: 'PT' })), [{ time: L.p, position: 'aboveBar', color: '#111', shape: 'arrowDown', text: '최고 종가' }]).sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0); S.cs.setMarkers(S.mk0); nclick(S, 'S'); nwLoad();
+  S = mk($('cS'), R, o => ZON && zk() ? zcol(o) : [[o.pos[L.s], o.pos[L.p], 'rgba(255,190,0,0.22)']].concat(o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)'])), true); S.L = L; finA(L);
+  const Zs = zk(); S.mk0 = ZON && Zs ? Zs.flatMap(z => [{ time: z.s, position: 'belowBar', color: '#c00000', shape: 'arrowUp', text: z.n + ' 매수' }, { time: z.e, position: 'aboveBar', color: '#0033cc', shape: 'arrowDown', text: z.n + ' 매도' }]) : [{ time: L.s, position: 'belowBar', color: '#7A5C00', shape: 'arrowUp', text: '조건 충족' }].concat(S.pt.filter(z => S.R[z[0]][0] <= L.p && S.R[z[1]][0] >= L.s).map(z => ({ time: S.R[z[0]][0], position: 'belowBar', color: '#003c9e', shape: 'circle', text: 'PT' })), [{ time: L.p, position: 'aboveBar', color: '#111', shape: 'arrowDown', text: '최고 종가' }]).sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0); S.cs.setMarkers(S.mk0); nclick(S, 'S'); nwLoad();
   hover(S, $('tS'), (d, r) => ' · 거래대금 ' + (r[4] * r[5] / 1e8).toFixed(1) + '억 달러' + ntip(NS, d));
   $('tS').innerHTML = '';
-  $('bS').innerHTML = '<button data-m="-1">◀ 이전 종목</button><button class="on" style="cursor:default">' + L.t + ' ' + L.n + '</button><button data-m="1">다음 종목 ▶</button><button data-m="f">구간 맞춤</button>';
+  $('bS').innerHTML = '<button data-m="-1">◀ 이전 종목</button><button class="on" style="cursor:default">' + L.t + ' ' + L.n + '</button><button data-m="1">다음 종목 ▶</button><button data-m="f">구간 맞춤</button>' + (Zs ? '<button data-z' + (ZON ? ' class="on"' : '') + '>매매 구간</button>' : ''); zInfo(Zs, R); if (I) requestAnimationFrame(I.shade); const zb = $('bS').querySelector('[data-z]'); if (zb) zb.onclick = () => { ZON = !ZON; drawS(); };
   $('bS').querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'f' ? fit() : step(+b.dataset.m));
   $('info').innerHTML = '<b>' + L.n + ' (' + L.t + ')</b> <span class="tag">Tier ' + L.tier + '</span>' + badge(L) + ' <span class="tag ' + L.k + '">' + KIND[L.k] + '</span> ' + L.w + '<br>조건 충족 ' + fmt(L.s) + ' → 최고 종가 ' + fmt(L.p) + ' · <b>' + pct(L.g) + '</b> (같은 기간 나스닥 ' + pct(L.nq) + ') · ' + L.d + '거래일 · 거래대금 순위 중앙값 ' + L.rank + '위<br>시가총액(달러) ' + caps(L.f) + ' · 하루 거래대금 ' + L.f.v + '억 달러 · 매출 ' + gr(L.f.r) + ' · ' + (L.f.k === 'N' ? '순이익 ' : '영업이익 ') + opg(L.f) + ' <span class="mut">(중앙값)</span>' + chk(L) + xp(L) +
     '<br>종목 PT ' + L.pt.length + '번: ' + (L.pt.map(p => fmt(p[0]).slice(2) + '~' + fmt(p[1]).slice(2) + ' ' + pct(p[2]) + ' <span class="mut">(최대 ' + (p[3] >= 0 ? '+' : '') + p[3] + '%)</span>').join(' · ') || '없음'); fit();
@@ -258,7 +263,7 @@ function people() {
   $('v-people').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t.split(',')));
 }
 const J = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json'), J('data/us_leaders/pre.json'), J('data/us_leaders/fin.json'), J('data/us_leaders/qfin.json').catch(() => ({}))]).then(([a, b, c, d, F, Q]) => { QF = Q;
+Promise.all([J('data/market_timing_ohlc.json'), J('data/ibd_signals.json'), J('data/us_leaders/index.json'), J('data/us_leaders/pre.json'), J('data/us_leaders/fin.json'), J('data/us_leaders/qfin.json').catch(() => ({})), J('data/us_leaders/zones.json').catch(() => ({}))]).then(([a, b, c, d, F, Q, Z]) => { QF = Q; ZN = Z;
   c.cycles.forEach(cy => cy.L.forEach(l => { l.f = F[cy.id + '|' + l.t] || {}; }));
   PRE = d; DATA = a.data; SIG = b; IDX = c; cyi = c.cycles.length - 1; menu(); people(); drawI(); drawS();
   $('defs').innerHTML = SIG.defs.map(([x, n, d]) => '<div><b style="color:' + (x[0] === 'B' || x === 'RD' ? '#ff6b6b' : '#5c9dff') + '">' + x + '</b> ' + n + ' <span class="mut">— ' + d + '</span></div>').join('');
