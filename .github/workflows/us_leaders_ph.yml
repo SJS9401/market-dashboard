@@ -1,0 +1,29 @@
+name: us-leaders-ph
+on:
+  push:
+    branches: [us-leaders-data]
+    paths: ['fetch_ph.py']
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests yfinance lxml html5lib
+      - name: fetch
+        run: |
+          git fetch -q --filter=tree:0 --unshallow origin main:refs/remotes/origin/main || git fetch -q --filter=tree:0 origin main:refs/remotes/origin/main
+          SEC_CONTACT=$(git log origin/main --format=%ae | grep -m1 '@gmail.com$' || true)
+          [ -n "$SEC_CONTACT" ] || { echo "no contact found"; exit 1; }
+          echo "::add-mask::$SEC_CONTACT"
+          export SEC_CONTACT
+          python fetch_ph.py
+      - if: always()
+        run: |
+          cp out_fin/news8k_b.json.gz /tmp/ && git clone -q --depth 1 -b us-leaders-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/c && cd /tmp/c && cp /tmp/news8k_b.json.gz out_fin/
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add out_fin && git commit -q -m "news8k_b.json.gz [skip ci]" && for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
