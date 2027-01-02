@@ -179,8 +179,13 @@ function mk(box, R, zones, log) {
 // 두 차트 연동: 미국 거래일이 같으므로 날짜 → 봉 번호 차이만큼 옮긴다
 function off() { return I && S ? I.pos[S.R[0][0]] || 0 : 0; }
 function sync(src) { if (lock || !I || !S) return; const vr = src.ch.timeScale().getVisibleLogicalRange(); if (!vr) return; lock = true; const d = off(), t = src === I ? S : I, k = src === I ? -d : d; t.ch.timeScale().setVisibleLogicalRange({ from: vr.from + k, to: vr.to + k }); setTimeout(() => lock = false, 0); }
-function hover(o, tip, extra) { o.ch.subscribeCrosshairMove(p => { const i = p.time ? o.pos[p.time] : null; const j = i == null ? o.R.length - 1 : i, r = o.R[j], q = o.R[j - 1] || r, c = (r[4] / q[4] - 1) * 100;
-  tip.innerHTML = '<b>' + fmt(r[0]) + '</b> 종가 ' + r[4].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' <b style="color:' + (c >= 0 ? '#c00' : '#03c') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</b>' + extra(r[0], r, j); }); }
+let xl = false;
+// 두 차트 크로스헤어 동기화: 한쪽에서 가리킨 날짜를 다른 쪽에도 세로선 · 설명으로 표시
+function xsync(src, time) { if (xl) return; const o = src === I ? S : src === S ? I : null; if (!o || !o.tip) return; xl = true;
+  try { const i = time ? o.pos[time] : null; if (i == null) o.ch.clearCrosshairPosition(); else o.ch.setCrosshairPosition(o.R[i][4], time, o.cs); o.tip(i == null ? null : time); } finally { xl = false; } }
+function hover(o, tip, extra) { o.tip = time => { const i = time ? o.pos[time] : null, j = i == null ? o.R.length - 1 : i, r = o.R[j], q = o.R[j - 1] || r, c = (r[4] / q[4] - 1) * 100;
+  tip.innerHTML = '<b>' + fmt(r[0]) + '</b> 종가 ' + r[4].toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + ' <b style="color:' + (c >= 0 ? '#c00' : '#03c') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</b>' + extra(r[0], r, j); };
+  o.ch.subscribeCrosshairMove(p => { if (xl || (!p.sourceEvent && p.point)) return; o.tip(p.time); xsync(o, p.time); }); }
 function drawI() {
   const keep = I && I.ch.timeScale().getVisibleLogicalRange(); if (I) { I.ro.disconnect(); const x = I.ch; I = null; x.remove(); }
   const R = PRE[KEY].bars.concat(DATA[KEY]), box = $('cI'); I = mk(box, R, o => ZON && zk() ? zcol(o) : o.pt.map(z => [z[0], z[1], 'rgba(31,111,235,0.20)']), false);
