@@ -7,8 +7,8 @@ from datetime import datetime,timezone,date,timedelta
 from zoneinfo import ZoneInfo
 W,B=sys.argv[1:3];H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');O=H+'/data/us_leaders/news';os.makedirs(O,exist_ok=True)
 K=json.load(open(W+'/key.json'));IK=json.load(open(W+'/ikey.json'));F=json.load(gzip.open(B+'/news8k.json.gz')) if os.path.exists(B+'/news8k.json.gz') else {};E=json.load(gzip.open(B+'/econ.json.gz')) if os.path.exists(B+'/econ.json.gz') else None
-if os.path.exists(B+'/news8k_b.json.gz'):     # 나중에 더한 종목 · 기간
-    for k_,v_ in json.load(gzip.open(B+'/news8k_b.json.gz')).items(): s_={x['u'] for x in F.get(k_,[])};F[k_]=F.get(k_,[])+[x for x in v_ if x['u'] not in s_]
+for f_ in('news8k_b','news8k_ph'):     # 나중에 더한 종목 · 기간
+    for k_,v_ in (json.load(gzip.open(f'{B}/{f_}.json.gz')) if os.path.exists(f'{B}/{f_}.json.gz') else {}).items(): s_={x['u'] for x in F.get(k_,[])};F[k_]=F.get(k_,[])+[x for x in v_ if x['u'] not in s_]
 IT={'1.01':'중요 계약','1.02':'계약 종료','1.03':'파산','2.01':'인수 · 매각 완료','2.02':'실적 발표','2.03':'차입','2.05':'구조조정','2.06':'손상차손','3.02':'주식 발행','4.02':'회계 정정','5.02':'임원 변경','5.03':'정관 변경','5.07':'주주총회 결과','7.01':'회사 발표','8.01':'회사 발표','12':'실적 발표','9':'회사 발표','5':'회사 발표','2':'인수 · 매각 완료'}
 FM={'10-Q':'분기보고서','10-K':'연간보고서','10-K405':'연간보고서','20-F':'연간보고서','40-F':'연간보고서','6-K':'회사 발표'}
 def name(r):

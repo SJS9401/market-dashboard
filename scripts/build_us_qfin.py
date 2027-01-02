@@ -13,6 +13,7 @@ A=sys.argv[1];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','da
 E=Sec(A);X=json.load(open(O+'/index.json'));K=json.load(gzip.open(A+'/k10.json.gz'));K2=json.load(gzip.open(A+'/k10b.json.gz'));K['O']={**K['O'],**K2['O']};Z=json.load(open(A+'/yf2.json'))['d']
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'build_us_fin.py'),encoding='utf-8').read()
 FA=eval(re.search(r'^FA=(\{.*?\}\})$',src,re.S|re.M)[1])
+RQ,RY=(eval(re.search(r'^'+k+r'=(\{.*?\]\})$',src,re.S|re.M)[1]) for k in('RQ','RY'))
 BAD=[]
 FU={'BB':(1e3,'USD'),'BIDU':(1e3,'CNY'),'CHKP':(1e3,'USD'),'NOK':(1,'EUR'),'ERIC':(1,'SEK')}
 mil=lambda v:None if v is None else round(v/1e6,1)
@@ -164,6 +165,9 @@ for t in sorted({l['t'] for c in X['cycles'] for l in c['L']}):
         if len(s)==4 and abs(sum(s)/v[1]-1)>.05: chk.append((t,v[0],v[1],round(sum(s))))
         # 세 분기만 있으면 나머지 한 분기가 말이 되는지
         if len(s)==3 and not .1<(v[1]-sum(s))/v[1]<.5: chk.append((t,v[0],v[1],'3Q',round(sum(s))))
+for t,R in RQ.items():      # 그때 발표한 값으로 바꾼다 (build_us_fin.py 의 RQ · RY)
+    if t in out:
+        for k,w in(('q',R),('y',RY[t])): m={e:[e,r,n,r0,n0,'N'] for e,r,n,r0,n0 in w};out[t][k]=[m.get(v[0],v) for v in out[t][k]]
 from datetime import date as _d
 for v in out.values():     # 같은 기간이 끝 날짜만 며칠 다르게 두 번 들어온 줄 빼기
     for k,g in(('y',200),('q',45)):

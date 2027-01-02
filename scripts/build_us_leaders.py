@@ -54,6 +54,7 @@ def pt(r):
     if on: out.append((st,len(r)-1))
     return out
 # 2027-01-02 BT: 그 사이클의 핵심 포지션(Tier 1)과 파생 종목 중 매매할 만했던 것(Tier 2)만. 목록과 이유는 data/us_leaders/tier.json 이 원본
+L['c5']+=[('PFE','화이자','E','코로나 백신 · 먹는 치료제')]   # 2027-01-02 BT. 바이오엔테크(115위) · 리제네론(86위)은 거래대금 80위 밖이라 뺌
 TR=json.load(open(OUT+'/tier.json'));L['d3'].append(('XOM','엑슨모빌','E','고유가'))
 NM={t:(n,k) for v in L.values() for t,n,k,_ in v}
 L={c:[(t,*NM[t],w) for T in('T1','T2','S') for t,w in v.get(T,{}).items()] for c,v in TR.items()}
