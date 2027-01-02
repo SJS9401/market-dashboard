@@ -164,6 +164,13 @@ for t in sorted({l['t'] for c in X['cycles'] for l in c['L']}):
         if len(s)==4 and abs(sum(s)/v[1]-1)>.05: chk.append((t,v[0],v[1],round(sum(s))))
         # 세 분기만 있으면 나머지 한 분기가 말이 되는지
         if len(s)==3 and not .1<(v[1]-sum(s))/v[1]<.5: chk.append((t,v[0],v[1],'3Q',round(sum(s))))
+from datetime import date as _d
+for v in out.values():     # 같은 기간이 끝 날짜만 며칠 다르게 두 번 들어온 줄 빼기
+    for k,g in(('y',200),('q',45)):
+        r=[]
+        for x in v.get(k) or []:
+            if not(r and (_d.fromisoformat(x[0])-_d.fromisoformat(r[-1][0])).days<g): r.append(x)
+        v[k]=r
 json.dump(out,open(O+'/qfin.json','w'),separators=(',',':'))
 print('뺀 값',len(BAD),*BAD,sep='\n ');print('종목',len(out),'크기',os.path.getsize(O+'/qfin.json')//1024,'KB');print('연간-분기 합 불일치',len(chk),*chk,sep='\n ')
 for c in X['cycles']:

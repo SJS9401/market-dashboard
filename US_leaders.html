@@ -86,7 +86,7 @@ details summary { cursor: pointer; color: #8b949e; }
   <div style="height:8px"></div>
   <div class="chart" id="cS"><canvas class="sh"></canvas><div class="bars" id="bS"></div><div id="fA"></div><div class="tip" id="tS"></div></div>
   <div id="fQ"></div>
-  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span><i style="background:#d68a8a"></i>매매 구간 (정리된 종목만. 켜면 PT · 주도 구간 대신 표시)</span><span>이평선 5SMA(검정) · 10SMA(파랑) · 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
+  <div class="lg"><span><i style="background:#7ba0d8"></i>PT 구간 (지수 · 종목 같은 규칙)</span><span><i style="background:#e0b64a"></i>종목 차트: 주도 구간 (조건 충족일 → 최고 종가)</span><span><i style="background:#d68a8a"></i>매매 구간 (켜면 PT · 주도 구간 대신 표시 · 초안의 회색 = 수익이 작거나 손실인 신호)</span><span>이평선 5SMA(검정) · 10SMA(파랑) · 21EMA(노랑) · 50SMA(보라) · 200SMA(빨강)</span><span>두 차트는 같이 움직입니다</span></div>
   <div id="zn" style="margin:10px 0"></div>
   <div id="nw"><div class="hd" id="nwH"></div><div id="nwT"></div></div>
   <div class="now" id="info"></div>
@@ -102,7 +102,7 @@ details summary { cursor: pointer; color: #8b949e; }
 const $ = id => document.getElementById(id), fmt = s => s.replace(/-/g, '/'), pct = v => (v = v || 0, '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toLocaleString('ko-KR') + '%</span>');
 const KIND = { E: '실적', T: '테마', '?': '미확인' };
 const CORE = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'S1', 'S2', 'S5', 'S9', 'CB']);
-let ZN = {}, ZON = true; const zk = () => { const c = IDX.cycles[cyi], z = ZN[c.id + '_' + c.L[sti].t]; return z ? z.z : null; }, zcol = o => zk().filter(z => o.pos[z.s] != null).map(z => [o.pos[z.s], o.pos[z.e], 'rgba(214,48,49,0.24)']);
+let ZN = {}, ZON = true; const zk = () => { const c = IDX.cycles[cyi], z = ZN[c.id + '_' + c.L[sti].t]; return z && z.z.length ? z.z : null; }, zall = () => { const c = IDX.cycles[cyi]; return ZN[c.id + '_' + c.L[sti].t]; }, zcol = o => zk().filter(z => o.pos[z.s] != null).map(z => [o.pos[z.s], o.pos[z.e], 'rgba(214,48,49,0.24)']).concat((zall().x || []).filter(z => o.pos[z[0]] != null && o.pos[z[1]] != null).map(z => [o.pos[z[0]], o.pos[z[1]], 'rgba(70,70,70,0.20)']));
 let PRE = null, IDX = null, SIG = null, DATA = null, KEY = 'IXIC', SIGM = 'core', cyi = 0, sti = 0, I = null, S = null, lock = false;
 const cache = {}; let QF = {};
 // ---------- 날짜별 뉴스 · 공시 · 경제지표 (data/us_leaders/news/<사이클>_<티커 | IDX>.json) ----------
@@ -171,6 +171,7 @@ function mk(box, R, zones, log) {
     const vr = ts.getVisibleLogicalRange(); if (!vr) return; c.beginPath(); c.rect(0, 0, W - (ch.priceScale('right').width() || 74), H - (ts.height() || 28)); c.clip();
     const lo = Math.floor(vr.from) - 1, hi = Math.ceil(vr.to) + 1, bs = ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0);
     zones(o).forEach(([a, b, col]) => { if (b < lo || a > hi) return; const x0 = ts.logicalToCoordinate(a) - bs / 2, x1 = ts.logicalToCoordinate(b) + bs / 2; c.fillStyle = col; c.fillRect(x0, 0, Math.max(1, x1 - x0), H); }); };
+  const sh0 = o.shade; o.shade = () => { try { sh0(); } catch (e) { /* 종목을 빨리 넘길 때 이미 닫힌 차트 */ } };
   o.ro = new ResizeObserver(() => requestAnimationFrame(() => { o.shade(); if (o === S) finQ(); })); o.ro.observe(box);
   ch.timeScale().subscribeVisibleLogicalRangeChange(() => { requestAnimationFrame(o.shade); sync(o); if (o === S) requestAnimationFrame(finQ); });
   return o;
@@ -194,7 +195,7 @@ function drawI() {
 }
 function zInfo(Z, R) { const e = $('zn'); if (!Z) { e.innerHTML = ''; return; } const P = Object.fromEntries(R.map(r => [r[0], r[4]])), N = Object.fromEntries(PRE.IXIC.bars.concat(DATA.IXIC).map(r => [r[0], r[4]])), ks = R.map(r => r[0]); let f = 1;
   const h = Z.map(z => { const g = P[z.e] / P[z.s]; f *= g; return '<tr><td class="l"><b>' + z.n + '</b></td><td>' + fmt(z.s) + ' → ' + fmt(z.e) + '</td><td>' + pct(+((g - 1) * 100).toFixed(1)) + '</td><td>' + pct(+((N[z.e] / N[z.s] - 1) * 100).toFixed(1)) + '</td><td>' + (ks.indexOf(z.e) - ks.indexOf(z.s)) + '일</td><td class="l w"><b class="up">매수</b> ' + z.in + '<br><b class="dn">매도</b> ' + z.out + '</td></tr>'; }).join('');
-  e.innerHTML = '<div class="tw"><table><tr><th class="l">매매 구간</th><th>매수 → 매도 (종가)</th><th>수익률</th><th>나스닥</th><th>보유 거래일</th><th class="l">이유</th></tr>' + h + '<tr><td class="l"><b>누적</b></td><td></td><td>' + pct(Math.round((f - 1) * 100)) + '</td><td></td><td></td><td class="l mut">구간을 이어서 모두 재투자했을 때 · 비용 제외 · 지난 차트를 보고 정한 스윙 관점의 구간</td></tr></table></div>'; }
+  const q = zall(), X = q.x || [], dr = q.by !== 'BT'; e.innerHTML = '<div class="tw"><table><tr><th class="l">매매 구간' + (dr ? ' <span class="tag T">초안 · BT 검수 전</span>' : ' <span class="tag H">BT 확정</span>') + '</th><th>매수 → 매도 (종가)</th><th>수익률</th><th>나스닥</th><th>보유 거래일</th><th class="l">이유</th></tr>' + h + '<tr><td class="l"><b>누적</b></td><td></td><td>' + pct(Math.round((f - 1) * 100)) + '</td><td></td><td></td><td class="l mut">구간을 이어서 모두 재투자했을 때 · 비용 제외 · ' + (dr ? '규칙이 낸 신호 중 +15% 이상만 번호를 붙인 것이라 실제 성적이 아님. 나머지 신호 ' + X.length + '번(회색)은 평균 ' + (X.length ? (X.reduce((a, x) => a + x[2], 0) / X.length).toFixed(1) : 0) + '%' : '지난 차트를 보고 정한 스윙 관점의 구간') + '</td></tr></table></div>'; }
 let req = 0;
 async function drawS() {
   const cy = IDX.cycles[cyi], L = cy.L[sti], my = ++req; const R = cache[L.t] || (cache[L.t] = await fetch('data/us_leaders/' + L.t + '.json').then(r => r.json())); if (my !== req) return;
@@ -208,7 +209,7 @@ async function drawS() {
   $('info').innerHTML = '<b>' + L.n + ' (' + L.t + ')</b> <span class="tag">Tier ' + L.tier + '</span>' + badge(L) + ' <span class="tag ' + L.k + '">' + KIND[L.k] + '</span> ' + L.w + '<br>조건 충족 ' + fmt(L.s) + ' → 최고 종가 ' + fmt(L.p) + ' · <b>' + pct(L.g) + '</b> (같은 기간 나스닥 ' + pct(L.nq) + ') · ' + L.d + '거래일 · 거래대금 순위 중앙값 ' + L.rank + '위<br>시가총액(달러) ' + caps(L.f) + ' · 하루 거래대금 ' + L.f.v + '억 달러 · 매출 ' + gr(L.f.r) + ' · ' + (L.f.k === 'N' ? '순이익 ' : '영업이익 ') + opg(L.f) + ' <span class="mut">(중앙값)</span>' + chk(L) + xp(L) +
     '<br>종목 PT ' + L.pt.length + '번: ' + (L.pt.map(p => fmt(p[0]).slice(2) + '~' + fmt(p[1]).slice(2) + ' ' + pct(p[2]) + ' <span class="mut">(최대 ' + (p[3] >= 0 ? '+' : '') + p[3] + '%)</span>').join(' · ') || '없음'); fit();
 }
-function fit() { const L = IDX.cycles[cyi].L[sti], a = S.pos[L.s], b = S.pos[L.p], p = Math.max(35, (b - a) * .18); lock = true; S.ch.timeScale().setVisibleLogicalRange({ from: a - p, to: b + p }); const d = off(); I.ch.timeScale().setVisibleLogicalRange({ from: a - p + d, to: b + p + d }); setTimeout(() => lock = false, 0); }
+function fit() { const L = IDX.cycles[cyi].L[sti], zz = zk() || [], xs = ((zall() || {}).x || []).map(z => S.pos[z[0]]).filter(x => x != null), a = Math.min(S.pos[L.s], ...(ZON ? xs : []), ...zz.map(z => S.pos[z.s]).filter(x => x != null)), b = Math.max(S.pos[L.p], ...zz.map(z => S.pos[z.e]).filter(x => x != null)), p = Math.max(35, (b - a) * .18); lock = true; S.ch.timeScale().setVisibleLogicalRange({ from: a - p, to: b + p }); const d = off(); I.ch.timeScale().setVisibleLogicalRange({ from: a - p + d, to: b + p + d }); setTimeout(() => lock = false, 0); }
 function step(k) { const n = IDX.cycles.length; sti += k; if (sti < 0) { cyi = (cyi + n - 1) % n; sti = IDX.cycles[cyi].L.length - 1; } else if (sti >= IDX.cycles[cyi].L.length) { cyi = (cyi + 1) % n; sti = 0; } menu(); drawS(); }
 const cap = v => v == null ? '<span class="mut">–</span>' : v >= 10000 ? (v / 10000).toFixed(2) + '조' : v.toLocaleString('ko-KR') + '억';
 const caps = f => f.m0 == null && f.m1 == null ? '<span class="mut">–</span>' : cap(f.m0) + ' → <b>' + cap(f.m1) + '</b>';
