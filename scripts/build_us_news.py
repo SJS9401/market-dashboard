@@ -64,7 +64,7 @@ def econ():
             if s not in r or len(r[s])<2: continue
             m=r[s][0][0]
             if n!='gdp' and last.get(n)==m: continue   # 수정치만 나온 날
-            last[n]=m;y=lambda q:(g(r,q)/g(r,q,12)-1)*100 if len(r.get(q,[]))>12 and r[q][12][0][5:]==r[q][0][0][5:] else None;mm=lambda q:(g(r,q)/g(r,q,1)-1)*100
+            last[n]=m;y=lambda q:next(((g(r,q)/float(v)-1)*100 for d0,v in r.get(q,[])[1:] if d0==str(int(r[q][0][0][:4])-1)+r[q][0][0][4:]),None);mm=lambda q:(g(r,q)/g(r,q,1)-1)*100
             if n=='jobs': x='고용';z=f"{mn(r,s)} 취업자 {(g(r,s)-g(r,s,1))/10:+.1f}만 명"+(f", 실업률 {g(r,'UNRATE'):.1f}%" if 'UNRATE' in r else '')
             elif n in('cpi','pce'):
                 q={'cpi':'CPILFESL','pce':'PCEPILFE'}[n];x={'cpi':'소비자물가(CPI)','pce':'개인소비지출 물가(PCE)'}[n];z=f"{mn(r,s)} 전월비 {sg(mm(s))}"+(f", 전년비 {sg(y(s))}" if y(s) is not None else '')+(f" · 근원 전월비 {sg(mm(q))}"+(f", 전년비 {sg(y(q))}" if y(q) is not None else '') if q in r and len(r[q])>1 else '')
