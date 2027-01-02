@@ -6,3 +6,4 @@ b=open('fetch_8k2.py').read().replace("json.load(open('news_key2.json'))","{'c5|
 exec(b)
 y=open('fetch_yf2.py').read().replace("json.load(open('fin_list.json'))['all']","['PFE']").replace('yf2.json','yf2_ph.json')
 exec(y)
+# 재실행

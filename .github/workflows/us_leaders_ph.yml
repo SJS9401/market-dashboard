@@ -24,6 +24,6 @@ jobs:
           python fetch_ph.py
       - if: always()
         run: |
-          cp out_fin/news8k_b.json.gz /tmp/ && git clone -q --depth 1 -b us-leaders-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/c && cd /tmp/c && cp /tmp/news8k_b.json.gz out_fin/
+          mkdir -p /tmp/ph && cp out_fin/*_ph.json* /tmp/ph/ && git clone -q --depth 1 -b us-leaders-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/c && cd /tmp/c && cp /tmp/ph/* out_fin/
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add out_fin && git commit -q -m "news8k_b.json.gz [skip ci]" && for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
